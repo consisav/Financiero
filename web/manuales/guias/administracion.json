@@ -6135,6 +6135,7 @@
    "Elige «Ordenar por» y «Orden» (o toca el encabezado de una columna).",
    "Usa la búsqueda por ticket, requerimiento o usuario.",
    "Revisa las gráficas «Tickets asignados por usuario» y «Tickets por estado de»: con un usuario elegido en los parámetros, la segunda muestra el de ese usuario.",
+   "Con «Barras», «Círculo» o «Pay» cambia la forma de las dos gráficas; el PDF sale con la que elijas.",
    "Elige el formato PDF o EXCEL y presiona «Imprimir»: el título del reporte indica el usuario (Todos los usuarios, Tickets sin asignar o Asignados a …) y el archivo .csv lleva su nombre."
   ],
   "reporte": {
@@ -6337,6 +6338,12 @@
       "Gráfica",
       "María López",
       "Barras por estado del usuario elegido en la gráfica o en «Usuario asignado», con abiertos y vencidos."
+     ],
+     [
+      "Barras · Círculo · Pay",
+      "Botón",
+      "Barras",
+      "Cambia la forma de las dos gráficas en la pantalla y en el PDF."
      ]
     ]
    },

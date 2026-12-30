@@ -358,8 +358,8 @@
   },
   {
    "tema": "Permisos y errores comunes",
-   "p": "¿Qué significa «Falta ejecutar en Supabase el script 399»?",
-   "r": "Que el módulo de activos fijos no está instalado en la base de datos. El administrador debe ejecutar el script 399 (partes 1 y 2); para fotografías y código de barras también los scripts 421 y 422.",
+   "p": "¿Qué hago si aparece un aviso de que falta ejecutar un script?",
+   "r": "El módulo de activos fijos todavía no está completo en la base de datos. Avisa al administrador y dale el número que muestra el aviso; al aplicarlo, vuelve a abrir la pantalla.",
    "pantalla": "af-altas"
   },
   {
@@ -373,6 +373,30 @@
    "p": "El aviso dice «La partida no se generó», ¿se guardó el movimiento?",
    "r": "Sí: el alta, la baja o la revaluación quedaron registradas, pero sin partida. Configura la cuenta que falta; en bajas y revaluaciones anula el movimiento y regístralo de nuevo para que salga con su partida, o haz la partida manual en Contabilidad.",
    "pantalla": "af-bajas"
+  },
+  {
+   "tema": "Depreciación",
+   "p": "¿Qué diferencia hay entre la contabilización integrada y la detallada?",
+   "r": "La integrada muestra un renglón por cuenta, como queda en Contabilidad. La detallada muestra, además, qué activos forman cada cuenta y con cuánto. La partida es la misma; solo cambia cómo la ves y la imprimes.",
+   "pantalla": "af-depreciacion"
+  },
+  {
+   "tema": "Depreciación",
+   "p": "¿Cómo veo el asiento de un solo activo?",
+   "r": "En «Depreciación mensual», paleta «Activos», elige su tipo y tócalo: a la derecha aparecen su contabilización, el cálculo del mes y sus datos. En «Meses» está su historia.",
+   "pantalla": "af-depreciacion"
+  },
+  {
+   "tema": "Depreciación",
+   "p": "El aviso dice que la partida se modificó después de aplicar, ¿qué hago?",
+   "r": "Alguien cambió la partida en Contabilidad y su total ya no es el de los activos. Corrígela allá para que coincida o, si es el último mes y no está cerrado, reversa la depreciación y aplícala otra vez.",
+   "pantalla": "af-depreciacion"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo sé de dónde sale el valor en libros de un activo?",
+   "r": "Tócalo en cualquier reporte o indicador: se abre su costo, sus gastos, sus revaluaciones y cada mes depreciado con su partida.",
+   "pantalla": "af-inventario"
   }
  ]
 }

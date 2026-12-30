@@ -601,6 +601,60 @@
    "tema": "Permisos y errores comunes",
    "p": "¿Por qué no aparecen los proveedores, productos o bodegas de otra empresa?",
    "r": "Cada empresa (localidad) tiene sus propios proveedores, productos, bodegas y correlativos. Cambia la «Empresa» en la pantalla; solo Clasificación compras y Tipo documento son tablas generales para todas."
+  },
+  {
+   "tema": "Análisis de compras",
+   "p": "¿Cómo detecto una factura registrada dos veces?",
+   "r": "En Análisis de Compras abre «Inteligencia» y revisa «Compras que podrían estar repetidas»: muestra las del mismo proveedor y valor con 3 días o menos de diferencia. Presiona el renglón para comparar las dos y decide si una debe anularse.",
+   "pantalla": "analisis-compras"
+  },
+  {
+   "tema": "Análisis de compras",
+   "p": "¿Cómo sé si estoy pagando más caro que antes?",
+   "r": "El indicador «Efecto del precio» dice cuánto subió o bajó la compra por cambios de precio en productos comparables. En «Precios» ves qué proveedor tiene el «Mejor costo» de cada producto.",
+   "pantalla": "analisis-compras"
+  },
+  {
+   "tema": "Reportes gerenciales",
+   "p": "¿Los reportes automáticos se generan con el sistema cerrado?",
+   "r": "No. Se generan en la sesión abierta de cada usuario marcado cuando llega la hora; si no estaba conectado, al entrar. Después avisan para enviarlos.",
+   "pantalla": "reportes-gerenciales"
+  },
+  {
+   "tema": "Reportes gerenciales",
+   "p": "¿Por qué no aparece un usuario en Reportes Gerenciales?",
+   "r": "Porque la lista solo incluye usuarios activos con acceso al módulo de Compras en esa localidad. Pide al administrador que revise su rol. Aun así puedes escribir su correo o teléfono en «Destinos».",
+   "pantalla": "reportes-gerenciales"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo separo las compras locales de las importaciones?",
+   "r": "En los reportes de compras y en Consultar Compras elige «Tipo de compra»: Compras locales o Importaciones. Con Todos, cada compra muestra su tipo y ves el total de cada uno.",
+   "pantalla": "compras-por-periodo"
+  },
+  {
+   "tema": "Reportes",
+   "p": "Una compra sale como importación y es local, ¿cómo la corrijo?",
+   "r": "Ábrela en Ingreso de compras y revisa el «Tipo de operación», que es lo primero que toma en cuenta el sistema. Si está vacío, decide por la clasificación, el tipo de documento, el proveedor y el IVA de importación o DAI registrados.",
+   "pantalla": "facturas-compra"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo imprimo las compras detalladas con sus productos?",
+   "r": "En Compras por período o Compras por proveedor elige «Contenido» Detallado y deja Todos los productos. Con la casilla «Productos y servicios» marcada, cada compra muestra debajo sus productos con cantidad, costo e importe; las que no tienen artículos muestran su descripción.",
+   "pantalla": "compras-por-periodo"
+  },
+  {
+   "tema": "Cuentas por pagar",
+   "p": "¿Cómo veo qué pagos forman el saldo de una compra?",
+   "r": "Haz clic en el saldo. La ventana parte del valor del documento y resta retenciones, notas y pagos, uno por uno. Los pagos hechos con boleta del banco llevan la marca «Boleta lote …».",
+   "pantalla": "cxp-estado"
+  },
+  {
+   "tema": "Etiquetas",
+   "p": "¿Cómo imprimo las etiquetas de una compra?",
+   "r": "En la compra presiona «Etiquetas»: los artículos llegan con su lote, vencimiento y cantidad. Elige productos o cajas, ajusta las cantidades y presiona «Imprimir».",
+   "pantalla": "facturas-compra"
   }
  ]
 }

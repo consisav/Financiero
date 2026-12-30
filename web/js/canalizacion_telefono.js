@@ -88,7 +88,7 @@
   const llamarWa = (destino, con) => iniciar({ rol: 'ORIGEN', con, wa: true }, () => rpc('can_wa_iniciar', { p_loc: T.loc, p_disp: T.disp, p: destino }));
   function limpiarAct(a) { pararGrab(a); a.enlace?.cerrar(); VOZ.soltar(a.mic); if (rtAct) sb.removeChannel(rtAct); rtAct = null; if (T.act === a) T.act = null; VOZ.despierta(false); }
   function terminar(m, propia) {
-    const a = T.act; if (!a) return; callar(); limpiarAct(a); if (a.wa && a.id && !propia) wa('colgar', { id: a.id, disp: T.disp }).catch((e) => console.error(e)); const u = { m, con: a.con, dur: a.contestada ? VOZ.reloj(a.contestada) : '', contacto: a.contacto, trato: a.trato }; T.ultima = u; if (!propia) VOZ.tono('ocupado'); pintar();
+    const a = T.act; if (!a) return; callar(); limpiarAct(a); if (a.wa && a.id && !propia) wa('colgar', { id: a.id, disp: T.disp }).catch((e) => console.error(e)); const u = { m, con: a.con, dur: a.contestada ? VOZ.reloj(a.contestada) : '', contacto: a.contacto, trato: a.trato, dir: a.rol === 'DESTINO' ? 'ENTRANTE' : 'SALIENTE' }; T.ultima = u; if (!propia) VOZ.tono('ocupado'); pintar();
     if (!u.contacto) setTimeout(() => { if (T.ultima === u) { T.ultima = null; pintar(); } }, 5000); else C.cargar('contactos', 'tratos', 'pendientes').then(pintar).catch(() => {});
   }
   async function colgar() {
@@ -161,7 +161,7 @@
     }
     if (a) poner(a);
   }
-  function poner(a) { const z = $('soft-red'), y = $('soft-ayuda'); if (!z) return; const t = red(a); if (z.textContent !== t) z.textContent = t; if (y) y.hidden = !(a.estado === 'EN_CURSO' && VOZ.bloqueada(a.voz, a.fallos, a.contestada)); }
+  function poner(a) { const z = $('soft-red'), y = $('soft-ayuda'); if (!z) return; const t = red(a); if (z._t !== t) z.textContent = z._t = t; if (y) y.hidden = !(a.estado === 'EN_CURSO' && VOZ.bloqueada(a.voz, a.fallos, a.contestada)); }
   setInterval(() => { if (T.act) poner(T.act); }, 1000);
   caja.addEventListener('input', (e) => { if (e.target.id === 'soft-num') { e.target.value = e.target.value.replace(/\D/g, ''); T.marca = e.target.value; firma = ''; } });
   caja.addEventListener('keydown', (e) => { if (e.target.id === 'soft-num' && e.key === 'Enter') { e.preventDefault(); llamar(T.marca); } });
@@ -183,7 +183,7 @@
     'tel-abrir': () => { if (T.act || T.entra) return; T.abierto = T.ultima ? false : !T.abierto; T.ultima = null; pintar(); }, 'tel-tecla': (d) => { T.marca = (T.marca + d.n).slice(0, 4); pintar(); }, 'tel-borra': () => { T.marca = T.marca.slice(0, -1); firma = ''; pintar(); }, 'tel-marcar': () => llamar(T.marca), 'tel-llamar': (d) => llamar(d.n),
     'tel-grabar': botonGrabar, 'tel-contestar': contestar, 'tel-colgar': colgar, 'tel-rechazar': (d) => { T.oculta.add(Number(d.id)); T.entra = null; callar(); pintar(); rpc('can_tel_colgar', { p_id: Number(d.id), p_disp: T.disp }).catch((e) => console.error(e)).finally(latir); },
     'tel-mudo': () => { if (T.act) { T.act.mudo = !T.act.mudo; micro(T.act); } }, 'tel-espera': () => { const a = T.act; if (!a) return; a.espera = !a.espera; a.enlace?.oir(!a.espera); a.enlace?.dato({ espera: a.espera }); micro(a); },
-    'tel-pasa': () => { T.pasa = !T.pasa; pintar(); }, 'tel-pasar': (d) => intentar(() => transferir(d.n)), 'tel-listo': () => { T.ultima = null; pintar(); }, 'tel-notas': () => { const u = T.ultima; T.ultima = null; pintar(); C.ACC.asistente({ id: u.contacto, trato: u.trato }); }
+    'tel-pasa': () => { T.pasa = !T.pasa; pintar(); }, 'tel-pasar': (d) => intentar(() => transferir(d.n)), 'tel-listo': () => { T.ultima = null; pintar(); }, 'tel-notas': () => { const u = T.ultima; T.ultima = null; pintar(); C.ACC.asistente({ id: u.contacto, trato: u.trato, dir: u.dir }); }
   });
   Object.assign(T, { EST, conectar, pintar, wa, llamarWa }); C.tel = T;
 })();

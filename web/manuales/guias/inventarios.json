@@ -878,21 +878,27 @@
  },
  "productos-y-servicios": {
   "puntos": [
-   "Definición de artículos (el mismo catálogo de Facturación e Inventarios): clasificación y tipo, proveedor, presentación, medida, punto mínimo, costo, ubicación, bodega, precios e imagen.",
-   "Cada artículo tiene código de barras: el del fabricante o el interno de la empresa (EAN-13 que empieza con 2, único entre empresas). Lo leen el lector de compras, ventas y toma física, y se imprime en etiquetas."
+   "Definición de artículos de {empresa}: a la izquierda la lista de artículos por páginas; a la derecha la ficha completa del artículo elegido, sin desplazarse.",
+   "La ficha une clasificación, medida, proveedor, costo, existencia por bodega, ubicación, precios, otros proveedores e imagen; «Último costo» y «Costo promedio» salen del Kardex.",
+   "Cada artículo tiene código de barras: el del fabricante o el interno de la empresa (EAN-13 que empieza con 2). Lo leen el lector de compras, ventas y toma física, y se imprime en etiquetas.",
+   "Es el mismo catálogo en Compras, Inventarios y Facturación. Solo administradores y superadministradores crean o modifican; los demás consultan e imprimen."
   ],
   "pasos": [
    "Entra a Inventarios › Catálogos › Productos › Productos y servicios y elige la «Empresa» ({empresa}).",
-   "Filtra por «Estado» y «Clasificación» o busca el artículo por nombre, código o código de barras; o presiona «Nuevo artículo».",
-   "En «Artículo» escribe el «Nombre *», el «Código producto», «Marca» y «Principio activo»; elige el «Estado» y marca «¿Es genérico?» si aplica.",
-   "Escanea o escribe el «Código de barras» del fabricante; si lo dejas vacío en un artículo nuevo, al guardar se asigna el código interno de la empresa (en uno existente usa «Interno»).",
-   "En «Clasificación y medida» elige «Clasificación», «Tipo producto», «Unidad de medida», «Presentación» y «Proveedor principal» (el botón «…» abre la lista de valores).",
-   "En «Costo y existencias» escribe el «Precio costo Q», elige la «Bodega», marca «Punto mínimo» con su «Mínimo» y «Máximo» y escribe «Estante», «Fila» y «Bloque».",
-   "En la pestaña «Precios» revisa el precio calculado de cada tipo de precio o escribe el «Precio del producto».",
-   "En «Otros proveedores» agrega con «Proveedor» los demás proveedores con su código y último costo; en «Imagen» presiona «Elegir imagen» (PNG, JPG o WebP de hasta 5 MB).",
-   "Presiona «Crear artículo» o «Guardar».",
-   "«Etiqueta» imprime la del artículo; «Etiquetas» imprime las de la lista y «Generar códigos» asigna el código interno a los artículos que no tienen.",
-   "Elige el «Formato» (PDF o EXCEL) y presiona «Imprimir» para sacar el listado de artículos."
+   "En «Artículos» busca por nombre, código o código de barras, o filtra por «Estado» y «Clasificación». Pasa de página con los botones, escribe el número de página o usa las flechas y las teclas Re Pág y Av Pág.",
+   "Haz clic en el artículo para abrir su ficha, o presiona «Nuevo artículo». Si la pantalla es pequeña, la ficha se divide en «General» y «Costo y precios».",
+   "Escribe el «Nombre *», el «Código producto», la «Marca» y el «Principio activo»; elige el «Estado» y marca «¿Es genérico?» si aplica.",
+   "En «Código de barras» escanea el código del fabricante. Si lo dejas vacío en un artículo nuevo, al guardar se asigna el código interno de la empresa; en uno existente presiona «Interno» y luego «Guardar».",
+   "En «Dato para la etiqueta» escribe el texto propio del artículo: talla y color, conservación, registro sanitario, medida o garantía.",
+   "En «Clasificación y medida» elige «Clasificación», «Tipo producto», «Unidad de medida», «Presentación» y «Proveedor principal». El botón «…» abre la lista de valores para buscar y elegir.",
+   "En «Costo y existencias» escribe el «Precio costo Q», elige la «Bodega», marca «Punto mínimo» con su «Mínimo» y «Máximo», y escribe «Estante», «Fila» y «Bloque».",
+   "Revisa «Existencia actual» (total y por bodega), «Último costo» con su fecha y compra, y «Costo promedio». «Ver Kardex con costos» abre todos sus movimientos; «Volver al artículo» te regresa a la misma ficha.",
+   "En los precios revisa por cada «Tipo de precio» el «% Util.», el «% Desc.» y el precio «Calculado» con el costo. Escribe un «Precio Q» propio solo si no quieres usar el calculado; en los tipos «Precio fijo» es necesario.",
+   "En «Otros proveedores» agrega con «Proveedor» los demás proveedores con su código y último costo; en «Imagen» elige la foto (PNG, JPG o WebP de hasta 5 MB).",
+   "Presiona «Crear artículo» o «Guardar». Si sales con cambios pendientes, el sistema pregunta antes de descartarlos.",
+   "«Etiqueta» prepara la del artículo abierto y «Etiquetas» las de la lista con su búsqueda. En la ventana «Imprimir etiquetas» elige «Todos» o «Del producto … al …», escribe cuántas quieres de cada artículo y revisa la «Vista previa». Presiona «Imprimir» con la impresora sin márgenes y a escala 100 %.",
+   "«Generar códigos» asigna el código interno a los artículos que no tienen; los que ya tienen código no cambian.",
+   "Elige el «Formato» (PDF o EXCEL) y presiona «Imprimir» para sacar el listado. El Excel incluye la existencia, el último costo y el costo promedio."
   ],
   "campos": [
    [
@@ -1003,13 +1009,13 @@
     ]
    },
    {
-    "grupo": "Lista de artículos",
+    "grupo": "Lista Artículos",
     "filas": [
      [
       "Buscar artículos",
       "Campo",
       "{codigoProducto}",
-      "Nombre, código, código de barras o marca."
+      "Reduce la lista mientras escribes."
      ],
      [
       "Artículo",
@@ -1018,58 +1024,40 @@
       "Número interno del artículo."
      ],
      [
-      "Código producto",
+      "Código",
       "Columna",
       "{codigoProducto}",
       "Código del producto."
      ],
      [
-      "Nombre",
+      "Nombre y proveedor",
       "Columna",
-      "{producto}",
-      "Nombre del artículo."
-     ],
-     [
-      "Tipo",
-      "Columna",
-      "GEN",
-      "Siglas del tipo de producto."
-     ],
-     [
-      "Medida",
-      "Columna",
-      "Caja",
-      "Unidad de medida."
-     ],
-     [
-      "Presentación",
-      "Columna",
-      "Caja x 10",
-      "Presentación."
-     ],
-     [
-      "Bodega",
-      "Columna",
-      "{bodega}",
-      "Bodega principal del artículo."
+      "{producto} · {proveedor}",
+      "Nombre completo y proveedor principal; el botón junto al proveedor abre su definición."
      ],
      [
       "Costo Q",
       "Columna",
-      "32.15",
-      "Precio de costo en quetzales."
+      "36.00",
+      "Precio costo de la ficha."
      ],
      [
-      "Precios",
+      "Último costo",
       "Columna",
-      "3",
-      "Cuántos precios tiene definidos."
+      "36.50",
+      "Costo de la última compra según el Kardex."
      ],
      [
-      "Estado",
+      "Costo promedio",
       "Columna",
-      "ACTIVO",
-      "ACTIVO, INACTIVO o DESCONTINUADO."
+      "35.80",
+      "Promedio ponderado según el Kardex."
+     ],
+     [
+      "Página",
+      "Número",
+      "1",
+      "Página que se muestra; escribe otra para ir directamente."
      ]
     ]
    },
@@ -1135,6 +1123,24 @@
       "Casilla",
       "Sí",
       "Marca el artículo como genérico."
+     ],
+     [
+      "Dato para la etiqueta",
+      "Texto",
+      "Talla M · Azul",
+      "Se imprime en la etiqueta si está activado en Parámetros módulo."
+     ],
+     [
+      "General / Costo y precios",
+      "Pestaña",
+      "General",
+      "Aparecen en pantallas pequeñas y dividen la ficha en dos vistas."
+     ],
+     [
+      "Volver al artículo",
+      "Botón",
+      "Volver al artículo",
+      "En el Kardex o en el proveedor, regresa a esta ficha."
      ]
     ]
    },
@@ -1217,6 +1223,59 @@
       "Texto",
       "E3 · F2 · B1",
       "Ubicación física en la bodega."
+     ],
+     [
+      "Existencia actual",
+      "Indicador",
+      "120",
+      "Unidades en todas las bodegas, con el detalle por bodega."
+     ],
+     [
+      "Último costo",
+      "Indicador",
+      "Q 36.50",
+      "Costo, fecha y documento de la última compra o ajuste."
+     ],
+     [
+      "Costo promedio",
+      "Indicador",
+      "Q 35.80",
+      "Promedio ponderado de las existencias."
+     ],
+     [
+      "Ver Kardex con costos",
+      "Botón",
+      "Ver Kardex con costos",
+      "Abre los movimientos del artículo con todos sus costos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Precios del artículo",
+    "filas": [
+     [
+      "Tipo de precio",
+      "Columna",
+      "{tipoPrecio}",
+      "Cada tipo de precio activo."
+     ],
+     [
+      "% Util. / % Desc.",
+      "Columna",
+      "30 / 0",
+      "Utilidad sobre el costo y descuento del tipo de precio."
+     ],
+     [
+      "Calculado",
+      "Columna",
+      "46.80",
+      "Costo más utilidad menos descuento."
+     ],
+     [
+      "Precio Q",
+      "Monto",
+      "47.00",
+      "Precio propio del artículo; vacío usa el calculado."
      ]
     ]
    },
@@ -1227,7 +1286,7 @@
       "Precios",
       "Pestaña",
       "3",
-      "Tipo de precio, % Utilidad, % Descuento, Precio calculado y Precio del producto."
+      "Tipo de precio, % Utilidad, % Descuento, Calculado y Precio Q."
      ],
      [
       "Otros proveedores",
@@ -1240,6 +1299,65 @@
       "Pestaña",
       "",
       "«Elegir imagen» / «Cambiar imagen» y «Quitar»; se guarda al guardar el artículo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana Imprimir etiquetas",
+    "filas": [
+     [
+      "Productos o artículos / Cajas y bultos",
+      "Pestaña",
+      "Productos o artículos",
+      "Una etiqueta por unidad, o una por caja con su cantidad y el número de caja."
+     ],
+     [
+      "Imprimir: Todos / Del producto … al …",
+      "Opción",
+      "Todos",
+      "Imprime toda la lista o solo del producto inicial al final que escribas."
+     ],
+     [
+      "Una por unidad / Una por artículo",
+      "Botón",
+      "Una por unidad",
+      "Llenan de una vez la columna «Etiquetas»."
+     ],
+     [
+      "Etiquetas de cada artículo",
+      "Número",
+      "2",
+      "Pone la misma cantidad a todos los artículos de la lista."
+     ],
+     [
+      "Dato del artículo",
+      "Texto",
+      "Conservación: 2 a 5 °C",
+      "Texto propio que se imprime: talla, conservación, registro o garantía."
+     ],
+     [
+      "Generar códigos faltantes (n)",
+      "Botón",
+      "3",
+      "Asigna el código interno a los artículos que no tienen; sin código no se imprimen."
+     ],
+     [
+      "Empezar en la etiqueta",
+      "Número",
+      "1",
+      "En hoja carta, aprovecha una hoja ya empezada."
+     ],
+     [
+      "Vista previa",
+      "Indicador",
+      "50 × 25 mm",
+      "Etiqueta tal como saldrá impresa."
+     ],
+     [
+      "Imprimir",
+      "Botón",
+      "120 etiqueta(s)",
+      "No hay límite de cantidad: las listas grandes se imprimen por partes, en orden, y puedes repetir una parte si la impresora se detuvo."
      ]
     ]
    }
@@ -1553,11 +1671,13 @@
  "parametros-compras": {
   "puntos": [
    "Parámetros del módulo de compras de la empresa: encargados de compras, pedidos y facturación (con su usuario), quién recibe traslados, la transacción principal de ventas, la transacción de compras para la Carga SAT y los avisos por correo.",
-   "Pestaña «Etiquetas»: medida, papel y datos de las etiquetas con código de barras de productos, activos fijos y cajas, propuestos según el giro del negocio (medicamentos, insumos médicos, perecederos, cosméticos, agropecuario, comercio general, ferretería, ropa y tecnología)."
+   "Pestaña «Etiquetas»: medida, papel y datos de las etiquetas con código de barras de productos, activos fijos y cajas, propuestos según el giro del negocio (medicamentos, insumos médicos, perecederos, cosméticos, agropecuario, comercio general, ferretería, ropa y tecnología).",
+   "La pantalla tiene dos pestañas: «Generales» y «Etiquetas». «Cambios sin guardar» avisa si falta presionar «Guardar»."
   ],
   "pasos": [
    "Entra a Inventarios › Catálogos › Generales › Parámetros módulo.",
    "Si tienes acceso a varias, elige la «Empresa» ({empresa}).",
+   "En la pestaña «Generales» completa los tres bloques: Encargados, Inventario y ventas y Avisos por correo.",
    "En «Encargados» escribe el nombre del encargado de compras, de pedidos y de facturación y elige su «Usuario» (si el nombre está vacío se llena con el del usuario).",
    "En «Inventario y ventas» escribe quién «Recibe traslados».",
    "Elige la «Transacción principal de ventas».",
@@ -1565,7 +1685,7 @@
    "En «Avisos por correo» escribe los correos de «Orden cotizada» y «Orden autorizada», separados por coma.",
    "Presiona «Guardar» («Descartar» deshace los cambios).",
    "Abre la pestaña «Etiquetas» y toca el «Giro del negocio»: se proponen la medida y los datos de cada etiqueta. Por ejemplo, medicamentos usa 50 × 25 mm con lote, vencimiento y precio, y ropa usa 40 × 60 mm con talla, color y precio.",
-   "Ajusta «Medida (mm)» (o escribe «Ancho» y «Alto»), el «Papel» (rollo térmico u hoja carta), las etiquetas «Por fila» del rollo y marca los datos que lleva; la vista previa cambia al momento.",
+   "En cada etiqueta (Productos o artículos, Activos fijos, Cajas y bultos) ajusta «Medida (mm)» o escribe «Ancho» (25 a 200) y «Alto» (20 a 250). Elige el «Papel»: Rollo, con hasta cuatro etiquetas «Por fila», o Carta, que indica cuántas caben «Por hoja». Marca los datos que lleva; la muestra cambia al momento.",
    "En «Precio que se imprime» elige el tipo de precio de la etiqueta y presiona «Guardar». Las etiquetas de Compras, Productos y servicios, Activos Fijos, Importaciones, Exportaciones y Armar productos usan esta configuración."
   ],
   "elementos": [
@@ -1717,6 +1837,41 @@
       "Casillas",
       "Lote, vencimiento, precio",
       "Lo que se imprime. El lote y el vencimiento van en la franja negra; si el producto no los tiene, van el código y el precio."
+     ],
+     [
+      "Ancho / Alto",
+      "Número",
+      "50 × 25",
+      "Medida propia en milímetros con «Otra medida»."
+     ],
+     [
+      "Por hoja",
+      "Indicador",
+      "40",
+      "Etiquetas que caben en una hoja carta con esa medida."
+     ],
+     [
+      "Muestra",
+      "Indicador",
+      "50 × 25 mm",
+      "Etiqueta de ejemplo con los datos marcados."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas de la pantalla",
+    "filas": [
+     [
+      "Generales",
+      "Pestaña",
+      "Generales",
+      "Encargados, transacciones y avisos por correo."
+     ],
+     [
+      "Etiquetas",
+      "Pestaña",
+      "Etiquetas",
+      "Giro del negocio, precio, medida, papel y datos de cada etiqueta."
      ]
     ]
    }
@@ -1790,6 +1945,7 @@
    "Elige la «Forma de pago» (Cheque o Transf.), la «Moneda», el «Banco», el «Tipo cuenta», la «Cuenta bancaria», el «Titular», el «Beneficiario» y el «Correo pagos».",
    "Si el gasto se reparte, marca «Varias cuentas», presiona el botón «Varias cuentas» y agrega cada «Cuenta» con su centro y %.",
    "Presiona «Crear proveedor» o «Guardar cambios».",
+   "Si abriste el proveedor desde la ficha de un artículo, «Volver al artículo» te regresa a ella.",
    "«Imprimir listado» saca el listado en el «Formato» elegido (PDF o Excel)."
   ],
   "campos": [
@@ -1886,6 +2042,12 @@
       "Botón",
       "",
       "Descarta el proveedor nuevo."
+     ],
+     [
+      "Volver al artículo",
+      "Botón",
+      "Volver al artículo",
+      "Aparece cuando el proveedor se abrió desde un artículo."
      ]
     ]
    },
@@ -2604,6 +2766,7 @@
    "Elige la «Bodega» y el «Tipo documento» (compras, ajustes de compras o todos).",
    "En «Vista» elige detalle, por producto, por proveedor o por documento.",
    "Revisa los indicadores y el detalle; el total sale al pie.",
+   "Haz clic en un indicador, un renglón o un total para ver las entradas que lo forman; cada una abre su compra o su nota.",
    "Presiona «PDF» o «Excel»; «Regresar» vuelve a la pantalla anterior."
   ],
   "reporte": {
@@ -2878,6 +3041,35 @@
       "Agrupa las líneas por documento."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador o total",
+      "Botón",
+      "Cantidad",
+      "Entradas que suman la cifra."
+     ],
+     [
+      "Documento",
+      "Enlace",
+      "Factura A-4521",
+      "Abre la compra o la nota del proveedor."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -3053,6 +3245,7 @@
    "Elige la «Bodega» y el «Tipo documento» (ventas, ajustes de ventas o todos).",
    "Elige la «Vista»: detalle, por producto, por cliente o por documento.",
    "Revisa los indicadores y el detalle; el total sale al pie.",
+   "Haz clic en un indicador, un renglón o un total para ver las salidas que lo forman; cada una abre su factura o su nota.",
    "Presiona «PDF» o «Excel»; «Regresar» vuelve a la pantalla anterior."
   ],
   "reporte": {
@@ -3326,6 +3519,35 @@
       "Agrupa las líneas por documento."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador o total",
+      "Botón",
+      "Valor Q",
+      "Salidas que suman la cifra."
+     ],
+     [
+      "Documento",
+      "Enlace",
+      "{factura}",
+      "Abre la factura o la nota del cliente."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -3499,6 +3721,7 @@
    "Escribe en «Buscar» un código, nombre o lote.",
    "Marca «Incluir lotes sin existencia» si quieres ver también los agotados.",
    "Revisa los lotes en rojo (vencidos) y los que vencen en 90 días o menos; programa devoluciones o promociones.",
+   "Haz clic en un indicador, en un lote o en su existencia para ver los movimientos que la forman, desde la compra que lo ingresó.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
@@ -3543,7 +3766,7 @@
      [
       "Bodega",
       "Lista",
-      "TODAS (35 lote(s))",
+      "{bodega}",
       "Bodega a revisar con el número de lotes de la pestaña."
      ],
      [
@@ -3697,6 +3920,35 @@
       "Columna",
       "1,286.00",
       "Existencia × costo; total al pie."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Lote",
+      "Botón",
+      "L2406",
+      "Entradas y salidas del lote con su documento."
+     ],
+     [
+      "Valor al costo Q",
+      "Botón",
+      "Q 3,600.00",
+      "Lotes que suman el valor."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
      ]
     ]
    }
@@ -5364,17 +5616,22 @@
  },
  "kardex-con-costos": {
   "puntos": [
-   "Movimientos de cada producto en bodega con existencias, costo unitario, costo del movimiento, costo promedio y costo total.",
-   "El costo es promedio ponderado perpetuo: cada entrada con costo recalcula el promedio y las salidas salen a ese promedio.",
-   "Incluye las entradas de las pólizas de importación ingresadas a bodega desde Importaciones y exportaciones (la DUCA, o «PÓLIZA n», va en «Docto. físico» y el costo es el liquidado) y las salidas de exportaciones; si después se liquida un recibo de gastos de la póliza, el costo de esas entradas se actualiza."
+   "Movimientos de cada producto en bodega con todos sus costos: unitario, del movimiento, promedio y total, además del último costo y el valor en bodega.",
+   "El costo es promedio ponderado: cada entrada con costo lo recalcula y las salidas salen a ese promedio. Los movimientos que vienen del sistema anterior conservan el costo con que se guardaron.",
+   "Incluye las entradas de las pólizas de importación ingresadas a bodega desde Importaciones y exportaciones (la DUCA, o «PÓLIZA n», va en «Docto. físico» y el costo es el liquidado) y las salidas de exportaciones; si después se liquida un recibo de gastos de la póliza, el costo de esas entradas se actualiza.",
+   "Los productos y los movimientos se ven por páginas, sin desplazarse; el más reciente aparece primero y cada movimiento abre su documento."
   ],
   "pasos": [
    "Entra a Inventarios › Mantenimientos › Kardex › Movimiento de Kardex › Kardex con costos y elige la «Empresa» ({empresa}).",
-   "Busca el producto o recórrelo con «Subir» / «Bajar»; haz clic para elegirlo.",
-   "Elige la «Bodega» o marca «Todas las bodegas».",
-   "Escribe «Fecha inicial» y «Fecha final».",
-   "Revisa el resumen (entradas, salidas, existencia, costo promedio y costo total) y cada movimiento con su costo.",
-   "Elige el formato (PDF o EXCEL) y presiona «Imprimir»."
+   "Busca el producto por código, código de barras, nombre o principio activo, o recorre la lista con «Subir» y «Bajar». Marca «Inactivos» para incluir los que ya no se usan.",
+   "Haz clic en el producto. La tabla de arriba ya muestra su existencia, «Último costo», «Costo promedio» y «Valor en bodega».",
+   "Elige la «Bodega» o deja «Todas las bodegas», que es la opción inicial cuando la empresa tiene varias.",
+   "Escribe «Fecha inicial» y «Fecha final». Sin fecha inicial se ve desde el primer movimiento; con ella, el último renglón muestra el saldo anterior.",
+   "Revisa el resumen: «Entradas», «Salidas», «Existencia», «Último costo» con su fecha, «Costo promedio» y «Costo total» (existencia por costo promedio).",
+   "Lee cada movimiento: documento, fecha, bodega y lote; la cantidad y las existencias; los costos en quetzales, y el estado con el usuario que lo registró. Usa las flechas del pie para cambiar de página.",
+   "Haz clic en un movimiento para ver el documento que lo originó, o en «Entradas», «Salidas» o «Existencia» para ver los movimientos que suman la cifra.",
+   "Elige PDF o EXCEL y presiona «Imprimir»: el reporte lleva todos los movimientos, no solo la página visible.",
+   "Si llegaste desde la ficha de un artículo, «Volver al artículo» te regresa a ella."
   ],
   "reporte": {
    "titulo": "Ejemplo · Kardex con costos de {producto} en {bodega}",
@@ -5445,19 +5702,14 @@
   "voz": "Kardex con costos de {producto}: ciento cincuenta y ocho unidades, costo promedio de treinta y un quetzales con sesenta y seis centavos y costo total de cinco mil un quetzales con cuarenta y nueve centavos.",
   "elementos": [
    {
-    "grupo": "Encabezado",
+    "grupo": "Parámetros",
     "filas": [
      [
       "Empresa",
       "Lista",
       "01 · {empresa}",
-      "Empresa (localidad) a consultar; agrupada por organización."
-     ]
-    ]
-   },
-   {
-    "grupo": "Parámetros",
-    "filas": [
+      "Empresa que se consulta."
+     ],
      [
       "Buscar producto",
       "Campo",
@@ -5465,46 +5717,28 @@
       "Código, código de barras, nombre o principio activo."
      ],
      [
+      "Inactivos",
+      "Casilla",
+      "Desmarcada",
+      "Incluye los productos inactivos."
+     ],
+     [
       "Subir / Bajar",
       "Botón",
-      "",
-      "Producto anterior o siguiente del catálogo."
+      "Bajar",
+      "Pasa al producto anterior o al siguiente."
      ],
      [
       "Bodega",
       "Lista",
       "{bodega}",
-      "Bodega del kardex; por omisión la principal."
+      "Una bodega o todas."
      ],
      [
-      "Bodega seleccionada / Todas las bodegas",
-      "Opción",
-      "Bodega seleccionada",
-      "Kardex de una bodega o de todas."
-     ],
-     [
-      "Fecha inicial",
+      "Fecha inicial / Fecha final",
       "Fecha",
-      "01/01/{anio}",
-      "Desde cuándo se listan movimientos; vacía (por omisión) = desde el primer movimiento."
-     ],
-     [
-      "Fecha final",
-      "Fecha",
-      "{hoy}",
-      "Hasta cuándo; por omisión hoy."
-     ],
-     [
-      "Inactivos",
-      "Casilla",
-      "No",
-      "Incluye productos inactivos en el catálogo."
-     ],
-     [
-      "Tipo de venta",
-      "Indicador",
-      "Medicamentos",
-      "Tipo de venta de la empresa, que define el diseño."
+      "01/11/{anio} – {hoy}",
+      "Período de los movimientos."
      ],
      [
       "Formato",
@@ -5515,66 +5749,78 @@
      [
       "Imprimir",
       "Botón",
-      "",
-      "Kardex del producto elegido en el formato elegido."
+      "Imprimir",
+      "Genera el kardex del producto elegido."
      ]
     ]
    },
    {
-    "grupo": "Catálogo de productos",
+    "grupo": "Tabla de productos",
     "filas": [
      [
-      "Código",
+      "ID / Código / Nombre",
       "Columna",
-      "1024",
-      "Número interno."
+      "1024 · {codigoProducto} · {producto}",
+      "Identificación del producto."
      ],
      [
-      "Código producto",
+      "Clasificación / Principio activo",
       "Columna",
-      "{codigoProducto}",
-      "Código."
-     ],
-     [
-      "Nombre",
-      "Columna",
-      "{producto}",
-      "Nombre."
-     ],
-     [
-      "Principio activo",
-      "Columna",
-      "Acetaminofén",
-      "Sustancia activa."
-     ],
-     [
-      "Estado",
-      "Columna",
-      "Activo",
-      "Estado del producto."
+      "Medicamentos",
+      "En productos no perecederos la segunda columna es «Línea»."
      ],
      [
       "Existencia",
       "Columna",
       "108",
-      "Existencia actual."
+      "Unidades en la bodega elegida o en todas."
+     ],
+     [
+      "Último costo",
+      "Columna",
+      "32.15",
+      "Costo de la última compra o ajuste con costo."
+     ],
+     [
+      "Costo promedio",
+      "Columna",
+      "32.05",
+      "Promedio ponderado de la empresa."
+     ],
+     [
+      "Valor en bodega",
+      "Columna",
+      "3,461.40",
+      "Existencia por costo promedio."
      ]
     ]
    },
    {
-    "grupo": "Resumen",
+    "grupo": "Resumen del producto",
     "filas": [
      [
       "Entradas / Salidas / Existencia",
       "Indicador",
-      "120 · 12 · 108",
-      "Totales del periodo y existencia final."
+      "100 · 10 · 108",
+      "Unidades del período; un clic muestra los movimientos."
      ],
      [
-      "Costo promedio / Costo total",
+      "Último costo",
       "Indicador",
-      "Q 32.08 · Q 3,464.64",
-      "Costo promedio ponderado y valor de la existencia."
+      "Q 32.15",
+      "Indica la fecha y si fue compra o ajuste."
+     ],
+     [
+      "Costo promedio",
+      "Indicador",
+      "Q 32.05",
+      "Ponderado."
+     ],
+     [
+      "Costo total",
+      "Indicador",
+      "Q 3,461.40",
+      "Existencia por costo promedio."
      ]
     ]
    },
@@ -5582,139 +5828,120 @@
     "grupo": "Columnas de movimientos",
     "filas": [
      [
-      "#",
-      "Columna",
-      "12",
-      "Número de movimiento (el más reciente arriba)."
-     ],
-     [
-      "Mov.",
-      "Columna",
-      "2",
-      "Código del tipo de movimiento."
-     ],
-     [
       "Movimiento",
       "Columna",
       "INGRESO - COMPRA",
-      "Tipo de movimiento (INGRESO - COMPRA, SALIDA - FACTURA, INGRESO - TRASLADO, SALIDA - AJUSTE…): verde entradas, rojo salidas."
+      "Tipo de entrada o salida."
      ],
      [
-      "Docto. interno",
+      "Documento",
       "Columna",
-      "{compra}",
-      "Número interno del documento."
+      "A-4521 · Interno 981",
+      "Documento físico y número interno."
      ],
      [
-      "Fecha movto.",
+      "Fecha",
       "Columna",
-      "{hoy} 09:15",
-      "Fecha y hora del movimiento."
-     ],
-     [
-      "Docto. físico",
-      "Columna",
-      "A-1520",
-      "Serie y número del documento físico."
+      "02/11/{anio}",
+      "Fecha del documento y, debajo, la hora en que se registró."
      ],
      [
       "Bodega",
       "Columna",
       "{bodega}",
-      "Solo con «Todas las bodegas»."
-     ],
-     [
-      "Fabricación",
-      "Columna",
-      "01/06/2025",
-      "Fecha de fabricación del lote."
-     ],
-     [
-      "Vencimiento",
-      "Columna",
-      "30/06/2027",
-      "En rojo si ya venció."
+      "Aparece si la empresa tiene varias."
      ],
      [
       "Lote",
       "Columna",
-      "L2406",
-      "Lote."
+      "L2406 · Vence 30/06/2028",
+      "Lote, vencimiento y fabricación; «Serie» en productos no perecederos. Un vencimiento pasado sale en rojo."
      ],
      [
-      "Cant. ingreso",
+      "Cantidad",
       "Columna",
-      "120",
-      "Unidades que entran."
+      "100",
+      "Entradas y salidas en distinto color."
      ],
      [
-      "Cant. salida",
+      "En el lote / Total",
       "Columna",
-      "−2",
-      "Unidades que salen (en rojo)."
+      "100 · 118",
+      "Existencia del lote y del producto después del movimiento."
      ],
      [
-      "Exist. lote",
+      "Unitario / Movimiento",
       "Columna",
-      "88",
-      "Saldo del lote después del movimiento."
+      "32.15 · 3,215.00",
+      "Costo por unidad y costo de todo el movimiento."
      ],
      [
-      "Exist. producto",
+      "Promedio / Total",
       "Columna",
-      "108",
-      "Saldo total del producto."
+      "32.05 · 3,782.00",
+      "Costo promedio y valor de la existencia después del movimiento."
      ],
      [
-      "Costo unitario",
+      "Estado",
       "Columna",
-      "32.15",
-      "Costo del movimiento por unidad."
+      "Vigente",
+      "Vigente o Anulado, con el usuario que lo registró."
      ],
      [
-      "Costo movimiento",
+      "Observaciones",
       "Columna",
-      "3,858.00",
-      "Cantidad × costo unitario."
-     ],
-     [
-      "Costo promedio",
-      "Columna",
-      "32.08",
-      "Promedio ponderado después del movimiento."
-     ],
-     [
-      "Costo total",
-      "Columna",
-      "3,464.64",
-      "Existencia × costo promedio."
+      "Compra local",
+      "Nota del documento."
      ],
      [
       "Saldo al …",
-      "Indicador",
-      "Saldo al 01/01/{anio}: 30",
+      "Texto",
+      "18",
       "Existencia antes de la fecha inicial."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Movimiento",
+      "Enlace",
+      "A-4521",
+      "Muestra el documento que lo originó y permite abrirlo."
+     ],
+     [
+      "Volver al artículo",
+      "Botón",
+      "Volver al artículo",
+      "Aparece cuando se abrió desde la ficha del artículo."
+     ],
+     [
+      "Primera / anterior / siguiente / última página",
+      "Botón",
+      "2 / 5",
+      "Cambian la página de productos o de movimientos."
      ]
     ]
    }
   ],
   "parametros": [
    [
-    "Bodega / Todas las bodegas",
-    "Una bodega / todas",
-    "Bodega principal",
-    "Con todas aparece la columna Bodega y el saldo es global."
+    "Bodega",
+    "Una bodega o Todas las bodegas",
+    "Todas las bodegas (si hay varias)",
+    "Alcance de la existencia y de los movimientos."
    ],
    [
     "Fecha inicial / final",
-    "Cualquier rango",
+    "Fechas",
     "Desde el inicio – hoy",
-    "Lo anterior a la fecha inicial se resume en el saldo inicial."
+    "Lo anterior a la fecha inicial se resume en el saldo anterior."
    ],
    [
     "Inactivos",
-    "Marcada / desmarcada",
-    "Desmarcada",
+    "Sí / No",
+    "No",
     "Muestra también productos inactivos."
    ],
    [
@@ -5726,57 +5953,52 @@
    [
     "Tipo de venta de la empresa",
     "Medicamentos, Perecederos, No perecederos",
-    "Sin definir",
-    "No perecederos: diseño «Productos en bodega» con existencia por serie y sin costos."
+    "Según la empresa",
+    "En no perecederos el lote se muestra como serie; los costos son los mismos."
    ],
    [
     "Costo promedio",
-    "Promedio ponderado perpetuo",
+    "Promedio ponderado",
     "—",
-    "Cada entrada recalcula el promedio; las salidas salen al promedio vigente."
+    "Las entradas con costo lo recalculan; las salidas usan el promedio vigente."
    ]
   ],
-  "notaElementos": "En empresas de productos no perecederos la pantalla muestra «Productos en bodega» con Serie, Existencia serie y Exist. total. Las entradas de pólizas de importación se reconocen por la DUCA en «Docto. físico» y la observación «IMPORTACIÓN n · proveedor». El costo promedio del kardex se calcula con los movimientos que se ven (la bodega elegida o todas), desde el primer movimiento del producto; por eso, con una sola bodega puede diferir del costo promedio de la empresa que usan Recalcular costo promedio y los reportes de Valuación y Rotación (que no toman en cuenta traslados ni cambios de lote).",
+  "notaElementos": "Las entradas de pólizas de importación se reconocen por la DUCA en el documento y por su observación. El «Costo promedio» del resumen pondera el promedio de cada bodega según su existencia; por eso puede diferir del que calculan «Recalcular costo promedio» y los reportes de valuación, que no toman en cuenta traslados ni cambios de lote.",
   "campos": [
    [
     "Empresa",
-    "01 · {empresa}",
-    "Empresa (localidad) a consultar; la lista está agrupada por organización ({organizacion})."
+    "{empresa}",
+    "Empresa que se consulta."
    ],
    [
     "Buscar producto",
     "{codigoProducto}",
-    "Código, código de barras, nombre o principio activo; «Subir» / «Bajar» recorre el catálogo."
+    "Código, código de barras, nombre o principio activo."
    ],
    [
     "Bodega",
     "{bodega}",
-    "Bodega del kardex; por omisión la principal."
-   ],
-   [
-    "Bodega seleccionada / Todas las bodegas",
-    "Bodega seleccionada",
-    "Kardex de una bodega o de todas."
+    "Elige una para ver solo sus movimientos."
    ],
    [
     "Fecha inicial",
     "01/11/{anio}",
-    "Desde cuándo se listan movimientos; lo anterior se resume en «Saldo al …»."
+    "Lo anterior se resume en el saldo anterior."
    ],
    [
     "Fecha final",
     "{hoy}",
-    "Hasta cuándo; por omisión hoy."
+    "Último día de movimientos."
    ],
    [
     "Inactivos",
     "No",
-    "Incluye productos inactivos en el catálogo."
+    "Incluye productos inactivos."
    ],
    [
     "Formato",
     "PDF",
-    "PDF o EXCEL; se genera con «Imprimir»."
+    "PDF o EXCEL para «Imprimir»."
    ]
   ],
   "ejemplo": {
@@ -5879,8 +6101,9 @@
   "pasos": [
    "Entra a Inventarios › Mantenimientos › Kardex › Movimiento de Kardex › Kardex sin costos y elige la «Empresa» ({empresa}).",
    "Busca el producto o usa «Subir» / «Bajar».",
-   "Elige la «Bodega» o «Todas las bodegas» y las fechas.",
+   "Elige la «Bodega» o «Todas las bodegas», que es la opción inicial cuando la empresa tiene varias, y las fechas.",
    "Revisa entradas y salidas por lote con fabricación, vencimiento y existencias.",
+   "Para ver los costos o abrir el documento de un movimiento usa «Kardex con costos»: esta pantalla no los muestra a propósito.",
    "Elige PDF o EXCEL y presiona «Imprimir»."
   ],
   "reporte": {
@@ -6320,6 +6543,7 @@
    "Haz clic en el producto (o usa las flechas): abajo aparecen sus compras.",
    "Revisa el costo unitario de cada compra (verde el mínimo, rojo el máximo) y el promedio.",
    "Compara el costo neto promedio con el «Precio costo catálogo».",
+   "Haz clic en una compra, un indicador o el promedio para ver los documentos y los cálculos que lo forman.",
    "Presiona «Imprimir»."
   ],
   "reporte": {
@@ -6571,6 +6795,35 @@
       "Costo del catálogo y diferencia del promedio (rojo si pasa de 5 %)."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Compra",
+      "Enlace",
+      "{compra}",
+      "Abre la compra con sus artículos."
+     ],
+     [
+      "Costo neto promedio",
+      "Botón",
+      "Q 31.60",
+      "Muestra compras, descuentos, bonificaciones y notas de crédito que lo forman."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -6706,7 +6959,8 @@
  "analisis-costo-importacion": {
   "puntos": [
    "Compras importadas (en dólares) con sus gastos extras prorrateados por valor: costo unitario, gasto por unidad y costo con gastos en Q y US$.",
-   "Reportes detallado, resumido y consolidado."
+   "Reportes detallado, resumido y consolidado.",
+   "La paleta «Gráficas» compara el valor y los gastos de las compras y de sus proveedores."
   ],
   "pasos": [
    "Entra a Inventarios › Mantenimientos › Kardex › Análisis de Costos › Análisis costo importación y elige la «Empresa» ({empresa}).",
@@ -6715,8 +6969,10 @@
    "Haz clic en la compra: abajo aparecen sus líneas.",
    "Escribe los «Gastos extras GTQ» o «Gastos extras USD» (flete, seguro, aduana); se proponen con el costo extra de sus líneas.",
    "El sistema calcula «Gasto por producto», «% gasto» y el costo con gastos de cada línea en quetzales y dólares.",
+   "Haz clic en el valor o en los gastos de una compra para ver los documentos y las líneas que los forman.",
    "En «Reportes» elige formato (PDF o EXCEL), moneda (QUETZALES o DÓLARES) e «Incluir gastos».",
-   "Presiona «Detallado» o «Resumido» (compra elegida) o «Consolidado» (todas las compras visibles)."
+   "Presiona «Detallado» o «Resumido» (compra elegida) o «Consolidado» (todas las compras visibles).",
+   "Abre la paleta «Gráficas» para ver el valor y los gastos por compra y los gastos por proveedor; elige «Barras», «Círculo» o «Pay»."
   ],
   "reporte": {
    "titulo": "Ejemplo · Compra en dólares con gastos prorrateados",
@@ -6962,6 +7218,58 @@
       "Los mismos valores en dólares."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Valor Q / Gastos Q",
+      "Botón",
+      "Q 80,000.00",
+      "Líneas y gastos de la compra."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paleta Gráficas",
+    "filas": [
+     [
+      "Valor y gastos por compra",
+      "Gráfica",
+      "Compra 981",
+      "Cuánto encarecen los gastos a cada compra."
+     ],
+     [
+      "Gastos por compra",
+      "Gráfica",
+      "Compra 981",
+      "Gastos extras de cada compra."
+     ],
+     [
+      "Gastos por proveedor",
+      "Gráfica",
+      "{proveedor}",
+      "Gastos acumulados por proveedor."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -7107,6 +7415,7 @@
    "Revisa los indicadores y, por producto, la cantidad y el valor a pedir.",
    "Corrige «Mínimo» y «Máximo» en la tabla (las filas cambiadas se resaltan).",
    "Presiona «Guardar».",
+   "Haz clic en un indicador, una existencia o un total para ver los productos y los movimientos que lo forman.",
    "Genera «PDF» o «Excel» para la solicitud de compra."
   ],
   "reporte": {
@@ -7178,7 +7487,7 @@
      [
       "Producto",
       "Campo",
-      "{codigoProducto}",
+      "{producto}",
       "Código, código de barras o nombre."
      ],
      [
@@ -7309,6 +7618,35 @@
       "Columna",
       "6,044.20",
       "A pedir × costo; total al pie."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador",
+      "Botón",
+      "Bajo mínimo",
+      "Productos que cuenta la cifra."
+     ],
+     [
+      "Existencia",
+      "Botón",
+      "12",
+      "Movimientos que forman la existencia."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
      ]
     ]
    }
@@ -7814,6 +8152,7 @@
    "Con lector, elige en «Cada lectura» «suma 1» o «pide cantidad» y escanea en la barra «Escanee un producto para contarlo»: el conteo se suma en el primer lote pendiente del producto (corrígelo en la línea si es otro lote).",
    "Si el producto leído no estaba en la fotografía de la bodega sale un aviso rojo: presiona «Agregarlo a la toma y contarlo»; también puedes escribirlo en «Producto encontrado que no está en la lista…» con su lote y presionar «Agregar».",
    "Usa «Todos», «Pendientes» o «Con diferencia» y «Buscar» (código, código de barras, nombre o lote) para revisar.",
+   "Antes de cerrar, haz clic en «Contados», «Pendientes», «Sobrantes», «Faltantes» o «Diferencia neta» para ver sus productos; la existencia del sistema muestra sus movimientos. Con conteo ciego esos datos no se enseñan hasta cerrar.",
    "Presiona «Cerrar y ajustar» y confirma: lo no contado se toma igual al sistema y se generan y operan los ajustes de sobrantes y faltantes.",
    "Imprime el «Acta de toma física» con firmas; «Anular» la cancela con motivo mientras está en conteo."
   ],
@@ -8120,6 +8459,35 @@
       "Nota de la línea."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador",
+      "Botón",
+      "Faltantes (3)",
+      "Productos y lotes que forman la cifra."
+     ],
+     [
+      "Sistema",
+      "Botón",
+      "108",
+      "Movimientos que forman la existencia a la fecha de corte."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -8178,6 +8546,7 @@
    "Elige la «Fecha de corte» (hoy por omisión).",
    "En «Mostrar» elige con diferencia mayor a 1 %, con existencia o todos los calculados; busca un «Producto» si hace falta.",
    "Revisa el costo promedio contra el costo del catálogo y la diferencia.",
+   "Haz clic en un producto para comprobar su costo: verás cada entrada y salida con la existencia, el promedio y el valor después de cada movimiento.",
    "Marca los productos (o todos con la casilla del encabezado) y presiona «Aplicar a los marcados»; confirma.",
    "La columna «Último aplicado» muestra el historial del último cambio.",
    "Genera «PDF» o «Excel» del costo promedio ponderado."
@@ -8358,6 +8727,35 @@
       "Historial: último costo aplicado, su fecha de corte y quién lo aplicó."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Producto",
+      "Botón",
+      "{codigoProducto}",
+      "Cálculo del promedio, movimiento por movimiento."
+     ],
+     [
+      "Inventario al promedio / al catálogo",
+      "Botón",
+      "Q 80,000.00",
+      "Productos que suman el valor."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -8399,6 +8797,7 @@
    "Revisa que los documentos del mes estén operados (traslados, ajustes, notas).",
    "En la tarjeta del mes terminado presiona «Cerrar» y confirma (avisa si el mes anterior no está cerrado).",
    "Elige el «Formato del libro» (PDF o EXCEL) y presiona «Libro» en un mes cerrado.",
+   "Haz clic en el valor de un mes cerrado para ver los saldos que se guardaron por producto y bodega, y en cada saldo los movimientos hasta esa fecha.",
    "Para corregir, presiona «Reabrir» en el mes y escribe el motivo."
   ],
   "resultado": {
@@ -8510,6 +8909,35 @@
       "Reabre el mes con motivo."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Valor",
+      "Botón",
+      "Q 80,000.00",
+      "Productos, bodegas, existencia y costo del cierre."
+     ],
+     [
+      "Meses cerrados",
+      "Botón",
+      "10",
+      "Meses del año con quién los cerró y su valor."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -8605,7 +9033,8 @@
    "En «Producto» escribe uno (nombre o código) o déjalo vacío para todos.",
    "Marca «Incluir en cero» si quieres ver también lotes sin existencia.",
    "Marca o desmarca «Gráficas».",
-   "Revisa los indicadores, la vista previa y las gráficas.",
+   "Revisa los indicadores y la tabla en la paleta «Registros»; en la paleta «Gráficas» elige «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, una bodega o una existencia para ver los movimientos que la forman.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
@@ -8774,6 +9203,46 @@
       "Se muestran si «Gráficas» está marcada."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Existencia",
+      "Botón",
+      "108",
+      "Entradas y salidas del producto y lote hasta la fecha."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -8844,7 +9313,8 @@
    "En «A la fecha» escribe la fecha de corte (hoy por omisión).",
    "En «Producto» escribe uno (nombre o código) o déjalo vacío para todos.",
    "Marca o desmarca «Gráficas».",
-   "Revisa los indicadores, la vista previa y las gráficas.",
+   "Revisa los indicadores y la tabla en la paleta «Registros»; en la paleta «Gráficas» elige «Barras», «Círculo» o «Pay».",
+   "Haz clic en un movimiento para ver su documento, o en un saldo para ver los movimientos que lo suman.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
@@ -9065,6 +9535,46 @@
       "Se muestran si «Gráficas» está marcada."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Movimiento",
+      "Enlace",
+      "INGRESO - COMPRA",
+      "Documento que lo originó."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -9140,7 +9650,8 @@
    "En «A la fecha» escribe la fecha de corte (hoy por omisión).",
    "En «Producto» escribe uno (nombre o código) o déjalo vacío para todos.",
    "Marca o desmarca «Gráficas».",
-   "Revisa los indicadores, la vista previa y las gráficas.",
+   "Revisa los indicadores y la tabla en la paleta «Registros»; en la paleta «Gráficas» elige «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador o un producto para ver cómo se llegó a su existencia, su costo promedio y su valor.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
@@ -9297,6 +9808,46 @@
       "Se muestran si «Gráficas» está marcada."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Valor del inventario",
+      "Botón",
+      "Q 80,000.00",
+      "Productos que suman el valor."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -9379,7 +9930,8 @@
    "En «A la fecha» escribe la fecha de corte (hoy por omisión).",
    "En «Producto» escribe uno (nombre o código) o déjalo vacío para todos.",
    "Marca o desmarca «Gráficas».",
-   "Revisa los indicadores, la vista previa y las gráficas.",
+   "Revisa los indicadores y la tabla en la paleta «Registros»; en la paleta «Gráficas» elige «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, una clasificación o un producto para ver los productos y movimientos que lo forman.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
@@ -9567,6 +10119,46 @@
       "Se muestran si «Gráficas» está marcada."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Costo salidas",
+      "Botón",
+      "Q 12,000.00",
+      "Salidas del producto en el período."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -9647,7 +10239,7 @@
   ],
   "pasos": [
    "Entra a Inventarios › Catálogos › Productos › Armar producto y elige la «Empresa» ({empresa}).",
-   "Elige la «Bodega» ({bodega}): de ella salen los componentes y a ella entra el producto armado.",
+   "Elige la «Bodega» ({bodega}): de ella salen los componentes y a ella entra el producto armado. Se propone la que tiene más productos en existencia.",
    "Busca en «Buscar: código, código de barras o nombre…»; «Con existencia» muestra solo lo que hay en la bodega y «Marcados» solo lo que ya elegiste.",
    "Haz clic en cada producto que forma el armado: pasa a la tabla «Componentes» (la «x» de la fila lo quita y «Limpiar» quita todas las marcas).",
    "Si aparece «Este producto ya existe», presiona «Usar este producto»: se elige el producto armado con esos componentes y solo se confirma el ingreso y el despacho.",
@@ -9658,7 +10250,7 @@
    "En «Foto» adjunta la fotografía del producto armado (PNG, JPG o WEBP de hasta 5 MB).",
    "Revisa el «Costo del armado», el «Costo unitario del producto armado» y el «Precio de venta por unidad» de cada tipo de precio con su margen; corrígelo si hace falta.",
    "Presiona «Armar producto» (o «Confirmar ingreso y despacho» con un producto existente) y confirma los cuatro pasos: producto, despacho de componentes, ingreso del armado y precios.",
-   "El armado queda en «Armados registrados» con su número; el ícono de código de barras imprime las etiquetas y el ícono de anular lo revierte con motivo."
+   "El armado queda en «Armados registrados» con su número. El ícono de código de barras prepara sus etiquetas con la cantidad armada, y el ícono de anular lo revierte con motivo."
   ],
   "elementos": [
    {
@@ -10018,6 +10610,173 @@
    ],
    "nota": "El valor del inventario no cambia: lo que sale en componentes entra en el producto armado."
   },
-  "nota": "Requiere los scripts 524 y 525 en Supabase. Solo los administradores arman, anulan y cambian la fotografía; los demás usuarios consultan."
+  "nota": "Solo los administradores arman, anulan y cambian la fotografía; los demás usuarios consultan."
+ },
+ "valuacion-metodos": {
+  "puntos": [
+   "Compara cuánto vale la misma existencia con tres métodos: costo promedio, PEPS (primeras entradas, primeras salidas) y UEPS (últimas entradas, primeras salidas).",
+   "Sirve para medir cuánto influyen los cambios de precio de compra en el valor del inventario.",
+   "Es de consulta: no cambia los costos, el kardex ni la contabilidad. El UEPS se muestra solo como comparación, porque la NIC 2 no lo permite."
+  ],
+  "pasos": [
+   "Entra a Inventarios › Valuación por método y elige {empresa}.",
+   "En «Existencia al» escribe la fecha de corte.",
+   "Si quieres revisar un solo artículo, escríbelo en «Producto».",
+   "Compara los indicadores «Costo promedio», «PEPS» y «UEPS», y mira la diferencia entre ellos.",
+   "En la tabla busca los productos con mayor «PEPS − promedio»: son los que más cambiaron de precio.",
+   "Revisa «Con capas incompletas»: son productos cuyas entradas registradas no alcanzan para explicar su existencia.",
+   "Lee «Para tomarlo en cuenta» antes de usar las cifras.",
+   "Exporta con «PDF» o «Excel»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Existencia al",
+      "Fecha",
+      "{hoy}",
+      "Fecha de corte de la existencia."
+     ],
+     [
+      "Producto",
+      "Campo",
+      "{producto}",
+      "Limita la comparación a un artículo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Productos con existencia",
+      "Indicador",
+      "2",
+      "Cuántos se valúan."
+     ],
+     [
+      "Diferencia PEPS y UEPS",
+      "Indicador",
+      "Q 20.00",
+      "Cuánto cambia el valor según el método."
+     ],
+     [
+      "Con capas incompletas",
+      "Indicador",
+      "0",
+      "Productos con entradas insuficientes."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Existencia",
+      "Columna",
+      "10",
+      "Cantidad a la fecha."
+     ],
+     [
+      "Costo promedio",
+      "Columna",
+      "11.00",
+      "Costo unitario promedio."
+     ],
+     [
+      "Último costo",
+      "Columna",
+      "12.00",
+      "Costo de la última entrada."
+     ],
+     [
+      "Valor promedio",
+      "Columna",
+      "110.00",
+      "Existencia por costo promedio."
+     ],
+     [
+      "Valor PEPS",
+      "Columna",
+      "120.00",
+      "Con el costo de las entradas más recientes."
+     ],
+     [
+      "Valor UEPS",
+      "Columna",
+      "100.00",
+      "Con el costo de las entradas más antiguas."
+     ],
+     [
+      "PEPS − promedio",
+      "Columna",
+      "10.00",
+      "Diferencia entre los dos métodos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Salidas",
+    "filas": [
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Imprime o guarda la comparación."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la tabla."
+     ]
+    ]
+   }
+  ],
+  "reporte": {
+   "titulo": "Misma existencia, tres valores (datos ficticios)",
+   "puntos": [
+    "El producto A se compró primero a Q 10.00 y después a Q 12.00.",
+    "Cuando el precio sube, PEPS da el valor más alto y UEPS el más bajo.",
+    "Si el precio no cambia, los tres métodos coinciden."
+   ],
+   "columnas": [
+    "Producto",
+    "Existencia",
+    "Valor promedio",
+    "Valor PEPS",
+    "Valor UEPS",
+    "PEPS − promedio"
+   ],
+   "filas": [
+    [
+     "Producto Ejemplo A",
+     "10",
+     "110.00",
+     "120.00",
+     "100.00",
+     "10.00"
+    ],
+    [
+     "Producto Ejemplo B",
+     "10",
+     "200.00",
+     "200.00",
+     "200.00",
+     "0.00"
+    ],
+    [
+     "Total",
+     "20",
+     "310.00",
+     "320.00",
+     "300.00",
+     "10.00"
+    ]
+   ]
+  },
+  "voz": "La existencia vale trescientos diez quetzales al costo promedio, trescientos veinte con PEPS y trescientos con UEPS.",
+  "nota": "Los traslados entre bodegas no cuentan como entradas. Un producto sin entradas suficientes se valúa al costo promedio en la parte que falta."
  }
 }

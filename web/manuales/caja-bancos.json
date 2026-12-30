@@ -425,6 +425,60 @@
    "p": "¿Cómo registro una retención en un documento de caja chica?",
    "r": "En el documento marca «Retención» y escribe el «Valor ret.»: el campo «A pagar» queda como total menos la retención. La retención aparece en los reportes de documentos de la subcaja.",
    "pantalla": "cajas-chicas"
+  },
+  {
+   "tema": "Boletas de pago",
+   "p": "Me equivoqué en una boleta ya contabilizada. ¿Cómo la corrijo?",
+   "r": "Ábrela y pulsa «Reversar»: verás todo lo que se deshace. Escribe el motivo y pulsa «Reversar todo». La nota de débito y su partida se anulan, las facturas recuperan su saldo y la boleta vuelve a «Registrada» con su documento. Después usa «Modificar», «Guardar» y «Volver a aplicar». Si el pago ya está conciliado, quita antes la aplicación en banco.",
+   "pantalla": "boletas-pago-proveedores"
+  },
+  {
+   "tema": "Boletas de pago",
+   "p": "¿Puedo contabilizar una boleta si la factura todavía no está en Compras?",
+   "r": "Sí. El valor se carga a la cuenta por pagar del proveedor y queda a su favor; la boleta muestra cuántas facturas faltan «por liquidar». Cuando registres la compra con el mismo número de factura se liquida sola, o de inmediato con «Liquidar». La boleta no se cierra hasta entonces.",
+   "pantalla": "boletas-pago-proveedores"
+  },
+  {
+   "tema": "Boletas de pago",
+   "p": "¿Se puede recuperar una boleta eliminada?",
+   "r": "Sí. En «Bitácora de eliminaciones» abre su constancia, escribe el «Motivo de la restauración» y pulsa «Restaurar». Vuelve con su número, pagos, facturas y documento; si estaba contabilizada, se contabiliza otra vez. No se restaura si el mismo lote ya se volvió a ingresar.",
+   "pantalla": "reporte-boletas-pago"
+  },
+  {
+   "tema": "Boletas de pago",
+   "p": "¿Cómo veo qué pagos del banco siguen sin conciliar?",
+   "r": "En el Reporte de Boletas de Pago abre la vista «Aplicación en banco»: las que dicen «Por aplicar en banco» tienen nota de débito, pero falta confirmar la fecha en que el banco las debitó. Pulsa el renglón para abrir la boleta y aplicarla.",
+   "pantalla": "reporte-boletas-pago"
+  },
+  {
+   "tema": "Conciliación",
+   "p": "¿Cómo sé qué documentos forman un saldo de la conciliación?",
+   "r": "Haz clic en la cifra. «Ingresos en circulación» y «Egresos en circulación» muestran sus documentos, «Saldo ajustado» su integración y «Contable Q» el saldo de los meses anteriores más las partidas del mes. Un clic en un movimiento, fuera de la casilla, despliega los documentos que lo integran y su detalle contable.",
+   "pantalla": "conciliacion-bancaria"
+  },
+  {
+   "tema": "Conciliación",
+   "p": "¿Dónde veo qué cuentas me falta conciliar en el mes?",
+   "r": "En el panel «Cuentas» de la Conciliación bancaria. Arriba dice cuántas están sin generar, abiertas y cerradas, y cada renglón lleva su estado. Todas deben estar cerradas para hacer el Cierre mensual.",
+   "pantalla": "conciliacion-bancaria"
+  },
+  {
+   "tema": "Disponibilidad",
+   "p": "¿Cómo llego del saldo de una cuenta a sus documentos?",
+   "r": "En la pestaña «Integración» de la Disponibilidad bancaria haz clic en un concepto o en «(=) Saldo en libros». La ventana lista los documentos, permite ver solo los conciliados o los que están en circulación, buscar y descargar en Excel.",
+   "pantalla": "disponibilidad-bancaria"
+  },
+  {
+   "tema": "Estado de cuenta",
+   "p": "¿Qué significa «Boleta lote …» en una línea del estado de cuenta?",
+   "r": "Que ese débito corresponde a una boleta de pago del banco ya registrada. Haz clic para abrir la boleta con sus proveedores y facturas, contabilizarla y cuadrar la línea.",
+   "pantalla": "carga-estado-cuenta"
+  },
+  {
+   "tema": "Cajas chicas",
+   "p": "¿Cómo veo en qué se gasta la caja chica?",
+   "r": "Abre la paleta «Gráficas» en Cajas chicas o en Liquidación de Cajas Chicas. Compara los últimos 12 meses con movimiento por mes, cuenta contable, caja y proveedor.",
+   "pantalla": "cajas-chicas"
   }
  ]
 }

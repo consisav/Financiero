@@ -1,0 +1,6996 @@
+{
+ "lot-estructura": {
+  "puntos": [
+   "Ordena la empresa en tres niveles: constructora, proyecto (o urbanización) y fase. Todo lote pertenece a una fase, así que es lo primero que se registra.",
+   "Cada proyecto puede tener su propia cuenta de clientes, su cuenta de intereses, su mora, su reconexión y sus meses de corte; lo que se deja vacío usa lo general de la empresa.",
+   "El código de cada nivel forma parte del código de los lotes, y el de la constructora encabeza el número de los contratos.",
+   "Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Catálogos › Estructura › Estructura de la organización y elige la empresa.",
+   "La primera vez pulsa «Cargar catálogos base»: crea motivos, conceptos de desembolso, cobros adicionales, estados del FHA y la lista de cuentas contables por completar.",
+   "Pulsa «Nueva constructora», escribe el «Código» y el «Nombre» y completa NIT, representante, teléfono, correo y dirección.",
+   "Pulsa «Guardar»: la constructora aparece a la izquierda y queda elegida.",
+   "Pulsa «Nuevo proyecto» y escribe el «Nombre del proyecto o urbanización» y su «Ubicación».",
+   "Si el proyecto lleva cuentas propias, elígelas en «Cuenta de clientes (capital)» y «Cuenta de intereses»; si no, déjalas en General.",
+   "Completa «% de mora mensual», «Meses atrasados para el corte» y «Reconexión Q» solo si son distintos a los generales, y guarda.",
+   "En la tabla Proyectos haz clic en el proyecto: abajo se ven sus fases.",
+   "Pulsa «Nueva fase», escribe el código y el nombre y guarda. Ya puedes registrar lotes en ella.",
+   "Para corregir usa el lápiz de cada fila; para retirar algo que ya tiene lotes, edítalo y desmarca «Activo»."
+  ],
+  "campos": [
+   [
+    "Código *",
+    "1",
+    "Número del nivel. No se repite dentro de la empresa (constructora), de la constructora (proyecto) o del proyecto (fase)."
+   ],
+   [
+    "Nombre *",
+    "CONSTRUCTORA EJEMPLO",
+    "Nombre de la constructora o de la fase."
+   ],
+   [
+    "Nombre del proyecto o urbanización *",
+    "RESIDENCIAL EJEMPLO",
+    "Nombre con el que se ve en lotes, contratos y reportes."
+   ],
+   [
+    "Cuenta de clientes (capital)",
+    "{cuenta}",
+    "Cuenta por cobrar propia del proyecto. Elígela de la lista: un texto que no coincide queda vacío."
+   ],
+   [
+    "% de mora mensual",
+    "2",
+    "Mora de los servicios en este proyecto. Vacío usa Porcentajes de mora; cero no cobra."
+   ],
+   [
+    "Meses atrasados para el corte",
+    "3",
+    "Cantidad de meses de servicio al llegar a la cual se cobra la reconexión. Con cero nunca se cobra sola."
+   ],
+   [
+    "Reconexión Q",
+    "150.00",
+    "Cobro propio del proyecto. Vacío usa Montos de reconexión."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "EJEMPLO",
+      "Busca por código, nombre o NIT de la constructora."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros iniciales de los catálogos; no cambia los que ya existen."
+     ],
+     [
+      "Nueva constructora",
+      "Botón",
+      "",
+      "Abre la ficha con el código siguiente."
+     ]
+    ]
+   },
+   {
+    "grupo": "Constructora elegida",
+    "filas": [
+     [
+      "Editar",
+      "Botón",
+      "",
+      "Cambia los datos de la constructora."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Solo aparece si la constructora no tiene proyectos."
+     ],
+     [
+      "Nuevo proyecto",
+      "Botón",
+      "",
+      "Agrega un proyecto a la constructora."
+     ],
+     [
+      "Representante legal",
+      "Campo",
+      "ANA EJEMPLO",
+      "Persona que representa a la constructora."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Estado de la constructora, del proyecto o de la fase."
+     ]
+    ]
+   },
+   {
+    "grupo": "Tabla Proyectos",
+    "filas": [
+     [
+      "Fases y Lotes",
+      "Columna",
+      "2 · 80",
+      "Cuántas fases y lotes tiene el proyecto."
+     ],
+     [
+      "En inventario",
+      "Columna",
+      "35",
+      "Lotes disponibles para vender."
+     ],
+     [
+      "% mora",
+      "Columna",
+      "General",
+      "Mora propia o la palabra General."
+     ],
+     [
+      "Meses para corte",
+      "Columna",
+      "3",
+      "Meses que activan la reconexión."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "ACTIVO",
+      "Activo o inactivo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Tabla Fases",
+    "filas": [
+     [
+      "Nueva fase",
+      "Botón",
+      "",
+      "Agrega una fase al proyecto elegido."
+     ],
+     [
+      "Lotes, En inventario, Financiados y Cancelados",
+      "Columna",
+      "40 · 15 · 20 · 5",
+      "Lotes de la fase y su estado."
+     ],
+     [
+      "Valor Q",
+      "Columna",
+      "4,000,000.00",
+      "Suma del valor de los lotes de la fase."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "% de mora mensual",
+    "Vacío, 0 o más",
+    "General",
+    "Porcentaje sobre el saldo anterior de servicios del lote."
+   ],
+   [
+    "Meses atrasados para el corte",
+    "0 o más",
+    "0",
+    "La reconexión se cobra en el mes en que el lote completa esa cantidad de meses sin pagar, contando el que se factura."
+   ],
+   [
+    "Reconexión Q",
+    "Vacío, 0 o más",
+    "General",
+    "Monto que se cobra al llegar al corte."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Una constructora con dos proyectos",
+   "columnas": [
+    "Código",
+    "Proyecto",
+    "Fases",
+    "Lotes",
+    "% mora",
+    "Meses para corte"
+   ],
+   "filas": [
+    [
+     "1",
+     "RESIDENCIAL EJEMPLO",
+     "2",
+     "80",
+     "2",
+     "3"
+    ],
+    [
+     "2",
+     "COLONIA MUESTRA",
+     "1",
+     "40",
+     "General",
+     "0"
+    ],
+    [
+     "3",
+     "VILLAS DE PRUEBA",
+     "1",
+     "25",
+     "0",
+     "2"
+    ]
+   ],
+   "nota": "El lote 5 de la manzana A, en la fase 1 del primer proyecto, tendrá el código 1-1-1-A-5."
+  },
+  "nota": "Define los códigos antes de crear lotes: el código de un lote ya creado no cambia si después modificas el de su proyecto. Si un registro tiene datos relacionados, el sistema no permite quitarlo."
+ },
+ "lot-tipos-casa": {
+  "puntos": [
+   "Lista los modelos de casa, el lote sin construcción y cualquier otro inmueble que se vende.",
+   "El tipo se elige en cada lote. Sirve para aplicar tarifas de servicios distintas, para imprimir las características en la propuesta y para clasificar los reportes.",
+   "Los botones y los campos editables solo aparecen a administradores, que además necesitan permiso de edición en Lotificaciones; los demás consultan."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Catálogos › Estructura › Tipos de casas e inmuebles.",
+   "Pulsa «Nuevo»: aparece una fila con el código siguiente y el nombre NUEVO.",
+   "Cambia el «Nombre» por el del modelo, por ejemplo CASA MODELO A.",
+   "Escribe los metros de terreno y de construcción.",
+   "Completa ambientes, dormitorios, salas, baños y vehículos.",
+   "Escribe la «Cuenta de venta» solo si este tipo usa una distinta a la general.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo, sin botón de guardar.",
+   "Asigna el tipo a cada lote en Venta de lotes y casas › Lotes."
+  ],
+  "campos": [
+   [
+    "Código",
+    "1",
+    "Número único en la empresa."
+   ],
+   [
+    "Nombre",
+    "CASA MODELO A",
+    "Nombre del modelo; se guarda en mayúsculas."
+   ],
+   [
+    "Metros de terreno",
+    "120.00",
+    "Terreno del modelo, en metros cuadrados."
+   ],
+   [
+    "Metros de construcción",
+    "85.00",
+    "Construcción del modelo; cero en un lote sin casa."
+   ],
+   [
+    "Cuenta de venta",
+    "{cuenta}",
+    "Código de la cuenta de ingresos propia; vacía usa VENTAS DE LOTES."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. No se puede deshacer; si está en uso, el aviso pide marcarla inactiva."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre la tabla completa listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la tabla completa en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "1",
+      "Número del tipo."
+     ],
+     [
+      "Nombre",
+      "Campo",
+      "CASA MODELO A",
+      "Nombre que se ve en lotes y contratos."
+     ],
+     [
+      "Metros de terreno y Metros de construcción",
+      "Número",
+      "120.00 · 85.00",
+      "Medidas del modelo."
+     ],
+     [
+      "Ambientes, Dormitorios, Salas y Baños",
+      "Número",
+      "5 · 3 · 1 · 2",
+      "Distribución de la casa."
+     ],
+     [
+      "Vehículos",
+      "Número",
+      "2",
+      "Parqueos disponibles."
+     ],
+     [
+      "Cuenta de venta",
+      "Campo",
+      "{cuenta}",
+      "Cuenta de ingresos propia del tipo."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse en las listas sin borrar su historia."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Tipos de inmueble",
+   "columnas": [
+    "Código",
+    "Nombre",
+    "Metros de terreno",
+    "Metros de construcción",
+    "Dormitorios",
+    "Baños"
+   ],
+   "filas": [
+    [
+     "1",
+     "LOTE SIN CONSTRUCCIÓN",
+     "160.00",
+     "0.00",
+     "0",
+     "0"
+    ],
+    [
+     "2",
+     "CASA MODELO A",
+     "120.00",
+     "85.00",
+     "3",
+     "2"
+    ],
+    [
+     "3",
+     "CASA MODELO B",
+     "140.00",
+     "110.00",
+     "4",
+     "3"
+    ]
+   ],
+   "nota": "Las medidas del modelo son de referencia; las de cada lote se escriben en su ficha."
+  },
+  "nota": "Un tipo que ya usan los lotes no se puede quitar: desmarca «Activo» para que deje de ofrecerse."
+ },
+ "lot-tipos-servicio": {
+  "puntos": [
+   "Define los servicios que se cobran cada mes: agua, basura, mantenimiento, seguridad y otros.",
+   "Un servicio «Con contador» se cobra según la lectura del mes; los demás, con su tarifa fija.",
+   "Después de crear el servicio falta su tarifa y asignarlo a cada lote.",
+   "Los botones y los campos editables solo aparecen a administradores, que además necesitan permiso de edición en Lotificaciones; los demás consultan."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Catálogos › Servicios › Tipos de servicios.",
+   "Pulsa «Nuevo» y cambia el nombre de la fila por el del servicio.",
+   "En «Proyecto» deja Todos o elige el único proyecto que lo ofrece.",
+   "Marca «Con contador» si el cobro depende de una lectura, como el agua.",
+   "Escribe la «Cuenta contable» de sus ingresos, si no usa la general.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo, sin botón de guardar.",
+   "Crea su valor en «Tarifas de servicios».",
+   "Agrega el servicio a cada lote en Lotes, con «Agregar servicio»."
+  ],
+  "campos": [
+   [
+    "Código",
+    "1",
+    "Número único. Es el que se escribe en el archivo de lecturas."
+   ],
+   [
+    "Nombre",
+    "AGUA POTABLE",
+    "Nombre que sale en la factura."
+   ],
+   [
+    "Proyecto",
+    "Todos",
+    "Proyecto que lo ofrece, o Todos."
+   ],
+   [
+    "Con contador",
+    "Marcada",
+    "Marcada pide lectura cada mes."
+   ],
+   [
+    "Cuenta contable",
+    "{cuenta}",
+    "Cuenta de ingresos del servicio; vacía usa INGRESOS POR SERVICIOS."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. No se puede deshacer; si está en uso, el aviso pide marcarla inactiva."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre la tabla completa listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la tabla completa en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "1",
+      "Identifica al servicio, también al cargar lecturas."
+     ],
+     [
+      "Nombre",
+      "Campo",
+      "AGUA POTABLE",
+      "Descripción en la factura."
+     ],
+     [
+      "Proyecto",
+      "Lista",
+      "Todos",
+      "Limita el servicio a un proyecto."
+     ],
+     [
+      "Con contador",
+      "Casilla",
+      "Marcada",
+      "Se cobra por lectura."
+     ],
+     [
+      "Cuenta contable",
+      "Campo",
+      "{cuenta}",
+      "Cuenta de ingresos del servicio."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse en las listas sin borrar su historia."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Con contador",
+    "Sí o No",
+    "No",
+    "Con Sí, el lote pide lectura y puede tener exceso."
+   ],
+   [
+    "Proyecto",
+    "Todos o uno",
+    "Todos",
+    "Un servicio de otro proyecto no se ofrece al agregarlo a un lote."
+   ],
+   [
+    "Activo",
+    "Sí o No",
+    "Sí",
+    "Un servicio inactivo no genera consumos."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Servicios de la empresa",
+   "columnas": [
+    "Código",
+    "Nombre",
+    "Proyecto",
+    "Con contador"
+   ],
+   "filas": [
+    [
+     "1",
+     "AGUA POTABLE",
+     "Todos",
+     "Sí"
+    ],
+    [
+     "2",
+     "EXTRACCIÓN DE BASURA",
+     "Todos",
+     "No"
+    ],
+    [
+     "3",
+     "SEGURIDAD",
+     "RESIDENCIAL EJEMPLO",
+     "No"
+    ]
+   ],
+   "nota": "Solo el agua aparecerá pendiente de lectura en Consumos y lecturas de contador."
+  },
+  "nota": "Decide si lleva contador antes de generar el primer mes: el cambio afecta la forma en que se piden las lecturas."
+ },
+ "lot-tarifas": {
+  "puntos": [
+   "Guarda el valor mensual de cada servicio, el consumo que incluye y el precio de cada unidad de exceso.",
+   "Puede haber una tarifa general y otras por tipo de inmueble; si existen ambas, gana la del tipo de inmueble del lote.",
+   "Se aplica la tarifa vigente el último día del mes que se genera. Sin tarifa vigente ni valor propio en el lote, no se crea el consumo.",
+   "Los botones y los campos editables solo aparecen a administradores, que además necesitan permiso de edición en Lotificaciones; los demás consultan."
+  ],
+  "pasos": [
+   "Antes registra los servicios; sin ellos, «Nuevo» avisa «Primero crea los tipos de servicios».",
+   "Entra a Lotificaciones › Catálogos › Servicios › Tarifas de servicios y pulsa «Nuevo».",
+   "Elige el «Servicio» y el «Tipo de inmueble», o deja Todos.",
+   "Escribe la «Tarifa mensual Q».",
+   "Si lleva contador, escribe el «Consumo incluido» y el «Exceso por unidad Q».",
+   "Si el exceso va a otra cuenta, escríbela en «Cuenta del exceso».",
+   "Revisa «Desde», «Hasta» y «Vigente».",
+   "Para subir un precio, pon fecha final a la tarifa actual y crea otra con la fecha en que empieza la nueva.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo, sin botón de guardar."
+  ],
+  "campos": [
+   [
+    "Servicio",
+    "AGUA POTABLE",
+    "Servicio al que pertenece la tarifa."
+   ],
+   [
+    "Tipo de inmueble",
+    "Todos",
+    "Tipo al que aplica, o Todos."
+   ],
+   [
+    "Tarifa mensual Q",
+    "75.00",
+    "Cobro fijo del mes."
+   ],
+   [
+    "Consumo incluido",
+    "30.00",
+    "Unidades (metros cúbicos en el agua) que cubre la tarifa."
+   ],
+   [
+    "Exceso por unidad Q",
+    "5.00",
+    "Precio de cada unidad que pase del consumo incluido."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. No se puede deshacer; si está en uso, el aviso pide marcarla inactiva."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre la tabla completa listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la tabla completa en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "1",
+      "Número de la tarifa."
+     ],
+     [
+      "Servicio",
+      "Lista",
+      "AGUA POTABLE",
+      "Servicio que se cobra."
+     ],
+     [
+      "Tipo de inmueble",
+      "Lista",
+      "Todos",
+      "Tipo al que aplica."
+     ],
+     [
+      "Tarifa mensual Q",
+      "Monto",
+      "75.00",
+      "Valor fijo del mes."
+     ],
+     [
+      "Consumo incluido",
+      "Número",
+      "30.00",
+      "Unidades cubiertas por la tarifa."
+     ],
+     [
+      "Exceso por unidad Q",
+      "Monto",
+      "5.00",
+      "Precio del consumo adicional."
+     ],
+     [
+      "Cuenta del exceso",
+      "Campo",
+      "{cuenta}",
+      "Vacía usa la cuenta del servicio."
+     ],
+     [
+      "Desde",
+      "Fecha",
+      "01/01/{anio}",
+      "Primer día en que se aplica."
+     ],
+     [
+      "Hasta",
+      "Fecha",
+      "",
+      "Último día en que se aplica; vacía, sigue sin límite."
+     ],
+     [
+      "Vigente",
+      "Casilla",
+      "Marcada",
+      "Desmarcada, el sistema no la toma en cuenta."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Tipo de inmueble",
+    "Todos o uno",
+    "Todos",
+    "La tarifa específica se prefiere sobre la general."
+   ],
+   [
+    "Vigente",
+    "Sí o No",
+    "Sí",
+    "Con No, la tarifa se ignora."
+   ],
+   [
+    "Desde",
+    "Fecha",
+    "Hoy",
+    "Entre varias vigentes se usa la que empezó más recientemente."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Cobro de agua con tarifa de Q 75.00, 30 incluidos y Q 5.00 de exceso",
+   "columnas": [
+    "Consumo",
+    "Exceso",
+    "Tarifa Q",
+    "Exceso Q",
+    "Total Q"
+   ],
+   "filas": [
+    [
+     "25",
+     "0",
+     "75.00",
+     "0.00",
+     "75.00"
+    ],
+    [
+     "30",
+     "0",
+     "75.00",
+     "0.00",
+     "75.00"
+    ],
+    [
+     "38",
+     "8",
+     "75.00",
+     "40.00",
+     "115.00"
+    ]
+   ],
+   "nota": "Si el lote tiene marcado «Cobrar solo lo consumido», con 15 unidades pagaría la mitad de la tarifa: Q 37.50."
+  },
+  "nota": "Los consumos ya generados conservan la tarifa con que se crearon. Para aplicar un precio corregido a un mes sin facturar, bórralo y genéralo de nuevo en Consumos y lecturas de contador. La fecha final no puede ser anterior a la inicial."
+ },
+ "lot-mora": {
+  "puntos": [
+   "Define el porcentaje mensual que se cobra sobre el saldo anterior de los servicios de cada lote.",
+   "No afecta a los contratos: es solo para agua, basura, mantenimiento y demás servicios.",
+   "Un proyecto puede tener el suyo en Estructura de la organización; ese manda sobre el general.",
+   "Los botones y los campos editables solo aparecen a administradores, que además necesitan permiso de edición en Lotificaciones; los demás consultan."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Catálogos › Servicios › Porcentajes de mora.",
+   "Si la lista está vacía pulsa «Nuevo»; los catálogos base ya crean uno en cero.",
+   "Escribe el «% mensual».",
+   "Indica «Desde» y, si termina, «Hasta».",
+   "Deja marcada la casilla «Vigente».",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo, sin botón de guardar.",
+   "Para cambiar el porcentaje, cierra el actual con «Hasta» y agrega otro.",
+   "Comprueba el efecto en Cobros del mes y facturación, columna Mora Q."
+  ],
+  "campos": [
+   [
+    "% mensual",
+    "2.00",
+    "Porcentaje sobre el saldo anterior; 2 significa dos por ciento."
+   ],
+   [
+    "Desde",
+    "01/01/{anio}",
+    "Inicio de la vigencia."
+   ],
+   [
+    "Hasta",
+    "",
+    "Fin de la vigencia; opcional."
+   ],
+   [
+    "Vigente",
+    "Marcada",
+    "Debe estar marcada para que se aplique."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. No se puede deshacer; si está en uso, el aviso pide marcarla inactiva."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre la tabla completa listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la tabla completa en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "1",
+      "Número del registro."
+     ],
+     [
+      "% mensual",
+      "Número",
+      "2.00",
+      "Porcentaje de mora."
+     ],
+     [
+      "Desde",
+      "Fecha",
+      "01/01/{anio}",
+      "Primer día en que se aplica."
+     ],
+     [
+      "Hasta",
+      "Fecha",
+      "",
+      "Último día en que se aplica; vacía, sigue sin límite."
+     ],
+     [
+      "Vigente",
+      "Casilla",
+      "Marcada",
+      "Desmarcada, el sistema no la toma en cuenta."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "% mensual",
+    "0 o más",
+    "0",
+    "Con cero no se cobra mora."
+   ],
+   [
+    "% de mora del proyecto",
+    "Vacío, 0 o más",
+    "Vacío",
+    "Si tiene valor, sustituye a este porcentaje."
+   ],
+   [
+    "Cobrar mora (en el lote)",
+    "Sí o No",
+    "Sí",
+    "Con No, ese lote no paga mora."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Mora del 2 % mensual",
+   "columnas": [
+    "Lote",
+    "Saldo anterior Q",
+    "Mora Q"
+   ],
+   "filas": [
+    [
+     "1-1-1-A-1",
+     "0.00",
+     "0.00"
+    ],
+    [
+     "1-1-1-A-2",
+     "150.00",
+     "3.00"
+    ],
+    [
+     "1-1-1-A-3",
+     "400.00",
+     "8.00"
+    ]
+   ],
+   "nota": "Se calcula una vez por mes, sobre todo lo facturado en meses anteriores que sigue sin pagar."
+  },
+  "nota": "Si hay varios porcentajes vigentes a la vez, se usa el que empezó más recientemente. Para un caso especial, cambia la mora de ese lote en Cobros del mes y facturación antes de facturar."
+ },
+ "lot-reconexion": {
+  "puntos": [
+   "Define lo que se cobra por reconectar el servicio cuando el lote llega a los meses de corte de su proyecto.",
+   "Solo se cobra si el proyecto tiene «Meses atrasados para el corte» mayor que cero, y una sola vez: en el mes en que se llega a esa cantidad.",
+   "Un proyecto puede tener su propio monto en Estructura de la organización.",
+   "Los botones y los campos editables solo aparecen a administradores, que además necesitan permiso de edición en Lotificaciones; los demás consultan."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Catálogos › Servicios › Montos de reconexión.",
+   "Pulsa «Nuevo» o usa el registro inicial, que viene en cero.",
+   "Escribe el «Monto Q».",
+   "Indica «Desde» y, si corresponde, «Hasta».",
+   "Deja marcada la casilla «Vigente».",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo, sin botón de guardar.",
+   "En Estructura de la organización, escribe en cada proyecto los «Meses atrasados para el corte».",
+   "Revisa la columna Reconexión Q en Cobros del mes y facturación."
+  ],
+  "campos": [
+   [
+    "Monto Q",
+    "150.00",
+    "Valor de la reconexión."
+   ],
+   [
+    "Desde",
+    "01/01/{anio}",
+    "Inicio de la vigencia."
+   ],
+   [
+    "Hasta",
+    "",
+    "Fin de la vigencia; opcional."
+   ],
+   [
+    "Vigente",
+    "Marcada",
+    "Debe estar marcada para que se aplique."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. No se puede deshacer; si está en uso, el aviso pide marcarla inactiva."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre la tabla completa listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la tabla completa en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "1",
+      "Número del registro."
+     ],
+     [
+      "Monto Q",
+      "Monto",
+      "150.00",
+      "Cobro por reconexión."
+     ],
+     [
+      "Desde",
+      "Fecha",
+      "01/01/{anio}",
+      "Primer día en que se aplica."
+     ],
+     [
+      "Hasta",
+      "Fecha",
+      "",
+      "Último día en que se aplica; vacía, sigue sin límite."
+     ],
+     [
+      "Vigente",
+      "Casilla",
+      "Marcada",
+      "Desmarcada, el sistema no la toma en cuenta."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Monto Q",
+    "0 o más",
+    "0",
+    "Con cero no se cobra."
+   ],
+   [
+    "Meses atrasados para el corte (en el proyecto)",
+    "0 o más",
+    "0",
+    "Mes en que se carga la reconexión; con cero nunca se carga sola."
+   ],
+   [
+    "Cobrar reconexión (en el lote)",
+    "Sí o No",
+    "Sí",
+    "Con No, ese lote no la paga."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Proyecto con corte a los 3 meses y reconexión de Q 150.00",
+   "columnas": [
+    "Meses anteriores sin pagar",
+    "Mes que se factura",
+    "Reconexión Q"
+   ],
+   "filas": [
+    [
+     "1",
+     "El segundo",
+     "0.00"
+    ],
+    [
+     "2",
+     "El tercero",
+     "150.00"
+    ],
+    [
+     "3",
+     "El cuarto",
+     "0.00"
+    ]
+   ],
+   "nota": "El mes que se está facturando cuenta como uno más."
+  },
+  "nota": "El sistema cobra la reconexión, pero no corta ni reconecta el servicio. Para cobrarla en otro momento, escríbela en los cargos del mes del lote."
+ },
+ "lot-cobros-adicionales": {
+  "puntos": [
+   "Lista los otros cobros que se hacen al cliente: gastos administrativos, escrituración, reposición de documentos y similares.",
+   "Se usan en dos lugares: «Otro cobro» del recibo de contrato y «Factura adicional» de los servicios.",
+   "Los botones y los campos editables solo aparecen a administradores, que además necesitan permiso de edición en Lotificaciones; los demás consultan."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Catálogos › Servicios › Cobros adicionales.",
+   "Si está vacío pulsa «Cargar catálogos base»: agrega mora, reconexión, gastos administrativos y escrituración.",
+   "Pulsa «Nuevo» para agregar otro y escribe su nombre.",
+   "Escribe el «Monto sugerido Q», que se propone al cobrarlo.",
+   "Escribe la «Cuenta contable» si no usa la general.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo, sin botón de guardar.",
+   "Desmarca «Activo» en los que ya no se cobran."
+  ],
+  "campos": [
+   [
+    "Código",
+    "5",
+    "Número único en la empresa."
+   ],
+   [
+    "Nombre",
+    "REPOSICIÓN DE CONTRATO",
+    "Descripción que sale en el recibo o la factura."
+   ],
+   [
+    "Monto sugerido Q",
+    "100.00",
+    "Valor que se propone; se puede cambiar al cobrar."
+   ],
+   [
+    "Cuenta contable",
+    "{cuenta}",
+    "Vacía usa la cuenta OTROS COBROS."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros más usados sin tocar los que ya existen."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. No se puede deshacer; si está en uso, el aviso pide marcarla inactiva."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre la tabla completa listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la tabla completa en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "5",
+      "Número del cobro."
+     ],
+     [
+      "Nombre",
+      "Campo",
+      "ESCRITURACIÓN",
+      "Descripción del cobro."
+     ],
+     [
+      "Monto sugerido Q",
+      "Monto",
+      "100.00",
+      "Valor que se propone."
+     ],
+     [
+      "Cuenta contable",
+      "Campo",
+      "{cuenta}",
+      "Cuenta de ingresos del cobro."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse en las listas sin borrar su historia."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Otros cobros",
+   "columnas": [
+    "Código",
+    "Nombre",
+    "Monto sugerido Q"
+   ],
+   "filas": [
+    [
+     "3",
+     "GASTOS ADMINISTRATIVOS",
+     "50.00"
+    ],
+    [
+     "4",
+     "ESCRITURACIÓN",
+     "2,000.00"
+    ],
+    [
+     "5",
+     "REPOSICIÓN DE CONTRATO",
+     "100.00"
+    ]
+   ],
+   "nota": "En un recibo de contrato, este cobro se suma al total pero no rebaja las cuotas."
+  },
+  "nota": "La mora y la reconexión de los servicios se calculan solas al cobrar el mes; no hace falta facturarlas como cobro adicional."
+ },
+ "lot-vendedores": {
+  "puntos": [
+   "Registra a las personas que venden y su porcentaje de comisión.",
+   "El vendedor se elige en el cliente, en la propuesta y en el contrato, y agrupa los reportes de ventas y de propuestas.",
+   "El porcentaje es un dato de referencia: el módulo no calcula ni paga comisiones.",
+   "Los botones y los campos editables solo aparecen a administradores, que además necesitan permiso de edición en Lotificaciones; los demás consultan."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Catálogos › Ventas › Vendedores.",
+   "Pulsa «Nuevo» y escribe el nombre de la persona.",
+   "Escribe el «% de comisión», entre 0 y 100.",
+   "Agrega teléfono y correo.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo, sin botón de guardar.",
+   "Elige al vendedor al crear clientes, propuestas y contratos.",
+   "Cuando alguien deje de vender, desmarca «Activo»: sus ventas anteriores se conservan."
+  ],
+  "campos": [
+   [
+    "Código",
+    "1",
+    "Número único en la empresa."
+   ],
+   [
+    "Nombre",
+    "ANA EJEMPLO",
+    "Nombre de la persona."
+   ],
+   [
+    "% de comisión",
+    "3.00",
+    "Porcentaje de referencia, de 0 a 100."
+   ],
+   [
+    "Teléfono",
+    "5555-0000",
+    "Teléfono de contacto."
+   ],
+   [
+    "Correo",
+    "ventas@ejemplo.com",
+    "Correo; respeta las minúsculas."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. No se puede deshacer; si está en uso, el aviso pide marcarla inactiva."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre la tabla completa listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la tabla completa en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "1",
+      "Número del vendedor."
+     ],
+     [
+      "Nombre",
+      "Campo",
+      "ANA EJEMPLO",
+      "Nombre completo."
+     ],
+     [
+      "% de comisión",
+      "Número",
+      "3.00",
+      "Porcentaje de referencia."
+     ],
+     [
+      "Teléfono",
+      "Campo",
+      "5555-0000",
+      "Teléfono."
+     ],
+     [
+      "Correo",
+      "Campo",
+      "ventas@ejemplo.com",
+      "Correo electrónico."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse en las listas sin borrar su historia."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Vendedores",
+   "columnas": [
+    "Código",
+    "Nombre",
+    "% de comisión",
+    "Activo"
+   ],
+   "filas": [
+    [
+     "1",
+     "ANA EJEMPLO",
+     "3.00",
+     "Sí"
+    ],
+    [
+     "2",
+     "LUIS MUESTRA",
+     "2.50",
+     "Sí"
+    ],
+    [
+     "3",
+     "EVA PRUEBA",
+     "2.00",
+     "No"
+    ]
+   ],
+   "nota": "El tercero ya no se ofrece en contratos nuevos, pero sus ventas siguen en los reportes."
+  },
+  "nota": "Para conocer lo vendido por cada persona usa «Ventas del período» en Reportes de lotificaciones."
+ },
+ "lot-motivos": {
+  "puntos": [
+   "Clasifica las razones por las que se anula un recibo, se devuelve un pago o se anula un contrato.",
+   "Se elige en «Tipo de motivo»; la explicación escrita sigue siendo obligatoria en cada operación.",
+   "Los botones y los campos editables solo aparecen a administradores, que además necesitan permiso de edición en Lotificaciones; los demás consultan."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Catálogos › Ventas › Motivos de anulación.",
+   "Pulsa «Cargar catálogos base» para agregar los cinco motivos más usados.",
+   "Pulsa «Nuevo» si necesitas otro y escribe su nombre.",
+   "Marca «Devuelve dinero» en los que terminan con un pago al cliente.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo, sin botón de guardar.",
+   "Desmarca «Activo» en los que ya no uses."
+  ],
+  "campos": [
+   [
+    "Código",
+    "6",
+    "Número único en la empresa."
+   ],
+   [
+    "Nombre",
+    "PAGO DUPLICADO",
+    "Razón de la anulación."
+   ],
+   [
+    "Devuelve dinero",
+    "Sin marcar",
+    "Dato de clasificación; no genera el pago por sí solo."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros más usados sin tocar los que ya existen."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. No se puede deshacer; si está en uso, el aviso pide marcarla inactiva."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre la tabla completa listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la tabla completa en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "6",
+      "Número del motivo."
+     ],
+     [
+      "Nombre",
+      "Campo",
+      "PAGO DUPLICADO",
+      "Razón de la anulación."
+     ],
+     [
+      "Devuelve dinero",
+      "Casilla",
+      "Marcada",
+      "Indica que suele llevar devolución."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse en las listas sin borrar su historia."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Motivos que se agregan con los catálogos base",
+   "columnas": [
+    "Código",
+    "Nombre",
+    "Devuelve dinero"
+   ],
+   "filas": [
+    [
+     "1",
+     "ERROR EN EL RECIBO",
+     "No"
+    ],
+    [
+     "2",
+     "CHEQUE RECHAZADO",
+     "No"
+    ],
+    [
+     "3",
+     "DEVOLUCIÓN DE PAGO AL CLIENTE",
+     "Sí"
+    ],
+    [
+     "4",
+     "DESISTIMIENTO DE LA COMPRA",
+     "Sí"
+    ],
+    [
+     "5",
+     "INCUMPLIMIENTO DE PAGO",
+     "No"
+    ]
+   ],
+   "nota": "Puedes cambiarles el nombre o desactivarlos."
+  },
+  "nota": "El dinero se devuelve desde Anulación de pagos o al desistir una propuesta, no desde este catálogo."
+ },
+ "lot-conceptos-desembolso": {
+  "puntos": [
+   "Separa lo que trae el desembolso del banco que financia al cliente.",
+   "Los conceptos del rubro DESEMBOLSO abonan al saldo del contrato; los del rubro OTRO, como los gastos de cierre, solo van a su cuenta contable.",
+   "Debe existir al menos un concepto activo para registrar desembolsos.",
+   "Los botones y los campos editables solo aparecen a administradores, que además necesitan permiso de edición en Lotificaciones; los demás consultan."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Catálogos › Ventas › Conceptos de desembolso.",
+   "Pulsa «Cargar catálogos base»: agrega el desembolso del banco y los gastos de cierre.",
+   "Pulsa «Nuevo» para agregar otro y escribe su nombre.",
+   "Elige el «Rubro»: DESEMBOLSO u OTRO.",
+   "Escribe la «Cuenta contable» si no usa la general.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo, sin botón de guardar.",
+   "Revisa que los que ya no se usan estén inactivos."
+  ],
+  "campos": [
+   [
+    "Código",
+    "3",
+    "Número único; define el orden en el formulario."
+   ],
+   [
+    "Nombre",
+    "HONORARIOS DE ESCRITURA",
+    "Descripción del concepto."
+   ],
+   [
+    "Rubro",
+    "OTRO",
+    "Si abona al contrato o solo a su cuenta."
+   ],
+   [
+    "Cuenta contable",
+    "{cuenta}",
+    "Vacía usa clientes de lotes o gastos de cierre, según el rubro."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros más usados sin tocar los que ya existen."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. No se puede deshacer; si está en uso, el aviso pide marcarla inactiva."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre la tabla completa listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la tabla completa en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "3",
+      "Número y orden del concepto."
+     ],
+     [
+      "Nombre",
+      "Campo",
+      "GASTOS DE CIERRE",
+      "Descripción del concepto."
+     ],
+     [
+      "Rubro",
+      "Lista",
+      "OTRO",
+      "DESEMBOLSO u OTRO."
+     ],
+     [
+      "Cuenta contable",
+      "Campo",
+      "{cuenta}",
+      "Cuenta propia del concepto."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse en las listas sin borrar su historia."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Rubro",
+    "DESEMBOLSO u OTRO",
+    "DESEMBOLSO",
+    "DESEMBOLSO rebaja el saldo del contrato; OTRO no lo toca."
+   ],
+   [
+    "Cuenta contable",
+    "Una cuenta de movimiento",
+    "Vacía",
+    "Sustituye a la cuenta general del rubro."
+   ],
+   [
+    "Activo",
+    "Sí o No",
+    "Sí",
+    "Los inactivos no aparecen al registrar un desembolso."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Un desembolso de Q 205,000.00",
+   "columnas": [
+    "Concepto",
+    "Rubro",
+    "Valor Q",
+    "Abona al contrato Q"
+   ],
+   "filas": [
+    [
+     "DESEMBOLSO DEL BANCO",
+     "DESEMBOLSO",
+     "200,000.00",
+     "200,000.00"
+    ],
+    [
+     "GASTOS DE CIERRE",
+     "OTRO",
+     "5,000.00",
+     "0.00"
+    ],
+    [
+     "TOTAL",
+     "",
+     "205,000.00",
+     "200,000.00"
+    ]
+   ],
+   "nota": "El banco deposita Q 205,000.00, pero la deuda del cliente baja Q 200,000.00."
+  },
+  "nota": "La pantalla de desembolsos muestra los primeros diez conceptos activos: desactiva los que no uses."
+ },
+ "lot-estados-fha": {
+  "puntos": [
+   "Define las etapas del trámite del FHA que se anotan en cada contrato.",
+   "El estado se elige en el contrato, con «FHA y escritura», y agrupa el reporte Expedientes FHA.",
+   "Los botones y los campos editables solo aparecen a administradores, que además necesitan permiso de edición en Lotificaciones; los demás consultan."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Catálogos › Ventas › Estados del expediente FHA.",
+   "Pulsa «Cargar catálogos base» para agregar las seis etapas usuales.",
+   "Pulsa «Nuevo» si llevas otra etapa y escribe su nombre.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo, sin botón de guardar.",
+   "Desmarca «Activo» en las etapas que no uses.",
+   "Anota la etapa de cada contrato en Contratos, botón «FHA y escritura».",
+   "Consulta el avance en Reportes de lotificaciones › Expedientes FHA."
+  ],
+  "campos": [
+   [
+    "Código",
+    "7",
+    "Número único; ordena las etapas."
+   ],
+   [
+    "Nombre",
+    "PENDIENTE DE INSPECCIÓN",
+    "Nombre de la etapa."
+   ],
+   [
+    "Activo",
+    "Marcada",
+    "Si se ofrece en los contratos."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros más usados sin tocar los que ya existen."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. No se puede deshacer; si está en uso, el aviso pide marcarla inactiva."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre la tabla completa listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la tabla completa en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "1",
+      "Orden de la etapa."
+     ],
+     [
+      "Nombre",
+      "Campo",
+      "EN TRÁMITE",
+      "Nombre de la etapa."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse en las listas sin borrar su historia."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Etapas que se agregan con los catálogos base",
+   "columnas": [
+    "Código",
+    "Nombre"
+   ],
+   "filas": [
+    [
+     "1",
+     "EN TRÁMITE"
+    ],
+    [
+     "2",
+     "INGRESADO"
+    ],
+    [
+     "3",
+     "APROBADO"
+    ],
+    [
+     "4",
+     "RECHAZADO"
+    ],
+    [
+     "5",
+     "RESGUARDO EMITIDO"
+    ],
+    [
+     "6",
+     "ESCRITURADO"
+    ]
+   ],
+   "nota": "Son etapas de control: no cambian el saldo ni la situación del contrato."
+  },
+  "nota": "El contrato pasa a ESCRITURADO al guardar el número y la fecha de la escritura, no al elegir la etapa con ese nombre."
+ },
+ "lot-parametros": {
+  "puntos": [
+   "Fija las reglas generales de la empresa: series de recibos y facturas, manejo del IVA y cuándo se genera la partida.",
+   "Los cambios valen para los documentos siguientes; los ya emitidos no cambian.",
+   "Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Catálogos › Parámetros › Parámetros generales y elige la empresa.",
+   "Escribe la «Serie de los recibos» y la «Serie de las facturas».",
+   "Revisa los «Días para pagar los servicios», de 0 a 90.",
+   "En «El precio de venta incluye IVA» y «Los servicios incluyen IVA» elige Sí o No.",
+   "En «Generar la partida al operar» elige si la partida se crea sola o desde Contabilización.",
+   "Pulsa «Guardar»: aparece el aviso Parámetros guardados.",
+   "Completa después las cuentas en «Cuentas contables»."
+  ],
+  "campos": [
+   [
+    "Serie de los recibos *",
+    "A",
+    "Letra o texto que antecede al número del recibo."
+   ],
+   [
+    "Serie de las facturas *",
+    "F",
+    "Serie interna de facturas y notas de crédito."
+   ],
+   [
+    "Días para pagar los servicios",
+    "15",
+    "Plazo general de las facturas de servicios, de 0 a 90."
+   ],
+   [
+    "El precio de venta incluye IVA *",
+    "Sí",
+    "Si la venta de lotes lleva IVA dentro del precio."
+   ],
+   [
+    "Los servicios incluyen IVA *",
+    "Sí",
+    "Si los servicios llevan IVA dentro de la tarifa."
+   ],
+   [
+    "Generar la partida al operar *",
+    "Sí, en forma automática",
+    "Cuándo se genera la partida contable."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Guardar",
+      "Botón",
+      "",
+      "Guarda todos los parámetros."
+     ]
+    ]
+   },
+   {
+    "grupo": "Documentos",
+    "filas": [
+     [
+      "Serie de los recibos *",
+      "Campo",
+      "A",
+      "El número sigue al último de la misma serie."
+     ],
+     [
+      "Serie de las facturas *",
+      "Campo",
+      "F",
+      "Se numera por separado cada tipo de documento."
+     ],
+     [
+      "Días para pagar los servicios",
+      "Número",
+      "15",
+      "De 0 a 90."
+     ]
+    ]
+   },
+   {
+    "grupo": "Impuestos",
+    "filas": [
+     [
+      "El precio de venta incluye IVA *",
+      "Lista",
+      "Sí",
+      "Afecta la factura de venta y la nota de crédito."
+     ],
+     [
+      "Los servicios incluyen IVA *",
+      "Lista",
+      "Sí",
+      "Afecta las facturas de servicios y las adicionales."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad",
+    "filas": [
+     [
+      "Generar la partida al operar *",
+      "Lista",
+      "Sí, en forma automática",
+      "Automática o desde Contabilización."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "El precio de venta incluye IVA",
+    "Sí o No",
+    "Sí",
+    "Con Sí, el IVA se separa del precio (12 %); con No, todo va a ventas."
+   ],
+   [
+    "Los servicios incluyen IVA",
+    "Sí o No",
+    "Sí",
+    "Con Sí, cada factura de servicios separa su IVA."
+   ],
+   [
+    "Generar la partida al operar",
+    "Sí, en forma automática / No, se genera en Contabilización",
+    "Sí",
+    "Con Sí, la partida se crea al operar; si falta una cuenta, la operación se guarda y queda pendiente."
+   ],
+   [
+    "Series",
+    "Letra o texto",
+    "A y F",
+    "Al cambiar la serie, la numeración empieza de nuevo en 1."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Venta de Q 112,000.00",
+   "columnas": [
+    "El precio de venta incluye IVA",
+    "Venta sin IVA Q",
+    "IVA Q",
+    "Total Q"
+   ],
+   "filas": [
+    [
+     "Sí",
+     "100,000.00",
+     "12,000.00",
+     "112,000.00"
+    ],
+    [
+     "No",
+     "112,000.00",
+     "0.00",
+     "112,000.00"
+    ],
+    [
+     "Sí, con descuento de Q 11,200.00",
+     "90,000.00",
+     "10,800.00",
+     "100,800.00"
+    ]
+   ],
+   "nota": "El cliente paga lo mismo; cambia cómo se registra."
+  },
+  "nota": "Confirma con tu contador si la venta lleva IVA antes de emitir la primera factura. Al facturar el mes o hacer una factura adicional, la ventana propone un vencimiento de 15 días: revísalo si tu plazo es otro."
+ },
+ "lot-cuentas": {
+  "puntos": [
+   "Asigna la cuenta contable de cada concepto que usa el módulo: clientes, ventas, intereses, IVA, caja, servicios, retenciones y anticipos.",
+   "Sin estas cuentas las operaciones se guardan, pero su partida queda pendiente.",
+   "Necesita un catálogo de cuentas activo en Contabilidad; solo se aceptan cuentas de movimiento.",
+   "Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Catálogos › Parámetros › Cuentas contables.",
+   "Si la tabla está vacía pulsa «Cargar catálogos base» para crear los conceptos.",
+   "En cada fila lee «Para qué se usa».",
+   "Escribe el código o el nombre en «Cuenta contable» y elige la cuenta de la lista: se guarda al elegirla.",
+   "Repite con los demás conceptos; si alguno no lo usas, puede quedar vacío.",
+   "Si aparece «Elige una cuenta de movimiento de la lista», la cuenta no existe o es de mayor: escoge otra.",
+   "Entra a Contabilización y pulsa «Generar pendientes» para las operaciones que esperaban su cuenta."
+  ],
+  "campos": [
+   [
+    "Cuenta contable",
+    "{cuenta}",
+    "Cuenta de movimiento del concepto; se guarda al elegirla. Borra el texto para dejarla vacía."
+   ],
+   [
+    "CLIENTES DE LOTES",
+    "{cuenta}",
+    "Lo que deben los clientes por contratos."
+   ],
+   [
+    "VENTAS DE LOTES",
+    "{cuenta}",
+    "Ingreso por lotes y casas."
+   ],
+   [
+    "ANTICIPOS DE CLIENTES",
+    "{cuenta}",
+    "Reserva y enganche de propuestas hasta regularizarlos."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Crea los conceptos que falten, sin cuenta."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Concepto",
+      "Texto",
+      "VENTAS DE LOTES",
+      "Nombre fijo del concepto."
+     ],
+     [
+      "Para qué se usa",
+      "Texto",
+      "Venta de lotes y casas",
+      "Explicación de su uso."
+     ],
+     [
+      "Cuenta contable",
+      "Campo",
+      "{cuenta}",
+      "Busca por código o nombre."
+     ]
+    ]
+   },
+   {
+    "grupo": "Conceptos de venta",
+    "filas": [
+     [
+      "CLIENTES DE LOTES",
+      "Campo",
+      "{cuenta}",
+      "Un proyecto puede tener la suya."
+     ],
+     [
+      "VENTAS DE LOTES",
+      "Campo",
+      "{cuenta}",
+      "Un tipo de inmueble puede tener la suya."
+     ],
+     [
+      "INTERESES GANADOS",
+      "Campo",
+      "{cuenta}",
+      "Intereses de las cuotas; un proyecto puede tener la suya."
+     ],
+     [
+      "BONOS Y DESCUENTOS",
+      "Campo",
+      "{cuenta}",
+      "Nota de crédito por el bono."
+     ],
+     [
+      "ANTICIPOS DE CLIENTES",
+      "Campo",
+      "{cuenta}",
+      "Pagos de propuestas."
+     ],
+     [
+      "RETENCIONES A CLIENTES",
+      "Campo",
+      "{cuenta}",
+      "Lo pagado que no se devuelve."
+     ]
+    ]
+   },
+   {
+    "grupo": "Conceptos de servicios y otros",
+    "filas": [
+     [
+      "SERVICIOS POR COBRAR",
+      "Campo",
+      "{cuenta}",
+      "Facturas de servicios."
+     ],
+     [
+      "INGRESOS POR SERVICIOS",
+      "Campo",
+      "{cuenta}",
+      "Si el servicio no tiene su cuenta."
+     ],
+     [
+      "MORA y RECONEXIÓN",
+      "Campo",
+      "{cuenta}",
+      "Cargos de los servicios."
+     ],
+     [
+      "OTROS COBROS",
+      "Campo",
+      "{cuenta}",
+      "Si el cobro adicional no tiene su cuenta."
+     ],
+     [
+      "GASTOS DE CIERRE",
+      "Campo",
+      "{cuenta}",
+      "Otros conceptos del desembolso."
+     ],
+     [
+      "CAJA, BANCO e IVA POR PAGAR",
+      "Campo",
+      "{cuenta}",
+      "Banco se usa si la cuenta bancaria no tiene la suya."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Partida de un recibo de Q 1,500.00 depositado en el banco",
+   "columnas": [
+    "Concepto",
+    "Debe Q",
+    "Haber Q"
+   ],
+   "filas": [
+    [
+     "BANCO (cuenta de la cuenta bancaria)",
+     "1,500.00",
+     ""
+    ],
+    [
+     "CLIENTES DE LOTES",
+     "",
+     "1,200.00"
+    ],
+    [
+     "INTERESES GANADOS",
+     "",
+     "300.00"
+    ],
+    [
+     "Total",
+     "1,500.00",
+     "1,500.00"
+    ]
+   ],
+   "nota": "El capital rebaja la cuenta del cliente y el interés va a ingresos."
+  },
+  "nota": "Pide a tu contador que revise estas cuentas antes de operar. Cambiarlas no modifica las partidas ya generadas."
+ },
+ "lot-clientes": {
+  "puntos": [
+   "Reúne la ficha de cada cliente con sus contratos, propuestas, recibos y servicios.",
+   "El cliente debe existir antes de hacer una propuesta o un contrato, o de asignarle los servicios de un lote.",
+   "Desde aquí se puede iniciar un contrato con el cliente ya elegido.",
+   "Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Venta de lotes y casas › Clientes y elige la empresa.",
+   "Busca primero por código, nombre o documento para no duplicarlo.",
+   "Pulsa «Nuevo» y escribe el «Nombre completo o razón social», el DPI y el NIT.",
+   "Completa teléfonos, correo, dirección y vendedor.",
+   "En Trabajo y referencia escribe el lugar de trabajo, los ingresos y una referencia: se imprimen en la propuesta.",
+   "Pulsa «Guardar»: el sistema asigna el código, por ejemplo CL-0001, y muestra la ficha.",
+   "Recorre las pestañas «Contratos», «Propuestas», «Recibos», «Servicios» y «Ficha».",
+   "Pulsa «Nuevo contrato» para venderle un lote en inventario.",
+   "Usa «Editar» para actualizar datos; pon el estado INACTIVO a quien ya no comprará.",
+   "Pulsa «PDF» o «Excel» para sacar el listado filtrado."
+  ],
+  "campos": [
+   [
+    "Nombre completo o razón social *",
+    "ANA EJEMPLO",
+    "Nombre legal; sale en contratos, recibos y facturas."
+   ],
+   [
+    "Estado *",
+    "ACTIVO",
+    "Los inactivos no se ofrecen en contratos ni propuestas nuevas."
+   ],
+   [
+    "DPI",
+    "0000 00000 0000",
+    "Documento de identificación."
+   ],
+   [
+    "NIT",
+    "1234567-8",
+    "NIT para la factura."
+   ],
+   [
+    "Teléfono y Celular",
+    "5555-0000",
+    "Teléfonos de contacto."
+   ],
+   [
+    "Vendedor",
+    "LUIS MUESTRA",
+    "Persona que atiende al cliente."
+   ],
+   [
+    "Ingresos mensuales Q",
+    "8,000.00",
+    "Dato para el análisis de crédito."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Clientes",
+      "Lista",
+      "Con contrato vigente",
+      "Todos, Con contrato vigente, Con saldo vencido, Activos o Inactivos."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "EJEMPLO",
+      "Código, nombre, DPI, NIT o teléfonos."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Abre la ficha de un cliente nuevo."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre el listado de clientes filtrado listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el listado de clientes filtrado en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Contratos",
+      "Indicador",
+      "1",
+      "Contratos sin contar los anulados."
+     ],
+     [
+      "Saldo de contratos",
+      "Indicador",
+      "Q 45,000.00",
+      "Capital e intereses por pagar."
+     ],
+     [
+      "Vencido",
+      "Indicador",
+      "Q 1,500.00",
+      "Cuotas con fecha pasada."
+     ],
+     [
+      "Servicios por pagar",
+      "Indicador",
+      "Q 150.00",
+      "Servicios facturados sin pagar."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas",
+    "filas": [
+     [
+      "Contratos",
+      "Pestaña",
+      "1",
+      "Todos sus contratos, incluso los anulados."
+     ],
+     [
+      "Propuestas",
+      "Pestaña",
+      "0",
+      "Reservas y enganches."
+     ],
+     [
+      "Recibos",
+      "Pestaña",
+      "12",
+      "Pagos de todo tipo con sus botones."
+     ],
+     [
+      "Servicios",
+      "Pestaña",
+      "6",
+      "Cobros mensuales y su saldo."
+     ],
+     [
+      "Ficha",
+      "Pestaña",
+      "",
+      "Datos personales, trabajo y referencia."
+     ]
+    ]
+   },
+   {
+    "grupo": "Más datos de la ficha",
+    "filas": [
+     [
+      "DPI extendido en, Fecha de nacimiento, Sexo, Nacionalidad y Estado civil",
+      "Campo",
+      "CASADO",
+      "Datos personales de la propuesta."
+     ],
+     [
+      "Profesión u oficio, Lugar de trabajo, Puesto y Tiempo de laborar",
+      "Campo",
+      "CONTADORA",
+      "Datos laborales."
+     ],
+     [
+      "Otros ingresos Q y Concepto de los otros ingresos",
+      "Monto",
+      "1,000.00",
+      "Ingresos adicionales."
+     ],
+     [
+      "Referencia y Teléfono de la referencia",
+      "Campo",
+      "LUIS MUESTRA",
+      "Persona de referencia."
+     ],
+     [
+      "Representante legal",
+      "Campo",
+      "",
+      "Para clientes que son empresas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones",
+    "filas": [
+     [
+      "Editar",
+      "Botón",
+      "",
+      "Cambia la ficha."
+     ],
+     [
+      "Nuevo contrato",
+      "Botón",
+      "",
+      "Abre el contrato con el cliente elegido."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Solo si no tiene contratos, propuestas ni servicios. No se puede deshacer."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Listado de clientes",
+   "columnas": [
+    "Código",
+    "Cliente",
+    "Contratos",
+    "Pagado Q",
+    "Saldo Q",
+    "Vencido Q"
+   ],
+   "filas": [
+    [
+     "CL-0001",
+     "ANA EJEMPLO",
+     "1",
+     "15,000.00",
+     "85,000.00",
+     "0.00"
+    ],
+    [
+     "CL-0002",
+     "LUIS MUESTRA",
+     "2",
+     "40,000.00",
+     "60,000.00",
+     "1,500.00"
+    ],
+    [
+     "CL-0003",
+     "EVA PRUEBA",
+     "0",
+     "0.00",
+     "0.00",
+     "0.00"
+    ]
+   ],
+   "nota": "Los montos no incluyen los contratos anulados."
+  },
+  "nota": "Si el cliente ya tiene movimientos no se puede quitar: ponlo INACTIVO. Los textos se guardan en mayúsculas, salvo el correo."
+ },
+ "lot-lotes": {
+  "puntos": [
+   "Registra cada lote o casa con sus medidas, valor, datos de registro, servicios y estado.",
+   "El código se arma solo con constructora, proyecto, fase, manzana y lote.",
+   "El contrato o la propuesta cambian el estado: de INVENTARIO pasa a RESERVADO, FINANCIADO, CANCELADO o VENDIDO.",
+   "Antes deben existir la constructora, el proyecto y la fase en Estructura. Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Venta de lotes y casas › Lotes y elige la empresa.",
+   "Pulsa «Nuevo» y elige el «Proyecto y fase».",
+   "Escribe la «Manzana» y el «Lote», y elige el «Tipo de inmueble».",
+   "Escribe «Frente m», «Fondo m» y «Valor por m² Q»: el área y el valor se calculan; si el lote es irregular corrige el «Área m²» sin escribir frente y fondo.",
+   "Agrega dirección catastral, finca, folio, libro y número de contador.",
+   "Marca si se le cobra mora, reconexión o solo lo consumido, y pulsa «Guardar».",
+   "Pulsa «Agregar servicio» por cada servicio mensual: agua, basura, mantenimiento.",
+   "Si el lote ya es de alguien sin contrato en el sistema, elígelo en «Cliente que paga los servicios».",
+   "Con el lote en INVENTARIO usa «Nuevo contrato» o «Nueva propuesta» para venderlo.",
+   "Abre «Historial» para ver todo lo ocurrido en el lote."
+  ],
+  "campos": [
+   [
+    "Proyecto y fase *",
+    "RESIDENCIAL EJEMPLO · FASE 1",
+    "Ubicación del lote; no se cambia después."
+   ],
+   [
+    "Manzana",
+    "A",
+    "Puede quedar vacía."
+   ],
+   [
+    "Lote *",
+    "5",
+    "Número del lote; no se repite en la misma manzana y fase."
+   ],
+   [
+    "Tipo de inmueble",
+    "CASA MODELO A",
+    "Modelo; define tarifas y cuenta de venta."
+   ],
+   [
+    "Frente m y Fondo m",
+    "8 · 20",
+    "Medidas; juntas calculan el área."
+   ],
+   [
+    "Valor por m² Q",
+    "625.00",
+    "Multiplicado por el área da el valor."
+   ],
+   [
+    "Valor del lote Q",
+    "100,000.00",
+    "Se propone como precio de venta."
+   ],
+   [
+    "No. de contador",
+    "C-0005",
+    "Contador del servicio de agua."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Proyecto",
+      "Lista",
+      "RESIDENCIAL EJEMPLO",
+      "Muestra un solo proyecto."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "INVENTARIO",
+      "INVENTARIO, RESERVADO, FINANCIADO, CANCELADO, VENDIDO o SUSPENDIDO."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "A-5",
+      "Código, cliente, finca, contador, manzana, lote o proyecto."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Registra un lote."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre el listado de lotes filtrado listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el listado de lotes filtrado en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Valor del lote",
+      "Indicador",
+      "Q 100,000.00",
+      "Valor actual."
+     ],
+     [
+      "Área",
+      "Indicador",
+      "160 m²",
+      "Superficie."
+     ],
+     [
+      "Saldo del contrato",
+      "Indicador",
+      "Q 85,000.00",
+      "Lo que falta por pagar de su contrato."
+     ],
+     [
+      "Servicios por pagar",
+      "Indicador",
+      "Q 75.00",
+      "Servicios facturados sin pagar."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas",
+    "filas": [
+     [
+      "Ficha",
+      "Pestaña",
+      "",
+      "Medidas, registro, clientes y reglas de cobro."
+     ],
+     [
+      "Contratos",
+      "Pestaña",
+      "1",
+      "Contratos del lote, también los anulados."
+     ],
+     [
+      "Servicios",
+      "Pestaña",
+      "2",
+      "Servicios asignados, con su valor y estado; se editan o quitan aquí."
+     ],
+     [
+      "Cobros de servicios",
+      "Pestaña",
+      "6",
+      "Meses cobrados."
+     ]
+    ]
+   },
+   {
+    "grupo": "Reglas de servicios",
+    "filas": [
+     [
+      "Cobrar mora",
+      "Casilla",
+      "Marcada",
+      "Si se calcula mora al lote."
+     ],
+     [
+      "Cobrar reconexión",
+      "Casilla",
+      "Marcada",
+      "Si se cobra al llegar al corte."
+     ],
+     [
+      "Cobrar solo lo consumido y no la tarifa completa",
+      "Casilla",
+      "Sin marcar",
+      "La tarifa se cobra en proporción al consumo, hasta el incluido."
+     ],
+     [
+      "Valor propio Q",
+      "Monto",
+      "60.00",
+      "En «Agregar servicio»: precio especial del lote; vacío usa la tarifa."
+     ],
+     [
+      "Estado (del servicio)",
+      "Lista",
+      "ACTIVO",
+      "SUSPENDIDO deja de generar consumo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones",
+    "filas": [
+     [
+      "Editar",
+      "Botón",
+      "",
+      "Cambia la ficha."
+     ],
+     [
+      "Nuevo contrato",
+      "Botón",
+      "",
+      "Solo en INVENTARIO."
+     ],
+     [
+      "Nueva propuesta",
+      "Botón",
+      "",
+      "Solo en INVENTARIO."
+     ],
+     [
+      "Agregar servicio",
+      "Botón",
+      "",
+      "Asigna un servicio mensual."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Solo si no tiene contratos ni cobros."
+     ],
+     [
+      "Historial",
+      "Enlace",
+      "",
+      "Abre el historial del lote."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Estado",
+    "INVENTARIO o SUSPENDIDO",
+    "INVENTARIO",
+    "SUSPENDIDO saca el lote de la venta y no genera servicios. Los demás estados los ponen el contrato y la propuesta."
+   ],
+   [
+    "Cobrar mora",
+    "Sí o No",
+    "Sí",
+    "Con No, el lote no paga mora."
+   ],
+   [
+    "Cobrar reconexión",
+    "Sí o No",
+    "Sí",
+    "Con No, el lote no paga reconexión."
+   ],
+   [
+    "Cobrar solo lo consumido",
+    "Sí o No",
+    "No",
+    "Con Sí, si consume menos de lo incluido paga una parte de la tarifa."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Lotes de la manzana A",
+   "columnas": [
+    "Lote",
+    "Área m²",
+    "Valor por m² Q",
+    "Valor Q",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "1-1-1-A-4",
+     "160",
+     "625.00",
+     "100,000.00",
+     "FINANCIADO"
+    ],
+    [
+     "1-1-1-A-5",
+     "160",
+     "625.00",
+     "100,000.00",
+     "INVENTARIO"
+    ],
+    [
+     "1-1-1-A-6",
+     "200",
+     "625.00",
+     "125,000.00",
+     "RESERVADO"
+    ]
+   ],
+   "nota": "Solo el lote A-5 está disponible para un contrato o una propuesta."
+  },
+  "nota": "Con contrato, la manzana, el lote, el cliente y el estado no se cambian aquí: los define el contrato. Un lote sin cliente o sin servicios no genera cobros mensuales."
+ },
+ "lot-contratos": {
+  "puntos": [
+   "Une un lote en inventario con su cliente, arma el plan de pagos y deja el lote FINANCIADO.",
+   "Desde el contrato se cobra, se registran desembolsos, se factura, se lleva el expediente FHA y se imprime el estado de cuenta.",
+   "Al quedar sin saldo pasa a CANCELADO; con número y fecha de escritura, a ESCRITURADO.",
+   "Antes deben existir el cliente y el lote, con el lote en INVENTARIO. Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Venta de lotes y casas › Contratos y pulsa «Nuevo».",
+   "Elige el «Lote» (solo aparecen los de inventario) y el «Cliente»: el precio y el área se toman del lote.",
+   "Escribe «Fecha de compra», «Precio de venta Q», «Descuento Q» y «Enganche total Q».",
+   "Reparte el enganche: «Reserva (parte del enganche) Q», «Bono (parte del enganche) Q» y «Meses para el enganche».",
+   "En «Quién lo financia» elige Propio, con cuotas, Banco (desembolso) o Contado.",
+   "Si es propio, escribe el interés anual, la frecuencia y el número de cuotas, y revisa la cuota calculada.",
+   "Pulsa «Guardar contrato»: se asigna el número y aparece el plan de pagos.",
+   "Pulsa «Facturar» para generar la factura de venta; si hay bono, pulsa después «Nota de crédito».",
+   "Pulsa «Cobrar» en cada pago, revisa qué cuotas rebaja y confirma con «Operar recibo».",
+   "Si financia el banco, pulsa «Desembolso» cuando llegue el dinero.",
+   "Pulsa «FHA y escritura» para anotar el expediente y los datos de la escritura.",
+   "Pulsa «Estado de cuenta» para imprimir el plan y los recibos."
+  ],
+  "campos": [
+   [
+    "Lote *",
+    "1-1-1-A-5",
+    "Lote en inventario."
+   ],
+   [
+    "Cliente *",
+    "CL-0001 · ANA EJEMPLO",
+    "Cliente activo."
+   ],
+   [
+    "Fecha de compra *",
+    "10/01/{anio}",
+    "Desde su mes se cuentan los pagos."
+   ],
+   [
+    "Precio de venta Q *",
+    "100,000.00",
+    "Mayor que cero."
+   ],
+   [
+    "Enganche total Q",
+    "10,000.00",
+    "Incluye reserva y bono; con el descuento no puede pasar del precio."
+   ],
+   [
+    "Quién lo financia *",
+    "Propio, con cuotas",
+    "Define si hay cuotas, desembolso o un solo pago."
+   ],
+   [
+    "% de interés anual",
+    "12",
+    "Solo si es propio; de 0 a 100."
+   ],
+   [
+    "Número de cuotas *",
+    "60",
+    "Solo si es propio; de 1 a 600."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Proyecto",
+      "Lista",
+      "RESIDENCIAL EJEMPLO",
+      "Muestra un solo proyecto."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "MOROSO",
+      "VIGENTE (incluye los morosos), MOROSO, CANCELADO, ESCRITURADO o ANULADO."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "1-0001",
+      "Contrato, cliente, DPI, lote, proyecto o contrato físico."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Abre un contrato."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre el listado de contratos filtrado listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el listado de contratos filtrado en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Precio de venta",
+      "Indicador",
+      "Q 100,000.00",
+      "Precio antes del descuento."
+     ],
+     [
+      "Pagado",
+      "Indicador",
+      "Q 12,002.00",
+      "Capital e intereses pagados."
+     ],
+     [
+      "Saldo",
+      "Indicador",
+      "Q 118,118.04",
+      "Lo que falta, con intereses por vencer."
+     ],
+     [
+      "Vencido",
+      "Indicador",
+      "Q 2,002.00",
+      "Cuotas con fecha pasada; indica cuántas son."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas",
+    "filas": [
+     [
+      "Plan de pagos",
+      "Pestaña",
+      "62",
+      "Reserva, enganche y cuotas con capital, interés, pagado y saldo; lo vencido se resalta."
+     ],
+     [
+      "Recibos",
+      "Pestaña",
+      "3",
+      "Pagos y devoluciones."
+     ],
+     [
+      "Desembolsos",
+      "Pestaña",
+      "0",
+      "Dinero recibido del banco."
+     ],
+     [
+      "Facturas",
+      "Pestaña",
+      "1",
+      "Factura de venta y nota de crédito."
+     ],
+     [
+      "Condiciones",
+      "Pestaña",
+      "",
+      "Condiciones, expediente FHA y escritura."
+     ]
+    ]
+   },
+   {
+    "grupo": "Otros campos",
+    "filas": [
+     [
+      "No. del contrato físico",
+      "Campo",
+      "CF-020",
+      "Número del documento firmado."
+     ],
+     [
+      "Vendedor",
+      "Lista",
+      "LUIS MUESTRA",
+      "Persona que hizo la venta."
+     ],
+     [
+      "Descuento Q",
+      "Monto",
+      "0.00",
+      "Rebaja del precio."
+     ],
+     [
+      "Reserva (parte del enganche) Q",
+      "Monto",
+      "2,000.00",
+      "Primer pago, en el mes de la compra."
+     ],
+     [
+      "Bono (parte del enganche) Q",
+      "Monto",
+      "0.00",
+      "Parte del enganche que no paga el cliente."
+     ],
+     [
+      "Meses para el enganche",
+      "Número",
+      "2",
+      "Meses en que se reparte, contando el de la reserva."
+     ],
+     [
+      "Frecuencia *",
+      "Lista",
+      "MENSUAL",
+      "MENSUAL, BIMESTRAL, TRIMESTRAL o CUATRIMESTRAL."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones",
+    "filas": [
+     [
+      "Cobrar",
+      "Botón",
+      "",
+      "Aparece mientras haya saldo."
+     ],
+     [
+      "Desembolso",
+      "Botón",
+      "",
+      "Registra el dinero del banco."
+     ],
+     [
+      "Facturar",
+      "Botón",
+      "",
+      "Factura de venta por el precio menos el descuento."
+     ],
+     [
+      "Nota de crédito",
+      "Botón",
+      "",
+      "Por el bono, después de facturar."
+     ],
+     [
+      "Editar",
+      "Botón",
+      "",
+      "Cambia el contrato; con pagos o factura solo los datos generales."
+     ],
+     [
+      "FHA y escritura",
+      "Botón",
+      "",
+      "Expediente y escrituración."
+     ],
+     [
+      "Estado de cuenta",
+      "Botón",
+      "",
+      "Impreso con plan y recibos."
+     ],
+     [
+      "Anular",
+      "Enlace",
+      "",
+      "Abre Anulación de pagos con el contrato elegido."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana del recibo",
+    "filas": [
+     [
+      "Abono al contrato Q",
+      "Monto",
+      "2,002.00",
+      "Propone lo vencido o, si va al día, la siguiente cuota."
+     ],
+     [
+      "Otro cobro y Valor del otro cobro Q",
+      "Lista",
+      "ESCRITURACIÓN",
+      "Cobro que no rebaja las cuotas."
+     ],
+     [
+      "Forma de pago *",
+      "Lista",
+      "Depósito",
+      "Efectivo, Cheque, Depósito, Transferencia o Varias formas."
+     ],
+     [
+      "Cuenta bancaria",
+      "Lista",
+      "{cuentaBancaria}",
+      "Aparece si no es efectivo. Solo se ofrecen las cuentas activas en quetzales."
+     ],
+     [
+      "Efectivo Q, Cheque Q, Depósito Q y Transferencia Q",
+      "Monto",
+      "500.00",
+      "Aparecen con Varias formas; juntas deben sumar el total del recibo."
+     ],
+     [
+      "No. de documento",
+      "Campo",
+      "123456",
+      "Número del cheque, del depósito o de la transferencia."
+     ],
+     [
+      "Fecha del documento",
+      "Fecha",
+      "{hoy}",
+      "Fecha que trae el documento bancario."
+     ],
+     [
+      "Recibo físico",
+      "Campo",
+      "0150",
+      "Número del talonario, si se entregó uno."
+     ],
+     [
+      "Aplicar ahora a las cuotas",
+      "Casilla",
+      "Marcada",
+      "Sin marcar, el recibo queda SIN APLICAR y sin partida."
+     ],
+     [
+      "Registrar el depósito en Bancos",
+      "Casilla",
+      "Marcada",
+      "Crea el depósito en Caja y Bancos con la misma partida del recibo; pide el número de documento. No aparece en efectivo."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Quién lo financia",
+    "Propio, con cuotas / Banco (desembolso) / Contado",
+    "Propio, con cuotas",
+    "Propio arma cuotas; Banco, un solo desembolso; Contado, un solo pago."
+   ],
+   [
+    "Frecuencia",
+    "Mensual a cuatrimestral",
+    "MENSUAL",
+    "Separación entre cuotas; el interés se ajusta al período."
+   ],
+   [
+    "% de interés anual",
+    "0 a 100",
+    "0",
+    "Con cero las cuotas son iguales y sin interés; con interés, cuota nivelada."
+   ],
+   [
+    "Aplicar ahora a las cuotas",
+    "Sí o No",
+    "Sí",
+    "Con No, el pago no rebaja la deuda hasta aplicarlo."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Plan de Q 100,000.00 con Q 10,000.00 de enganche, 60 cuotas y 12 % anual",
+   "columnas": [
+    "No.",
+    "Tipo",
+    "Fecha",
+    "Capital Q",
+    "Interés Q",
+    "Cuota Q",
+    "Saldo de capital Q"
+   ],
+   "filas": [
+    [
+     "1",
+     "Reserva",
+     "Fin de enero",
+     "2,000.00",
+     "0.00",
+     "2,000.00",
+     "98,000.00"
+    ],
+    [
+     "2",
+     "Enganche",
+     "Fin de febrero",
+     "8,000.00",
+     "0.00",
+     "8,000.00",
+     "90,000.00"
+    ],
+    [
+     "3",
+     "Cuota",
+     "Fin de marzo",
+     "1,102.00",
+     "900.00",
+     "2,002.00",
+     "88,898.00"
+    ],
+    [
+     "4",
+     "Cuota",
+     "Fin de abril",
+     "1,113.02",
+     "888.98",
+     "2,002.00",
+     "87,784.98"
+    ]
+   ],
+   "nota": "Compra del 10 de enero con dos meses para el enganche. Todos los pagos vencen el último día del mes."
+  },
+  "nota": "Con pagos o factura ya no se cambian el lote, la fecha, los valores ni el plazo: anula primero esos documentos. El cliente sí puede cambiarse si no hay factura vigente, y queda en el historial como cesión. Para escriturar se piden juntos el número y la fecha."
+ },
+ "lot-recibos": {
+  "puntos": [
+   "Muestra los pagos y devoluciones de los contratos en un período y permite operar nuevos recibos.",
+   "Cada recibo rebaja lo más antiguo del plan: primero los intereses y luego el capital de cada cuota.",
+   "Un recibo aplicado genera su partida; uno sin aplicar no rebaja la deuda ni se contabiliza.",
+   "Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Venta de lotes y casas › Recibos de contratos y elige la empresa.",
+   "Ajusta «Desde» y «Hasta»; al entrar se ven los dos meses anteriores y el actual.",
+   "Pulsa «Nuevo recibo», elige el contrato y pulsa «Continuar».",
+   "Escribe el «Abono al contrato Q» y, si hay, el «Otro cobro» con su valor.",
+   "Elige la «Forma de pago», la cuenta bancaria y el número de documento.",
+   "Lee el texto inferior: indica qué cuotas rebaja y si sobra dinero.",
+   "Pulsa «Operar recibo» y responde si deseas imprimirlo; el aviso muestra la partida.",
+   "Si quedó SIN APLICAR, usa «Aplicar a las cuotas» en su fila.",
+   "Para corregir una aplicación usa «Quitar la aplicación»: las cuotas vuelven a quedar pendientes y el recibo se conserva.",
+   "Para dejarlo sin efecto usa «Anular» y escribe el motivo."
+  ],
+  "campos": [
+   [
+    "Contrato, cliente o lote *",
+    "1-0001 · ANA EJEMPLO",
+    "Contrato con saldo pendiente."
+   ],
+   [
+    "Abono al contrato Q",
+    "2,002.00",
+    "Se propone lo vencido o la siguiente cuota."
+   ],
+   [
+    "Fecha *",
+    "{hoy}",
+    "Día del pago; no puede ser futura."
+   ],
+   [
+    "Otro cobro",
+    "GASTOS ADMINISTRATIVOS",
+    "Cobro adicional, opcional."
+   ],
+   [
+    "Forma de pago *",
+    "Depósito",
+    "Cómo pagó el cliente."
+   ],
+   [
+    "Cuenta bancaria",
+    "{cuentaBancaria}",
+    "Obligatoria si no es efectivo."
+   ],
+   [
+    "Concepto",
+    "PAGO DE MARZO",
+    "Vacío escribe «Abono al contrato» y su número."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde y Hasta",
+      "Fecha",
+      "{hoy}",
+      "Período de los recibos."
+     ],
+     [
+      "Movimiento",
+      "Lista",
+      "Pagos",
+      "Pagos o Devoluciones."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "Aplicados",
+      "Sin aplicar, Aplicados o Anulados."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "EJEMPLO",
+      "Recibo, cliente, lote, contrato, documento, recibo físico o concepto."
+     ],
+     [
+      "Nuevo recibo",
+      "Botón",
+      "",
+      "Elige el contrato y registra el pago."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre los recibos filtrados listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga los recibos filtrados en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Recibido",
+      "Indicador",
+      "Q 6,102.00",
+      "Pagos del período, sin anulados."
+     ],
+     [
+      "A capital",
+      "Indicador",
+      "Q 4,202.00",
+      "Parte que rebaja la deuda."
+     ],
+     [
+      "A intereses",
+      "Indicador",
+      "Q 1,800.00",
+      "Parte de intereses."
+     ],
+     [
+      "Devuelto",
+      "Indicador",
+      "Q 0.00",
+      "Devoluciones a clientes."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Fecha, Recibo, Contrato, Lote y Cliente",
+      "Columna",
+      "A-101 · 1-0001",
+      "Identifican el pago; contrato y lote abren su pantalla."
+     ],
+     [
+      "Concepto y Documento",
+      "Columna",
+      "ABONO AL CONTRATO 1",
+      "Descripción y número del documento bancario."
+     ],
+     [
+      "Capital Q, Interés Q y Otros Q",
+      "Columna",
+      "1,102.00 · 900.00 · 0.00",
+      "Cómo se repartió."
+     ],
+     [
+      "Ingreso Q y Egreso Q",
+      "Columna",
+      "2,002.00 · 0.00",
+      "Pago o devolución; los anulados suman cero."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "APLICADO",
+      "SIN APLICAR, APLICADO, DEVUELTO o ANULADO."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones de cada fila",
+    "filas": [
+     [
+      "Ver contabilización",
+      "Botón",
+      "",
+      "Muestra la partida generada o, si está pendiente, el asiento y lo que falta. Desde ahí se puede pulsar «Contabilizar»."
+     ],
+     [
+      "Imprimir",
+      "Botón",
+      "",
+      "Abre el documento listo para imprimir."
+     ],
+     [
+      "Aplicar a las cuotas",
+      "Botón",
+      "",
+      "En un recibo sin aplicar: rebaja las cuotas y genera la partida."
+     ],
+     [
+      "Quitar la aplicación",
+      "Botón",
+      "",
+      "Deja el recibo sin aplicar y anula su partida."
+     ],
+     [
+      "Registrar el depósito en Bancos",
+      "Botón",
+      "",
+      "Si el pago no fue en efectivo y todavía no está en Bancos."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Pide motivo; devuelve el saldo y anula partida y depósito."
+     ]
+    ]
+   },
+   {
+    "grupo": "Forma de pago",
+    "filas": [
+     [
+      "Forma de pago *",
+      "Lista",
+      "Depósito",
+      "Efectivo, Cheque, Depósito, Transferencia o Varias formas."
+     ],
+     [
+      "Cuenta bancaria",
+      "Lista",
+      "{cuentaBancaria}",
+      "Aparece si no es efectivo. Solo se ofrecen las cuentas activas en quetzales."
+     ],
+     [
+      "Efectivo Q, Cheque Q, Depósito Q y Transferencia Q",
+      "Monto",
+      "500.00",
+      "Aparecen con Varias formas; juntas deben sumar el total del recibo."
+     ],
+     [
+      "No. de documento",
+      "Campo",
+      "123456",
+      "Número del cheque, del depósito o de la transferencia."
+     ],
+     [
+      "Fecha del documento",
+      "Fecha",
+      "{hoy}",
+      "Fecha que trae el documento bancario."
+     ],
+     [
+      "Recibo físico",
+      "Campo",
+      "0150",
+      "Número del talonario, si se entregó uno."
+     ],
+     [
+      "Registrar el depósito en Bancos",
+      "Casilla",
+      "Marcada",
+      "Crea el depósito en Caja y Bancos con la misma partida del recibo; pide el número de documento. No aparece en efectivo."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Aplicar ahora a las cuotas",
+    "Sí o No",
+    "Sí",
+    "Con No, el dinero queda recibido pero sin rebajar cuotas."
+   ],
+   [
+    "Registrar el depósito en Bancos",
+    "Sí o No",
+    "Sí",
+    "Con No, puedes hacerlo después desde la fila."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Recibos del período",
+   "columnas": [
+    "Recibo",
+    "Contrato",
+    "Capital Q",
+    "Interés Q",
+    "Otros Q",
+    "Ingreso Q",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "A-101",
+     "1-0001",
+     "1,102.00",
+     "900.00",
+     "0.00",
+     "2,002.00",
+     "APLICADO"
+    ],
+    [
+     "A-102",
+     "1-0002",
+     "1,100.00",
+     "0.00",
+     "100.00",
+     "1,200.00",
+     "APLICADO"
+    ],
+    [
+     "A-103",
+     "1-0003",
+     "2,000.00",
+     "900.00",
+     "0.00",
+     "2,900.00",
+     "APLICADO"
+    ]
+   ],
+   "nota": "Total recibido: Q 6,102.00; a capital Q 4,202.00, a intereses Q 1,800.00 y otros cobros Q 100.00."
+  },
+  "nota": "El abono no puede pasar de lo que debe el contrato. Un depósito con el mismo número en la misma cuenta se rechaza e indica su folio. No se anula un recibo que tiene una devolución ni uno cuyo depósito ya está conciliado: quita primero la devolución o la conciliación."
+ },
+ "lot-desembolsos": {
+  "puntos": [
+   "Registra el dinero que entrega el banco que financia al cliente.",
+   "Lo del rubro DESEMBOLSO rebaja el contrato; los gastos de cierre y otros van solo a su cuenta contable.",
+   "Antes deben existir los conceptos de desembolso y una cuenta bancaria en quetzales.",
+   "Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Venta de lotes y casas › Desembolsos bancarios.",
+   "Pulsa «Nuevo desembolso», elige el contrato y pulsa «Continuar».",
+   "Escribe el valor de cada concepto; en contratos financiados por banco se propone el saldo.",
+   "Elige la «Cuenta bancaria» donde depositó el banco.",
+   "Escribe el «No. de documento» y la «Fecha».",
+   "Deja marcado «Registrar la nota de crédito en Bancos» para que aparezca en Caja y Bancos.",
+   "Compara el total con lo que realmente depositó el banco.",
+   "Pulsa «Operar desembolso»: el aviso muestra la partida y el saldo del contrato baja.",
+   "Usa «Imprimir» para el comprobante o «Anular» si hubo un error."
+  ],
+  "campos": [
+   [
+    "Contrato, cliente o lote *",
+    "1-0002 · LUIS MUESTRA",
+    "Contrato con saldo."
+   ],
+   [
+    "DESEMBOLSO DEL BANCO Q",
+    "200,000.00",
+    "Abona al contrato; no puede pasar de su saldo."
+   ],
+   [
+    "GASTOS DE CIERRE Q",
+    "5,000.00",
+    "No rebaja el contrato."
+   ],
+   [
+    "Cuenta bancaria *",
+    "{cuentaBancaria}",
+    "Cuenta que recibió el dinero."
+   ],
+   [
+    "No. de documento",
+    "NC-1001",
+    "Obligatorio si se registra en Bancos."
+   ],
+   [
+    "Fecha *",
+    "{hoy}",
+    "No puede ser futura."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde y Hasta",
+      "Fecha",
+      "{hoy}",
+      "Período de los desembolsos."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "Aplicados",
+      "Aplicados o Anulados."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "MUESTRA",
+      "Número, cliente, lote, contrato, documento u observaciones."
+     ],
+     [
+      "Nuevo desembolso",
+      "Botón",
+      "",
+      "Elige el contrato y registra el dinero."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre los desembolsos filtrados listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga los desembolsos filtrados en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Desembolsos",
+      "Indicador",
+      "2",
+      "Cantidad, sin anulados."
+     ],
+     [
+      "Valor total",
+      "Indicador",
+      "Q 355,000.00",
+      "Dinero recibido del banco."
+     ],
+     [
+      "Abonado a contratos",
+      "Indicador",
+      "Q 347,000.00",
+      "Parte que rebajó deudas."
+     ],
+     [
+      "Gastos y otros",
+      "Indicador",
+      "Q 8,000.00",
+      "Parte que solo va a contabilidad."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Número",
+      "Columna",
+      "1/{anio}",
+      "Correlativo por año."
+     ],
+     [
+      "Contrato, Lote y Cliente",
+      "Columna",
+      "1-0002",
+      "A quién corresponde."
+     ],
+     [
+      "Cuenta bancaria y Documento",
+      "Columna",
+      "{cuentaBancaria}",
+      "Dónde y con qué documento entró."
+     ],
+     [
+      "Al contrato Q, Otros Q y Valor Q",
+      "Columna",
+      "200,000.00 · 5,000.00 · 205,000.00",
+      "Reparto del dinero."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "APLICADO",
+      "APLICADO o ANULADO."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones de cada fila",
+    "filas": [
+     [
+      "Ver contabilización",
+      "Botón",
+      "",
+      "Muestra la partida generada o, si está pendiente, el asiento y lo que falta. Desde ahí se puede pulsar «Contabilizar»."
+     ],
+     [
+      "Imprimir",
+      "Botón",
+      "",
+      "Abre el documento listo para imprimir."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Pide motivo; devuelve el saldo y anula la partida y la nota de crédito."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Registrar la nota de crédito en Bancos",
+    "Sí o No",
+    "Sí",
+    "Con No, el desembolso no aparece en Caja y Bancos."
+   ],
+   [
+    "Rubro del concepto",
+    "DESEMBOLSO u OTRO",
+    "Según el catálogo",
+    "Define si abona al contrato."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Desembolsos del período",
+   "columnas": [
+    "Número",
+    "Contrato",
+    "Al contrato Q",
+    "Otros Q",
+    "Valor Q"
+   ],
+   "filas": [
+    [
+     "1/{anio}",
+     "1-0002",
+     "200,000.00",
+     "5,000.00",
+     "205,000.00"
+    ],
+    [
+     "2/{anio}",
+     "1-0005",
+     "147,000.00",
+     "3,000.00",
+     "150,000.00"
+    ],
+    [
+     "Total",
+     "",
+     "347,000.00",
+     "8,000.00",
+     "355,000.00"
+    ]
+   ],
+   "nota": "La columna Valor Q debe coincidir con el estado de cuenta del banco."
+  },
+  "nota": "Un contrato con desembolsos vigentes no se puede anular ni admite devoluciones: anula primero el desembolso. Si su nota de crédito ya está conciliada, quita antes la conciliación."
+ },
+ "lot-propuestas": {
+  "puntos": [
+   "Maneja la reserva y el enganche de una casa antes de cerrar la venta, con codeudores y aprobaciones.",
+   "Al guardarla, la casa queda RESERVADA y se arma el plan de la reserva y el enganche.",
+   "Los pagos se registran como anticipos del comprador hasta que el enganche se regulariza.",
+   "La cuota del saldo es una estimación: la definitiva la fija el banco. Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Venta de lotes y casas › Propuestas de compra-venta y pulsa «Nueva propuesta».",
+   "Elige la «Casa o lote» en inventario y el «Cliente»: se propone el valor del lote como precio.",
+   "Escribe precio, enganche total y reserva; indica la fecha de la reserva, los «Pagos del enganche» y la fecha del primero.",
+   "En «Forma de pago» elige Crédito o Contado; con crédito revisa plazo, interés y seguros.",
+   "Pulsa «Guardar propuesta»: se asigna el número y aparece el plan del enganche.",
+   "Agrega a los codeudores con «Codeudor» e imprime la propuesta con «Imprimir».",
+   "Pulsa «Cobrar» en cada pago: cubre primero la reserva y luego lo más antiguo del enganche.",
+   "Pulsa «Estados» para anotar mercadeo, crédito, técnica, desgravamen y banco.",
+   "Con el enganche completo pulsa «Regularizar enganche»: los anticipos pasan a la cuenta por cobrar del comprador.",
+   "Pulsa «Marcar vendida» para cerrar la propuesta; la casa queda VENDIDA.",
+   "Si el comprador se retira pulsa «Desistir», indica cuánto se devuelve y el motivo: la casa vuelve al inventario.",
+   "Si se cerró por error, pulsa «Reactivar» y escribe el motivo."
+  ],
+  "campos": [
+   [
+    "Casa o lote *",
+    "1-1-1-A-6",
+    "En inventario."
+   ],
+   [
+    "Cliente *",
+    "CL-0002 · LUIS MUESTRA",
+    "Comprador principal."
+   ],
+   [
+    "Fecha *",
+    "{hoy}",
+    "Fecha de la propuesta; no puede ser futura."
+   ],
+   [
+    "Precio de venta Q *",
+    "500,000.00",
+    "Precio acordado."
+   ],
+   [
+    "Enganche total Q",
+    "50,000.00",
+    "No puede pasar del precio."
+   ],
+   [
+    "Reserva (parte del enganche) Q",
+    "5,000.00",
+    "No puede pasar del enganche."
+   ],
+   [
+    "Pagos del enganche",
+    "9",
+    "Cantidad de pagos mensuales, sin contar la reserva."
+   ],
+   [
+    "Forma de pago *",
+    "Crédito",
+    "Crédito o Contado."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Tipo de casa",
+      "Lista",
+      "CASA MODELO A",
+      "Muestra un solo tipo."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "Vigentes",
+      "Vigentes, Con enganche vencido, Con enganche pagado, Vendidas o Desistidas."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "12",
+      "Propuesta, propuesta física, cliente, DPI, casa o vendedor."
+     ],
+     [
+      "Nueva propuesta",
+      "Botón",
+      "",
+      "Abre una propuesta."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre las propuestas filtradas listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga las propuestas filtradas en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Precio de venta",
+      "Indicador",
+      "Q 500,000.00",
+      "Precio acordado."
+     ],
+     [
+      "Enganche",
+      "Indicador",
+      "Q 50,000.00",
+      "Total que se debe reunir."
+     ],
+     [
+      "Recibido",
+      "Indicador",
+      "Q 15,000.00",
+      "Pagos menos devoluciones."
+     ],
+     [
+      "Por recibir",
+      "Indicador",
+      "Q 35,000.00",
+      "Lo que falta; indica lo vencido."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas",
+    "filas": [
+     [
+      "Plan del enganche",
+      "Pestaña",
+      "10",
+      "Reserva y pagos con su saldo."
+     ],
+     [
+      "Recibos",
+      "Pestaña",
+      "3",
+      "Pagos y devoluciones."
+     ],
+     [
+      "Condiciones y estados",
+      "Pestaña",
+      "",
+      "Aprobaciones, saldo, plazo y cuota estimada."
+     ],
+     [
+      "Comprador",
+      "Pestaña",
+      "",
+      "Datos personales y laborales del cliente."
+     ],
+     [
+      "Codeudores",
+      "Pestaña",
+      "1",
+      "Personas que respaldan la compra; se editan o quitan aquí."
+     ]
+    ]
+   },
+   {
+    "grupo": "Datos del crédito y otros",
+    "filas": [
+     [
+      "No. de propuesta física",
+      "Campo",
+      "PF-012",
+      "Número del formulario firmado."
+     ],
+     [
+      "Vendedor",
+      "Lista",
+      "ANA EJEMPLO",
+      "Persona que hizo la venta."
+     ],
+     [
+      "Fecha de la reserva y Primer pago del enganche",
+      "Fecha",
+      "{hoy}",
+      "Fechas desde las que se arma el plan."
+     ],
+     [
+      "Promoción",
+      "Campo",
+      "",
+      "Promoción ofrecida."
+     ],
+     [
+      "Plazo en años",
+      "Número",
+      "25",
+      "De 0 a 50."
+     ],
+     [
+      "% de interés del banco, % de seguro de hipoteca y % de desgravamen",
+      "Número",
+      "6 · 1 · 0.26",
+      "Valores propuestos por la pantalla; ajústalos a los del banco."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones",
+    "filas": [
+     [
+      "Cobrar",
+      "Botón",
+      "",
+      "Mientras falte enganche."
+     ],
+     [
+      "Estados",
+      "Botón",
+      "",
+      "Aprobaciones de la propuesta."
+     ],
+     [
+      "Editar",
+      "Botón",
+      "",
+      "Solo si está vigente."
+     ],
+     [
+      "Codeudor",
+      "Botón",
+      "",
+      "Agrega un codeudor con sus ingresos."
+     ],
+     [
+      "Regularizar enganche",
+      "Botón",
+      "",
+      "Con el enganche completo."
+     ],
+     [
+      "Quitar regularización",
+      "Botón",
+      "",
+      "Anula esa partida; pide motivo."
+     ],
+     [
+      "Marcar vendida",
+      "Botón",
+      "",
+      "Cierra la propuesta."
+     ],
+     [
+      "Partida",
+      "Botón",
+      "",
+      "Muestra la partida de la regularización o de la retención."
+     ],
+     [
+      "Imprimir",
+      "Botón",
+      "",
+      "Propuesta con comprador, codeudores, plan y firmas."
+     ],
+     [
+      "Desistir",
+      "Botón",
+      "",
+      "No aparece si el enganche está regularizado."
+     ],
+     [
+      "Reactivar",
+      "Botón",
+      "",
+      "Vuelve a abrir una propuesta vendida o desistida."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Forma de pago",
+    "Crédito o Contado",
+    "Crédito",
+    "Con Contado no hay plazo ni cuota estimada."
+   ],
+   [
+    "Pagos del enganche",
+    "0 a 120",
+    "1",
+    "El enganche menos la reserva se divide en esa cantidad de meses."
+   ],
+   [
+    "Se devuelve al cliente Q",
+    "0 hasta lo recibido",
+    "0",
+    "Al desistir, lo que no se devuelve queda como retención."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Casa de Q 500,000.00 con enganche de Q 50,000.00",
+   "columnas": [
+    "Dato",
+    "Cálculo",
+    "Resultado"
+   ],
+   "filas": [
+    [
+     "Reserva",
+     "Primer pago",
+     "Q 5,000.00"
+    ],
+    [
+     "Pagos del enganche",
+     "(50,000 − 5,000) ÷ 9",
+     "Q 5,000.00"
+    ],
+    [
+     "Saldo",
+     "500,000 − 50,000",
+     "Q 450,000.00"
+    ],
+    [
+     "Capital por mes",
+     "450,000 ÷ 300 meses",
+     "Q 1,500.00"
+    ],
+    [
+     "Cuota estimada",
+     "25 años con 7.26 % anual en total",
+     "Q 3,255.53"
+    ]
+   ],
+   "nota": "El 7.26 % suma interés (6), seguro de hipoteca (1) y desgravamen (0.26)."
+  },
+  "nota": "Si el enganche ya está regularizado no se cambian el precio ni el enganche, no se anulan sus recibos y no se puede desistir: usa primero «Quitar regularización». Para vender o regularizar se exige el enganche completo. Una propuesta desistida solo se reactiva si la casa sigue en inventario."
+ },
+ "lot-recibos-propuestas": {
+  "puntos": [
+   "Muestra los pagos de reserva y enganche, y las devoluciones por desistimiento, en un período.",
+   "Cada pago cubre primero la reserva y luego las cuotas más antiguas del enganche.",
+   "Se contabilizan como anticipos de clientes hasta que se regulariza el enganche.",
+   "Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Venta de lotes y casas › Recibos de propuestas.",
+   "Ajusta «Desde» y «Hasta» y elige si ves pagos o devoluciones.",
+   "Pulsa «Nuevo recibo», elige la propuesta y pulsa «Continuar».",
+   "Revisa el «Valor Q»: se propone lo vencido o el siguiente pago.",
+   "Elige la «Forma de pago», la cuenta y el número de documento.",
+   "Pulsa «Operar recibo» y decide si lo imprimes.",
+   "Comprueba el aviso con el número de partida.",
+   "Si no se registró en Bancos, usa «Registrar el depósito en Bancos» en la fila.",
+   "Para corregir un pago, anúlalo con su motivo y regístralo de nuevo."
+  ],
+  "campos": [
+   [
+    "Propuesta, cliente o casa *",
+    "12 · LUIS MUESTRA",
+    "Propuesta vigente con enganche pendiente."
+   ],
+   [
+    "Valor Q *",
+    "5,000.00",
+    "No puede pasar de lo que falta del enganche."
+   ],
+   [
+    "Fecha *",
+    "{hoy}",
+    "No puede ser futura."
+   ],
+   [
+    "Forma de pago *",
+    "Transferencia",
+    "Cómo pagó."
+   ],
+   [
+    "No. de documento",
+    "123456",
+    "Obligatorio para registrar en Bancos."
+   ],
+   [
+    "Concepto",
+    "ABONO AL ENGANCHE",
+    "Vacío se escribe solo: reserva o abono al enganche."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde y Hasta",
+      "Fecha",
+      "{hoy}",
+      "Período de los recibos."
+     ],
+     [
+      "Movimiento",
+      "Lista",
+      "Pagos",
+      "Pagos o Devoluciones."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "Aplicados",
+      "Aplicados o Anulados."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "MUESTRA",
+      "Recibo, cliente, casa, documento, recibo físico o concepto."
+     ],
+     [
+      "Nuevo recibo",
+      "Botón",
+      "",
+      "Elige la propuesta y registra el pago."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre los recibos filtrados listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga los recibos filtrados en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Recibos",
+      "Indicador",
+      "3",
+      "Cantidad de pagos."
+     ],
+     [
+      "Recibido",
+      "Indicador",
+      "Q 15,000.00",
+      "Valor de los pagos."
+     ],
+     [
+      "En bancos",
+      "Indicador",
+      "Q 10,000.00",
+      "Parte que no fue en efectivo."
+     ],
+     [
+      "Devuelto",
+      "Indicador",
+      "Q 0.00",
+      "Devoluciones."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Recibo, Lote y Cliente",
+      "Columna",
+      "A-120",
+      "Identifican el pago."
+     ],
+     [
+      "Concepto, Forma de pago y Documento",
+      "Columna",
+      "RESERVA DE CASA · PROPUESTA 12",
+      "Detalle del pago."
+     ],
+     [
+      "Ingreso Q y Egreso Q",
+      "Columna",
+      "5,000.00 · 0.00",
+      "Pago o devolución."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "APLICADO",
+      "APLICADO, DEVUELTO o ANULADO."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones de cada fila",
+    "filas": [
+     [
+      "Ver contabilización",
+      "Botón",
+      "",
+      "Muestra la partida generada o, si está pendiente, el asiento y lo que falta. Desde ahí se puede pulsar «Contabilizar»."
+     ],
+     [
+      "Imprimir",
+      "Botón",
+      "",
+      "Abre el documento listo para imprimir."
+     ],
+     [
+      "Registrar el depósito en Bancos",
+      "Botón",
+      "",
+      "Si falta su depósito."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Pide motivo y anula partida y depósito."
+     ]
+    ]
+   },
+   {
+    "grupo": "Forma de pago",
+    "filas": [
+     [
+      "Forma de pago *",
+      "Lista",
+      "Depósito",
+      "Efectivo, Cheque, Depósito, Transferencia o Varias formas."
+     ],
+     [
+      "Cuenta bancaria",
+      "Lista",
+      "{cuentaBancaria}",
+      "Aparece si no es efectivo. Solo se ofrecen las cuentas activas en quetzales."
+     ],
+     [
+      "Efectivo Q, Cheque Q, Depósito Q y Transferencia Q",
+      "Monto",
+      "500.00",
+      "Aparecen con Varias formas; juntas deben sumar el total del recibo."
+     ],
+     [
+      "No. de documento",
+      "Campo",
+      "123456",
+      "Número del cheque, del depósito o de la transferencia."
+     ],
+     [
+      "Fecha del documento",
+      "Fecha",
+      "{hoy}",
+      "Fecha que trae el documento bancario."
+     ],
+     [
+      "Recibo físico",
+      "Campo",
+      "0150",
+      "Número del talonario, si se entregó uno."
+     ],
+     [
+      "Registrar el depósito en Bancos",
+      "Casilla",
+      "Marcada",
+      "Crea el depósito en Caja y Bancos con la misma partida del recibo; pide el número de documento. No aparece en efectivo."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Pagos de la propuesta 12",
+   "columnas": [
+    "Recibo",
+    "Concepto",
+    "Forma de pago",
+    "Ingreso Q"
+   ],
+   "filas": [
+    [
+     "A-120",
+     "RESERVA DE CASA",
+     "Efectivo",
+     "5,000.00"
+    ],
+    [
+     "A-125",
+     "ABONO AL ENGANCHE",
+     "Depósito",
+     "5,000.00"
+    ],
+    [
+     "A-131",
+     "ABONO AL ENGANCHE",
+     "Transferencia",
+     "5,000.00"
+    ],
+    [
+     "Total",
+     "",
+     "",
+     "15,000.00"
+    ]
+   ],
+   "nota": "De Q 50,000.00 de enganche quedan Q 35,000.00 por recibir."
+  },
+  "nota": "No se anula un recibo si la propuesta está vendida o desistida, ni si el enganche está regularizado: reactívala o quita la regularización primero."
+ },
+ "lot-control-estados": {
+  "puntos": [
+   "Muestra en una sola tabla las aprobaciones de todas las propuestas vigentes: mercadeo, análisis de crédito, división técnica, desgravamen y banco.",
+   "Sirve para dar seguimiento y ver qué detiene cada venta. No cambia saldos ni contabilidad.",
+   "Solo aparecen propuestas vigentes, no las vendidas ni las desistidas.",
+   "Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Venta de lotes y casas › Control de estados.",
+   "En «Aprobación» elige un área o deja Todas.",
+   "En «Estado» elige, por ejemplo, PENDIENTE para ver lo que falta.",
+   "Busca por propuesta, cliente, casa o vendedor.",
+   "Pulsa «Cambiar estados» en la fila de la propuesta.",
+   "Elige el estado de cada área y escribe el nombre del banco y sus observaciones.",
+   "Pulsa «Guardar»: la tabla se actualiza.",
+   "Haz clic en el número de la propuesta para abrirla.",
+   "Pulsa «PDF» o «Excel» para compartir el avance."
+  ],
+  "campos": [
+   [
+    "Mercadeo *",
+    "APROBADO",
+    "PENDIENTE, APROBADO, SUSPENDIDO o CONTADO."
+   ],
+   [
+    "Análisis de crédito *",
+    "PENDIENTE",
+    "Las mismas opciones."
+   ],
+   [
+    "División técnica *",
+    "APROBADO",
+    "Las mismas opciones."
+   ],
+   [
+    "Desgravamen *",
+    "NO APLICA",
+    "Agrega la opción NO APLICA."
+   ],
+   [
+    "Banco *",
+    "EN ANÁLISIS",
+    "PENDIENTE, EN ANÁLISIS, PREAUTORIZADO, APROBADO, CRÉDITO DIRECTO o CONTADO."
+   ],
+   [
+    "Banco y observaciones",
+    "BANCO EJEMPLO, FALTA CONSTANCIA",
+    "Banco que tramita y lo pendiente."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Aprobación",
+      "Lista",
+      "Banco",
+      "Área a la que se aplica el filtro de estado."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "PENDIENTE",
+      "Con Todas las áreas, basta que una esté en ese estado."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "MUESTRA",
+      "Propuesta, cliente, casa, vendedor u observaciones."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre las propuestas filtradas listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga las propuestas filtradas en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Propuestas vigentes",
+      "Indicador",
+      "3",
+      "Propuestas mostradas."
+     ],
+     [
+      "Crédito aprobado",
+      "Indicador",
+      "2",
+      "Con el análisis resuelto: aprobado o contado."
+     ],
+     [
+      "Banco aprobado",
+      "Indicador",
+      "1",
+      "Aprobado, crédito directo o contado."
+     ],
+     [
+      "Enganche por recibir",
+      "Indicador",
+      "Q 60,000.00",
+      "Suma de lo que falta."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Propuesta, Fecha, Casa, Cliente y Vendedor",
+      "Columna",
+      "12",
+      "Datos de la propuesta."
+     ],
+     [
+      "Mercadeo, Análisis de crédito, División técnica, Desgravamen y Banco",
+      "Columna",
+      "APROBADO",
+      "Estado de cada área, con color."
+     ],
+     [
+      "Banco y observaciones",
+      "Columna",
+      "BANCO EJEMPLO",
+      "Nota del trámite."
+     ],
+     [
+      "Enganche Q, Recibido Q y Por recibir Q",
+      "Columna",
+      "50,000.00",
+      "Avance del enganche."
+     ],
+     [
+      "Cambiar estados",
+      "Botón",
+      "",
+      "Abre la ventana de estados."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Seguimiento de propuestas",
+   "columnas": [
+    "Propuesta",
+    "Cliente",
+    "Análisis de crédito",
+    "Banco",
+    "Por recibir Q"
+   ],
+   "filas": [
+    [
+     "12",
+     "LUIS MUESTRA",
+     "APROBADO",
+     "EN ANÁLISIS",
+     "35,000.00"
+    ],
+    [
+     "13",
+     "ANA EJEMPLO",
+     "CONTADO",
+     "CONTADO",
+     "0.00"
+    ],
+    [
+     "14",
+     "EVA PRUEBA",
+     "PENDIENTE",
+     "PENDIENTE",
+     "25,000.00"
+    ]
+   ],
+   "nota": "Crédito aprobado: 2. Banco aprobado: 1. Por recibir: Q 60,000.00."
+  },
+  "nota": "Los estados son informativos: el sistema permite marcar vendida una propuesta aunque tenga aprobaciones pendientes. Revísalos antes de cerrar."
+ },
+ "lot-lecturas": {
+  "puntos": [
+   "Crea el consumo mensual de cada servicio de los lotes de un proyecto y registra las lecturas de contador.",
+   "Es el primer paso del cobro mensual: sin consumos generados no hay nada que facturar.",
+   "Cada lote necesita cliente, al menos un servicio activo y una tarifa vigente; los lotes SUSPENDIDOS no se generan.",
+   "Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Servicios › Servicios › Consumos y lecturas de contador.",
+   "Elige el «Proyecto» y el «Mes».",
+   "Pulsa «Generar el mes»: el aviso indica cuántos consumos se crearon y cuántos quedaron sin tarifa vigente.",
+   "En «Ver» elige Sin lectura para mostrar solo lo pendiente.",
+   "Escribe la «Lectura actual» de cada lote: al salir del campo se guarda y se calculan consumo, exceso y total.",
+   "Si tienes las lecturas en un archivo, pulsa «Cargar lecturas» y elige el CSV o Excel.",
+   "Si aparece la ventana «Lecturas con error», corrige esas filas y vuelve a cargarlas.",
+   "Revisa el indicador Lecturas hasta que diga, por ejemplo, 40 de 40.",
+   "En «Ver» elige Con exceso y comprueba los consumos fuera de lo normal.",
+   "Continúa en Cobros del mes y facturación."
+  ],
+  "campos": [
+   [
+    "Proyecto",
+    "RESIDENCIAL EJEMPLO",
+    "Solo se listan los proyectos activos."
+   ],
+   [
+    "Mes",
+    "{mes} {anio}",
+    "El actual o uno de los 24 anteriores."
+   ],
+   [
+    "Lectura actual",
+    "1538",
+    "No puede ser menor que la anterior."
+   ],
+   [
+    "Archivo · lote",
+    "1-1-1-A-5",
+    "Columna obligatoria: código completo del lote."
+   ],
+   [
+    "Archivo · actual",
+    "1538",
+    "Columna obligatoria con la lectura."
+   ],
+   [
+    "Archivo · servicio",
+    "1",
+    "Código del servicio; vacío usa el que lleva contador en el lote."
+   ],
+   [
+    "Archivo · anio y mes",
+    "{anio}",
+    "Opcionales; vacíos usan el mes elegido en pantalla."
+   ],
+   [
+    "Archivo · inicial, mora, multa, reconexion e instalacion",
+    "1500",
+    "Opcionales: corrigen la lectura anterior o agregan cargos del mes."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Proyecto",
+      "Lista",
+      "RESIDENCIAL EJEMPLO",
+      "Proyecto que se trabaja."
+     ],
+     [
+      "Mes",
+      "Lista",
+      "{mes} {anio}",
+      "Mes del consumo."
+     ],
+     [
+      "Ver",
+      "Lista",
+      "Sin lectura",
+      "Todos, Sin lectura, Con exceso o Con contador."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "A-5",
+      "Lote, cliente, contador o servicio."
+     ],
+     [
+      "Generar el mes",
+      "Botón",
+      "",
+      "Crea los consumos que falten; los existentes no cambian."
+     ],
+     [
+      "Cargar lecturas",
+      "Archivo",
+      "lecturas.xlsx",
+      "CSV o Excel con encabezados en la primera fila."
+     ],
+     [
+      "Borrar el mes",
+      "Botón",
+      "",
+      "Borra consumos, lecturas y cargos del mes; no se puede deshacer."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre los consumos filtrados listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga los consumos filtrados en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Lotes con servicio",
+      "Indicador",
+      "40",
+      "Lotes con consumo en el mes."
+     ],
+     [
+      "Lecturas",
+      "Indicador",
+      "38 de 40",
+      "Lecturas tomadas y esperadas."
+     ],
+     [
+      "Consumo del mes",
+      "Indicador",
+      "1,120",
+      "Suma de unidades."
+     ],
+     [
+      "Servicios y exceso",
+      "Indicador",
+      "Q 3,400.00",
+      "Valor por cobrar, sin mora ni otros cargos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Lote, Cliente, Servicio y Contador",
+      "Columna",
+      "1-1-1-A-5",
+      "A quién corresponde el consumo."
+     ],
+     [
+      "Lectura anterior",
+      "Columna",
+      "1500",
+      "Última lectura registrada del lote."
+     ],
+     [
+      "Lectura actual",
+      "Número",
+      "1538",
+      "Se escribe aquí mientras el mes no esté facturado."
+     ],
+     [
+      "Consumo, Incluido y Exceso",
+      "Columna",
+      "38 · 30 · 8",
+      "Diferencia, unidades cubiertas y adicionales."
+     ],
+     [
+      "Tarifa Q, Exceso Q y Total Q",
+      "Columna",
+      "75.00 · 40.00 · 115.00",
+      "Valor del servicio."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "ABIERTO",
+      "ABIERTO o FACTURADO."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Agua con tarifa de Q 75.00, 30 incluidos y Q 5.00 de exceso",
+   "columnas": [
+    "Lote",
+    "Lectura anterior",
+    "Lectura actual",
+    "Consumo",
+    "Exceso",
+    "Total Q"
+   ],
+   "filas": [
+    [
+     "1-1-1-A-4",
+     "820",
+     "845",
+     "25",
+     "0",
+     "75.00"
+    ],
+    [
+     "1-1-1-A-5",
+     "1500",
+     "1538",
+     "38",
+     "8",
+     "115.00"
+    ],
+    [
+     "1-1-1-A-6",
+     "300",
+     "330",
+     "30",
+     "0",
+     "75.00"
+    ]
+   ],
+   "nota": "8 unidades de exceso por Q 5.00 son Q 40.00."
+  },
+  "resultado": {
+   "titulo": "Al generar el mes",
+   "puntos": [
+    "Se crea un consumo por cada servicio activo de cada lote.",
+    "La lectura anterior se toma del último mes registrado.",
+    "Repetir el proceso solo agrega lo que falta."
+   ],
+   "columnas": [
+    "Aviso",
+    "Qué significa"
+   ],
+   "filas": [
+    [
+     "40 consumos creados",
+     "Todo listo para leer contadores."
+    ],
+    [
+     "38 consumos creados · 2 sin tarifa vigente",
+     "Falta tarifa para dos: revisa Tarifas de servicios y genera de nuevo."
+    ],
+    [
+     "0 consumos creados",
+     "Ya estaban creados o los lotes no tienen cliente ni servicios."
+    ]
+   ]
+  },
+  "nota": "Un mes facturado no admite cambios de lectura ni se borra: anula primero sus facturas. No se puede generar un mes que todavía no empieza."
+ },
+ "lot-cobros": {
+  "puntos": [
+   "Reúne lo que debe pagar cada lote en el mes: servicios, exceso, mora, reconexión y otros cargos, y genera sus facturas.",
+   "Antes de facturar todo es una proyección que se recalcula al entrar; al facturar queda fijo y pasa a la cuenta corriente del lote.",
+   "Necesita los consumos del mes generados en Consumos y lecturas de contador.",
+   "Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Servicios › Servicios › Cobros del mes y facturación.",
+   "Elige el «Proyecto» y el «Mes».",
+   "Revisa los lotes en SIN LECTURA: se cobrarían sin exceso.",
+   "Para un caso especial pulsa «Mora, multa y otros cargos» en la fila y escribe la mora, la reconexión, la multa o la instalación.",
+   "Compara los indicadores Por facturar y Saldo anterior.",
+   "Pulsa «Facturar el mes» y confirma la «Fecha de las facturas» y «Vencen el».",
+   "Pulsa «Facturar»: el aviso muestra cuántas facturas se hicieron y por cuánto.",
+   "Usa «Imprimir factura» para entregarla y «Cobrar» cuando el cliente pague.",
+   "Para un cargo fuera del mes pulsa «Factura adicional», elige el lote, el cobro y el valor.",
+   "Si una factura está mal y no tiene pagos, pulsa «Anular factura»: el cobro vuelve a quedar por facturar."
+  ],
+  "campos": [
+   [
+    "Fecha de las facturas *",
+    "{hoy}",
+    "Se propone el último día del mes o la fecha de hoy."
+   ],
+   [
+    "Vencen el *",
+    "",
+    "Se proponen 15 días después; no puede ser anterior a la factura."
+   ],
+   [
+    "Mora Q",
+    "0.00",
+    "Vacía se calcula sola; con un valor, aunque sea cero, se cobra ese."
+   ],
+   [
+    "Reconexión Q",
+    "",
+    "Vacía se calcula sola."
+   ],
+   [
+    "Multa según reglamento Q",
+    "100.00",
+    "Cargo del mes, opcional."
+   ],
+   [
+    "Instalación del servicio Q",
+    "250.00",
+    "Cargo del mes, opcional."
+   ],
+   [
+    "Lote y Cobro * (factura adicional)",
+    "1-1-1-A-5 · ESCRITURACIÓN",
+    "El lote debe tener cliente; el valor se propone según el cobro."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Proyecto",
+      "Lista",
+      "RESIDENCIAL EJEMPLO",
+      "Proyecto que se cobra."
+     ],
+     [
+      "Mes",
+      "Lista",
+      "{mes} {anio}",
+      "Mes del cobro."
+     ],
+     [
+      "Ver",
+      "Lista",
+      "Por facturar",
+      "Todos, Por facturar, Facturados o Con saldo anterior."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "EJEMPLO",
+      "Lote, cliente o factura."
+     ],
+     [
+      "Facturar el mes",
+      "Botón",
+      "",
+      "Factura todos los lotes pendientes del proyecto, no solo los filtrados."
+     ],
+     [
+      "Factura adicional",
+      "Botón",
+      "",
+      "Factura un cobro aparte a un lote."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre los cobros filtrados listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga los cobros filtrados en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Por facturar",
+      "Indicador",
+      "Q 276.00",
+      "Entre paréntesis, la cantidad de lotes."
+     ],
+     [
+      "Facturado",
+      "Indicador",
+      "Q 0.00",
+      "Facturas del mes y adicionales."
+     ],
+     [
+      "Pagado",
+      "Indicador",
+      "Q 0.00",
+      "Pagos de esas facturas."
+     ],
+     [
+      "Saldo anterior",
+      "Indicador",
+      "Q 550.00",
+      "Deuda de meses previos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Saldo anterior Q",
+      "Columna",
+      "150.00",
+      "Lo facturado antes y no pagado."
+     ],
+     [
+      "Servicios Q, Exceso Q, Mora Q, Reconexión Q y Otros Q",
+      "Columna",
+      "75.00 · 40.00 · 3.00",
+      "Cargos del mes."
+     ],
+     [
+      "Del mes Q y Total por pagar Q",
+      "Columna",
+      "118.00 · 268.00",
+      "Cargos del mes y suma con el saldo anterior."
+     ],
+     [
+      "Pagado Q y Factura",
+      "Columna",
+      "F-25",
+      "Pagos y número de la factura."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "PROYECTADO",
+      "SIN LECTURA, PROYECTADO, PENDIENTE, VENCIDO o PAGADO."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones de cada fila",
+    "filas": [
+     [
+      "Mora, multa y otros cargos",
+      "Botón",
+      "",
+      "Antes de facturar."
+     ],
+     [
+      "Cobrar",
+      "Botón",
+      "",
+      "Abre el recibo de servicios; paga primero lo más antiguo."
+     ],
+     [
+      "Ver contabilización",
+      "Botón",
+      "",
+      "Muestra la partida generada o, si está pendiente, el asiento y lo que falta. Desde ahí se puede pulsar «Contabilizar»."
+     ],
+     [
+      "Imprimir factura",
+      "Botón",
+      "",
+      "Factura con detalle, saldo anterior y total."
+     ],
+     [
+      "Anular factura",
+      "Botón",
+      "",
+      "Solo sin pagos; pide motivo y anula la partida."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Mora",
+    "Calculada o escrita",
+    "Calculada",
+    "Porcentaje vigente sobre el saldo anterior."
+   ],
+   [
+    "Reconexión",
+    "Calculada o escrita",
+    "Calculada",
+    "Se carga al llegar a los meses de corte del proyecto."
+   ],
+   [
+    "Los servicios incluyen IVA",
+    "Sí o No",
+    "Sí",
+    "Definido en Parámetros generales; separa el IVA de la factura."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Cobros del mes con mora del 2 %",
+   "columnas": [
+    "Lote",
+    "Saldo anterior Q",
+    "Servicios Q",
+    "Exceso Q",
+    "Mora Q",
+    "Del mes Q",
+    "Total por pagar Q"
+   ],
+   "filas": [
+    [
+     "1-1-1-A-4",
+     "0.00",
+     "75.00",
+     "0.00",
+     "0.00",
+     "75.00",
+     "75.00"
+    ],
+    [
+     "1-1-1-A-5",
+     "150.00",
+     "75.00",
+     "40.00",
+     "3.00",
+     "118.00",
+     "268.00"
+    ],
+    [
+     "1-1-1-A-6",
+     "400.00",
+     "75.00",
+     "0.00",
+     "8.00",
+     "83.00",
+     "483.00"
+    ]
+   ],
+   "nota": "La factura es por la columna Del mes; el saldo anterior se imprime como referencia."
+  },
+  "resultado": {
+   "titulo": "Al facturar el mes",
+   "puntos": [
+    "Cada lote con valor recibe una factura de servicios con número propio.",
+    "El cobro pasa a PENDIENTE y aparece en la cuenta corriente del lote.",
+    "Cada factura genera su partida si está activada la contabilización automática."
+   ],
+   "columnas": [
+    "Lote",
+    "Factura",
+    "Valor Q",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "1-1-1-A-4",
+     "F-24",
+     "75.00",
+     "PENDIENTE"
+    ],
+    [
+     "1-1-1-A-5",
+     "F-25",
+     "118.00",
+     "PENDIENTE"
+    ],
+    [
+     "1-1-1-A-6",
+     "F-26",
+     "83.00",
+     "PENDIENTE"
+    ]
+   ]
+  },
+  "nota": "Completa las lecturas antes de facturar: después habría que anular la factura para corregirlas. La factura es un documento interno: certifícala como siempre y anota su serie y número en Facturas y notas de crédito."
+ },
+ "lot-recibos-servicios": {
+  "puntos": [
+   "Muestra los pagos de servicios de un período y permite operar nuevos recibos.",
+   "Cada recibo paga primero los meses más antiguos del lote.",
+   "Solo se puede cobrar lo que ya está facturado.",
+   "Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Servicios › Servicios › Recibos de servicios.",
+   "Ajusta «Desde» y «Hasta» y, si quieres, el «Estado».",
+   "Pulsa «Nuevo recibo»: solo aparecen los lotes que deben servicios.",
+   "Elige el lote o cliente y pulsa «Continuar».",
+   "Revisa el «Valor Q»: se propone toda la deuda; puedes escribir menos.",
+   "Elige la «Forma de pago» y completa cuenta y documento si no es efectivo.",
+   "Observa cuánto queda debiendo y pulsa «Operar recibo».",
+   "Responde si deseas imprimirlo.",
+   "Usa los botones de la fila para imprimirlo de nuevo, ver su partida, registrar su depósito o anularlo."
+  ],
+  "campos": [
+   [
+    "Lote o cliente *",
+    "1-1-1-A-5 · ANA EJEMPLO",
+    "Lote con deuda de servicios."
+   ],
+   [
+    "Valor Q *",
+    "268.00",
+    "No puede pasar de lo que debe el lote."
+   ],
+   [
+    "Fecha *",
+    "{hoy}",
+    "No puede ser futura."
+   ],
+   [
+    "Forma de pago *",
+    "Efectivo",
+    "Cómo pagó."
+   ],
+   [
+    "No. de documento",
+    "123456",
+    "Número del depósito, cheque o transferencia."
+   ],
+   [
+    "Concepto",
+    "PAGO DE SERVICIOS",
+    "Vacío se escribe solo con el código del lote."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde y Hasta",
+      "Fecha",
+      "{hoy}",
+      "Período de los recibos; al entrar, los dos meses anteriores y el actual."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "Aplicados",
+      "Aplicados o Anulados."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "A-5",
+      "Recibo, lote, cliente, documento o recibo físico."
+     ],
+     [
+      "Nuevo recibo",
+      "Botón",
+      "",
+      "Elige el lote y registra el pago."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre los recibos filtrados listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga los recibos filtrados en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Recibos",
+      "Indicador",
+      "3",
+      "Cantidad, sin anulados."
+     ],
+     [
+      "Recibido",
+      "Indicador",
+      "Q 418.00",
+      "Valor cobrado."
+     ],
+     [
+      "En efectivo",
+      "Indicador",
+      "Q 150.00",
+      "Parte en efectivo."
+     ],
+     [
+      "En bancos",
+      "Indicador",
+      "Q 268.00",
+      "Parte por banco."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Fecha, Recibo, Lote y Cliente",
+      "Columna",
+      "A-140",
+      "Identifican el pago."
+     ],
+     [
+      "Concepto, Forma de pago y Documento",
+      "Columna",
+      "Depósito · 123456",
+      "Detalle del pago."
+     ],
+     [
+      "Ingreso Q",
+      "Columna",
+      "268.00",
+      "Valor; los anulados suman cero."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "APLICADO",
+      "APLICADO o ANULADO."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones de cada fila",
+    "filas": [
+     [
+      "Ver contabilización",
+      "Botón",
+      "",
+      "Muestra la partida generada o, si está pendiente, el asiento y lo que falta. Desde ahí se puede pulsar «Contabilizar»."
+     ],
+     [
+      "Imprimir",
+      "Botón",
+      "",
+      "Abre el documento listo para imprimir."
+     ],
+     [
+      "Registrar el depósito en Bancos",
+      "Botón",
+      "",
+      "Si no fue en efectivo y falta en Bancos."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Pide motivo; los meses vuelven a quedar pendientes."
+     ]
+    ]
+   },
+   {
+    "grupo": "Forma de pago",
+    "filas": [
+     [
+      "Forma de pago *",
+      "Lista",
+      "Depósito",
+      "Efectivo, Cheque, Depósito, Transferencia o Varias formas."
+     ],
+     [
+      "Cuenta bancaria",
+      "Lista",
+      "{cuentaBancaria}",
+      "Aparece si no es efectivo. Solo se ofrecen las cuentas activas en quetzales."
+     ],
+     [
+      "Efectivo Q, Cheque Q, Depósito Q y Transferencia Q",
+      "Monto",
+      "500.00",
+      "Aparecen con Varias formas; juntas deben sumar el total del recibo."
+     ],
+     [
+      "No. de documento",
+      "Campo",
+      "123456",
+      "Número del cheque, del depósito o de la transferencia."
+     ],
+     [
+      "Fecha del documento",
+      "Fecha",
+      "{hoy}",
+      "Fecha que trae el documento bancario."
+     ],
+     [
+      "Recibo físico",
+      "Campo",
+      "0150",
+      "Número del talonario, si se entregó uno."
+     ],
+     [
+      "Registrar el depósito en Bancos",
+      "Casilla",
+      "Marcada",
+      "Crea el depósito en Caja y Bancos; pide el número de documento. No aparece en efectivo."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Cómo se aplica un recibo de Q 200.00",
+   "columnas": [
+    "Mes",
+    "Debía Q",
+    "Se aplica Q",
+    "Queda Q"
+   ],
+   "filas": [
+    [
+     "Mes anterior",
+     "150.00",
+     "150.00",
+     "0.00"
+    ],
+    [
+     "Mes actual",
+     "118.00",
+     "50.00",
+     "68.00"
+    ],
+    [
+     "Total",
+     "268.00",
+     "200.00",
+     "68.00"
+    ]
+   ],
+   "nota": "El mes más antiguo se cancela completo antes de pasar al siguiente."
+  },
+  "nota": "Si el recibo viene de una boleta cargada, al anularlo la boleta vuelve a quedar por aplicar. Un recibo con depósito conciliado no se anula hasta quitar la conciliación."
+ },
+ "lot-boletas": {
+  "puntos": [
+   "Carga el archivo de depósitos del banco y crea de una vez los recibos de servicios.",
+   "Cada boleta paga los meses más antiguos de su lote y, si lo eliges, registra su depósito en Caja y Bancos.",
+   "Es solo para servicios: los pagos de contratos y propuestas se operan en sus pantallas.",
+   "Los lotes deben tener cliente y servicios facturados. Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Prepara un CSV o Excel con encabezados: lote, fecha, boleta y monto; cuenta, nombre y banco son opcionales.",
+   "Entra a Lotificaciones › Servicios › Servicios › Carga de boletas de pago.",
+   "Pulsa «Cargar archivo» y elige el archivo: verás la cantidad de filas y el total.",
+   "Elige la «Cuenta bancaria» para las filas que no traen una y pulsa «Cargar».",
+   "Si aparece «Boletas que no se cargaron», lee el motivo de cada fila y corrígela en el archivo.",
+   "Filtra por Con error y pulsa «Corregir el lote» para asignar el correcto.",
+   "Pulsa «Crear recibos» y decide si se registran también los depósitos en Caja y Bancos.",
+   "Revisa el aviso: indica los recibos creados y las boletas con error.",
+   "Lee la columna Observación de las que fallaron, corrige la causa y pulsa de nuevo «Crear recibos».",
+   "Si cargaste un archivo equivocado, pulsa «Quitar pendientes» antes de crear recibos."
+  ],
+  "campos": [
+   [
+    "lote",
+    "1-1-1-A-5",
+    "Código completo del lote; también se acepta la columna codigo."
+   ],
+   [
+    "fecha",
+    "15/01/{anio}",
+    "Día, mes y año, o año-mes-día."
+   ],
+   [
+    "boleta",
+    "789012",
+    "Número de boleta; también documento o referencia."
+   ],
+   [
+    "monto",
+    "118.00",
+    "Valor depositado; también valor o total."
+   ],
+   [
+    "cuenta",
+    "{cuentaBancaria}",
+    "Opcional: número de la cuenta de la empresa."
+   ],
+   [
+    "nombre",
+    "ANA EJEMPLO",
+    "Opcional: quien depositó."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "Con error",
+      "Todas, Cargadas, Con error o Aplicadas."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "789012",
+      "Boleta, lote, nombre, carga o recibo."
+     ],
+     [
+      "Crear recibos",
+      "Botón",
+      "",
+      "Aplica todas las boletas pendientes, no solo las filtradas."
+     ],
+     [
+      "Cargar archivo",
+      "Archivo",
+      "boletas.xlsx",
+      "CSV o Excel del banco."
+     ],
+     [
+      "Quitar pendientes",
+      "Botón",
+      "",
+      "Borra las boletas sin recibo; pide confirmar."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre las boletas filtradas listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga las boletas filtradas en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Por aplicar",
+      "Indicador",
+      "Q 193.00",
+      "Cargadas que esperan su recibo."
+     ],
+     [
+      "Con error",
+      "Indicador",
+      "Q 90.00",
+      "Necesitan corrección."
+     ],
+     [
+      "Aplicadas",
+      "Indicador",
+      "Q 0.00",
+      "Ya tienen recibo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Carga",
+      "Columna",
+      "{hoy} boletas.xlsx",
+      "Día y archivo de origen."
+     ],
+     [
+      "Fecha, Boleta y Cuenta bancaria",
+      "Columna",
+      "789012",
+      "Datos del depósito."
+     ],
+     [
+      "Lote, Nombre y Monto Q",
+      "Columna",
+      "118.00",
+      "A quién y cuánto."
+     ],
+     [
+      "Recibo",
+      "Columna",
+      "A-150",
+      "Recibo creado."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "CARGADA",
+      "CARGADA, CON ERROR o APLICADA."
+     ],
+     [
+      "Observación",
+      "Columna",
+      "No existe el lote.",
+      "Motivo del error."
+     ],
+     [
+      "Corregir el lote",
+      "Botón",
+      "",
+      "Asigna el lote correcto y la deja lista."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Cuenta bancaria",
+    "Cuentas en quetzales",
+    "La única, si solo hay una",
+    "Se usa en las filas sin cuenta reconocida."
+   ],
+   [
+    "Registrar también cada depósito en Caja y Bancos",
+    "Sí o No",
+    "Sí",
+    "Con Sí, el número de boleta queda como documento del depósito."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Archivo del banco",
+   "columnas": [
+    "lote",
+    "fecha",
+    "boleta",
+    "monto",
+    "nombre"
+   ],
+   "filas": [
+    [
+     "1-1-1-A-4",
+     "15/01/{anio}",
+     "789011",
+     "75.00",
+     "EVA PRUEBA"
+    ],
+    [
+     "1-1-1-A-5",
+     "15/01/{anio}",
+     "789012",
+     "118.00",
+     "ANA EJEMPLO"
+    ],
+    [
+     "1-1-1-Z-9",
+     "16/01/{anio}",
+     "789013",
+     "90.00",
+     "LUIS MUESTRA"
+    ]
+   ],
+   "nota": "La tercera fila queda CON ERROR porque ese lote no existe."
+  },
+  "resultado": {
+   "titulo": "Después de crear los recibos",
+   "puntos": [
+    "Cada boleta correcta queda APLICADA con su número de recibo.",
+    "Las que no se pueden aplicar quedan CON ERROR y no detienen a las demás."
+   ],
+   "columnas": [
+    "Boleta",
+    "Lote",
+    "Monto Q",
+    "Recibo",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "789011",
+     "1-1-1-A-4",
+     "75.00",
+     "A-149",
+     "APLICADA"
+    ],
+    [
+     "789012",
+     "1-1-1-A-5",
+     "118.00",
+     "A-150",
+     "APLICADA"
+    ],
+    [
+     "789013",
+     "1-1-1-Z-9",
+     "90.00",
+     "",
+     "CON ERROR"
+    ]
+   ]
+  },
+  "nota": "Una boleta no se carga dos veces en la misma cuenta. Si el monto es mayor que la deuda del lote, no se crea el recibo: factura primero lo que falte o registra el pago por el valor correcto en Recibos de servicios."
+ },
+ "lot-anulacion": {
+  "puntos": [
+   "Anula recibos de un contrato, devuelve pagos al cliente o anula el contrato completo.",
+   "Anular un recibo lo deja sin efecto; devolver conserva el recibo y registra la salida del dinero.",
+   "Anular el contrato libera el lote; lo pagado que no se devuelve queda como retención.",
+   "No aparecen los contratos escriturados. Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Procesos › Procesos › Anulación de pagos y elige el contrato.",
+   "Si el contrato tiene desembolsos bancarios vigentes, anúlalos primero en Desembolsos bancarios.",
+   "Para anular pagos marca los recibos y pulsa «Anular recibos elegidos»; elige el tipo y escribe el motivo.",
+   "Para devolver dinero pulsa «Devolver el pago» en la fila del recibo.",
+   "Escribe el valor, elige «Cómo se devuelve» y la cuenta, y explica el motivo; confirma con «Operar devolución».",
+   "Para anular todo pulsa «Anular el contrato».",
+   "Escribe cuánto «Se devuelve al cliente Q» y observa lo que queda como retención.",
+   "Elige la forma, escribe la «Explicación» y pulsa «Anular contrato».",
+   "Revisa la pestaña «Anulaciones hechas» y, en la anulación del contrato, «Ver contabilización».",
+   "Comprueba que el lote volvió a INVENTARIO."
+  ],
+  "campos": [
+   [
+    "Tipo de motivo",
+    "DESISTIMIENTO DE LA COMPRA",
+    "Del catálogo de motivos; opcional."
+   ],
+   [
+    "Explicación *",
+    "EL CLIENTE CAMBIA DE RESIDENCIA",
+    "Razón detallada; siempre obligatoria."
+   ],
+   [
+    "Valor Q * (devolución)",
+    "1,000.00",
+    "Hasta lo pagado con ese recibo que no se haya devuelto."
+   ],
+   [
+    "Se devuelve al cliente Q",
+    "8,000.00",
+    "Hasta lo pagado en el contrato; cero si no se devuelve nada."
+   ],
+   [
+    "Cómo se devuelve *",
+    "Cheque",
+    "Cheque, Transferencia o Efectivo."
+   ],
+   [
+    "No. de documento",
+    "TR-500",
+    "No se pide si el cheque se emite en Caja y Bancos."
+   ],
+   [
+    "Fecha *",
+    "{hoy}",
+    "No puede ser futura ni anterior al recibo que se devuelve."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Proyecto",
+      "Lista",
+      "RESIDENCIAL EJEMPLO",
+      "Muestra un solo proyecto."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "1-0001",
+      "Contrato, cliente, lote o contrato físico."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre el listado de contratos listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el listado de contratos en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Precio de venta",
+      "Indicador",
+      "Q 100,000.00",
+      "Precio del contrato."
+     ],
+     [
+      "Capital pagado",
+      "Indicador",
+      "Q 11,102.00",
+      "Parte que rebajó la deuda."
+     ],
+     [
+      "Intereses pagados",
+      "Indicador",
+      "Q 900.00",
+      "Intereses cobrados."
+     ],
+     [
+      "Saldo",
+      "Indicador",
+      "Q 118,118.04",
+      "Lo que falta por pagar."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas",
+    "filas": [
+     [
+      "Recibos",
+      "Pestaña",
+      "3",
+      "Recibos vigentes con casilla para elegirlos y lo devuelto de cada uno."
+     ],
+     [
+      "Anulaciones hechas",
+      "Pestaña",
+      "1",
+      "Fecha, número, tipo, motivo, pagado, devuelto, documento y usuario."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones",
+    "filas": [
+     [
+      "Anular recibos elegidos",
+      "Botón",
+      "",
+      "Se activa al marcar un recibo."
+     ],
+     [
+      "Devolver el pago",
+      "Botón",
+      "",
+      "En recibos aplicados de un contrato vigente."
+     ],
+     [
+      "Anular el contrato",
+      "Botón",
+      "",
+      "Solo en contratos vigentes. No se puede deshacer."
+     ],
+     [
+      "Emitirlo en Caja y Bancos",
+      "Casilla",
+      "Marcada",
+      "Crea el cheque o la nota de débito."
+     ],
+     [
+      "Ver contabilización",
+      "Botón",
+      "",
+      "Muestra la partida generada o, si está pendiente, el asiento y lo que falta. Desde ahí se puede pulsar «Contabilizar»."
+     ],
+     [
+      "Imprimir",
+      "Botón",
+      "",
+      "Abre el documento listo para imprimir."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Se devuelve al cliente Q",
+    "0 hasta lo pagado",
+    "0",
+    "La diferencia queda como retención."
+   ],
+   [
+    "Cómo se devuelve",
+    "Cheque, Transferencia o Efectivo",
+    "Cheque",
+    "Define de qué cuenta sale el dinero."
+   ],
+   [
+    "Emitirlo en Caja y Bancos",
+    "Sí o No",
+    "Sí",
+    "Con No, escribe el número del documento ya emitido."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Tres formas de corregir",
+   "columnas": [
+    "Situación",
+    "Opción",
+    "Qué pasa con el recibo"
+   ],
+   "filas": [
+    [
+     "El recibo se hizo por error",
+     "Anular recibos elegidos",
+     "Queda ANULADO y las cuotas recuperan su saldo"
+    ],
+    [
+     "Se regresa dinero de un pago correcto",
+     "Devolver el pago",
+     "Se conserva y aparece un egreso"
+    ],
+    [
+     "El cliente ya no compra",
+     "Anular el contrato",
+     "Se conserva como historia del contrato"
+    ]
+   ],
+   "nota": "En los tres casos se registran el motivo y el usuario."
+  },
+  "resultado": {
+   "titulo": "Contrato anulado con Q 12,002.00 pagados y Q 8,000.00 devueltos",
+   "puntos": [
+    "El contrato queda ANULADO y se anulan su factura y su nota de crédito.",
+    "El lote vuelve al inventario y el cliente pasa al historial.",
+    "La retención es de Q 4,002.00: Q 900.00 de intereses que ya estaban en ingresos y Q 3,102.00 de capital."
+   ],
+   "columnas": [
+    "Concepto de la partida",
+    "Debe Q",
+    "Haber Q"
+   ],
+   "filas": [
+    [
+     "CLIENTES DE LOTES",
+     "11,102.00",
+     ""
+    ],
+    [
+     "BANCO",
+     "",
+     "8,000.00"
+    ],
+    [
+     "RETENCIONES A CLIENTES",
+     "",
+     "3,102.00"
+    ],
+    [
+     "Total",
+     "11,102.00",
+     "11,102.00"
+    ]
+   ]
+  },
+  "nota": "Anular el contrato no se puede deshacer. Antes, aplica o anula los recibos que estén SIN APLICAR y los desembolsos bancarios. Un contrato CANCELADO admite anular recibos, y vuelve a quedar vigente, pero no devoluciones."
+ },
+ "lot-contabilizar": {
+  "puntos": [
+   "Muestra cada operación del módulo con su partida y permite generar las que faltan.",
+   "Incluye facturas, notas de crédito, recibos, devoluciones, desembolsos, anulaciones de contrato y regularizaciones o retenciones de propuestas.",
+   "Si en Parámetros generales la partida se genera al operar, aquí solo quedan las que tuvieron un problema.",
+   "Las operaciones traídas del sistema anterior no aparecen: su contabilidad ya viene en las pólizas migradas. Consultar está abierto a quien ve el módulo; registrar y cambiar pide permiso de edición en Lotificaciones."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Procesos › Procesos › Contabilización.",
+   "Elige «Desde» y «Hasta»; al entrar se muestra el mes actual.",
+   "En «Partida» elige Pendiente.",
+   "Pulsa «Ver contabilización» en una fila: verás el asiento o la causa, por ejemplo una cuenta sin asignar.",
+   "Completa la cuenta que falta en Catálogos › Parámetros › Cuentas contables.",
+   "Regresa y pulsa «Generar pendientes»; confirma la cantidad.",
+   "Si aparece «Operaciones sin partida», lee el motivo de cada una.",
+   "Haz clic en el número de partida para ver su detalle.",
+   "Repite hasta que el indicador Sin partida quede en cero y saca el «PDF» o «Excel» de respaldo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde y Hasta",
+      "Fecha",
+      "{hoy}",
+      "Fechas de las operaciones."
+     ],
+     [
+      "Operación",
+      "Lista",
+      "Recibos y devoluciones",
+      "Facturas y notas de crédito, Recibos y devoluciones, Desembolsos bancarios, Anulaciones de contrato o Enganches y retenciones de propuestas."
+     ],
+     [
+      "Partida",
+      "Lista",
+      "Pendiente",
+      "Pendiente o Generada."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "EJEMPLO",
+      "Cliente, lote, documento, contrato, concepto u operación."
+     ],
+     [
+      "Generar pendientes",
+      "Botón",
+      "",
+      "Genera todas las pendientes del período, aunque haya otros filtros."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre las operaciones filtradas listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga las operaciones filtradas en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Operaciones",
+      "Indicador",
+      "4",
+      "Operaciones del período y tipo."
+     ],
+     [
+      "Valor",
+      "Indicador",
+      "Q 109,322.00",
+      "Suma de sus valores."
+     ],
+     [
+      "Con partida",
+      "Indicador",
+      "3",
+      "Ya contabilizadas."
+     ],
+     [
+      "Sin partida",
+      "Indicador",
+      "Q 5,000.00",
+      "Entre paréntesis, cuántas faltan."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Fecha, Operación y Documento",
+      "Columna",
+      "RECIBO DE CONTRATO",
+      "Qué se operó."
+     ],
+     [
+      "Lote, Contrato y Cliente",
+      "Columna",
+      "1-0001",
+      "A quién corresponde."
+     ],
+     [
+      "Concepto y Valor Q",
+      "Columna",
+      "2,002.00",
+      "Descripción y monto."
+     ],
+     [
+      "Partida",
+      "Enlace",
+      "{partida}",
+      "Abre la partida generada."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "GENERADA",
+      "PENDIENTE, GENERADA o SIN VALOR."
+     ],
+     [
+      "Ver contabilización",
+      "Botón",
+      "",
+      "Asiento, causa del pendiente y botón «Contabilizar» para una sola operación."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Generar la partida al operar",
+    "Automática o desde aquí",
+    "Automática",
+    "Se define en Parámetros generales."
+   ],
+   [
+    "Desde y Hasta",
+    "Fechas",
+    "Mes actual",
+    "Limitan qué pendientes se generan."
+   ]
+  ],
+  "resultado": {
+   "titulo": "Operaciones del período",
+   "puntos": [
+    "La partida lleva la fecha de la operación.",
+    "Si después anulas la operación, su partida se anula sola; si el mes está cerrado, se genera la partida contraria en el mes actual."
+   ],
+   "columnas": [
+    "Operación",
+    "Documento",
+    "Valor Q",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "VENTA",
+     "F-10",
+     "100,000.00",
+     "GENERADA"
+    ],
+    [
+     "RECIBO DE CONTRATO",
+     "A-101",
+     "2,002.00",
+     "GENERADA"
+    ],
+    [
+     "RECIBO DE CONTRATO",
+     "A-104",
+     "2,320.00",
+     "GENERADA"
+    ],
+    [
+     "RECIBO DE PROPUESTA",
+     "A-120",
+     "5,000.00",
+     "PENDIENTE"
+    ]
+   ]
+  },
+  "nota": "Los motivos más comunes son una cuenta sin asignar, una cuenta que no es de movimiento y un período contable cerrado. Un recibo sin aplicar no aparece aquí: se contabiliza al aplicarlo."
+ },
+ "lot-historial": {
+  "puntos": [
+   "Cuenta la vida completa de un lote: contratos, facturas, pagos, desembolsos, devoluciones, anulaciones y escritura.",
+   "Muestra también a los clientes que lo tuvieron antes, con sus fechas y el motivo del cambio.",
+   "Es una consulta: aquí no se modifica nada.",
+   "Las propuestas no aparecen como movimiento propio, pero sí sus recibos."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Consultas › Consultas › Historial de lotes.",
+   "Filtra por «Proyecto» o «Estado», o busca el lote o el cliente.",
+   "Elige el lote en la lista de la izquierda.",
+   "Lee los indicadores: contratos, clientes que ha tenido, recibido y valor actual.",
+   "En «Todos los movimientos» revisa lo ocurrido; lo más reciente va primero.",
+   "Abre «Clientes anteriores» para ver quién lo tuvo y por qué cambió.",
+   "Pulsa «Imprimir historial» para el documento completo.",
+   "Pulsa «Ver lote» si necesitas su ficha."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Proyecto",
+      "Lista",
+      "RESIDENCIAL EJEMPLO",
+      "Muestra un solo proyecto."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "INVENTARIO",
+      "Estado actual del lote."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "A-5",
+      "Lote, cliente actual o anterior, o finca."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre el listado de lotes filtrado listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el listado de lotes filtrado en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Contratos",
+      "Indicador",
+      "1",
+      "Todos, también los anulados."
+     ],
+     [
+      "Clientes que ha tenido",
+      "Indicador",
+      "1",
+      "Actual y anteriores."
+     ],
+     [
+      "Recibido",
+      "Indicador",
+      "Q 1,002.00",
+      "Pagos menos devoluciones, de contratos, propuestas y servicios."
+     ],
+     [
+      "Valor actual",
+      "Indicador",
+      "Q 100,000.00",
+      "Valor del lote."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas",
+    "filas": [
+     [
+      "Todos los movimientos",
+      "Pestaña",
+      "",
+      "Fecha, movimiento, documento, cliente, detalle, valor y estado."
+     ],
+     [
+      "Clientes anteriores",
+      "Pestaña",
+      "",
+      "Cliente, desde, hasta y motivo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones",
+    "filas": [
+     [
+      "Imprimir historial",
+      "Botón",
+      "",
+      "Documento horizontal con todos los movimientos."
+     ],
+     [
+      "Ver lote",
+      "Enlace",
+      "",
+      "Abre la ficha del lote."
+     ]
+    ]
+   }
+  ],
+  "reporte": {
+   "titulo": "Historial del lote",
+   "puntos": [
+    "Se imprime con el cliente actual y el anterior, el área y el valor.",
+    "Incluye los documentos anulados con su estado."
+   ],
+   "columnas": [
+    "Fecha",
+    "Movimiento",
+    "Cliente",
+    "Valor Q",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "20/06/{anio}",
+     "DEVOLUCIÓN",
+     "ANA EJEMPLO",
+     "1,000.00",
+     "APLICADO"
+    ],
+    [
+     "15/03/{anio}",
+     "PAGO DE CONTRATO",
+     "ANA EJEMPLO",
+     "2,002.00",
+     "APLICADO"
+    ],
+    [
+     "10/01/{anio}",
+     "FACTURA DE VENTA",
+     "ANA EJEMPLO",
+     "100,000.00",
+     "OPERADO"
+    ],
+    [
+     "10/01/{anio}",
+     "CONTRATO",
+     "ANA EJEMPLO",
+     "100,000.00",
+     "VIGENTE"
+    ]
+   ]
+  },
+  "voz": "El historial muestra todo lo ocurrido en el lote, desde su primer contrato hasta su último pago.",
+  "nota": "El motivo de cada cambio de cliente puede ser contrato anulado, cesión del contrato o cambio de cliente en la ficha del lote."
+ },
+ "lot-cuenta-servicios": {
+  "puntos": [
+   "Muestra lo facturado, lo pagado y el saldo de los servicios de cada lote, movimiento por movimiento.",
+   "Solo aparecen los lotes que ya tienen servicios facturados.",
+   "Con permiso de edición también se puede cobrar y hacer una factura adicional."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Consultas › Consultas › Cuenta corriente de servicios.",
+   "En «Ver» elige Con saldo o Con saldo vencido para dar seguimiento.",
+   "Busca el lote o el cliente y elígelo en la lista.",
+   "En «Movimientos» revisa cargos, abonos y el saldo después de cada uno.",
+   "Abre «Cobros» para ver el detalle de cada mes y «Recibos» para los pagos.",
+   "Pulsa «Cobrar» si el cliente está pagando.",
+   "Pulsa «Factura adicional» para cargarle otro cobro.",
+   "Pulsa «Estado de cuenta» para imprimirlo y entregarlo.",
+   "Saca el listado con «Excel» para organizar la cobranza."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Proyecto",
+      "Lista",
+      "RESIDENCIAL EJEMPLO",
+      "Muestra un solo proyecto."
+     ],
+     [
+      "Ver",
+      "Lista",
+      "Con saldo vencido",
+      "Todos, Con saldo o Con saldo vencido."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "EJEMPLO",
+      "Lote, cliente o contador."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre los lotes filtrados con sus saldos listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga los lotes filtrados con sus saldos en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Facturado",
+      "Indicador",
+      "Q 418.00",
+      "Total de facturas de servicios."
+     ],
+     [
+      "Pagado",
+      "Indicador",
+      "Q 350.00",
+      "Total abonado."
+     ],
+     [
+      "Saldo",
+      "Indicador",
+      "Q 68.00",
+      "Lo que debe."
+     ],
+     [
+      "Vencido",
+      "Indicador",
+      "Q 0.00",
+      "Con fecha de pago pasada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas",
+    "filas": [
+     [
+      "Movimientos",
+      "Pestaña",
+      "",
+      "Fecha, documento, concepto, cargos, abonos y saldo."
+     ],
+     [
+      "Cobros",
+      "Pestaña",
+      "3",
+      "Servicios, exceso, mora, reconexión y otros de cada mes."
+     ],
+     [
+      "Recibos",
+      "Pestaña",
+      "2",
+      "Pagos con sus botones."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones",
+    "filas": [
+     [
+      "Cobrar",
+      "Botón",
+      "",
+      "Aparece si hay saldo."
+     ],
+     [
+      "Factura adicional",
+      "Botón",
+      "",
+      "Aparece si el lote tiene cliente."
+     ],
+     [
+      "Estado de cuenta",
+      "Botón",
+      "",
+      "Impreso con todos los movimientos."
+     ]
+    ]
+   }
+  ],
+  "reporte": {
+   "titulo": "Estado de cuenta de servicios",
+   "puntos": [
+    "Cada factura suma al saldo y cada recibo lo rebaja.",
+    "La última línea es lo que el cliente debe hoy."
+   ],
+   "columnas": [
+    "Documento",
+    "Concepto",
+    "Cargos Q",
+    "Abonos Q",
+    "Saldo Q"
+   ],
+   "filas": [
+    [
+     "Factura F-12",
+     "SERVICIOS DE 1/{anio}",
+     "150.00",
+     "",
+     "150.00"
+    ],
+    [
+     "Recibo A-130",
+     "PAGO DE SERVICIOS",
+     "",
+     "150.00",
+     "0.00"
+    ],
+    [
+     "Factura F-20",
+     "SERVICIOS DE 2/{anio}",
+     "150.00",
+     "",
+     "150.00"
+    ],
+    [
+     "Factura F-25",
+     "SERVICIOS DE 3/{anio}",
+     "118.00",
+     "",
+     "268.00"
+    ],
+    [
+     "Recibo A-151",
+     "PAGO DE SERVICIOS",
+     "",
+     "200.00",
+     "68.00"
+    ]
+   ]
+  },
+  "voz": "El lote tiene facturados cuatrocientos dieciocho quetzales, ha pagado trescientos cincuenta y debe sesenta y ocho.",
+  "nota": "Los cobros proyectados que aún no se facturan no forman parte del saldo. En datos traídos del sistema anterior, lo pagado puede verse como un pago en el mismo mes del cobro."
+ },
+ "lot-facturas": {
+  "puntos": [
+   "Reúne las facturas de venta, las notas de crédito y las facturas de servicios de un período.",
+   "Permite anotar la serie y el número de la factura electrónica, imprimir el documento y anularlo.",
+   "El sistema no envía estos documentos a la SAT: se certifican como siempre y aquí se anota el número.",
+   "Las facturas se crean en Contratos y en Cobros del mes y facturación."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Consultas › Consultas › Facturas y notas de crédito.",
+   "Ajusta «Desde» y «Hasta» y elige el «Tipo».",
+   "En «Electrónica» elige Sin número para ver lo que falta certificar.",
+   "Pulsa «Imprimir» para tener los datos del documento.",
+   "Certifica el documento por tu medio habitual.",
+   "Pulsa «Factura electrónica» en la fila, escribe la «Serie y número» y guarda.",
+   "Revisa que el indicador Sin factura electrónica baje.",
+   "Para anular pulsa «Anular» y escribe el motivo; recuerda anular también el documento certificado.",
+   "Usa «Excel» para conciliar con el libro de ventas."
+  ],
+  "campos": [
+   [
+    "Serie y número",
+    "ABC123 · 100200",
+    "Datos del documento certificado, hasta 80 caracteres; vacío borra lo anotado."
+   ],
+   [
+    "Motivo *",
+    "ERROR EN EL NOMBRE",
+    "Razón de la anulación."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde y Hasta",
+      "Fecha",
+      "{hoy}",
+      "Período de los documentos; al entrar, los dos meses anteriores y el actual."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "Venta",
+      "Venta, Nota de crédito o Servicios."
+     ],
+     [
+      "Electrónica",
+      "Lista",
+      "Sin número",
+      "Sin número o Con número."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "OPERADO",
+      "OPERADO o ANULADO."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "F-10",
+      "Número, cliente, lote, contrato, concepto o factura electrónica."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre los documentos filtrados listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga los documentos filtrados en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Ventas",
+      "Indicador",
+      "Q 112,000.00",
+      "Facturas de venta, sin anuladas."
+     ],
+     [
+      "Servicios",
+      "Indicador",
+      "Q 112.00",
+      "Facturas de servicios."
+     ],
+     [
+      "Notas de crédito",
+      "Indicador",
+      "Q 5,600.00",
+      "Bonos."
+     ],
+     [
+      "Sin factura electrónica",
+      "Indicador",
+      "1",
+      "Documentos sin número anotado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Fecha, Tipo y Número",
+      "Columna",
+      "Venta · F-10",
+      "Identifican el documento interno."
+     ],
+     [
+      "Lote, Cliente y Concepto",
+      "Columna",
+      "VENTA DEL LOTE",
+      "A quién y por qué."
+     ],
+     [
+      "Vence",
+      "Columna",
+      "{hoy}",
+      "Solo en servicios."
+     ],
+     [
+      "Factura electrónica",
+      "Columna",
+      "ABC123 · 100200",
+      "Número certificado."
+     ],
+     [
+      "Sin IVA Q, IVA Q y Valor Q",
+      "Columna",
+      "100,000.00 · 12,000.00 · 112,000.00",
+      "Los anulados suman cero."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "OPERADO",
+      "OPERADO o ANULADO."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones de cada fila",
+    "filas": [
+     [
+      "Ver contabilización",
+      "Botón",
+      "",
+      "Muestra la partida generada o, si está pendiente, el asiento y lo que falta. Desde ahí se puede pulsar «Contabilizar»."
+     ],
+     [
+      "Imprimir",
+      "Botón",
+      "",
+      "Abre el documento listo para imprimir."
+     ],
+     [
+      "Factura electrónica",
+      "Botón",
+      "",
+      "Anota o corrige la serie y el número."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Pide motivo y anula la partida."
+     ]
+    ]
+   }
+  ],
+  "reporte": {
+   "titulo": "Facturas y notas de crédito",
+   "puntos": [
+    "Separa el valor sin IVA y el IVA de cada documento.",
+    "Las notas de crédito se muestran en positivo: réstalas de las ventas."
+   ],
+   "columnas": [
+    "Tipo",
+    "Número",
+    "Sin IVA Q",
+    "IVA Q",
+    "Valor Q",
+    "Factura electrónica"
+   ],
+   "filas": [
+    [
+     "Venta",
+     "F-10",
+     "100,000.00",
+     "12,000.00",
+     "112,000.00",
+     "ABC123 · 100200"
+    ],
+    [
+     "Nota de crédito",
+     "F-3",
+     "5,000.00",
+     "600.00",
+     "5,600.00",
+     "ABC123 · 100201"
+    ],
+    [
+     "Servicios",
+     "F-24",
+     "100.00",
+     "12.00",
+     "112.00",
+     ""
+    ]
+   ]
+  },
+  "voz": "En el período se facturaron ciento doce mil quetzales en ventas; queda un documento sin número electrónico.",
+  "nota": "Una factura de venta no se anula mientras exista su nota de crédito, ni una de servicios que tenga pagos: anula primero la nota o los recibos. Al anular una factura del mes, su cobro vuelve a quedar proyectado. Cambiar datos requiere permiso de edición en Lotificaciones."
+ },
+ "lot-reportes": {
+  "puntos": [
+   "Reúne 22 reportes de lotes, contratos, cuotas, pagos, servicios y propuestas, en pantalla, PDF y Excel.",
+   "Unos usan las fechas del filtro y otros muestran los saldos al día de hoy: lo indica el texto bajo el título.",
+   "Son consultas: no modifican información."
+  ],
+  "pasos": [
+   "Entra a Lotificaciones › Reportes y gráficas › Reportes › Reportes de lotificaciones y elige la empresa.",
+   "Elige el reporte en la lista de la izquierda; su descripción dice qué contiene.",
+   "Si usa período, ajusta «Desde» y «Hasta»; al entrar va del 1 de enero a hoy.",
+   "Escribe un cliente o un lote en «Buscar» para limitarlo.",
+   "Revisa el detalle y la fila de totales; usa las flechas para cambiar de página.",
+   "Pulsa «PDF» para imprimirlo, con subtotales por grupo.",
+   "Pulsa «Excel» para trabajarlo en una hoja de cálculo.",
+   "Si dice «Sin información con esos filtros.», amplía las fechas o borra la búsqueda."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja; las opciones se agrupan por organización. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde y Hasta",
+      "Fecha",
+      "01/01/{anio}",
+      "Solo afectan a los reportes del período."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "EJEMPLO",
+      "Cliente o lote. El número de contrato solo se encuentra en los reportes con una fila por contrato."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre el reporte elegido listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga el reporte elegido en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Lotes y contratos",
+    "filas": [
+     [
+      "Estado de cuenta por cliente",
+      "Texto",
+      "Al día de hoy",
+      "Contratos, pagado, saldo, vencido y servicios de cada cliente."
+     ],
+     [
+      "Listado de lotes y casas",
+      "Texto",
+      "Por proyecto",
+      "Medidas, registro, cliente y estado."
+     ],
+     [
+      "Lotes por estado",
+      "Texto",
+      "Con gráfica",
+      "Inventario, financiados, cancelados y demás."
+     ],
+     [
+      "Saldos por proyecto",
+      "Texto",
+      "Con gráfica",
+      "Vendido, pagado y pendiente."
+     ],
+     [
+      "Saldos por contrato",
+      "Texto",
+      "Por proyecto",
+      "Precio, pagado, saldo y vencido."
+     ],
+     [
+      "Ventas del período",
+      "Texto",
+      "Por vendedor, con gráfica",
+      "Contratos firmados, sin anulados."
+     ],
+     [
+      "Expedientes FHA",
+      "Texto",
+      "Por estado",
+      "Caso, ingreso y aprobaciones."
+     ]
+    ]
+   },
+   {
+    "grupo": "Cuotas y cobranza",
+    "filas": [
+     [
+      "Cuotas pendientes",
+      "Texto",
+      "Por cliente, con gráfica",
+      "Cuotas vencidas y sus días de atraso."
+     ],
+     [
+      "Antigüedad de saldos",
+      "Texto",
+      "Al día de hoy",
+      "Deuda por tramos: al día, 1 a 30, 31 a 60, 61 a 90 y más de 90 días."
+     ],
+     [
+      "Pagos programados",
+      "Texto",
+      "Por mes",
+      "Cuotas que vencen en el período."
+     ],
+     [
+      "Proyección de cobros",
+      "Texto",
+      "Por mes",
+      "Capital e intereses que faltan por cobrar."
+     ],
+     [
+      "Saldos mensuales",
+      "Texto",
+      "Por mes",
+      "Programado, pagado y saldo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pagos",
+    "filas": [
+     [
+      "Recibos emitidos",
+      "Texto",
+      "Por clase",
+      "Todos los recibos, también los anulados."
+     ],
+     [
+      "Pagos del período",
+      "Texto",
+      "Por día",
+      "Capital, intereses, otros, propuestas y servicios."
+     ],
+     [
+      "Pagos por cliente",
+      "Texto",
+      "Por cliente",
+      "Recibos aplicados de cada uno."
+     ],
+     [
+      "Recuperación de capital",
+      "Texto",
+      "Por proyecto, con gráfica",
+      "Capital e intereses recibidos."
+     ],
+     [
+      "Respaldo de pagos",
+      "Texto",
+      "Del período",
+      "Documento bancario y folio en Bancos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Servicios y propuestas",
+    "filas": [
+     [
+      "Servicios por cliente",
+      "Texto",
+      "Por cliente",
+      "Facturas de servicios con su saldo."
+     ],
+     [
+      "Propuestas de compra-venta",
+      "Texto",
+      "Por vendedor, con gráfica",
+      "Propuestas del período."
+     ],
+     [
+      "Control de estados",
+      "Texto",
+      "Vigentes",
+      "Aprobaciones de cada propuesta."
+     ],
+     [
+      "Saldos de enganche",
+      "Texto",
+      "Vigentes",
+      "Lo que falta por recibir y el último pago."
+     ],
+     [
+      "Abonos a propuestas",
+      "Texto",
+      "Por cliente",
+      "Recibos de reserva y enganche."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Desde",
+    "Fecha",
+    "1 de enero del año",
+    "Inicio del período."
+   ],
+   [
+    "Hasta",
+    "Fecha",
+    "Hoy",
+    "Fin del período; adelántala para ver Pagos programados futuros."
+   ],
+   [
+    "Buscar",
+    "Texto",
+    "Vacío",
+    "Filtra el detalle, los totales y lo que se exporta."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Antigüedad de saldos",
+   "puntos": [
+    "Cada contrato reparte su saldo según los días de atraso de sus cuotas.",
+    "Al día incluye lo que todavía no vence."
+   ],
+   "columnas": [
+    "Contrato",
+    "Cliente",
+    "Al día",
+    "1 a 30 días",
+    "31 a 60 días",
+    "Total"
+   ],
+   "filas": [
+    [
+     "1-0001",
+     "ANA EJEMPLO",
+     "85,000.00",
+     "0.00",
+     "0.00",
+     "85,000.00"
+    ],
+    [
+     "1-0002",
+     "LUIS MUESTRA",
+     "57,000.00",
+     "1,500.00",
+     "1,500.00",
+     "60,000.00"
+    ],
+    [
+     "Total",
+     "",
+     "142,000.00",
+     "1,500.00",
+     "1,500.00",
+     "145,000.00"
+    ]
+   ]
+  },
+  "voz": "Los clientes deben ciento cuarenta y cinco mil quetzales, de los cuales tres mil están vencidos.",
+  "nota": "Las gráficas de los reportes que las tienen salen en el PDF y el Excel, no en la pantalla. Para llamar a los clientes atrasados usa Cuotas pendientes; para planear el flujo de efectivo, Proyección de cobros."
+ }
+}

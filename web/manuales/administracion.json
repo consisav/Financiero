@@ -335,6 +335,12 @@
    "p": "¿Cómo reviso quién tiene acceso a qué?",
    "r": "Con los reportes de Reportes y gráficas: Roles módulos (roles con usuarios, opciones y permisos), Módulos y sub módulos (opciones con los usuarios que tienen acceso) y Listado de usuarios. Salen en PDF o Excel según el «Formato».",
    "pantalla": "reporte-roles"
+  },
+  {
+   "tema": "Tickets",
+   "p": "¿Puedo cambiar la forma de las gráficas de tickets?",
+   "r": "Sí. En Visualización General presiona «Barras», «Círculo» o «Pay» junto a las gráficas. El cambio se aplica a las dos y también al PDF.",
+   "pantalla": "tickets-visualizacion"
   }
  ]
 }

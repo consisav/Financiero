@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Canalización Clientes</title>
+  <script src="js/idioma.js?v=20261229p1"></script>
   <meta name="theme-color" content="#0f2e27">
   <link rel="manifest" href="canalizacion.webmanifest">
   <link rel="apple-touch-icon" href="img/icono-192.png">
   <link rel="icon" href="img/icono-192.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-  <link rel="stylesheet" href="css/canalizacion.css?v=20261229n1">
+  <link rel="stylesheet" href="css/canalizacion.css?v=20261229p1">
 </head>
 <body>
   <main id="acceso" class="acceso" hidden>
@@ -27,15 +28,17 @@
   </main>
   <div id="app" class="app" hidden>
     <aside id="lateral" class="lateral">
-      <a class="marca" href="#/inicio"><i class="ti ti-filter-dollar" aria-hidden="true"></i> Canalización<br>Clientes</a>
+      <a class="marca" href="#/inicio"><i class="ti ti-filter-dollar" aria-hidden="true"></i> <span>Canalización Clientes</span></a>
       <nav id="nav" aria-label="Opciones"></nav>
-      <div class="lateral-pie"><span id="quien"></span><a href="index.html" title="Abrir el Financiero"><i class="ti ti-chart-pie" aria-hidden="true"></i> Financiero</a><button type="button" data-a="salir"><i class="ti ti-logout" aria-hidden="true"></i> Salir</button></div>
+      <div class="lateral-pie"><span id="quien" data-no-traducir></span><i class="idiomas-aqui" hidden></i><a href="index.html" title="Abrir el Financiero"><i class="ti ti-chart-pie" aria-hidden="true"></i> Financiero</a><button type="button" data-a="salir"><i class="ti ti-logout" aria-hidden="true"></i> Salir</button></div>
     </aside>
     <div class="principal">
       <header class="superior">
         <button type="button" class="b icono solo-movil" data-a="menu" aria-label="Abrir menú"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
         <select id="empresa" aria-label="Empresa"></select>
         <label class="buscar"><i class="ti ti-search" aria-hidden="true"></i><input id="buscar" type="search" placeholder="Buscar cliente, compañía o negociación" autocomplete="off" aria-label="Buscar"><div id="hallazgos" class="hallazgos" hidden></div></label>
+        <button type="button" class="b manual" data-a="manual" title="Manual de esta pantalla"><i class="ti ti-book" aria-hidden="true"></i> <span>Manual</span></button>
+        <i class="idiomas-aqui" hidden></i>
         <button type="button" class="b primario" data-a="nuevo-trato" data-tipo="PROSPECTO"><i class="ti ti-plus" aria-hidden="true"></i> <span>Nuevo prospecto</span></button>
       </header>
       <section id="vista" class="vista" tabindex="-1"></section>
@@ -48,14 +51,15 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js?v=20261107n"></script>
   <script src="js/lecturas.js?v=20261226z5"></script>
-  <script src="js/canalizacion.js?v=20261229n1"></script>
-  <script src="js/canalizacion_ventas.js?v=20261229n1"></script>
-  <script src="js/canalizacion_procesos.js?v=20261229n1"></script>
-  <script src="js/canalizacion_financiero.js?v=20261229n1"></script>
-  <script src="js/canalizacion_equipo.js?v=20261229n1"></script>
-  <script src="js/canalizacion_canales.js?v=20261229n1"></script>
-  <script src="js/canalizacion_voz.js?v=20261229n1"></script>
-  <script src="js/canalizacion_telefono.js?v=20261229n1"></script>
-  <script src="js/canalizacion_central.js?v=20261229n1"></script>
+  <script src="js/canalizacion.js?v=20261229p1"></script>
+  <script src="js/canalizacion_ventas.js?v=20261229p1"></script>
+  <script src="js/canalizacion_procesos.js?v=20261229p1"></script>
+  <script src="js/canalizacion_financiero.js?v=20261229p1"></script>
+  <script src="js/canalizacion_equipo.js?v=20261229p1"></script>
+  <script src="js/canalizacion_canales.js?v=20261229p1"></script>
+  <script src="js/canalizacion_voz.js?v=20261229p1"></script>
+  <script src="js/canalizacion_telefono.js?v=20261229p1"></script>
+  <script src="js/canalizacion_central.js?v=20261229p1"></script>
+  <script src="js/canalizacion_manual.js?v=20261229p1"></script>
 </body>
 </html>

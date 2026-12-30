@@ -451,6 +451,7 @@
    "Con «Agregar rubro…» suma cada rubro; escribe el total en «Anual» para repartirlo en 12 meses o llena cada mes.",
    "Escribe el «Supuesto» (base del cálculo); todo se guarda al salir de la celda.",
    "Presiona «Enviar a revisión»; si ya fue revisado, «Nueva versión» crea otra versión en formulación.",
+   "Toca un indicador o el total de un grupo para ver los rubros que lo forman y su monto por mes.",
    "Genera «PDF» o «Excel» con firmas de Elaboró, Revisó y Aprobó."
   ],
   "ejemplo": {
@@ -707,6 +708,29 @@
       "Subtotal por mes de cada grupo."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Ingresos / Egresos e inversiones / Resultado / Rubros",
+      "Indicador",
+      "",
+      "Los rubros que forman el valor."
+     ],
+     [
+      "Total del grupo",
+      "Renglón",
+      "",
+      "Sus rubros; cada uno muestra los 12 meses."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -753,6 +777,7 @@
    "Elige el «Rubro de origen (rebaja)» y/o el «Rubro de destino (aumenta)», el «Mes» y el «Monto Q».",
    "Escribe la «Justificación (mínimo 10 caracteres)» y presiona «Registrar».",
    "En la fila registrada presiona «Aplicar» para que afecte el presupuesto, o «Anular».",
+   "Toca un indicador para ver lo que lo forma: el presupuesto vigente o las modificaciones aplicadas.",
    "Genera «PDF» o «Excel» con firmas."
   ],
   "ejemplo": {
@@ -930,6 +955,29 @@
       "Para las registradas: aplica o anula."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Presupuesto vigente",
+      "Indicador",
+      "",
+      "Los rubros con su monto actual."
+     ],
+     [
+      "Modificaciones aplicadas / Ampliaciones / Reducciones / Traslados",
+      "Indicador",
+      "",
+      "Las modificaciones que suman el valor."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -965,6 +1013,8 @@
    "Escribe los montos de los rubros manuales en cada período (planilla, impuestos, préstamos); se guardan al salir de la celda.",
    "Revisa el saldo final: en rojo los períodos bajo el mínimo y el aviso de déficit.",
    "Presiona «Aprobar» cuando esté lista; «Anular» la deja sin efecto.",
+   "Toca un indicador o un total para ver período por período los rubros que lo forman.",
+   "Abre la pestaña «Gráficas» para ver el resultado en imagen y elige «Barras», «Círculo» o «Pay»; en «Registros» vuelves a la tabla.",
    "Genera «PDF» o «Excel»."
   ],
   "reporte": {
@@ -1026,7 +1076,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+      "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
      ]
     ]
    },
@@ -1222,6 +1272,52 @@
       "Columnas por período."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Entradas / Salidas / Flujo neto / Saldo final / Saldo más bajo",
+      "Indicador",
+      "",
+      "El valor de cada período."
+     ],
+     [
+      "Totales y saldos",
+      "Renglón",
+      "",
+      "Los rubros del período, con el factor del escenario."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "Muestra la tabla; es la que se abre primero."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "«Saldo final proyectado» y «Entradas y salidas por período»."
+     ],
+     [
+      "Barras · Círculo · Pay",
+      "Botón",
+      "Barras",
+      "Cambia la forma de las gráficas de barras o columnas en la pantalla, el PDF y el Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -1387,7 +1483,9 @@
    "Si está correcto presiona «Aprobar» y confirma: desde ese momento solo cambia con Modificaciones presupuestarias.",
    "Si hay que corregir presiona «Devolver» y escribe las observaciones: el presupuesto regresa a FORMULACIÓN para que quien lo elaboró lo corrija y lo envíe de nuevo.",
    "Al terminar el año presiona «Cerrar» en un presupuesto aprobado, en ejecución o modificado: ya no se modifica ni se recalcula.",
-   "«Anular» pide el motivo y deja el presupuesto sin efecto."
+   "«Anular» pide el motivo y deja el presupuesto sin efecto.",
+   "Toca un indicador o un grupo para ver los rubros que lo forman antes de decidir.",
+   "Abre la pestaña «Gráficas» para ver el resultado en imagen y elige «Barras», «Círculo» o «Pay»; en «Registros» vuelves a la tabla."
   ],
   "elementos": [
    {
@@ -1522,6 +1620,52 @@
       "Barras de egresos por grupo."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Ingresos / Egresos e inversiones / Resultado / Margen",
+      "Indicador",
+      "",
+      "Los rubros o el cálculo del valor."
+     ],
+     [
+      "Grupo",
+      "Renglón",
+      "",
+      "Sus rubros con su monto; cada uno muestra sus meses."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "Muestra la tabla; es la que se abre primero."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "«Egresos por grupo»."
+     ],
+     [
+      "Barras · Círculo · Pay",
+      "Botón",
+      "Barras",
+      "Cambia la forma de las gráficas de barras o columnas en la pantalla, el PDF y el Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -1639,6 +1783,8 @@
    "Presiona «Calcular ejecución»: toma las partidas contables vigentes de las cuentas vinculadas a cada rubro.",
    "Revisa por rubro el mes, el acumulado, la variación, el % y el semáforo.",
    "Si aparece «Rubros sin cuentas vinculadas», vincúlalas en Catálogos › Rubros y cuentas contables.",
+   "Toca un rubro o un indicador para ver sus meses y, en cada mes, las partidas que se ejecutaron.",
+   "Abre la pestaña «Gráficas» para ver el resultado en imagen y elige «Barras», «Círculo» o «Pay»; en «Registros» vuelves a la tabla.",
    "Genera «PDF» o «Excel»."
   ],
   "resultado": {
@@ -1782,6 +1928,52 @@
       "Avance contra el año."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Ingresos / Egresos / Resultado",
+      "Indicador",
+      "",
+      "Los rubros que forman el avance."
+     ],
+     [
+      "Rubro",
+      "Renglón",
+      "",
+      "Su ejecución por mes; cada mes abre las partidas contables. «Cambios posteriores al cálculo» indica que hay partidas distintas de las que se calcularon: presiona «Calcular ejecución» para actualizarla."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "Muestra la tabla; es la que se abre primero."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "«Presupuestado vs. ejecutado por grupo» e ingresos por mes."
+     ],
+     [
+      "Barras · Círculo · Pay",
+      "Botón",
+      "Barras",
+      "Cambia la forma de las gráficas de barras o columnas en la pantalla, el PDF y el Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -1814,8 +2006,10 @@
    "Entra a Presupuesto y Flujo › Reportes y gráficas › Reportes › Presupuesto vs. ejecutado y elige la «Empresa» ({empresa}).",
    "Elige el «Año», el «Presupuesto» y el «Mes de corte».",
    "Elige la «Vista»: Mes y acumulado, o Ejecutado por mes.",
-   "Marca o desmarca «Gráficas».",
+   "Deja marcada «Gráficas» si las quieres en la pantalla, el PDF y el Excel.",
    "Revisa variaciones, % de ejecución y semáforo; los rubros en rojo se resaltan.",
+   "Toca un rubro o un indicador para ver sus meses y, en cada mes, las partidas que se ejecutaron.",
+   "Abre la pestaña «Gráficas» para ver el resultado en imagen y elige «Barras», «Círculo» o «Pay»; en «Registros» vuelves a la tabla.",
    "Presiona «PDF» o «Excel» (con firmas de Elaboró y Revisó)."
   ],
   "reporte": {
@@ -1903,7 +2097,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+      "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
      ]
     ]
    },
@@ -1997,6 +2191,52 @@
       "Columnas mensuales."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Ingresos / Egresos / Resultado",
+      "Indicador",
+      "",
+      "Los rubros que forman el avance."
+     ],
+     [
+      "Rubro",
+      "Renglón",
+      "",
+      "Su ejecución por mes; cada mes abre las partidas contables. «Cambios posteriores al cálculo» indica que hay partidas distintas de las que se calcularon: presiona «Calcular ejecución» para actualizarla."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "Muestra la tabla; es la que se abre primero."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "«Presupuestado vs. ejecutado por grupo» e ingresos por mes."
+     ],
+     [
+      "Barras · Círculo · Pay",
+      "Botón",
+      "Barras",
+      "Cambia la forma de las gráficas de barras o columnas en la pantalla, el PDF y el Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -2016,7 +2256,7 @@
     "Gráficas",
     "Sí · No",
     "Sí",
-    "Incluye o quita las gráficas de la pantalla y de las salidas."
+    "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
    ],
    [
     "Mes de corte",
@@ -2062,9 +2302,11 @@
   "pasos": [
    "Entra a Presupuesto y Flujo › Reportes y gráficas › Reportes › Estado de flujo de efectivo y elige la «Empresa» ({empresa}).",
    "Elige «Desde» (por omisión el 1 de enero) y «Al» (por omisión hoy).",
-   "Marca o desmarca «Gráficas».",
+   "Deja marcada «Gráficas» si las quieres en la pantalla, el PDF y el Excel.",
    "Revisa el resultado del período y las variaciones por actividad de operación, inversión y financiamiento.",
    "Revisa el indicador «Comprobación con bancos»: debe decir «Cuadra».",
+   "Toca una cuenta, una actividad o un indicador para ver las partidas que explican la variación.",
+   "Abre la pestaña «Gráficas» para ver el resultado en imagen y elige «Barras», «Círculo» o «Pay»; en «Registros» vuelves a la tabla.",
    "Presiona «PDF» o «Excel» (con firmas del representante legal y el contador)."
   ],
   "reporte": {
@@ -2144,7 +2386,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+      "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
      ]
     ]
    },
@@ -2228,6 +2470,58 @@
       "Barras de operación, inversión y financiamiento."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Operación / Inversión / Financiamiento / Variación del efectivo",
+      "Indicador",
+      "",
+      "Las cuentas que forman el valor."
+     ],
+     [
+      "Comprobación con bancos",
+      "Indicador",
+      "",
+      "Saldo contable de caja y bancos menos efectivo al final del período."
+     ],
+     [
+      "Cuenta",
+      "Renglón",
+      "",
+      "Sus subcuentas y partidas del período."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "Muestra la tabla; es la que se abre primero."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "«Flujo por actividad»."
+     ],
+     [
+      "Barras · Círculo · Pay",
+      "Botón",
+      "Barras",
+      "Cambia la forma de las gráficas de barras o columnas en la pantalla, el PDF y el Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -2253,7 +2547,7 @@
     "Gráficas",
     "Sí · No",
     "Sí",
-    "Incluye o quita las gráficas de la pantalla y de las salidas."
+    "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
    ]
   ],
   "grafica": {
@@ -2301,8 +2595,10 @@
   "pasos": [
    "Entra a Presupuesto y Flujo › Reportes y gráficas › Reportes › Flujo proyectado vs. real y elige la «Empresa» ({empresa}).",
    "Elige la «Proyección».",
-   "Marca o desmarca «Gráficas».",
+   "Deja marcada «Gráficas» si las quieres en la pantalla, el PDF y el Excel.",
    "Revisa por período las entradas y salidas proyectadas contra las reales de caja y bancos, y los saldos.",
+   "Toca un período o un indicador para comparar lo proyectado con los movimientos reales de caja y bancos.",
+   "Abre la pestaña «Gráficas» para ver el resultado en imagen y elige «Barras», «Círculo» o «Pay»; en «Registros» vuelves a la tabla.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
@@ -2387,7 +2683,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+      "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
      ]
     ]
    },
@@ -2471,6 +2767,52 @@
       "Columnas por período."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Entradas / Salidas / Saldos",
+      "Indicador",
+      "",
+      "El valor de cada período."
+     ],
+     [
+      "Período",
+      "Renglón",
+      "",
+      "Los rubros proyectados y los movimientos reales de esas fechas."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "Muestra la tabla; es la que se abre primero."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "Entradas y salidas, proyectadas contra reales."
+     ],
+     [
+      "Barras · Círculo · Pay",
+      "Botón",
+      "Barras",
+      "Cambia la forma de las gráficas de barras o columnas en la pantalla, el PDF y el Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -2490,7 +2832,7 @@
     "Gráficas",
     "Sí · No",
     "Sí",
-    "Incluye o quita las gráficas de la pantalla y de las salidas."
+    "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
    ]
   ],
   "grafica": {
@@ -2538,8 +2880,10 @@
   "pasos": [
    "Entra a Presupuesto y Flujo › Reportes y gráficas › Reportes › Indicadores financieros y elige la «Empresa» ({empresa}).",
    "Elige «Al (fecha de corte)»; el resultado se mide del 1 de enero a esa fecha.",
-   "Marca o desmarca «Gráficas».",
+   "Deja marcada «Gráficas» si las quieres en la pantalla, el PDF y el Excel.",
    "Revisa cada indicador con su fórmula, resultado, referencia y semáforo; los rojos se resaltan.",
+   "Toca un indicador para ver los valores de su fórmula y las cuentas que forman cada uno.",
+   "Abre la pestaña «Gráficas» para ver el resultado en imagen y elige «Barras», «Círculo» o «Pay»; en «Registros» vuelves a la tabla.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
@@ -2592,7 +2936,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+      "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
      ]
     ]
    },
@@ -2676,6 +3020,52 @@
       "Activo corriente, pasivo corriente, efectivo e inventarios."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Activo / Pasivo / Patrimonio / Capital de trabajo",
+      "Indicador",
+      "",
+      "Las cuentas que forman el valor."
+     ],
+     [
+      "Indicador financiero",
+      "Renglón",
+      "",
+      "Los componentes de la fórmula; cada uno abre sus cuentas y partidas."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "Muestra la tabla; es la que se abre primero."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "«Estructura»: activo corriente, pasivo corriente, efectivo e inventarios."
+     ],
+     [
+      "Barras · Círculo · Pay",
+      "Botón",
+      "Barras",
+      "Cambia la forma de las gráficas de barras o columnas en la pantalla, el PDF y el Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -2695,7 +3085,7 @@
     "Gráficas",
     "Sí · No",
     "Sí",
-    "Incluye o quita las gráficas de la pantalla y de las salidas."
+    "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
    ]
   ],
   "grafica": {
@@ -2910,5 +3300,206 @@
     "Solo ellos ven «+ Rubro» y el lápiz."
    ]
   ]
+ },
+ "simulador-flujo": {
+  "puntos": [
+   "Responde «¿qué pasa si…?» con el dinero de {empresa}: proyecta el saldo en bancos semana por semana y lo compara con un caso base.",
+   "El caso base parte del saldo en bancos de hoy y supone que todo se cobra y se paga en su vencimiento; lo vencido entra en la primera semana.",
+   "No cambia ningún dato ni guarda la simulación: puedes probar con libertad y pulsar «Volver a la base» para empezar otra vez."
+  ],
+  "pasos": [
+   "Entra a Presupuesto y flujo de efectivo › Simulador de flujo de efectivo y elige {empresa}.",
+   "Elige el «Plazo»: 4, 13, 26 o 52 semanas.",
+   "Mira los indicadores «Saldo en bancos hoy», «Por cobrar» y «Por pagar»: son el punto de partida.",
+   "En «Qué pasa si…» mueve los días que se atrasan los clientes, la parte de lo vencido que se cobrará y los días más que dan los proveedores.",
+   "Escribe los cobros nuevos y los gastos fijos al mes: el sistema los reparte por semana.",
+   "Si esperas un ingreso o gasto extraordinario, escribe su valor (con signo menos si es gasto) y la semana en que ocurre.",
+   "Escribe el «Saldo mínimo deseado» para que la simulación avise si bajas de ese nivel.",
+   "Compara la línea «Base» con la «Simulado» y lee «Lo que dice la simulación».",
+   "Abre «Semana por semana» para ver de dónde sale cada saldo.",
+   "Exporta con «PDF» o «Excel» si quieres conservar el resultado, porque no se guarda."
+  ],
+  "elementos": [
+   {
+    "grupo": "Qué pasa si…",
+    "filas": [
+     [
+      "Los clientes pagan más tarde",
+      "Número",
+      "15 días",
+      "Atrasa los cobros de 0 a 90 días."
+     ],
+     [
+      "Parte de lo vencido que se cobra",
+      "Número",
+      "80 %",
+      "Cuánto de lo ya vencido se recupera."
+     ],
+     [
+      "Los proveedores dan más plazo",
+      "Número",
+      "10 días",
+      "Atrasa los pagos de 0 a 90 días."
+     ],
+     [
+      "Cobros nuevos al mes",
+      "Monto",
+      "8,000.00",
+      "Ventas futuras que todavía no están por cobrar."
+     ],
+     [
+      "Gastos fijos al mes",
+      "Monto",
+      "5,000.00",
+      "Planilla, renta y otros que no están por pagar."
+     ],
+     [
+      "Ingreso o gasto extra",
+      "Monto",
+      "-3,000.00",
+      "Un movimiento único, positivo o negativo."
+     ],
+     [
+      "Semana del extra",
+      "Número",
+      "2",
+      "Semana en que ocurre."
+     ],
+     [
+      "Saldo mínimo deseado",
+      "Monto",
+      "5,000.00",
+      "Nivel que no quieres perder."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Saldo en bancos hoy",
+      "Indicador",
+      "Q 10,000.00",
+      "Punto de partida de la proyección."
+     ],
+     [
+      "Saldo final base",
+      "Indicador",
+      "Q 10,000.00",
+      "Cómo terminaría sin cambios."
+     ],
+     [
+      "Saldo final simulado",
+      "Indicador",
+      "Q 7,000.00",
+      "Cómo terminaría con tus supuestos."
+     ],
+     [
+      "Punto más bajo",
+      "Indicador",
+      "Q 2,000.00",
+      "La semana con menos dinero."
+     ]
+    ]
+   },
+   {
+    "grupo": "Vistas y botones",
+    "filas": [
+     [
+      "Simulador",
+      "Pestaña",
+      "",
+      "Controles, gráfica y conclusiones."
+     ],
+     [
+      "Semana por semana",
+      "Pestaña",
+      "",
+      "Tabla de entradas y salidas."
+     ],
+     [
+      "Volver a la base",
+      "Botón",
+      "",
+      "Borra los supuestos."
+     ],
+     [
+      "PDF y Excel",
+      "Botón",
+      "",
+      "Exporta la simulación en pantalla."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Plazo",
+    "4 · 13 · 26 · 52 semanas",
+    "13 semanas",
+    "Hasta dónde se proyecta."
+   ],
+   [
+    "Días de atraso de clientes y plazo de proveedores",
+    "0 a 90",
+    "0",
+    "Mueven los cobros y los pagos de semana."
+   ],
+   [
+    "Parte de lo vencido que se cobra",
+    "0 a 100 %",
+    "100 %",
+    "Baja los cobros si dudas de la cartera vencida."
+   ],
+   [
+    "Saldo mínimo deseado",
+    "Monto",
+    "0",
+    "Marca las semanas que quedan por debajo."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Tres semanas de una simulación (datos ficticios)",
+   "puntos": [
+    "El saldo final de una semana es el inicial de la siguiente.",
+    "Si un saldo queda en negativo, haría falta dinero esa semana."
+   ],
+   "columnas": [
+    "Semana",
+    "Saldo inicial",
+    "Cobros",
+    "Pagos a proveedores",
+    "Gastos fijos",
+    "Saldo final"
+   ],
+   "filas": [
+    [
+     "1",
+     "10,000.00",
+     "6,000.00",
+     "8,000.00",
+     "1,000.00",
+     "7,000.00"
+    ],
+    [
+     "2",
+     "7,000.00",
+     "3,000.00",
+     "2,000.00",
+     "1,000.00",
+     "7,000.00"
+    ],
+    [
+     "3",
+     "7,000.00",
+     "5,000.00",
+     "1,000.00",
+     "1,000.00",
+     "10,000.00"
+    ]
+   ]
+  },
+  "voz": "El saldo baja a siete mil quetzales en la primera semana y se recupera a diez mil en la tercera.",
+  "nota": "La proyección vale tanto como sus datos: mantén al día los vencimientos de clientes y proveedores, y agrega los gastos fijos que no estén registrados por pagar."
  }
 }

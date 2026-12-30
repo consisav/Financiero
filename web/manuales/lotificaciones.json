@@ -193,6 +193,156 @@
    "tema": "Propuestas",
    "p": "¿Por qué no puedo anular un recibo de propuesta?",
    "r": "La propuesta ya está cerrada o su enganche regularizado. Reactívala o quita la regularización primero."
+  },
+  {
+   "tema": "Primeros pasos",
+   "p": "¿En qué orden preparo el módulo?",
+   "r": "En Estructura de la organización usa «Cargar catálogos base» y registra constructora, proyecto y fases. Sigue con tipos de inmueble, vendedores, parámetros y cuentas contables. Después crea los lotes, sus servicios y los clientes.",
+   "pantalla": "lot-estructura"
+  },
+  {
+   "tema": "Primeros pasos",
+   "p": "¿Por qué no veo el botón «Nuevo» en un catálogo?",
+   "r": "Los catálogos en forma de tabla solo los modifican los administradores, que además necesitan permiso de edición en Lotificaciones. Si solo consultas, verás los datos sin poder cambiarlos.",
+   "pantalla": "lot-tipos-casa"
+  },
+  {
+   "tema": "Primeros pasos",
+   "p": "¿Qué pasa si uso «Cargar catálogos base» más de una vez?",
+   "r": "Nada se duplica ni se sobrescribe: solo se agregan los registros que falten.",
+   "pantalla": "lot-estructura"
+  },
+  {
+   "tema": "Lotes",
+   "p": "¿Cómo se forma el código de un lote?",
+   "r": "Con los códigos de constructora, proyecto y fase, más la manzana y el número de lote; por ejemplo 1-1-1-A-5. Si la manzana está vacía, se omite.",
+   "pantalla": "lot-lotes"
+  },
+  {
+   "tema": "Lotes",
+   "p": "¿Por qué no puedo cambiar el estado o el cliente de un lote?",
+   "r": "Porque los define su contrato o su propuesta. A mano solo se cambia entre INVENTARIO y SUSPENDIDO, cuando el lote no está en una venta.",
+   "pantalla": "lot-lotes"
+  },
+  {
+   "tema": "Lotes",
+   "p": "¿Qué diferencia hay entre FINANCIADO, CANCELADO y VENDIDO?",
+   "r": "FINANCIADO tiene un contrato con saldo; CANCELADO ya terminó de pagarlo; VENDIDO viene de una propuesta que se marcó como vendida.",
+   "pantalla": "lot-lotes"
+  },
+  {
+   "tema": "Contratos",
+   "p": "¿Cuándo uso una propuesta y cuándo un contrato?",
+   "r": "La propuesta sirve para reservar una casa y reunir el enganche mientras se tramita el crédito. El contrato arma el plan completo, con cuotas, desembolso o contado. Los dos toman un lote en inventario, así que un mismo lote no lleva ambos a la vez.",
+   "pantalla": "lot-propuestas"
+  },
+  {
+   "tema": "Contratos",
+   "p": "¿Puedo pasar un contrato a otra persona?",
+   "r": "Sí, si no tiene factura vigente: usa «Editar» y cambia el cliente. El plan y los pagos se conservan, y el cliente anterior queda en el historial como cesión del contrato.",
+   "pantalla": "lot-contratos"
+  },
+  {
+   "tema": "Contratos",
+   "p": "¿Qué fecha tienen las cuotas?",
+   "r": "Todas vencen el último día del mes. La reserva vence en el mes de la compra, después sigue el enganche y luego las cuotas, según la frecuencia elegida.",
+   "pantalla": "lot-contratos"
+  },
+  {
+   "tema": "Contratos",
+   "p": "¿Se cobra mora en las cuotas del contrato?",
+   "r": "No se calcula sola. La mora automática es solo de los servicios. En un contrato puedes cobrarla como «Otro cobro» en el recibo.",
+   "pantalla": "lot-contratos"
+  },
+  {
+   "tema": "Contratos",
+   "p": "¿Cómo queda escriturado un contrato?",
+   "r": "En el contrato pulsa «FHA y escritura» y guarda el número y la fecha de la escritura; se piden los dos juntos.",
+   "pantalla": "lot-contratos"
+  },
+  {
+   "tema": "Pagos",
+   "p": "¿Qué significa un recibo «SIN APLICAR»?",
+   "r": "El dinero se recibió, pero todavía no rebaja las cuotas ni tiene partida. Pulsa «Aplicar a las cuotas» en su fila cuando corresponda.",
+   "pantalla": "lot-recibos"
+  },
+  {
+   "tema": "Pagos",
+   "p": "El sistema dice que el depósito ya está en Bancos. ¿Qué hago?",
+   "r": "Ese número ya existe en la misma cuenta; el aviso indica su folio. Revisa si el pago ya se registró. Si el depósito es el mismo y falta el recibo, opéralo sin marcar «Registrar el depósito en Bancos».",
+   "pantalla": "lot-recibos"
+  },
+  {
+   "tema": "Pagos",
+   "p": "¿Cuándo anulo un recibo y cuándo devuelvo el pago?",
+   "r": "Anula si el recibo no debió existir, por error o cheque rechazado. Devuelve si el pago fue correcto y vas a regresar dinero: el recibo se conserva y se registra el egreso.",
+   "pantalla": "lot-anulacion"
+  },
+  {
+   "tema": "Pagos",
+   "p": "¿Por qué no aparece una cuenta bancaria al cobrar?",
+   "r": "Solo se ofrecen las cuentas activas de la empresa en quetzales. Revisa la cuenta en Caja y Bancos.",
+   "pantalla": "lot-recibos"
+  },
+  {
+   "tema": "Propuestas",
+   "p": "¿Qué es regularizar el enganche?",
+   "r": "Es pasar los anticipos del comprador a su cuenta por cobrar, con su partida. Se hace cuando el enganche está completo y se puede quitar mientras la propuesta siga vigente.",
+   "pantalla": "lot-propuestas"
+  },
+  {
+   "tema": "Propuestas",
+   "p": "Marqué vendida una casa por error. ¿Se puede corregir?",
+   "r": "Sí. Abre la propuesta, pulsa «Reactivar» y escribe el motivo: la casa vuelve a quedar reservada.",
+   "pantalla": "lot-propuestas"
+  },
+  {
+   "tema": "Propuestas",
+   "p": "¿La cuota estimada es la que cobrará el banco?",
+   "r": "No. Es una referencia calculada con el plazo, el interés y los seguros que escribiste. La definitiva la fija el banco.",
+   "pantalla": "lot-propuestas"
+  },
+  {
+   "tema": "Servicios",
+   "p": "¿Cómo se calcula la reconexión?",
+   "r": "Se carga una vez, en el mes en que el lote completa los meses de corte de su proyecto, contando el que se factura. Si el proyecto tiene cero meses de corte, no se carga sola.",
+   "pantalla": "lot-reconexion"
+  },
+  {
+   "tema": "Servicios",
+   "p": "¿Cómo perdono la mora de un mes?",
+   "r": "Antes de facturar, en Cobros del mes y facturación pulsa «Mora, multa y otros cargos» en el lote y escribe cero en la mora. Si la dejas vacía, se calcula sola.",
+   "pantalla": "lot-cobros"
+  },
+  {
+   "tema": "Servicios",
+   "p": "Escribí mal una lectura y el mes ya está facturado. ¿Qué hago?",
+   "r": "Anula la factura de ese lote, corrige la lectura y vuelve a facturar el mes: solo se factura lo que quedó pendiente. Si la factura tiene pagos, anula primero sus recibos.",
+   "pantalla": "lot-lecturas"
+  },
+  {
+   "tema": "Servicios",
+   "p": "¿Qué hago con una boleta «CON ERROR»?",
+   "r": "Lee la columna Observación. Si el lote no existe, usa «Corregir el lote». Si el monto pasa de la deuda, revisa si falta facturar. Después pulsa de nuevo «Crear recibos».",
+   "pantalla": "lot-boletas"
+  },
+  {
+   "tema": "Contabilización",
+   "p": "¿Qué pasa con la partida si anulo un documento?",
+   "r": "Se anula sola. Si su mes ya está cerrado o la partida es definitiva, se conserva y se genera la partida contraria en el mes actual.",
+   "pantalla": "lot-contabilizar"
+  },
+  {
+   "tema": "Contabilización",
+   "p": "¿Por qué no puedo anular un documento que ya está en Bancos?",
+   "r": "Porque su movimiento ya está conciliado. Quita primero la conciliación en Caja y Bancos y vuelve a intentarlo.",
+   "pantalla": "lot-recibos"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Qué reporte uso para la cobranza de cada mes?",
+   "r": "«Cuotas pendientes» muestra lo vencido por cliente; «Antigüedad de saldos», qué tan atrasado está; y «Pagos programados», lo que vence en las fechas elegidas.",
+   "pantalla": "lot-reportes"
   }
  ]
 }

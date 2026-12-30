@@ -1,402 +1,498 @@
 {
-  "version": "2026.12b",
-  "titulo": "Manual del módulo Contabilidad y presupuesto",
-  "resumen": "Plan de cuentas, centros de costo, objetos contables y transacciones, partidas contables y automáticas, presupuesto, cierre mensual y anual, integraciones contables, estados financieros y replicación entre empresas.",
-  "nombresTablas": {
-    "cuentas": "Cuentas contables",
-    "partidas": "Partidas contables",
-    "centros_costo": "Centros de costo",
-    "tipos_partida": "Tipos de partida",
-    "transacciones_contables": "Transacciones contables"
+ "version": "2026.12b",
+ "titulo": "Manual del módulo Contabilidad y presupuesto",
+ "resumen": "Plan de cuentas, centros de costo, objetos contables y transacciones, partidas contables y automáticas, presupuesto, cierre mensual y anual, integraciones contables, estados financieros y replicación entre empresas.",
+ "nombresTablas": {
+  "cuentas": "Cuentas contables",
+  "partidas": "Partidas contables",
+  "centros_costo": "Centros de costo",
+  "tipos_partida": "Tipos de partida",
+  "transacciones_contables": "Transacciones contables"
+ },
+ "diapositivas": [
+  {
+   "tipo": "portada",
+   "titulo": "Módulo de Contabilidad y presupuesto",
+   "subtitulo": "La contabilidad de cada empresa: catálogo, pólizas, presupuesto y cierres",
+   "nota": "CONSISAV Financiero · manual de operación"
   },
-  "diapositivas": [
-    {
-      "tipo": "portada",
-      "titulo": "Módulo de Contabilidad y presupuesto",
-      "subtitulo": "La contabilidad de cada empresa: catálogo, pólizas, presupuesto y cierres",
-      "nota": "CONSISAV Financiero · manual de operación"
-    },
-    {
-      "tipo": "indice",
-      "titulo": "Contenido",
-      "puntos": [
-        "Catálogos › Parámetros: parámetros generales y tipos de cambio de cada localidad",
-        "Catálogos › Cuentas y CC: tipos de cuenta, cuentas contables, centros de costo, tipos de partida y rubros",
-        "Catálogos › Cierre contable: ejercicios, cuentas de integración (49 conceptos, incluidos ventas locales, comercio exterior y activos fijos) y de cierre, libros autorizados SAT",
-        "Catálogos › Objetos contables y Replicación",
-        "Registros: partidas contables, presupuesto, partidas recurrentes, provisiones y diferidos, intercompañía",
-        "Procesos: revisión preliminar (revisión, mayorización, automáticas, diferencial, reversiones), generación de cierres (preliminar, mensual y anual fiscal) e integraciones contables",
-        "Reportes: libros, estados financieros, comparativos, patrimonio, centros de costo, integraciones y bitácora"
-      ]
-    },
-    {
-      "tipo": "concepto",
-      "titulo": "Cómo se arma la contabilidad",
-      "subtitulo": "Los demás módulos contabilizan con las mismas cuentas y transacciones",
-      "pasos": [
-        "Se define el catálogo de cuentas de la empresa (organización › localidad › versión).",
-        "Se crean los centros de costo y los tipos de partida.",
-        "Las transacciones (plantillas) dicen qué cuentas van al debe y al haber de cada operación.",
-        "Bancos, Compras, Cajas, Activos fijos, Comercio exterior y la carga SAT de ventas generan sus pólizas con esas transacciones y con las cuentas de integración; las demás se registran a mano.",
-        "El Cierre Preliminar integra por transacción los documentos del mes que aún no tienen partida.",
-        "Las partidas se aprueban, se hacen definitivas y el mes se cierra.",
-        "El presupuesto compara lo presupuestado con lo ejecutado por rubro."
-      ]
-    },
-    {
-      "tipo": "pantalla",
-      "titulo": "Parámetros de la empresa",
-      "subtitulo": "Catálogos › Parámetros",
-      "puntos": [
-        "Parámetros generales: todo en una sola vista, por organización y localidad, y se guarda con «Guardar cambios».",
-        "Tiempo, impuestos e IDP, uso de pantallas, datos generales y porcentajes de nómina.",
-        "Cuentas de estados financieros, retenciones, personas que firman y otros datos del sistema anterior.",
-        "Tipos de cambio: las monedas y su tasa de compra y venta por fecha («Tasa cambio actual»)."
-      ]
-    },
-    {
-      "tipo": "pantalla",
-      "titulo": "Catálogo de cuentas",
-      "subtitulo": "Catálogos › Cuentas y CC › Cuentas contables",
-      "puntos": [
-        "Se elige la organización, la localidad y la versión del catálogo.",
-        "Árbol de tres bloques: cuenta principal, subcuentas y sus niveles, con una ficha única por cuenta.",
-        "Solo las cuentas de último nivel (de movimiento) reciben partidas.",
-        "Tipos de cuentas: naturaleza debe-haber o haber-debe y su efecto en el resultado.",
-        "Centros de costo: la misma estructura por niveles; «Imprimir» saca el catálogo."
-      ]
-    },
-    {
-      "tipo": "pantalla",
-      "titulo": "Objetos contables y transacciones",
-      "subtitulo": "Catálogos › Objetos contables",
-      "puntos": [
-        "Definición de objetos: cada objeto con sus cuentas y sus transacciones (con la cuenta bancaria).",
-        "Transacciones: plantillas de partida con su estado, si aplica póliza y el tipo de operación.",
-        "Cada línea de la plantilla: cuenta, debe o haber, orden, operación y centro de costo.",
-        "«Nueva transacción», «Agregar cuenta» y «Agregar línea» para armarlas; «Imprimir plantillas».",
-        "Las usan los depósitos, notas, cheques y compras con el botón «Contabilizar»."
-      ]
-    },
-    {
-      "tipo": "pasos",
-      "titulo": "Registrar una partida contable",
-      "subtitulo": "Registros › Partidas › Partidas contables",
-      "pasos": [
-        "Elige la empresa, el año, el mes, el tipo y el estado; revisa que el mes esté abierto.",
-        "Presiona «Nueva»: escribe el tipo de partida, la descripción, la clasificación y la moneda.",
-        "En el detalle presiona «Agregar línea»: cuenta de movimiento, concepto, debe o haber y centro de costo.",
-        "«Transacciones» carga las cuentas de una plantilla; verifica que el debe y el haber cuadren.",
-        "Presiona «Registrar partida»; agrega la justificación en la pestaña Soporte.",
-        "Apruébala y hazla definitiva; «Anular» pide el motivo e «Imprimir» saca la póliza."
-      ]
-    },
-    {
-      "tipo": "pasos",
-      "titulo": "Elaborar un presupuesto",
-      "subtitulo": "Registros › Presupuestos › Presupuesto",
-      "pasos": [
-        "Elige la organización, la localidad, el año, el tipo y el estado.",
-        "Presiona «Nuevo presupuesto»: tipo, frecuencia, período con sus fechas y descripción.",
-        "«Agregar todos» trae los rubros de presupuesto; escribe lo presupuestado de cada uno.",
-        "El sistema muestra lo ejecutado del período, la variación y el porcentaje de ejecución.",
-        "«Imprimir» saca el presupuesto por grupo con sus totales."
-      ]
-    },
-    {
-      "tipo": "pasos",
-      "titulo": "Cerrar el mes",
-      "subtitulo": "Procesos › Generación de Cierres › Cierres › Cierre Mensual",
-      "pasos": [
-        "Antes revisa Procesos › Revisión Preliminar › Revisión previa al cierre: sin alertas.",
-        "Elige la empresa y el año: cada mes muestra sus partidas, por aprobar, descuadradas, anuladas y movimiento.",
-        "Aprueba y cuadra todas las partidas vigentes del mes hasta que diga «Listo para cerrar».",
-        "Presiona «Cerrar mes» y confirma (solo administrador): sus partidas ya no se registran ni modifican.",
-        "Solo el Super Administrador puede «Reabrir» un mes, con su motivo; queda en la Bitácora de cierres."
-      ]
-    },
-    {
-      "tipo": "pantalla",
-      "titulo": "Cuentas de integración",
-      "subtitulo": "Catálogos › Cierre contable › Cuentas de integración",
-      "puntos": [
-        "Una cuenta de control por concepto (49): la usan las integraciones contables y las pólizas automáticas de los módulos.",
-        "Ventas locales: póliza única de cada carga SAT de ventas (si falta, la cuenta «Ventas»).",
-        "Comercio exterior: proveedores y clientes del exterior, DAI e IVA de importación, acreedores, ventas, costo y gastos de exportación.",
-        "Activos fijos: gasto por depreciación, superávit por revaluación y ganancia o pérdida en bajas.",
-        "«Sugerir cuentas» propone por nombre las que faltan; revisa que todas digan OK antes de generar pólizas."
-      ]
-    },
-    {
-      "tipo": "pasos",
-      "titulo": "Cerrar el ejercicio",
-      "subtitulo": "Procesos › Generación de Cierres › Cierres › Cierre Anual Fiscal",
-      "pasos": [
-        "Configura las Cuentas de cierre: resultado del ejercicio, utilidades y pérdidas acumuladas y reserva legal.",
-        "Elige la empresa y el año; enero a noviembre deben estar cerrados y diciembre sin partidas por aprobar ni descuadradas.",
-        "Revisa la partida de cierre de resultados (PCR), la reserva legal del 5 % (Código de Comercio, art. 36) y el traslado a utilidades acumuladas.",
-        "Deja marcadas las partidas de cierre (PCE) y apertura del año siguiente (PA).",
-        "Presiona «Cerrar el ejercicio»: los doce meses quedan cerrados; solo el Super Administrador puede reabrirlo con motivo."
-      ]
-    },
-    {
-      "tipo": "pantalla",
-      "titulo": "Replicación entre empresas",
-      "subtitulo": "Catálogos › Replicación",
-      "puntos": [
-        "Empresa y parámetros: copia los parámetros generales de una empresa origen a una destino.",
-        "Nomenclatura: replica el catálogo de cuentas contables en otra organización o localidad.",
-        "Centros de costos: replica su estructura.",
-        "Antes de aplicar muestra el resumen y la comparación de parámetros; «Aplicar» guarda un respaldo del destino y «Desaplicar» lo devuelve."
-      ]
-    },
-    {
-      "tipo": "consejos",
-      "titulo": "Buenas prácticas y validaciones",
-      "puntos": [
-        "Solo se contabiliza en cuentas de movimiento (último nivel) del catálogo vigente.",
-        "Una partida descuadrada no se aprueba; una definitiva ya no cambia.",
-        "Con el mes cerrado nada se registra ni modifica en él: ciérralo después de conciliar bancos.",
-        "Mantén las transacciones al día: de ellas dependen las pólizas automáticas de los demás módulos.",
-        "Configura las cuentas de integración antes de usar Activos fijos, Comercio exterior o la carga SAT de ventas: sin ellas la póliza no se genera o usa la cuenta de respaldo.",
-        "Los reportes cuadran entre sí: la utilidad de la Balanza, del Estado de resultados y del Balance general debe ser la misma.",
-        "Antes de replicar, revisa la comparación de parámetros de la empresa destino."
-      ]
-    },
-    {
-      "tipo": "cierre",
-      "titulo": "¡Listo para contabilizar!",
-      "subtitulo": "Consulta este manual en Contabilidad › Ayuda › Manual del módulo"
-    }
-  ],
-  "preguntas": [
-    {
-      "tema": "Partidas",
-      "p": "¿Cómo se numera una partida?",
-      "r": "Al presionar «Registrar partida» toma el correlativo del mes y el anual de la empresa (por ejemplo «Partida 11-45 · anual 312»). «Obtener» solo muestra el número que tendrá si nadie registra otra antes; el número definitivo se asigna al registrar.",
-      "pantalla": "partidas-contables"
-    },
-    {
-      "tema": "Partidas",
-      "p": "¿Puedo registrar una partida descuadrada?",
-      "r": "Sí: se puede registrar para terminarla después, pero no se puede marcar «Aprobada» hasta que el debe sea igual al haber (y mayor que cero). La Revisión previa al cierre la marca como ALERTA y el mes no se puede cerrar mientras exista.",
-      "pantalla": "partidas-contables"
-    },
-    {
-      "tema": "Partidas",
-      "p": "¿Qué datos exige una partida para registrarse?",
-      "r": "Tipo de partida, descripción y al menos una línea con cuenta de movimiento (sin sub-cuentas y vigente) y monto en el debe o en el haber, nunca en los dos en la misma línea.",
-      "pantalla": "partidas-contables"
-    },
-    {
-      "tema": "Partidas",
-      "p": "¿Por qué no puedo modificar una partida?",
-      "r": "Una partida no se modifica si tu usuario no es administrador, si su mes está cerrado (Cierre Mensual), si está ANULADA o si es DEFINITIVA. En esos casos solo se consulta e imprime.",
-      "pantalla": "partidas-contables"
-    },
-    {
-      "tema": "Partidas",
-      "p": "¿Qué diferencia hay entre aprobada y definitiva?",
-      "r": "Aprobada indica que la partida está revisada y cuadrada; todavía se puede corregir mientras el mes esté abierto. Definitiva solo se marca en una partida aprobada y es irreversible: ya no se modifica, anula ni elimina.",
-      "pantalla": "partidas-contables"
-    },
-    {
-      "tema": "Partidas",
-      "p": "¿Cómo anulo o elimino una partida?",
-      "r": "Anular pide el motivo y deja la partida con quién la anuló, la fecha y el motivo (no cuenta en los reportes). Eliminar la borra con sus líneas y solo lo puede hacer el Super Administrador, con el mes abierto y si la partida no es definitiva.",
-      "pantalla": "partidas-contables"
-    },
-    {
-      "tema": "Partidas",
-      "p": "¿Cómo copio una partida a otro mes?",
-      "r": "Con «Replicar»: crea una copia sin registrar en el mes elegido para revisarla y registrarla. No se replica hacia un mes cerrado.",
-      "pantalla": "partidas-contables"
-    },
-    {
-      "tema": "Partidas",
-      "p": "¿Qué tipo de cambio usa una partida en dólares?",
-      "r": "Propone el tipo de cambio de VENTA más reciente de la moneda (el quetzal siempre es 1) y se puede ajustar en la partida. Los tipos de cambio se mantienen en Catálogos › Parámetros › Tipos de cambio.",
-      "pantalla": "monedas-y-tipos-de-cambio"
-    },
-    {
-      "tema": "Partidas",
-      "p": "¿Cómo busco una partida registrada?",
-      "r": "En Registros › Partidas › Consulta de Partidas: filtra por tipo de partida, clasificación, fechas y estado, ordena el listado y abre o imprime la partida.",
-      "pantalla": "consulta-de-partidas"
-    },
-    {
-      "tema": "Catálogos",
-      "p": "¿Cómo cargo el catálogo de cuentas de una empresa nueva?",
-      "r": "En Catálogos › Cuentas y CC › Cuentas contables, una versión vacía ofrece «Cargar catálogo estándar» (200 cuentas en 4 niveles, NIIF Guatemala). También se puede copiar el de otra empresa con Catálogos › Replicación › Nomenclatura.",
-      "pantalla": "cuentas"
-    },
-    {
-      "tema": "Catálogos",
-      "p": "¿Por qué no aparece una cuenta al registrar la partida?",
-      "r": "Solo se ofrecen cuentas de movimiento: sin sub-cuentas y marcadas «Vigente», de la versión activa más reciente del catálogo de la empresa. Una cuenta que agrupa (con sub-cuentas) no recibe movimientos.",
-      "pantalla": "cuentas"
-    },
-    {
-      "tema": "Catálogos",
-      "p": "¿Cómo elimino una cuenta que ya no se usa?",
-      "r": "Si tiene sub-cuentas o movimientos no se puede eliminar: desmarca «Vigente» para que ya no se ofrezca. Solo se eliminan cuentas sin uso.",
-      "pantalla": "cuentas"
-    },
-    {
-      "tema": "Catálogos",
-      "p": "¿Quién puede crear o modificar catálogos contables?",
-      "r": "Solo los usuarios con rol administrador o Super Administrador activos; los demás solo consultan (no ven los botones de crear ni el lápiz).",
-      "pantalla": "parametros"
-    },
-    {
-      "tema": "Catálogos",
-      "p": "¿Qué naturaleza tiene cada tipo de cuenta?",
-      "r": "Los tipos de cuenta son de cada empresa: DEBE-HABER para activo, costos y gastos, y HABER-DEBE para pasivo, capital e ingresos. Se pueden copiar de otra empresa (solo los códigos que faltan).",
-      "pantalla": "tipos-cuenta"
-    },
-    {
-      "tema": "Catálogos",
-      "p": "¿Qué cuentas de integración debo configurar?",
-      "r": "Las de los documentos que contabiliza la empresa: cuentas por cobrar y por pagar, inventarios, ventas, IVA débito y crédito, retenciones, nómina, anticipos y diferencial cambiario, entre otras. Si un concepto queda vacío usa la cuenta de Parámetros generales; «Sugerir cuentas» llena solo los vacíos por nombre. Los bancos usan la cuenta contable de cada cuenta bancaria.",
-      "pantalla": "con-cuentas-integracion"
-    },
-    {
-      "tema": "Catálogos",
-      "p": "¿Cómo actualizo el tipo de cambio?",
-      "r": "«Tasa cambio actual» graba la compra y la venta del día de todas las monedas, con referencia del banco. También puede programarse la actualización automática (diaria, semanal o mensual a una hora): la ejecuta el servidor aunque nadie esté conectado y el historial muestra Exitoso o Error.",
-      "pantalla": "monedas-y-tipos-de-cambio"
-    },
-    {
-      "tema": "Catálogos",
-      "p": "¿Para qué sirven los Libros autorizados SAT?",
-      "r": "Registran los libros habilitados por la SAT (diario, mayor, inventarios y balances…) con su rango de folios. El sistema avisa «Por agotarse» cuando a un libro activo le queda menos del 10 % de folios, y el Libro de inventarios y balances propone el siguiente folio.",
-      "pantalla": "con-libros-sat"
-    },
-    {
-      "tema": "Automáticas",
-      "p": "¿Cómo se generan las partidas recurrentes y las amortizaciones?",
-      "r": "Se definen en Registros › Automáticas (Partidas recurrentes y Provisiones y diferidos) y se generan APROBADAS en Procesos › Revisión Preliminar › Recurrentes y amortizaciones, una sola vez por mes. La cuota es monto ÷ cuotas y la última ajusta el redondeo.",
-      "pantalla": "con-automaticas"
-    },
-    {
-      "tema": "Automáticas",
-      "p": "¿Qué tipo de partida genera cada diferido?",
-      "r": "PROVISIÓN genera PPR, INGRESO DIFERIDO genera PD y los demás (gastos pagados por anticipado, amortizaciones) generan PDA. Eliminar la plantilla no toca las partidas ya generadas.",
-      "pantalla": "con-diferidos"
-    },
-    {
-      "tema": "Automáticas",
-      "p": "¿Cómo revierto las provisiones del mes anterior?",
-      "r": "En Procesos › Revisión Preliminar › Reversión de provisiones: toma las partidas PPR y PEV vigentes del mes elegido (por omisión el anterior) y genera una partida PRV aprobada en el mes siguiente con debe y haber invertidos. Cada provisión se revierte una sola vez.",
-      "pantalla": "con-reversion"
-    },
-    {
-      "tema": "Automáticas",
-      "p": "¿Cómo registro el diferencial cambiario?",
-      "r": "En Procesos › Revisión Preliminar › Diferencial cambiario: revalúa las cuentas bancarias en moneda extranjera al último día del mes con el tipo de cambio de compra más reciente (editable) y genera una partida PDC aprobada. Requiere configurar las cuentas de ganancia y pérdida cambiaria en Cuentas de integración o en Parámetros generales.",
-      "pantalla": "con-diferencial"
-    },
-    {
-      "tema": "Cierres",
-      "p": "¿Qué debo revisar antes de cerrar el mes?",
-      "r": "La Revisión previa al cierre: sus ALERTAS (partidas descuadradas, sin aprobar, con menos de dos líneas o con movimiento en cuentas que agrupan) impiden cerrar; los PENDIENTES (mes anterior abierto, documentos sin partida, recurrentes, diferidos y reversiones por generar) conviene resolverlos. Tocar un renglón abre la pantalla que lo corrige.",
-      "pantalla": "con-revision-cierre"
-    },
-    {
-      "tema": "Cierres",
-      "p": "¿Por qué está deshabilitado «Cerrar mes»?",
-      "r": "Porque hay partidas vigentes del mes sin aprobar o descuadradas, o porque tu usuario no es administrador. Aprueba y cuadra todas las partidas del mes y vuelve a intentarlo.",
-      "pantalla": "cierre-de-mes"
-    },
-    {
-      "tema": "Cierres",
-      "p": "¿Qué pasa cuando se cierra un mes?",
-      "r": "Sus partidas ya no se registran, modifican, replican ni eliminan (lo exige la base de datos); solo se consultan e imprimen. El cierre queda con usuario, fecha y hora.",
-      "pantalla": "cierre-de-mes"
-    },
-    {
-      "tema": "Cierres",
-      "p": "¿Cómo reabro un mes cerrado?",
-      "r": "Solo el Super Administrador, con «Reabrir» en Cierre Mensual: pide el motivo, que queda en Reportes › Cierre y análisis › Bitácora de cierres.",
-      "pantalla": "cierre-de-mes"
-    },
-    {
-      "tema": "Cierres",
-      "p": "¿Para qué sirve el Cierre Preliminar?",
-      "r": "Por mes y módulo genera, por transacción contable, la póliza que integra los documentos del mes que aún no tienen partida. «Reversar» la anula y los documentos vuelven a pendientes; ya no se genera ni reversa cuando el mes tiene cierre definitivo. Solo administrador.",
-      "pantalla": "con-cierre-preliminar"
-    },
-    {
-      "tema": "Cierres",
-      "p": "¿Qué requisitos tiene el Cierre Anual Fiscal?",
-      "r": "Enero a noviembre cerrados, diciembre sin partidas por aprobar ni descuadradas y las Cuentas de cierre configuradas (resultado del ejercicio, utilidades acumuladas, reserva legal y, opcional, pérdidas acumuladas). Resuelve los requisitos en rojo antes de cerrar.",
-      "pantalla": "con-cierre-anual"
-    },
-    {
-      "tema": "Cierres",
-      "p": "¿Qué partidas genera el Cierre Anual?",
-      "r": "Al 31 de diciembre: PCR (cierre de resultados), la reserva legal y el traslado a utilidades (DIST); opcionalmente PCE (cierre de balance) y PA (apertura al 1 de enero del año siguiente). Después cierra los doce meses y el ejercicio.",
-      "pantalla": "con-cierre-anual"
-    },
-    {
-      "tema": "Cierres",
-      "p": "¿Cómo calcula el sistema la reserva legal?",
-      "r": "5 % de la utilidad neta del ejercicio (Código de Comercio, art. 36), con la casilla «Reserva legal 5 %» marcada por omisión. Si hay pérdida no hay reserva y la pérdida pasa a pérdidas acumuladas (o a utilidades acumuladas si no hay cuenta de pérdidas).",
-      "pantalla": "con-cierre-anual"
-    },
-    {
-      "tema": "Cierres",
-      "p": "¿Se puede reabrir un ejercicio cerrado?",
-      "r": "Sí, solo el Super Administrador y con motivo: anula las partidas del cierre (PCR, DIST, PCE y PA) y queda registrado en la Bitácora de cierres.",
-      "pantalla": "con-cierre-anual"
-    },
-    {
-      "tema": "Reportes",
-      "p": "¿Por qué un reporte no coincide con lo que registré?",
-      "r": "Revisa la casilla «Solo aprobadas»: marcada, excluye las partidas sin aprobar; sin marcar, toma todas las vigentes. Las anuladas nunca cuentan. Revisa también el alcance (Empresa o Consolidado organización) y las fechas.",
-      "pantalla": "balanza-de-comprobacion"
-    },
-    {
-      "tema": "Reportes",
-      "p": "¿Por qué la partida de apertura no sale en el Libro mayor?",
-      "r": "PCE y PA son partidas de registro: salen en el Libro diario pero se excluyen del mayor, la balanza, el balance y el estado de resultados para no duplicar saldos. PCR se excluye del estado de resultados; la balanza tiene «Incluir partidas de cierre».",
-      "pantalla": "libro-mayor"
-    },
-    {
-      "tema": "Reportes",
-      "p": "¿Cómo consolido varias empresas?",
-      "r": "En los libros y estados financieros elige el alcance «Consolidado organización»: une las empresas de la organización por código de cuenta.",
-      "pantalla": "balance-general"
-    },
-    {
-      "tema": "Reportes",
-      "p": "¿La vista previa muestra todo el reporte?",
-      "r": "La vista previa muestra hasta 2,000 renglones; el PDF y el Excel llevan el reporte completo. El balance y el estado de resultados llevan firmas de Representante legal y Contador general.",
-      "pantalla": "libro-diario"
-    },
-    {
-      "tema": "Reportes",
-      "p": "¿Cómo imprimo el Libro de inventarios y balances para la SAT?",
-      "r": "En Reportes › Libros contables › Libro de inventarios y balances: el ejercicio por omisión es el año anterior y el folio inicial se propone como el siguiente al último usado del libro «INVENTARIOS Y BALANCES» activo en Libros autorizados SAT (Código de Comercio, art. 368).",
-      "pantalla": "libro-inventarios-balances"
-    },
-    {
-      "tema": "Integraciones",
-      "p": "¿Cómo concilio la contabilidad con los auxiliares?",
-      "r": "En Procesos › Integraciones contables: compara el saldo contable de cada cuenta de control con su auxiliar (bancos, cuentas por cobrar y por pagar, inventarios, IVA débito y crédito, sueldos por pagar) y marca CUADRA, DIFERENCIA o SIN CUENTA.",
-      "pantalla": "con-integraciones"
-    },
-    {
-      "tema": "Integraciones",
-      "p": "La integración dice «SIN CUENTA», ¿qué hago?",
-      "r": "Falta la cuenta de control de ese concepto: configúrala en Catálogos › Cierre contable › Cuentas de integración (o en Parámetros generales) y vuelve a generar la integración.",
-      "pantalla": "con-cuentas-integracion"
-    },
-    {
-      "tema": "Presupuesto",
-      "p": "¿Cómo comparo el presupuesto con lo ejecutado?",
-      "r": "Registra el presupuesto en Registros › Presupuestos › Presupuesto y consulta Reportes › Estados financieros › Presupuesto vs. ejecutado. Para formular, aprobar y dar seguimiento con escenarios usa el módulo Presupuesto y flujo.",
-      "pantalla": "presupuesto-vs-ejecutado"
-    }
-  ]
+  {
+   "tipo": "indice",
+   "titulo": "Contenido",
+   "puntos": [
+    "Catálogos › Parámetros: parámetros generales y tipos de cambio de cada localidad",
+    "Catálogos › Cuentas y CC: tipos de cuenta, cuentas contables, centros de costo, tipos de partida y rubros",
+    "Catálogos › Cierre contable: ejercicios, cuentas de integración (49 conceptos, incluidos ventas locales, comercio exterior y activos fijos) y de cierre, libros autorizados SAT",
+    "Catálogos › Objetos contables y Replicación",
+    "Registros: partidas contables, presupuesto, partidas recurrentes, provisiones y diferidos, intercompañía",
+    "Procesos: revisión preliminar (revisión, mayorización, automáticas, diferencial, reversiones), generación de cierres (preliminar, mensual y anual fiscal) e integraciones contables",
+    "Reportes: libros, estados financieros, comparativos, patrimonio, centros de costo, integraciones y bitácora"
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Cómo se arma la contabilidad",
+   "subtitulo": "Los demás módulos contabilizan con las mismas cuentas y transacciones",
+   "pasos": [
+    "Se define el catálogo de cuentas de la empresa (organización › localidad › versión).",
+    "Se crean los centros de costo y los tipos de partida.",
+    "Las transacciones (plantillas) dicen qué cuentas van al debe y al haber de cada operación.",
+    "Bancos, Compras, Cajas, Activos fijos, Comercio exterior y la carga SAT de ventas generan sus pólizas con esas transacciones y con las cuentas de integración; las demás se registran a mano.",
+    "El Cierre Preliminar integra por transacción los documentos del mes que aún no tienen partida.",
+    "Las partidas se aprueban, se hacen definitivas y el mes se cierra.",
+    "El presupuesto compara lo presupuestado con lo ejecutado por rubro."
+   ]
+  },
+  {
+   "tipo": "pantalla",
+   "titulo": "Parámetros de la empresa",
+   "subtitulo": "Catálogos › Parámetros",
+   "puntos": [
+    "Parámetros generales: todo en una sola vista, por organización y localidad, y se guarda con «Guardar cambios».",
+    "Tiempo, impuestos e IDP, uso de pantallas, datos generales y porcentajes de nómina.",
+    "Cuentas de estados financieros, retenciones, personas que firman y otros datos del sistema anterior.",
+    "Tipos de cambio: las monedas y su tasa de compra y venta por fecha («Tasa cambio actual»)."
+   ]
+  },
+  {
+   "tipo": "pantalla",
+   "titulo": "Catálogo de cuentas",
+   "subtitulo": "Catálogos › Cuentas y CC › Cuentas contables",
+   "puntos": [
+    "Se elige la organización, la localidad y la versión del catálogo.",
+    "Árbol de tres bloques: cuenta principal, subcuentas y sus niveles, con una ficha única por cuenta.",
+    "Solo las cuentas de último nivel (de movimiento) reciben partidas.",
+    "Tipos de cuentas: naturaleza debe-haber o haber-debe y su efecto en el resultado.",
+    "Centros de costo: la misma estructura por niveles; «Imprimir» saca el catálogo."
+   ]
+  },
+  {
+   "tipo": "pantalla",
+   "titulo": "Objetos contables y transacciones",
+   "subtitulo": "Catálogos › Objetos contables",
+   "puntos": [
+    "Definición de objetos: cada objeto con sus cuentas y sus transacciones (con la cuenta bancaria).",
+    "Transacciones: plantillas de partida con su estado, si aplica póliza y el tipo de operación.",
+    "Cada línea de la plantilla: cuenta, debe o haber, orden, operación y centro de costo.",
+    "«Nueva transacción», «Agregar cuenta» y «Agregar línea» para armarlas; «Imprimir plantillas».",
+    "Las usan los depósitos, notas, cheques y compras con el botón «Contabilizar»."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Registrar una partida contable",
+   "subtitulo": "Registros › Partidas › Partidas contables",
+   "pasos": [
+    "Elige la empresa, el año, el mes, el tipo y el estado; revisa que el mes esté abierto.",
+    "Presiona «Nueva»: escribe el tipo de partida, la descripción, la clasificación y la moneda.",
+    "En el detalle presiona «Agregar línea»: cuenta de movimiento, concepto, debe o haber y centro de costo.",
+    "«Transacciones» carga las cuentas de una plantilla; verifica que el debe y el haber cuadren.",
+    "Presiona «Registrar partida»; agrega la justificación en la pestaña Soporte.",
+    "Apruébala y hazla definitiva; «Anular» pide el motivo e «Imprimir» saca la póliza."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Elaborar un presupuesto",
+   "subtitulo": "Registros › Presupuestos › Presupuesto",
+   "pasos": [
+    "Elige la organización, la localidad, el año, el tipo y el estado.",
+    "Presiona «Nuevo presupuesto»: tipo, frecuencia, período con sus fechas y descripción.",
+    "«Agregar todos» trae los rubros de presupuesto; escribe lo presupuestado de cada uno.",
+    "El sistema muestra lo ejecutado del período, la variación y el porcentaje de ejecución.",
+    "«Imprimir» saca el presupuesto por grupo con sus totales."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Cerrar el mes",
+   "subtitulo": "Procesos › Generación de Cierres › Cierres › Cierre Mensual",
+   "pasos": [
+    "Antes revisa Procesos › Revisión Preliminar › Revisión previa al cierre: sin alertas.",
+    "Elige la empresa y el año: cada mes muestra sus partidas, por aprobar, descuadradas, anuladas y movimiento.",
+    "Aprueba y cuadra todas las partidas vigentes del mes hasta que diga «Listo para cerrar».",
+    "Presiona «Cerrar mes» y confirma (solo administrador): sus partidas ya no se registran ni modifican.",
+    "Solo el Super Administrador puede «Reabrir» un mes, con su motivo; queda en la Bitácora de cierres."
+   ]
+  },
+  {
+   "tipo": "pantalla",
+   "titulo": "Cuentas de integración",
+   "subtitulo": "Catálogos › Cierre contable › Cuentas de integración",
+   "puntos": [
+    "Una cuenta de control por concepto (49): la usan las integraciones contables y las pólizas automáticas de los módulos.",
+    "Ventas locales: póliza única de cada carga SAT de ventas (si falta, la cuenta «Ventas»).",
+    "Comercio exterior: proveedores y clientes del exterior, DAI e IVA de importación, acreedores, ventas, costo y gastos de exportación.",
+    "Activos fijos: gasto por depreciación, superávit por revaluación y ganancia o pérdida en bajas.",
+    "«Sugerir cuentas» propone por nombre las que faltan; revisa que todas digan OK antes de generar pólizas."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Cerrar el ejercicio",
+   "subtitulo": "Procesos › Generación de Cierres › Cierres › Cierre Anual Fiscal",
+   "pasos": [
+    "Configura las Cuentas de cierre: resultado del ejercicio, utilidades y pérdidas acumuladas y reserva legal.",
+    "Elige la empresa y el año; enero a noviembre deben estar cerrados y diciembre sin partidas por aprobar ni descuadradas.",
+    "Revisa la partida de cierre de resultados (PCR), la reserva legal del 5 % (Código de Comercio, art. 36) y el traslado a utilidades acumuladas.",
+    "Deja marcadas las partidas de cierre (PCE) y apertura del año siguiente (PA).",
+    "Presiona «Cerrar el ejercicio»: los doce meses quedan cerrados; solo el Super Administrador puede reabrirlo con motivo."
+   ]
+  },
+  {
+   "tipo": "pantalla",
+   "titulo": "Replicación entre empresas",
+   "subtitulo": "Catálogos › Replicación",
+   "puntos": [
+    "Empresa y parámetros: copia los parámetros generales de una empresa origen a una destino.",
+    "Nomenclatura: replica el catálogo de cuentas contables en otra organización o localidad.",
+    "Centros de costos: replica su estructura.",
+    "Antes de aplicar muestra el resumen y la comparación de parámetros; «Aplicar» guarda un respaldo del destino y «Desaplicar» lo devuelve."
+   ]
+  },
+  {
+   "tipo": "consejos",
+   "titulo": "Buenas prácticas y validaciones",
+   "puntos": [
+    "Solo se contabiliza en cuentas de movimiento (último nivel) del catálogo vigente.",
+    "Una partida descuadrada no se aprueba; una definitiva ya no cambia.",
+    "Con el mes cerrado nada se registra ni modifica en él: ciérralo después de conciliar bancos.",
+    "Mantén las transacciones al día: de ellas dependen las pólizas automáticas de los demás módulos.",
+    "Configura las cuentas de integración antes de usar Activos fijos, Comercio exterior o la carga SAT de ventas: sin ellas la póliza no se genera o usa la cuenta de respaldo.",
+    "Los reportes cuadran entre sí: la utilidad de la Balanza, del Estado de resultados y del Balance general debe ser la misma.",
+    "Antes de replicar, revisa la comparación de parámetros de la empresa destino."
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "¡Listo para contabilizar!",
+   "subtitulo": "Consulta este manual en Contabilidad › Ayuda › Manual del módulo"
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Partidas",
+   "p": "¿Cómo se numera una partida?",
+   "r": "Al presionar «Registrar partida» toma el correlativo del mes y el anual de la empresa (por ejemplo «Partida 11-45 · anual 312»). «Obtener» solo muestra el número que tendrá si nadie registra otra antes; el número definitivo se asigna al registrar.",
+   "pantalla": "partidas-contables"
+  },
+  {
+   "tema": "Partidas",
+   "p": "¿Puedo registrar una partida descuadrada?",
+   "r": "Sí: se puede registrar para terminarla después, pero no se puede marcar «Aprobada» hasta que el debe sea igual al haber (y mayor que cero). La Revisión previa al cierre la marca como ALERTA y el mes no se puede cerrar mientras exista.",
+   "pantalla": "partidas-contables"
+  },
+  {
+   "tema": "Partidas",
+   "p": "¿Qué datos exige una partida para registrarse?",
+   "r": "Tipo de partida, descripción y al menos una línea con cuenta de movimiento (sin sub-cuentas y vigente) y monto en el debe o en el haber, nunca en los dos en la misma línea.",
+   "pantalla": "partidas-contables"
+  },
+  {
+   "tema": "Partidas",
+   "p": "¿Por qué no puedo modificar una partida?",
+   "r": "Una partida no se modifica si tu usuario no es administrador, si su mes está cerrado (Cierre Mensual), si está ANULADA o si es DEFINITIVA. En esos casos solo se consulta e imprime.",
+   "pantalla": "partidas-contables"
+  },
+  {
+   "tema": "Partidas",
+   "p": "¿Qué diferencia hay entre aprobada y definitiva?",
+   "r": "Aprobada indica que la partida está revisada y cuadrada; todavía se puede corregir mientras el mes esté abierto. Definitiva solo se marca en una partida aprobada y es irreversible: ya no se modifica, anula ni elimina.",
+   "pantalla": "partidas-contables"
+  },
+  {
+   "tema": "Partidas",
+   "p": "¿Cómo anulo o elimino una partida?",
+   "r": "Anular pide el motivo y deja la partida con quién la anuló, la fecha y el motivo (no cuenta en los reportes). Eliminar la borra con sus líneas y solo lo puede hacer el Super Administrador, con el mes abierto y si la partida no es definitiva.",
+   "pantalla": "partidas-contables"
+  },
+  {
+   "tema": "Partidas",
+   "p": "¿Cómo copio una partida a otro mes?",
+   "r": "Con «Replicar»: crea una copia sin registrar en el mes elegido para revisarla y registrarla. No se replica hacia un mes cerrado.",
+   "pantalla": "partidas-contables"
+  },
+  {
+   "tema": "Partidas",
+   "p": "¿Qué tipo de cambio usa una partida en dólares?",
+   "r": "Propone el tipo de cambio de VENTA más reciente de la moneda (el quetzal siempre es 1) y se puede ajustar en la partida. Los tipos de cambio se mantienen en Catálogos › Parámetros › Tipos de cambio.",
+   "pantalla": "monedas-y-tipos-de-cambio"
+  },
+  {
+   "tema": "Partidas",
+   "p": "¿Cómo busco una partida registrada?",
+   "r": "En Registros › Partidas › Consulta de Partidas: filtra por tipo de partida, clasificación, fechas y estado, ordena el listado y abre o imprime la partida.",
+   "pantalla": "consulta-de-partidas"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Cómo cargo el catálogo de cuentas de una empresa nueva?",
+   "r": "En Catálogos › Cuentas y CC › Cuentas contables, una versión vacía ofrece «Cargar catálogo estándar» (200 cuentas en 4 niveles, NIIF Guatemala). También se puede copiar el de otra empresa con Catálogos › Replicación › Nomenclatura.",
+   "pantalla": "cuentas"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Por qué no aparece una cuenta al registrar la partida?",
+   "r": "Solo se ofrecen cuentas de movimiento: sin sub-cuentas y marcadas «Vigente», de la versión activa más reciente del catálogo de la empresa. Una cuenta que agrupa (con sub-cuentas) no recibe movimientos.",
+   "pantalla": "cuentas"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Cómo elimino una cuenta que ya no se usa?",
+   "r": "Si tiene sub-cuentas o movimientos no se puede eliminar: desmarca «Vigente» para que ya no se ofrezca. Solo se eliminan cuentas sin uso.",
+   "pantalla": "cuentas"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Quién puede crear o modificar catálogos contables?",
+   "r": "Solo los usuarios con rol administrador o Super Administrador activos; los demás solo consultan (no ven los botones de crear ni el lápiz).",
+   "pantalla": "parametros"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Qué naturaleza tiene cada tipo de cuenta?",
+   "r": "Los tipos de cuenta son de cada empresa: DEBE-HABER para activo, costos y gastos, y HABER-DEBE para pasivo, capital e ingresos. Se pueden copiar de otra empresa (solo los códigos que faltan).",
+   "pantalla": "tipos-cuenta"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Qué cuentas de integración debo configurar?",
+   "r": "Las de los documentos que contabiliza la empresa: cuentas por cobrar y por pagar, inventarios, ventas, IVA débito y crédito, retenciones, nómina, anticipos y diferencial cambiario, entre otras. Si un concepto queda vacío usa la cuenta de Parámetros generales; «Sugerir cuentas» llena solo los vacíos por nombre. Los bancos usan la cuenta contable de cada cuenta bancaria.",
+   "pantalla": "con-cuentas-integracion"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Cómo actualizo el tipo de cambio?",
+   "r": "«Tasa cambio actual» graba la compra y la venta del día de todas las monedas, con referencia del banco. También puede programarse la actualización automática (diaria, semanal o mensual a una hora): la ejecuta el servidor aunque nadie esté conectado y el historial muestra Exitoso o Error.",
+   "pantalla": "monedas-y-tipos-de-cambio"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Para qué sirven los Libros autorizados SAT?",
+   "r": "Registran los libros habilitados por la SAT (diario, mayor, inventarios y balances…) con su rango de folios. El sistema avisa «Por agotarse» cuando a un libro activo le queda menos del 10 % de folios, y el Libro de inventarios y balances propone el siguiente folio.",
+   "pantalla": "con-libros-sat"
+  },
+  {
+   "tema": "Automáticas",
+   "p": "¿Cómo se generan las partidas recurrentes y las amortizaciones?",
+   "r": "Se definen en Registros › Automáticas (Partidas recurrentes y Provisiones y diferidos) y se generan APROBADAS en Procesos › Revisión Preliminar › Recurrentes y amortizaciones, una sola vez por mes. La cuota es monto ÷ cuotas y la última ajusta el redondeo.",
+   "pantalla": "con-automaticas"
+  },
+  {
+   "tema": "Automáticas",
+   "p": "¿Qué tipo de partida genera cada diferido?",
+   "r": "PROVISIÓN genera PPR, INGRESO DIFERIDO genera PD y los demás (gastos pagados por anticipado, amortizaciones) generan PDA. Eliminar la plantilla no toca las partidas ya generadas.",
+   "pantalla": "con-diferidos"
+  },
+  {
+   "tema": "Automáticas",
+   "p": "¿Cómo revierto las provisiones del mes anterior?",
+   "r": "En Procesos › Revisión Preliminar › Reversión de provisiones: toma las partidas PPR y PEV vigentes del mes elegido (por omisión el anterior) y genera una partida PRV aprobada en el mes siguiente con debe y haber invertidos. Cada provisión se revierte una sola vez.",
+   "pantalla": "con-reversion"
+  },
+  {
+   "tema": "Automáticas",
+   "p": "¿Cómo registro el diferencial cambiario?",
+   "r": "En Procesos › Revisión Preliminar › Diferencial cambiario: revalúa las cuentas bancarias en moneda extranjera al último día del mes con el tipo de cambio de compra más reciente (editable) y genera una partida PDC aprobada. Requiere configurar las cuentas de ganancia y pérdida cambiaria en Cuentas de integración o en Parámetros generales.",
+   "pantalla": "con-diferencial"
+  },
+  {
+   "tema": "Cierres",
+   "p": "¿Qué debo revisar antes de cerrar el mes?",
+   "r": "La Revisión previa al cierre: sus ALERTAS (partidas descuadradas, sin aprobar, con menos de dos líneas o con movimiento en cuentas que agrupan) impiden cerrar; los PENDIENTES (mes anterior abierto, documentos sin partida, recurrentes, diferidos y reversiones por generar) conviene resolverlos. Tocar un renglón abre la pantalla que lo corrige.",
+   "pantalla": "con-revision-cierre"
+  },
+  {
+   "tema": "Cierres",
+   "p": "¿Por qué está deshabilitado «Cerrar mes»?",
+   "r": "Porque hay partidas vigentes del mes sin aprobar o descuadradas, o porque tu usuario no es administrador. Aprueba y cuadra todas las partidas del mes y vuelve a intentarlo.",
+   "pantalla": "cierre-de-mes"
+  },
+  {
+   "tema": "Cierres",
+   "p": "¿Qué pasa cuando se cierra un mes?",
+   "r": "Sus partidas ya no se registran, modifican, replican ni eliminan (lo exige la base de datos); solo se consultan e imprimen. El cierre queda con usuario, fecha y hora.",
+   "pantalla": "cierre-de-mes"
+  },
+  {
+   "tema": "Cierres",
+   "p": "¿Cómo reabro un mes cerrado?",
+   "r": "Solo el Super Administrador, con «Reabrir» en Cierre Mensual: pide el motivo, que queda en Reportes › Cierre y análisis › Bitácora de cierres.",
+   "pantalla": "cierre-de-mes"
+  },
+  {
+   "tema": "Cierres",
+   "p": "¿Para qué sirve el Cierre Preliminar?",
+   "r": "Por mes y módulo genera, por transacción contable, la póliza que integra los documentos del mes que aún no tienen partida. «Reversar» la anula y los documentos vuelven a pendientes; ya no se genera ni reversa cuando el mes tiene cierre definitivo. Solo administrador.",
+   "pantalla": "con-cierre-preliminar"
+  },
+  {
+   "tema": "Cierres",
+   "p": "¿Qué requisitos tiene el Cierre Anual Fiscal?",
+   "r": "Enero a noviembre cerrados, diciembre sin partidas por aprobar ni descuadradas y las Cuentas de cierre configuradas (resultado del ejercicio, utilidades acumuladas, reserva legal y, opcional, pérdidas acumuladas). Resuelve los requisitos en rojo antes de cerrar.",
+   "pantalla": "con-cierre-anual"
+  },
+  {
+   "tema": "Cierres",
+   "p": "¿Qué partidas genera el Cierre Anual?",
+   "r": "Al 31 de diciembre: PCR (cierre de resultados), la reserva legal y el traslado a utilidades (DIST); opcionalmente PCE (cierre de balance) y PA (apertura al 1 de enero del año siguiente). Después cierra los doce meses y el ejercicio.",
+   "pantalla": "con-cierre-anual"
+  },
+  {
+   "tema": "Cierres",
+   "p": "¿Cómo calcula el sistema la reserva legal?",
+   "r": "5 % de la utilidad neta del ejercicio (Código de Comercio, art. 36), con la casilla «Reserva legal 5 %» marcada por omisión. Si hay pérdida no hay reserva y la pérdida pasa a pérdidas acumuladas (o a utilidades acumuladas si no hay cuenta de pérdidas).",
+   "pantalla": "con-cierre-anual"
+  },
+  {
+   "tema": "Cierres",
+   "p": "¿Se puede reabrir un ejercicio cerrado?",
+   "r": "Sí, solo el Super Administrador y con motivo: anula las partidas del cierre (PCR, DIST, PCE y PA) y queda registrado en la Bitácora de cierres.",
+   "pantalla": "con-cierre-anual"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Por qué un reporte no coincide con lo que registré?",
+   "r": "Revisa la casilla «Solo aprobadas»: marcada, excluye las partidas sin aprobar. Las anuladas nunca cuentan. Revisa también el «Alcance» (Organización, Empresa o Sucursal) y las fechas. Toca el valor para ver qué partidas lo forman.",
+   "pantalla": "balanza-de-comprobacion"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Por qué la partida de apertura no sale en el Libro mayor?",
+   "r": "PCE y PA son partidas de registro: salen en el Libro diario pero se excluyen del mayor, la balanza, el balance y el estado de resultados para no duplicar saldos. PCR se excluye del estado de resultados; la balanza tiene «Incluir partidas de cierre».",
+   "pantalla": "libro-mayor"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo consolido varias empresas?",
+   "r": "En los libros y estados financieros elige en «Alcance» la opción Organización: une todas las empresas de la organización por código de cuenta. El encabezado indica cuántas empresas incluye.",
+   "pantalla": "balance-general"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿La vista previa muestra todo el reporte?",
+   "r": "La vista previa muestra hasta 2,000 renglones; el PDF y el Excel llevan el reporte completo. El balance y el estado de resultados llevan firmas de Representante legal y Contador general.",
+   "pantalla": "libro-diario"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo imprimo el Libro de inventarios y balances para la SAT?",
+   "r": "En Reportes › Libros contables › Libro de inventarios y balances: el ejercicio por omisión es el año anterior y el folio inicial se propone como el siguiente al último usado del libro «INVENTARIOS Y BALANCES» activo en Libros autorizados SAT (Código de Comercio, art. 368).",
+   "pantalla": "libro-inventarios-balances"
+  },
+  {
+   "tema": "Integraciones",
+   "p": "¿Cómo concilio la contabilidad con los auxiliares?",
+   "r": "En Procesos › Integraciones contables: compara el saldo contable de cada cuenta de control con su auxiliar (bancos, cuentas por cobrar y por pagar, inventarios, IVA débito y crédito, sueldos por pagar) y marca CUADRA, DIFERENCIA o SIN CUENTA.",
+   "pantalla": "con-integraciones"
+  },
+  {
+   "tema": "Integraciones",
+   "p": "La integración dice «SIN CUENTA», ¿qué hago?",
+   "r": "Falta la cuenta de control de ese concepto: configúrala en Catálogos › Cierre contable › Cuentas de integración (o en Parámetros generales) y vuelve a generar la integración.",
+   "pantalla": "con-cuentas-integracion"
+  },
+  {
+   "tema": "Presupuesto",
+   "p": "¿Cómo comparo el presupuesto con lo ejecutado?",
+   "r": "Registra el presupuesto en Registros › Presupuestos › Presupuesto y consulta Reportes › Estados financieros › Presupuesto vs. ejecutado. Para formular, aprobar y dar seguimiento con escenarios usa el módulo Presupuesto y flujo.",
+   "pantalla": "presupuesto-vs-ejecutado"
+  },
+  {
+   "tema": "Integración corporativa",
+   "p": "¿Qué diferencia hay entre Corporación, Empresas y Sucursales en el alcance?",
+   "r": "«Corporación» suma todas las empresas a las que tienes acceso. «Empresas» suma solo las que marques: una, las de una organización o cualquier combinación. «Sucursales» separa cada sucursal y deja en «Sin sucursal asignada» lo que no la indica. El alcance que elijas se conserva al pasar a otro reporte corporativo.",
+   "pantalla": "ic-tablero"
+  },
+  {
+   "tema": "Integración corporativa",
+   "p": "¿Cómo guardo un conjunto de empresas para volver a usarlo?",
+   "r": "Pulsa «Empresas», marca las que necesitas, escribe el «Nombre del conjunto» y pulsa «Guardar conjunto». La próxima vez púlsalo en esa misma ventana y luego «Aplicar». Si guardas otra vez con el mismo nombre, se actualiza. Los conjuntos son personales: nadie más los ve.",
+   "pantalla": "ic-balance"
+  },
+  {
+   "tema": "Integración corporativa",
+   "p": "¿Cuál es la diferencia entre Resumido y Detallado?",
+   "r": "Los totales son los mismos. En los estados financieros, «Resumido» llega al segundo nivel del catálogo y «Detallado» abre hasta el «Nivel de cuentas» que elijas. En los libros, «Resumido» da un renglón por partida, cuenta o mes, y «Detallado» muestra cada movimiento o documento. El PDF y el Excel salen en la vista que hayas elegido.",
+   "pantalla": "ic-resultados"
+  },
+  {
+   "tema": "Integración corporativa",
+   "p": "¿Uso Integración Corporativa o Consolidación de empresas?",
+   "r": "Usa Consolidación de empresas para una sola organización, con una columna por empresa y para registrar eliminaciones manuales del mes. Usa Integración Corporativa para reunir empresas de una o varias organizaciones, elegir conjuntos o ver por sucursal, con más reportes: tablero, indicadores, flujo, libros contables y fiscales.",
+   "pantalla": "ic-balance"
+  },
+  {
+   "tema": "Integración corporativa",
+   "p": "¿Cómo elimino las operaciones entre empresas del grupo?",
+   "r": "Registra los pares en Contabilidad › Registros › Automáticas › Cuentas intercompañía: se eliminan solos por el menor de los dos saldos. Para una venta interna u otro caso, agrégala con «Eliminación» en Consolidación de empresas; vale solo para ese mes. En el Balance general corporativo mantén marcada «Eliminaciones». Ninguna genera pólizas.",
+   "pantalla": "con-consolidacion"
+  },
+  {
+   "tema": "Integración corporativa",
+   "p": "¿Por qué hay valores en «Sin sucursal asignada»?",
+   "r": "Porque esos movimientos no dan ningún indicio de su sucursal. Indícala en el documento o usa el centro de costo de la sucursal al registrar la partida. Las sucursales se mantienen en Catálogos › Organizaciones; una empresa sin sucursales registradas se muestra completa en su renglón.",
+   "pantalla": "ic-balanza"
+  },
+  {
+   "tema": "Integración corporativa",
+   "p": "Acabo de registrar una partida y no aparece en el reporte corporativo. ¿Qué hago?",
+   "r": "Las consultas se conservan hasta tres minutos para agilizar el cambio entre reportes. Espera ese tiempo y vuelve a entrar, o actualiza la página. Comprueba también las fechas, el alcance y que «Solo aprobadas» no la esté dejando fuera.",
+   "pantalla": "ic-diario"
+  },
+  {
+   "tema": "Integración corporativa",
+   "p": "¿Qué hago si dice que necesito permiso en todas las empresas elegidas?",
+   "r": "Tu alcance incluye una empresa donde no tienes permiso de Contabilidad. Pulsa «Empresas» y deja marcadas solo las que administras, o pide al administrador el permiso que falta.",
+   "pantalla": "ic-tablero"
+  },
+  {
+   "tema": "Auditoría",
+   "p": "¿Cómo sé quién modificó o eliminó un documento?",
+   "r": "Entra a Contabilidad › Procesos › Auditoría y revisión interna, elige la empresa y las fechas, y abre «Cambios y eliminaciones». Filtra por «Registro» o «Persona» y pulsa el renglón para ver cada dato antes y después. Muestra hasta 1,000 cambios: si hay más, acorta las fechas.",
+   "pantalla": "con-auditoria"
+  },
+  {
+   "tema": "Proyectos",
+   "p": "¿Los costos de un proyecto generan partidas contables?",
+   "r": "No. Proyectos y costos por fase es un control administrativo sin IVA: la contabilidad sale de las compras y facturas. Si escribes en «Documento» el número de una compra activa o factura de la empresa, el costo o el cobro queda ligado y puedes abrirlo desde el proyecto.",
+   "pantalla": "con-proyectos"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo saco un estado financiero por sucursal?",
+   "r": "En «Alcance» elige Sucursal y luego, en «Sucursal», una de ellas, todas o «Sin sucursal asignada». La sucursal de cada movimiento sale de su número de sucursal, su centro de costo o el documento de origen.",
+   "pantalla": "estado-de-resultados"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Qué significa «Registrado fuera de la sucursal»?",
+   "r": "Es la diferencia que queda al ver una sola sucursal, porque parte de la partida pertenece a otra o no indica sucursal. No es un descuadre: con alcance Empresa el reporte muestra la partida completa.",
+   "pantalla": "balance-general"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo reparto la planilla entre las sucursales?",
+   "r": "En Parámetros generales marca «Repartir planilla por ventas» y guarda. La planilla que no indica sucursal se distribuye según las ventas del mes de cada una. Solo cambia los reportes por sucursal; no modifica las partidas.",
+   "pantalla": "parametros"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Puedo comparar más de dos años?",
+   "r": "Sí. En Estados financieros comparativos elige en «Comparar con» una fecha de varios años atrás: aparece una columna por año, hasta 10. De 3 a 5 años también ves el porcentaje de cada año contra el anterior.",
+   "pantalla": "estados-comparativos"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo sé de dónde sale un valor?",
+   "r": "Tócalo. Los indicadores, totales y renglones abren una ventana con lo que los integra: de la cuenta a sus subcuentas, a la partida y al documento. «Volver» regresa un nivel y «Cerrar» termina.",
+   "pantalla": "balance-general"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Dónde están las gráficas del reporte?",
+   "r": "En la pestaña «Gráficas», junto a «Registros». Si no aparece, marca la casilla «Gráficas». Con «Barras», «Círculo» o «Pay» cambias su forma, también en el PDF y el Excel.",
+   "pantalla": "estado-de-resultados"
+  }
+ ]
 }

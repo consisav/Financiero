@@ -242,7 +242,7 @@
   {
    "tema": "FEL",
    "p": "Sale «La conexión con COFIDI de este establecimiento no está configurada o activa», ¿qué hago?",
-   "r": "Falta la conexión del certificador de la empresa. Un administrador debe activarla con su URL en Integraciones SAT › Mantenimientos › Conexión del certificador, y las credenciales deben estar como secretos de la empresa en Supabase."
+   "r": "Falta la conexión del certificador de la empresa. Un administrador debe activarla con su URL en Integraciones SAT › Mantenimientos › Conexión del certificador, y quien administra el servidor debe guardar las credenciales de la empresa."
   },
   {
    "tema": "FEL",
@@ -452,6 +452,71 @@
    "p": "¿De dónde sale el número interno de la factura?",
    "r": "De Catálogos › Ventas › Correlativo - DTE: guarda el último número usado; la siguiente factura toma FE-(n+1) y la siguiente nota de crédito NC-(n+1). El número de DTE y la serie los asigna la SAT al certificar.",
    "pantalla": "correlativo-dte"
+  },
+  {
+   "tema": "Cotizaciones",
+   "p": "¿Puedo cotizar a alguien que todavía no es cliente?",
+   "r": "Sí. Escribe su nombre en «Cliente» y completa NIT, teléfono, correo y dirección. Los precios se escriben a mano cuando no hay un tipo de precio asignado.",
+   "pantalla": "cotizaciones-venta"
+  },
+  {
+   "tema": "Cotizaciones",
+   "p": "¿Cómo paso una cotización aceptada a una venta?",
+   "r": "Pulsa «El cliente la aceptó» y luego «Convertir en venta». Se crea una venta con los mismos productos y precios, y la cotización queda bloqueada. Desde ahí la abres con «Ver la venta» para facturarla.",
+   "pantalla": "cotizaciones-venta"
+  },
+  {
+   "tema": "Ganancia neta",
+   "p": "¿Por qué la ganancia neta no coincide con el estado de resultados?",
+   "r": "Porque es una estimación por venta: toma el costo de los productos vendidos, aplica las tasas de «Datos y tasas» y reparte los gastos. En la pestaña «Empresa» ves el resultado de toda la empresa, y en «Pendientes», los datos provisionales.",
+   "pantalla": "ganancia-neta"
+  },
+  {
+   "tema": "Ganancia neta",
+   "p": "Cambié «Aplica» en un rubro, ¿lo ven los demás usuarios?",
+   "r": "No hasta que alguien que administra pulse «Guardar para la empresa». Mientras tanto dice «Cambios solo en tu pantalla» y puedes pulsar «Deshacer».",
+   "pantalla": "ganancia-neta"
+  },
+  {
+   "tema": "Análisis de ventas",
+   "p": "¿Con qué se comparan las ventas si no definí metas?",
+   "r": "Con la venta del año anterior en las mismas fechas. Para usar metas, abre «Presupuesto» y pulsa «Definir metas»: la meta anual se reparte por días en el período que elijas.",
+   "pantalla": "analisis-ventas"
+  },
+  {
+   "tema": "Análisis de ventas",
+   "p": "¿De dónde sale la venta prevista?",
+   "r": "Del ritmo de compra de cada cliente en los últimos dos años. Señala quién está en ritmo, por comprar, atrasado o en riesgo. Es una estimación para dar seguimiento, no un pedido.",
+   "pantalla": "analisis-ventas"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo imprimo las ventas detalladas con sus productos?",
+   "r": "En Ventas por período o Ventas por cliente elige «Contenido» Detallado y deja «Producto» en Todos los productos. La casilla «Productos y servicios» ya viene marcada: cada factura muestra debajo sus productos con cantidad, precio e importe, también en el PDF y en el Excel.",
+   "pantalla": "ventas-por-periodo"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo cambio las gráficas a círculo o pay?",
+   "r": "En la paleta «Gráficas» presiona «Barras», «Círculo» o «Pay». El PDF y el Excel salen con la forma que elegiste.",
+   "pantalla": "grafica-de-ventas"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo compruebo de dónde sale un total?",
+   "r": "Haz clic en el total, el indicador o el renglón: se abre una ventana con los documentos que lo forman. Desde ahí puedes seguir hasta la factura y sus cobros; la flecha regresa al nivel anterior."
+  },
+  {
+   "tema": "Cuentas por cobrar",
+   "p": "Facturé en dólares, ¿en qué moneda sale el saldo?",
+   "r": "Los reportes y las cuentas por cobrar muestran quetzales, con el tipo de cambio de la factura. El valor en dólares se consulta en la factura, en «Valor MI».",
+   "pantalla": "cxc-general"
+  },
+  {
+   "tema": "Certificación",
+   "p": "¿Dónde descargo el XML de una factura o una nota?",
+   "r": "Abre el documento y ve a «Procedimientos». En «Archivo XML para COFIDI», «Generar XML» crea el archivo con los datos actuales, «Enviado» descarga el último que se envió y «Certificado» el que devolvió COFIDI.",
+   "pantalla": "facturas-ventas"
   }
  ]
 }

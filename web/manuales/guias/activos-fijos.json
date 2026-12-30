@@ -18,8 +18,7 @@
    "En «Cuentas contables» escribe o elige el código de las cuentas de Costo del activo, Depreciación acumulada, Gasto por depreciación y Superávit por revaluación; debajo se muestra el nombre de la cuenta. Las vacías toman las de Contabilidad › Cuentas de integración.",
    "Presiona «Crear tipo» o «Guardar cambios». El sistema valida código y nombre, el % fiscal contra el art. 28, la vida útil (mínimo 1 mes) y que las cuentas existan en el catálogo de la empresa.",
    "Para borrar un tipo presiona «Eliminar»: solo se permite si no tiene activos; si los tiene, desmarca «Tipo activo».",
-   "Exporta el catálogo con «PDF» o «Excel»: columnas Código, Tipo, % fiscal, % contable, Vida (meses), Residual %, Método, «Cta. activo», «Cta. dep. acum.», «Cta. gasto» y Activos.",
-   "Si aparece «Falta ejecutar en Supabase el script 399 (Activos fijos, partes 1 y 2)», pide al administrador que instale el módulo."
+   "Exporta el catálogo con «PDF» o «Excel»: columnas Código, Tipo, % fiscal, % contable, Vida (meses), Residual %, Método, «Cta. activo», «Cta. dep. acum.», «Cta. gasto» y Activos."
   ],
   "nota": "Un cambio en el tipo solo afecta a las altas nuevas: cada activo guarda sus propios porcentajes, vida y método.",
   "elementos": [
@@ -1456,7 +1455,8 @@
  "af-altas": {
   "puntos": [
    "Lista y ficha de los activos fijos en una sola vista: a la izquierda los indicadores, el lector de código de barras, el filtro por tipo y la lista; a la derecha la ficha con identificación, adquisición (factura FEL y costo sin IVA), saldo inicial, depreciación contable y fiscal, fotografía y movimientos.",
-   "Puede tomar los datos de una compra registrada o dar de alta los activos de una compra de Compras, importar el inventario desde un Excel, CSV, PDF o foto con una tabla de revisión, generar la partida del alta, imprimir las etiquetas con código de barras y sacar el «Reporte» de depreciaciones en Excel con la póliza del mes."
+   "Puede tomar los datos de una compra registrada o dar de alta los activos de una compra de Compras, importar el inventario desde un Excel, CSV, PDF o foto con una tabla de revisión, generar la partida del alta, imprimir las etiquetas con código de barras y sacar el «Reporte» de depreciaciones en Excel con la póliza del mes.",
+   "Toca un indicador para ver los activos que lo forman o, en la ficha, el costo y cada mes depreciado con su partida."
   ],
   "pasos": [
    "Entra a Activos fijos › Registros › Movimientos de activos › Altas de activos y elige la «Empresa» ({empresa}).",
@@ -1481,8 +1481,7 @@
    "Para modificar, elige el activo, cambia los datos y presiona «Guardar cambios». El «Tipo *» ya no se cambia; si el activo tiene depreciación aplicada tampoco el costo, los gastos adicionales, el inicio de uso, el «Inicio» ni el saldo inicial (usa una revaluación o reversa la depreciación). Un activo DADO DE BAJA ya no se modifica.",
    "Imprime la etiqueta con código de barras con «Etiqueta» (en la banda o junto al código de barras) o las de varios activos con «Etiquetas»: imprime los activos que dejan el buscador y «Mostrar» (el filtro rápido por tipo no se aplica a las etiquetas).",
    "Para el cuadro anual elige «Reporte al mes» (por omisión el último mes aplicado) y presiona «Reporte»: descarga un Excel con la hoja «Depreciaciones» (activos por tipo con fecha, factura, proveedor, valor, cuota mensual, acumulada al 31-12 del año anterior, cada mes del año, acumulada y libros, con totales por tipo y general) y la hoja «Poliza» (gasto contra depreciación acumulada por tipo del mes).",
-   "La papelera de la banda («Eliminar el activo») solo aparece si el activo no tiene depreciación, traslados, revaluaciones ni bajas; borra la ficha y la foto y anula su partida de alta.",
-   "Si aparece «Falta ejecutar en Supabase el script 399 (Activos fijos, partes 1 y 2)», el 421 (fotografía) o el 422 (código de barras), pide al administrador que lo ejecute."
+   "La papelera de la banda («Eliminar el activo») solo aparece si el activo no tiene depreciación, traslados, revaluaciones ni bajas; borra la ficha y la foto y anula su partida de alta."
   ],
   "nota": "El costo del activo va sin IVA: el IVA de la factura es crédito fiscal (Decreto 27-92) y no forma parte de la base depreciable. Si el mes del inicio de uso está cerrado en Cierre de activos no se puede dar de alta ni cambiar el costo o la fecha de uso. Si el mes del reporte aún no tiene la depreciación aplicada, la hoja «Poliza» muestra la cuota calculada y lo indica. En la importación, si ya pasó la vida útil de un activo y le falta depreciar, el sistema lo avisa en el renglón.",
   "elementos": [
@@ -1523,7 +1522,7 @@
       "Etiquetas",
       "Botón",
       "",
-      "Abre la ventana de etiquetas con los activos de la lista (código de barras Code 39 y franja «ACTIVO FIJO · NO REMOVER»); la medida sale de Inventarios › Parámetros módulo › Etiquetas."
+      "Abre la ventana de etiquetas con los activos de la lista: imprime todos o solo los del activo que elijas. La medida sale de Inventarios › Parámetros módulo."
      ],
      [
       "Cargar Excel o PDF",
@@ -1675,7 +1674,7 @@
      [
       "Responsable *",
       "Lista",
-      "MARÍA LÓPEZ · CONTADORA",
+      "MARÍA EJEMPLO · CONTADORA",
       "Responsables activos."
      ],
      [
@@ -2064,7 +2063,7 @@
     ],
     [
      "Ubicación · Responsable",
-     "{ubicacion} · MARÍA LÓPEZ"
+     "U001 · OFICINAS CENTRALES · MARÍA EJEMPLO"
     ],
     [
      "Fecha de compra / inicio de uso",
@@ -2640,7 +2639,8 @@
  "af-bajas": {
   "puntos": [
    "Registra la salida definitiva de un activo por venta, donación, robo o pérdida, destrucción, obsolescencia u otro motivo, con el acta de respaldo.",
-   "Calcula el valor en libros, la ganancia o pérdida contable y fiscal, genera la partida y deja el activo DADO DE BAJA."
+   "Calcula el valor en libros, la ganancia o pérdida contable y fiscal, genera la partida y deja el activo DADO DE BAJA.",
+   "Toca un indicador para ver los registros que lo forman y, desde ahí, su partida o su activo."
   ],
   "pasos": [
    "Entra a Activos fijos › Registros › Movimientos de activos › Bajas y elige la «Empresa» ({empresa}).",
@@ -2962,7 +2962,8 @@
  "af-traslados": {
   "puntos": [
    "Registra el cambio de ubicación, responsable o centro de costo de un activo, con la constancia de entrega y recepción firmada.",
-   "No genera partida contable: solo actualiza la ficha del activo y su historial."
+   "No genera partida contable: solo actualiza la ficha del activo y su historial.",
+   "Toca un indicador para ver los registros que lo forman y, desde ahí, su partida o su activo."
   ],
   "pasos": [
    "Entra a Activos fijos › Registros › Movimientos de activos › Traslados y elige la «Empresa» ({empresa}).",
@@ -3074,7 +3075,7 @@
      [
       "Responsable",
       "Lista",
-      "CARLOS RAMÍREZ",
+      "CARLOS EJEMPLO",
       "Nuevo responsable o «— Sin cambio —»."
      ],
      [
@@ -3086,7 +3087,7 @@
      [
       "Antes",
       "Texto",
-      "BODEGA · MARÍA LÓPEZ · 01 · ADMINISTRACIÓN",
+      "BODEGA · MARÍA EJEMPLO · 01 · ADMINISTRACIÓN",
       "Datos anteriores (al ver un registro)."
      ],
      [
@@ -3134,7 +3135,7 @@
    ],
    [
     "Ubicación / Responsable / Centro de costo",
-    "{ubicacion} · CARLOS RAMÍREZ",
+    "U001 · OFICINAS CENTRALES · CARLOS EJEMPLO",
     "Al menos uno distinto al actual."
    ],
    [
@@ -3163,8 +3164,8 @@
     ],
     [
      "Responsable",
-     "CARLOS RAMÍREZ",
-     "MARÍA LÓPEZ"
+     "CARLOS EJEMPLO",
+     "MARÍA EJEMPLO"
     ],
     [
      "Centro de costo",
@@ -3214,7 +3215,8 @@
  "af-revaluaciones": {
   "puntos": [
    "Registra el avalúo de un activo según la NIC 16: el aumento va al superávit por revaluación (patrimonio) y la disminución a resultados.",
-   "Desde el mes siguiente la depreciación contable se calcula sobre el valor revaluado y la vida restante; la base fiscal no cambia."
+   "Desde el mes siguiente la depreciación contable se calcula sobre el valor revaluado y la vida restante; la base fiscal no cambia.",
+   "Toca un indicador para ver los registros que lo forman y, desde ahí, su partida o su activo."
   ],
   "pasos": [
    "Entra a Activos fijos › Registros › Movimientos de activos › Revaluaciones y elige la «Empresa» ({empresa}).",
@@ -3476,59 +3478,49 @@
  },
  "af-depreciacion": {
   "puntos": [
-   "Calcula la depreciación contable (según el método de cada activo) y la fiscal (línea recta con el % del art. 28 de la Ley del ISR) del mes, muestra la partida por tipo de activo y la aplica en Contabilidad.",
+   "Calcula la depreciación contable (según el método de cada activo) y la fiscal (línea recta con el % del art. 28 de la Ley del ISR) del mes y la aplica en Contabilidad.",
+   "Trabajas de lo general a lo particular: tipos de activo, activos del tipo y ficha del activo elegido, con su asiento, su cálculo y sus datos.",
+   "La contabilización se consulta «Integrada» (un renglón por cuenta) o «Detallada» (cada cuenta con los activos que la forman).",
    "Los meses se aplican en orden y una sola vez; el último mes aplicado se puede reversar."
   ],
   "pasos": [
    "Entra a Activos fijos › Procesos › Procesos de activos › Depreciación mensual y elige la «Empresa» ({empresa}).",
-   "El «Año» y el «Mes» se proponen en el mes siguiente al último aplicado (si nunca se ha aplicado, el mes anterior a hoy); cámbialos para consultar otro mes.",
-   "Elige la «Vista»: RESUMEN POR TIPO o DETALLE POR ACTIVO.",
-   "Revisa los indicadores: Activos que deprecian, Depreciación contable, Depreciación fiscal (ISR), No deducible, Fuera del cálculo y Estado del mes (SIN APLICAR, APLICADA o CERRADO).",
-   "Si aparece un aviso, corrígelo: mes cerrado, ya se aplicó un mes posterior, falta aplicar un mes anterior, mes que todavía no empieza o ningún activo se deprecia.",
-   "Revisa a la derecha la «Partida que se generará» con fecha de fin de mes: debe gasto por depreciación y haber depreciación acumulada por cada tipo; debe salir «Cuadrada».",
-   "Si alguna cuenta sale «Sin cuenta», configúrala en Catálogos › Tipos de activo o en Contabilidad › Cuentas de integración, o aplica sin partida.",
-   "Abre «… activo(s) fuera del cálculo» para ver los activos que no deprecian este mes y por qué (no se deprecia, totalmente depreciado, empieza en otro mes o sin cuota).",
-   "Deja marcada «Generar partida» (o desmárcala) y presiona «Aplicar y generar partida»; confirma.",
-   "Se guarda la depreciación del mes con una línea por activo (cuota contable y fiscal, acumuladas y valor en libros) y, si se pidió, la partida PD aprobada en Contabilidad con origen DEPRECIACIÓN. Si la partida falla, no se aplica nada y el aviso dice «No se aplicó: …».",
-   "Ya aplicado, el mes muestra quién y cuándo lo aplicó. Si es el último mes y no está cerrado aparece «Reversar»: pide el motivo, anula la partida y marca la depreciación como REVERSADA.",
-   "Exporta la vista con «PDF» o «Excel» (incluye la gráfica de depreciación contable por tipo).",
-   "Para el cuadro anual por activo con la póliza del mes en Excel usa Registros › Altas de activos › «Reporte de depreciaciones» (elige el «Reporte al mes»).",
-   "Si aparece «Falta ejecutar en Supabase el script 399 (Activos fijos, partes 1 y 2)», pide al administrador que instale el módulo."
+   "El «Año» y el «Mes» se proponen en el siguiente al último aplicado; cámbialos para consultar otro mes.",
+   "Revisa los indicadores. Tócalos para ver los activos que forman cada total.",
+   "Si aparece un aviso, corrígelo primero: mes cerrado, falta aplicar un mes anterior, el mes todavía no empieza, falta una cuenta o la cuenta no está en el catálogo.",
+   "En «Activos», elige un «Tipo de activo» a la izquierda, o «TODOS LOS ACTIVOS» para ver el resumen por rubro.",
+   "Toca un activo de la lista del centro: a la derecha ves su contabilización, el cálculo del mes y sus datos. En «Meses» están los meses ya aplicados. Con las flechas del teclado pasas de un activo a otro.",
+   "Abre «Partida contable» y elige «Integrada» o «Detallada». En la detallada, toca una cuenta para ver los activos que la forman y su monto. Debe decir «Cuadrada».",
+   "Abre «Fuera del cálculo» para ver qué activos no deprecian este mes y por qué: no se deprecia, totalmente depreciado o empieza en otro mes.",
+   "Deja marcada «Generar partida» y presiona el botón para aplicar el mes; confirma el número de activos y el total.",
+   "El aviso «Aplicada por…» muestra quién lo hizo, cuándo y con qué partida. Si la partida falla, no se aplica nada y se explica el motivo.",
+   "Para corregir el último mes aplicado y no cerrado, presiona «Reversar» y escribe el motivo: se anula la partida y puedes aplicarlo de nuevo.",
+   "Abre «Gráficas» para comparar la depreciación por mes, lo contable contra lo fiscal y los activos con mayor depreciación.",
+   "Saca el listado con «PDF» o «Excel»: en «PDF y Excel» eliges RESUMEN POR TIPO o DETALLE POR ACTIVO. Los botones de «Partida contable» sacan la contabilización como la estás viendo."
   ],
-  "nota": "La depreciación fiscal no va a la partida: se guarda para la conciliación del ISR y el reporte de Depreciación acumulada.",
+  "nota": "La depreciación fiscal no va a la partida: se guarda para la conciliación del ISR y el reporte de Depreciación acumulada. Aplicar sin partida deja a Contabilidad sin el gasto del mes.",
   "elementos": [
    {
-    "grupo": "Filtros",
+    "grupo": "Barra superior",
     "filas": [
      [
       "Empresa",
       "Lista",
       "{empresa}",
-      "Localidad dueña de la información, agrupada por organización; al cambiarla la pantalla se vuelve a cargar."
+      "Empresa dueña de los activos."
      ],
      [
-      "Año",
+      "Año / Mes",
       "Lista",
-      "{anio}",
-      "Año del mes a depreciar."
+      "{anio} · {mes}",
+      "Mes que se calcula o se consulta."
      ],
      [
-      "Mes",
-      "Lista",
-      "{mes}",
-      "Mes a depreciar."
-     ],
-     [
-      "Vista",
+      "PDF y Excel",
       "Lista",
       "RESUMEN POR TIPO",
-      "Resumen por tipo o detalle por activo."
-     ]
-    ]
-   },
-   {
-    "grupo": "Botones",
-    "filas": [
+      "Qué se imprime: resumen por tipo o detalle por activo."
+     ],
      [
       "Generar partida",
       "Casilla",
@@ -3536,28 +3528,16 @@
       "Genera la partida contable al aplicar."
      ],
      [
-      "Aplicar y generar partida",
+      "Aplicar",
       "Botón",
       "",
-      "Aplica la depreciación del mes (deshabilitado si hay bloqueo)."
+      "Aplica el mes; no se habilita si hay un aviso que lo impide."
      ],
      [
       "Reversar",
       "Botón",
       "",
-      "Solo en el último mes aplicado y no cerrado."
-     ],
-     [
-      "PDF",
-      "Botón",
-      "",
-      "Imprime la tabla con el encabezado de la empresa."
-     ],
-     [
-      "Excel",
-      "Botón",
-      "",
-      "Descarga la tabla en una hoja de Excel."
+      "Solo en el último mes aplicado y no cerrado; pide el motivo."
      ]
     ]
    },
@@ -3574,25 +3554,25 @@
       "Depreciación contable",
       "Indicador",
       "Q 9,350.00",
-      "Total contable."
+      "Lo que va a la partida."
      ],
      [
       "Depreciación fiscal (ISR)",
       "Indicador",
       "Q 8,849.88",
-      "Total deducible."
+      "Lo deducible."
      ],
      [
       "No deducible",
       "Indicador",
       "Q 500.12",
-      "Contable − fiscal cuando es positiva."
+      "Contable menos fiscal, si es mayor."
      ],
      [
       "Fuera del cálculo",
       "Indicador",
       "3",
-      "Activos existentes sin cuota."
+      "Activos sin cuota en el mes."
      ],
      [
       "Estado del mes",
@@ -3603,95 +3583,112 @@
     ]
    },
    {
-    "grupo": "Columnas · Resumen por tipo",
+    "grupo": "Paleta Activos",
     "filas": [
      [
-      "Tipo de activo",
-      "Columna",
-      "VEHÍCULOS",
-      ""
+      "Tipos de activo",
+      "Botón",
+      "VEHÍCULOS · 2 activos · 4,600.00",
+      "Cada tipo con su cantidad, lo fiscal y lo contable. Debajo, sus cuentas."
      ],
      [
-      "Activos",
-      "Columna",
-      "2",
-      ""
+      "TODOS LOS ACTIVOS",
+      "Botón",
+      "22 activos · 9,350.00",
+      "Lista completa y resumen por rubro."
      ],
      [
-      "Contable",
+      "Código / Activo / Base / Contable / Fiscal / Libros",
       "Columna",
-      "4,600.00",
-      ""
+      "VEH-0001 · PICKUP · 3,000.00",
+      "Activos del tipo elegido. Toca uno para abrir su ficha."
      ],
      [
-      "Fiscal (ISR)",
-      "Columna",
-      "4,600.00",
-      ""
-     ],
-     [
-      "Diferencia",
-      "Columna",
-      "0.00",
-      "Contable − fiscal."
+      "Página anterior / Página siguiente",
+      "Botón",
+      "1–12 de 22",
+      "Aparecen cuando la lista no cabe en la pantalla."
      ]
     ]
    },
    {
-    "grupo": "Columnas · Detalle por activo",
+    "grupo": "Ficha del activo",
     "filas": [
      [
-      "Código / Activo / Tipo",
-      "Columna",
-      "VEH-0001 · PICKUP",
-      ""
+      "Contabilización",
+      "Texto",
+      "Debe 3,000.00 · Haber 3,000.00",
+      "Asiento del activo en el mes."
      ],
      [
-      "Base",
-      "Columna",
-      "180,000.00",
-      "Costo + gastos + revaluación."
+      "Cálculo",
+      "Texto",
+      "66,000.00 · 114,000.00",
+      "Costo, acumulada anterior, depreciación del mes, acumulada nueva y valor en libros, contable y fiscal."
      ],
      [
-      "Acum. anterior",
-      "Columna",
-      "63,000.00",
-      "Acumulada al mes anterior."
+      "Datos del activo",
+      "Texto",
+      "EN USO · {anio}",
+      "Compra, inicio de uso, vida útil, método, serie, ubicación, responsable y centro de costo."
      ],
      [
-      "Contable / Fiscal",
-      "Columna",
-      "3,000.00 / 3,000.00",
-      "Cuotas del mes."
-     ],
-     [
-      "Acum. nueva",
-      "Columna",
-      "66,000.00",
-      ""
-     ],
-     [
-      "Libros",
-      "Columna",
-      "114,000.00",
-      "Base − acumulada nueva."
+      "Meses",
+      "Pestaña",
+      "Meses (21)",
+      "Historia de meses aplicados con su acumulada."
      ]
     ]
    },
    {
-    "grupo": "Panel lateral",
+    "grupo": "Paleta Partida contable",
     "filas": [
      [
-      "Partida que se generará / generada",
-      "Tabla",
-      "Cuenta · Concepto · Debe · Haber",
-      "Gasto y depreciación acumulada por tipo, fechada al fin de mes."
+      "Integrada",
+      "Botón",
+      "",
+      "Un renglón por cuenta, como queda en Contabilidad."
+     ],
+     [
+      "Detallada",
+      "Botón",
+      "",
+      "Cada cuenta con sus activos al lado; toca un activo para ir a su ficha."
      ],
      [
       "Cuadrada",
       "Indicador",
       "Cuadrada",
-      "Debe = haber."
+      "El debe es igual al haber."
+     ],
+     [
+      "Sin cuenta",
+      "Texto",
+      "Sin cuenta",
+      "Falta la cuenta del tipo de activo; asígnala en «Tipos de activo»."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Sacan la contabilización integrada o detallada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Otras paletas",
+    "filas": [
+     [
+      "Fuera del cálculo",
+      "Pestaña",
+      "Fuera del cálculo (3)",
+      "Código, activo, tipo, motivo, base y valor en libros."
+     ],
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "",
+      "Cambian entre los datos y las gráficas; en estas eliges Barras, Círculo o Pay."
      ]
     ]
    }
@@ -3719,13 +3716,19 @@
     "Generar partida",
     "Sí / No",
     "Sí",
-    "Partida PD aprobada con origen DEPRECIACIÓN."
+    "Registra la partida en Contabilidad con fecha de fin de mes."
+   ],
+   [
+    "Contabilización",
+    "Integrada / Detallada",
+    "Integrada",
+    "Solo cambia cómo se ve y se imprime; la partida es la misma."
    ],
    [
     "Reversar",
     "Solo el último mes, no cerrado",
-    "",
-    "Anula la partida y marca REVERSADA."
+    "—",
+    "Anula la partida y deja el mes sin aplicar."
    ]
   ],
   "resultado": {
@@ -3779,85 +3782,74 @@
      "500.12"
     ]
    ],
-   "nota": "Partida: debe gasto por depreciación 9,350.00 · haber depreciación acumulada 9,350.00. Los 500.12 son gasto no deducible del ISR. Ejemplo de línea recta: VEH-0001 con base 180,000.00 al 20 % anual = 180,000.00 × 20 % ÷ 12 = 3,000.00 al mes; acumulada 63,000.00 + 3,000.00 = 66,000.00 y libros 180,000.00 − 66,000.00 = 114,000.00."
+   "nota": "La partida queda en Contabilidad: debe gasto por depreciación 9,350.00 · haber depreciación acumulada 9,350.00. Los 500.12 son gasto no deducible del ISR. Ejemplo de línea recta: VEH-0001 con base 180,000.00 al 20 % anual = 180,000.00 × 20 % ÷ 12 = 3,000.00 al mes; acumulada 63,000.00 + 3,000.00 = 66,000.00 y libros 180,000.00 − 66,000.00 = 114,000.00."
   },
   "ejemplo": {
-   "titulo": "Ejemplo · Partida de depreciación de {mes} {anio}",
+   "titulo": "Ejemplo · contabilización detallada de {mes} {anio}",
    "columnas": [
     "Cuenta",
-    "Concepto",
+    "Cuenta / activo",
     "Debe",
     "Haber"
    ],
    "filas": [
     [
      "6.1.05.01",
-     "Depreciación equipo de computación",
-     "1,250.00",
-     ""
-    ],
-    [
-     "6.1.05.01",
-     "Depreciación maquinaria y equipo",
-     "2,500.00",
-     ""
-    ],
-    [
-     "6.1.05.01",
-     "Depreciación mobiliario y equipo de oficina",
-     "1,000.00",
-     ""
-    ],
-    [
-     "6.1.05.01",
-     "Depreciación vehículos",
+     "DEPRECIACIÓN VEHÍCULOS",
      "4,600.00",
      ""
     ],
     [
-     "1.2.02.01",
-     "Dep. acumulada equipo de computación",
-     "",
-     "1,250.00"
+     "VEH-0001",
+     "PICKUP DE REPARTO",
+     "3,000.00",
+     ""
+    ],
+    [
+     "VEH-0002",
+     "PANEL DE SERVICIO",
+     "1,600.00",
+     ""
     ],
     [
      "1.2.02.01",
-     "Dep. acumulada maquinaria y equipo",
-     "",
-     "2,500.00"
-    ],
-    [
-     "1.2.02.01",
-     "Dep. acumulada mobiliario y equipo de oficina",
-     "",
-     "1,000.00"
-    ],
-    [
-     "1.2.02.01",
-     "Dep. acumulada vehículos",
+     "DEP. ACUMULADA VEHÍCULOS",
      "",
      "4,600.00"
+    ],
+    [
+     "VEH-0001",
+     "PICKUP DE REPARTO",
+     "",
+     "3,000.00"
+    ],
+    [
+     "VEH-0002",
+     "PANEL DE SERVICIO",
+     "",
+     "1,600.00"
     ]
    ],
    "totales": [
-    "Totales",
     "",
-    "9,350.00",
-    "9,350.00"
+    "Total",
+    "4,600.00",
+    "4,600.00"
    ],
-   "nota": "Una línea de gasto y una de depreciación acumulada por cada tipo, con las cuentas del tipo (o las de integración AF_GASTO_DEPRECIACION y DEPRECIACION_ACUM). La partida queda fechada el último día del mes en {empresa}."
+   "nota": "Solo el tipo VEHÍCULOS. En la vista integrada salen únicamente los dos renglones de cuenta; los activos los explican."
   }
  },
  "af-cierre": {
   "puntos": [
    "Cierra cada mes del registro de activos cuando su depreciación está aplicada y guarda la fotografía de costo, depreciación acumulada y valor en libros.",
-   "Un mes cerrado ya no acepta altas, bajas, traslados, revaluaciones ni depreciación con fecha de ese mes; el cierre de diciembre es el cierre anual."
+   "Un mes cerrado ya no acepta altas, bajas, traslados, revaluaciones ni depreciación con fecha de ese mes; el cierre de diciembre es el cierre anual.",
+   "En la tarjeta de un mes, toca la depreciación, los activos o el valor en libros para ver el detalle. Si los datos cambiaron después de cerrar, el sistema lo avisa."
   ],
   "pasos": [
    "Entra a Activos fijos › Procesos › Procesos de activos › Cierre de activos y elige la «Empresa» ({empresa}).",
    "Elige el «Año».",
    "Revisa los indicadores: Último mes cerrado, Última depreciación, Meses cerrados en el año y Activos vigentes.",
-   "Cada mes aparece como tarjeta con su estado (ABIERTO, CERRADO o REABIERTO), la Depreciación (monto aplicado, «Pendiente» en rojo o «No aplica»), los Activos y el Valor en libros; los meses futuros dicen «Todavía no empieza».",
+   "Cada mes aparece como tarjeta con su estado (ABIERTO, CERRADO o REABIERTO), la Depreciación (monto aplicado, «Pendiente» en rojo con su monto o «No aplica»), los Activos y el Valor en libros; los meses futuros dicen «Todavía no empieza».",
    "Si el mes tiene depreciación pendiente, aplícala primero en Procesos › Depreciación mensual (el botón queda deshabilitado con el aviso «Aplica primero la depreciación»).",
    "Presiona «Cerrar mes» en el mes siguiente al último cerrado (solo con permiso de edición de catálogos; los demás usuarios ven las tarjetas sin botones); los meses se cierran en orden.",
    "Confirma: se guarda la fotografía (activos, costo, depreciación acumulada y valor en libros) y el mes queda CERRADO con el nombre de quien lo cerró.",
@@ -4090,15 +4082,16 @@
  "af-inventario": {
   "puntos": [
    "Inventario de los activos a una fecha, agrupado por tipo, con costo, depreciación acumulada, valor en libros y estado.",
-   "El valor en libros debe cuadrar con el saldo de las cuentas de activo menos depreciación acumulada."
+   "El valor en libros debe cuadrar con el saldo de las cuentas de activo menos depreciación acumulada.",
+   "Toca un indicador, un subtotal o un activo para ver cómo se forma su valor en libros, mes por mes."
   ],
   "pasos": [
    "Entra a Activos fijos › Reportes › Reportes y gráficas › Inventario de activos y elige la «Empresa» ({empresa}).",
    "Escribe la fecha «Al» (por omisión hoy): salen los activos comprados hasta el mes de esa fecha y que no se dieron de baja en ese mes o antes.",
    "Filtra por «Tipo», «Ubicación» y «Estado» (EN USO, EN BODEGA, EN REPARACIÓN, DEPRECIADO o NO DEPRECIA) o deja TODOS.",
    "Revisa los indicadores: Activos, Costo, Depreciación acumulada, Valor en libros, % depreciado y Totalmente depreciados.",
-   "La tabla agrupa por tipo con un subtotal por tipo y el total general; la depreciación es la aplicada hasta el mes de la fecha.",
-   "Abajo revisa las gráficas: valor en libros por tipo y % de depreciación acumulada contra el costo por tipo.",
+   "En la pestaña «Registros», la tabla agrupa por tipo con un subtotal por tipo y el total general; la depreciación es la aplicada hasta el mes de la fecha.",
+   "Abre la pestaña «Gráficas» y revisa: valor en libros por tipo y % de depreciación acumulada contra el costo por tipo.",
    "Compara el total de valor en libros con el balance de Contabilidad.",
    "Imprime con «PDF» o descarga con «Excel» (incluye las gráficas)."
   ],
@@ -4128,7 +4121,7 @@
      [
       "Ubicación",
       "Lista",
-      "TODAS",
+      "{ubicacion}",
       "Ubicación."
      ],
      [
@@ -4221,7 +4214,7 @@
      [
       "Responsable",
       "Columna",
-      "JUAN PÉREZ",
+      "JUAN EJEMPLO",
       ""
      ],
      [
@@ -4326,7 +4319,7 @@
      "CMP-0001",
      "LAPTOP DELL LATITUDE 5440",
      "{ubicacion}",
-     "MARÍA LÓPEZ",
+     "MARÍA EJEMPLO",
      "03/02/2025",
      "9,000.00",
      "5,250.00",
@@ -4359,7 +4352,7 @@
      "VEH-0001",
      "PICKUP TOYOTA HILUX 2024",
      "GERENCIA GENERAL",
-     "JUAN PÉREZ",
+     "JUAN EJEMPLO",
      "15/01/2025",
      "180,000.00",
      "66,000.00",
@@ -4370,7 +4363,7 @@
      "VEH-0002",
      "PANEL HYUNDAI H1",
      "BODEGA PRINCIPAL",
-     "CARLOS RAMÍREZ",
+     "CARLOS EJEMPLO",
      "10/06/2025",
      "96,000.00",
      "27,200.00",
@@ -4444,7 +4437,8 @@
  "af-dep-acumulada": {
   "puntos": [
    "Cuadro de la depreciación del año por activo: mes a mes (contable) o comparación de la contable contra la fiscal deducible del ISR.",
-   "La diferencia positiva es gasto no deducible del año; la diferencia entre los valores en libros es la base del impuesto diferido (NIC 12)."
+   "La diferencia positiva es gasto no deducible del año; la diferencia entre los valores en libros es la base del impuesto diferido (NIC 12).",
+   "Toca un total para verlo mes por mes, y un mes para ver sus activos y su partida."
   ],
   "pasos": [
    "Entra a Activos fijos › Reportes › Reportes y gráficas › Depreciación acumulada y elige la «Empresa» ({empresa}).",
@@ -4454,7 +4448,7 @@
    "Indicadores del cuadro mensual: Activos, Depreciación del año, Meses aplicados y Acumulada al cierre.",
    "En la vista contable contra fiscal revisa: % fiscal, Contable año, Fiscal año, No deducible, Acum. contable, Acum. fiscal, Libros contable y Libros fiscal; las filas con gasto no deducible se resaltan.",
    "Indicadores de esa vista: Contable del año, Fiscal deducible, No deducible y Diferencia en libros.",
-   "Revisa la gráfica de columnas «Depreciación por mes: contable contra fiscal».",
+   "Abre la pestaña «Gráficas» y revisa «Depreciación por mes: contable contra fiscal». Puedes cambiarla a Círculo o Pay.",
    "Usa el «No deducible» en la conciliación de la renta imponible de la declaración anual del ISR.",
    "Imprime con «PDF» o descarga con «Excel»."
   ],
@@ -4742,14 +4736,16 @@
  "af-por-ubicacion": {
   "puntos": [
    "Lista los activos por ubicación y responsable para la toma física, con costo, valor en libros y estado.",
-   "Imprime las tarjetas de responsabilidad: una hoja por responsable con sus activos para firma."
+   "Imprime las tarjetas de responsabilidad: una hoja por responsable con sus activos para firma.",
+   "Toca un indicador o un activo para ver el detalle de su costo y su valor en libros."
   ],
   "pasos": [
    "Entra a Activos fijos › Reportes › Reportes y gráficas › Activos por ubicación y elige la «Empresa» ({empresa}).",
    "Escribe la fecha «Al» (por omisión hoy).",
    "Filtra por «Ubicación», «Responsable» y «Tipo» o deja TODAS / TODOS.",
    "Revisa los indicadores: Ubicaciones, Activos, Sin ubicación y Sin responsable (en alerta si hay), Costo y Valor en libros.",
-   "La tabla agrupa por ubicación (con su sede y encargado), ordena por responsable y código, y muestra un subtotal por ubicación y el total.",
+   "En la pestaña «Registros», la tabla agrupa por ubicación (con su sede y encargado), ordena por responsable y código, y muestra un subtotal por ubicación y el total.",
+   "En la pestaña «Gráficas» compara cuántos activos tiene cada ubicación.",
    "Imprime el «PDF» y úsalo en la toma física: marca cada activo encontrado; incluye firmas de Encargado de activos fijos, Contabilidad y Auditoría.",
    "Presiona «Tarjetas de responsabilidad» para imprimir una hoja por responsable (con DPI, puesto, departamento, sus activos con marca/modelo, serie, ubicación y costo, y la declaración de custodia para firma del responsable y del encargado de activos fijos). Respeta los filtros de fecha, ubicación, responsable y tipo.",
    "Los faltantes o cambios encontrados se corrigen con Traslados o Bajas.",
@@ -4892,7 +4888,7 @@
      [
       "Responsable",
       "Columna",
-      "MARÍA LÓPEZ",
+      "MARÍA EJEMPLO",
       ""
      ],
      [
@@ -4948,7 +4944,7 @@
    ],
    "filas": [
     [
-     "{ubicacion} · OFICINAS CENTRALES · encargado MARÍA LÓPEZ · 2 activo(s)",
+     "U001 · OFICINAS CENTRALES · OFICINAS CENTRALES · encargado MARÍA EJEMPLO · 2 activo(s)",
      "",
      "",
      "",
@@ -4964,7 +4960,7 @@
      "EQUIPO DE COMPUTACIÓN",
      "DELL LATITUDE 5440",
      "7HXK2Q3",
-     "MARÍA LÓPEZ",
+     "MARÍA EJEMPLO",
      "9,000.00",
      "3,750.00",
      "EN USO"
@@ -4975,13 +4971,13 @@
      "MOBILIARIO Y EQUIPO DE OFICINA",
      "",
      "",
-     "MARÍA LÓPEZ",
+     "MARÍA EJEMPLO",
      "3,600.00",
      "2,040.00",
      "EN USO"
     ],
     [
-     "Subtotal {ubicacion}",
+     "Subtotal U001 · OFICINAS CENTRALES",
      "",
      "",
      "",
@@ -5004,7 +5000,7 @@
     ""
    ]
   },
-  "voz": "En {ubicacion} hay dos activos a cargo de María López, con costo de doce mil seiscientos quetzales y valor en libros de cinco mil setecientos noventa quetzales.",
+  "voz": "En U001 · OFICINAS CENTRALES hay dos activos a cargo de María Ejemplo, con costo de doce mil seiscientos quetzales y valor en libros de cinco mil setecientos noventa quetzales.",
   "grafica": {
    "titulo": "Gráfica · Activos por ubicación",
    "tipo": "barras",
@@ -5027,16 +5023,16 @@
      2040
     ],
     [
-     "Subtotal {ubicacion} · costo",
+     "Subtotal U001 · OFICINAS CENTRALES · costo",
      12600
     ],
     [
-     "Subtotal {ubicacion} · valor en libros",
+     "Subtotal U001 · OFICINAS CENTRALES · valor en libros",
      5790
     ]
    ],
    "puntos": [
-    "Muestra el costo y el valor en libros de los activos de {ubicacion}.",
+    "Muestra el costo y el valor en libros de los activos de U001 · OFICINAS CENTRALES.",
     "Con varias ubicaciones, la gráfica del reporte «Activos por ubicación (cantidad)» dibuja una barra por ubicación con su cantidad de activos.",
     "Úsala para planificar la toma física y confirmar que cada activo tenga responsable."
    ]
@@ -5055,7 +5051,7 @@
    "Revisa los activos por unidad y responsable, con el número de asignación, las fechas, la condición, el costo y el valor en libros, y los subtotales.",
    "Los activos marcados «Ficha» tienen responsable en su ficha pero no una asignación: regístralos en Registros › Asignación de Activos para poder imprimir su hoja.",
    "Presiona «PDF» o «Excel» para el reporte, u «Hojas de responsabilidad» para imprimir las hojas de los empleados listados.",
-   "Revisa la gráfica de activos por unidad organizacional."
+   "Abre la pestaña «Gráficas» para comparar los activos de cada unidad organizacional."
   ],
   "nota": "Compara este reporte con las hojas firmadas antes de cada toma física.",
   "elementos": [
@@ -5164,7 +5160,7 @@
      [
       "Responsable",
       "Columna",
-      "MARÍA LÓPEZ",
+      "MARÍA EJEMPLO",
       "Empleado; «TODA LA UNIDAD» si la asignación no tiene empleado. Se escribe en la primera fila de sus activos."
      ],
      [
@@ -5266,7 +5262,7 @@
    "titulo": "Ejemplo del reporte · Activos bajo responsabilidad al {hoy}",
    "puntos": [
     "Agrupado por unidad organizacional y responsable.",
-    "MARÍA LÓPEZ tiene hoja de responsabilidad (asignación 3); CARLOS RAMÍREZ aparece como «Ficha» y falta registrar su asignación."
+    "MARÍA EJEMPLO tiene hoja de responsabilidad (asignación 3); CARLOS EJEMPLO aparece como «Ficha» y falta registrar su asignación."
    ],
    "columnas": [
     "Responsable",
@@ -5298,12 +5294,12 @@
      ""
     ],
     [
-     "MARÍA LÓPEZ",
+     "MARÍA EJEMPLO",
      "CMP-0001",
      "LAPTOP DELL LATITUDE 5440",
      "DELL LATITUDE 5440",
      "7HXK2Q3",
-     "{ubicacion}",
+     "U001 · OFICINAS CENTRALES",
      "No. 3",
      "{hoy}",
      "Indefinido",
@@ -5340,12 +5336,12 @@
      "5,790.00"
     ],
     [
-     "CARLOS RAMÍREZ",
+     "CARLOS EJEMPLO",
      "MOB-0009",
      "ARCHIVO METÁLICO",
      "",
      "",
-     "{ubicacion}",
+     "U001 · OFICINAS CENTRALES",
      "Ficha",
      "",
      "",

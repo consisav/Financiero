@@ -229,6 +229,36 @@
    "p": "¿Cómo veo lo ejecutado mes por mes?",
    "r": "En Presupuesto vs. ejecutado cambia la «Vista» a «Ejecutado por mes»; la vista «Mes y acumulado» muestra el mes de corte, el acumulado, la variación y el % de ejecución.",
    "pantalla": "presupuesto-vs-ejecutado-pf"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo veo qué partidas forman lo ejecutado de un rubro?",
+   "r": "Toca el rubro en Ejecución presupuestaria o en Presupuesto vs. ejecutado: se abren sus meses y, en cada mes, las partidas contables que lo suman.",
+   "pantalla": "ejecucion-presupuestaria"
+  },
+  {
+   "tema": "Ejecución",
+   "p": "¿Qué significa «Cambios posteriores al cálculo»?",
+   "r": "Que después de calcular la ejecución se registraron, cambiaron o anularon partidas de ese rubro. Presiona «Calcular ejecución» para actualizarla; un presupuesto cerrado ya no se recalcula.",
+   "pantalla": "ejecucion-presupuestaria"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Dónde veo las gráficas del presupuesto y del flujo?",
+   "r": "En la pestaña «Gráficas» del reporte, junto a «Registros». Con «Barras», «Círculo» o «Pay» cambias la forma de las gráficas de barras y columnas.",
+   "pantalla": "presupuesto-vs-ejecutado-pf"
+  },
+  {
+   "tema": "Simulador",
+   "p": "¿El simulador cambia mis cuentas por cobrar o por pagar?",
+   "r": "No. Solo calcula con los saldos y vencimientos actuales. Tus supuestos no se guardan: exporta en PDF o Excel lo que quieras conservar.",
+   "pantalla": "simulador-flujo"
+  },
+  {
+   "tema": "Simulador",
+   "p": "¿Por qué la primera semana sale tan alta o tan baja?",
+   "r": "Porque ahí entra todo lo que ya está vencido, tanto lo que te deben como lo que debes. Baja «Parte de lo vencido que se cobra» si no esperas recuperarlo completo.",
+   "pantalla": "simulador-flujo"
   }
  ]
 }

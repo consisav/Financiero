@@ -7,21 +7,107 @@
   {
    "tipo": "portada",
    "titulo": "Módulo de Administración hospitalaria",
-   "subtitulo": "Del ingreso del paciente al cobro a la aseguradora"
+   "subtitulo": "Del ingreso del paciente al cobro a la aseguradora",
+   "nota": "CONSISAV Financiero · manual de operación"
   },
   {
    "tipo": "concepto",
-   "titulo": "El flujo del paciente",
-   "subtitulo": "Cita › Admisión › Cuenta › Egreso › Cobro",
+   "titulo": "El recorrido del paciente",
+   "subtitulo": "Ingreso › Encamamiento › Atención › Cuenta › Egreso",
    "pasos": [
-    "Cita o emergencia: el paciente se registra con su expediente y su aseguradora; en emergencia se clasifica por prioridad en el triaje.",
-    "Admisión: se asigna médico y cama; la cama queda ocupada.",
-    "Atención clínica: notas de evolución y enfermería, kardex de medicamentos, laboratorio e imagen, hoja quirúrgica y partos.",
-    "Cuenta: servicios, honorarios, medicamentos despachados por farmacia (salen de la bodega), kits y paquetes, y el día-cama diario.",
-    "Antes de facturar, la auditoría de cuenta revisa cargos sin precio, duplicados, sin orden o sin epicrisis.",
-    "Egreso: se divide la cuenta entre aseguradora (reclamo) y paciente (deducible + coaseguro); la cama pasa a limpieza.",
-    "Facturación en Ventas lista para certificar el DTE, cobro en caja, depósito del cierre y seguimiento del reclamo hasta su pago.",
-    "Liquidación mensual de honorarios médicos con su retención de ISR y partida contable diaria."
+    "Ingreso: el paciente entra por emergencia o de forma normal, con su expediente, su médico y su responsable.",
+    "Encamamiento: si se queda internado, se elige el tipo de habitación y la cama.",
+    "Atención: órdenes, notas, medicamentos, laboratorio, imagen y cirugías quedan en su expediente.",
+    "Cuenta: cada servicio, medicamento y día-cama se carga a la misma cuenta.",
+    "Egreso: se cierra la atención, se divide la cuenta y la cama pasa a limpieza.",
+    "Cobro: el paciente paga su parte y la aseguradora la suya."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Preparar el módulo",
+   "subtitulo": "Hospital › Catálogos",
+   "pasos": [
+    "Registra áreas, tipos de habitación y camas con su tarifa diaria.",
+    "Completa los servicios y sus precios.",
+    "Agrega médicos con su especialidad, participación y retención.",
+    "Registra aseguradoras, planes y convenios.",
+    "Define kits, paquetes quirúrgicos y paquetes de sala.",
+    "Asigna las cuentas contables en la pestaña «Contabilidad automática»."
+   ],
+   "nota": "Una tarifa bien puesta al inicio evita correcciones en cada cuenta."
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Ingresar a un paciente",
+   "subtitulo": "Hospital › Registros › Atención › Ingreso de pacientes",
+   "pasos": [
+    "Presiona «Nueva emergencia» o «Nuevo ingreso normal».",
+    "Busca al paciente o llena sus datos por primera vez.",
+    "Completa la llegada, el médico, el diagnóstico y el seguro.",
+    "Indica si necesita encamamiento y quién es el responsable.",
+    "Presiona «Registrar ingreso»: se abre su cuenta."
+   ],
+   "nota": "Un paciente no puede tener dos ingresos abiertos a la vez."
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Documentos para firma",
+   "subtitulo": "Emitir › Imprimir › Firmar › Adjuntar",
+   "pasos": [
+    "Emite los documentos del ingreso: hoja de ingreso, consentimiento, contrato y garantía de pago, entre otros.",
+    "Imprímelos y pide la firma del paciente o de su responsable.",
+    "Escanea o fotografía la hoja firmada y adjunta la copia.",
+    "El documento queda FIRMADO y ya no se modifica: solo se puede anular."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Atender y cargar a la cuenta",
+   "subtitulo": "Órdenes › Farmacia › Procedimientos › Día-cama",
+   "pasos": [
+    "El médico ordena y farmacia despacha: el medicamento sale de la bodega y entra a la cuenta.",
+    "El kardex confirma cada dosis administrada.",
+    "Las cirugías llevan su hoja quirúrgica, sus kits y sus paquetes.",
+    "Desde el Censo se carga el día-cama de cada paciente internado.",
+    "Lo que no se usó se devuelve a la bodega y se descuenta de la cuenta."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Egresar, facturar y cobrar",
+   "subtitulo": "Auditoría › Egreso › Factura › Reclamo › Caja",
+   "pasos": [
+    "La auditoría señala cargos sin precio, repetidos o sin orden.",
+    "El egreso divide la cuenta entre el paciente y la aseguradora.",
+    "La facturación crea las facturas, listas para certificar.",
+    "El reclamo se sigue hasta su pago y las glosas se responden.",
+    "La caja se cierra cada día y el efectivo se deposita en el banco.",
+    "Los honorarios se liquidan al médico con su retención."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "El dinero en la contabilidad",
+   "subtitulo": "Operación › Partida › Revisión",
+   "pasos": [
+    "Cada cargo, pago, reclamo, honorario y depósito genera su partida al guardarse.",
+    "En las pantallas que manejan dinero, la pestaña «Contabilidad automática» muestra esa partida.",
+    "El número de la pestaña avisa cuántas faltan este mes.",
+    "Si falta una cuenta o el mes está cerrado, la operación se guarda y queda pendiente con su motivo.",
+    "Corrige el motivo y presiona «Contabilizar pendientes»."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Leer los reportes",
+   "subtitulo": "Registros › Gráficas › Detalle",
+   "pasos": [
+    "Elige el período y revisa primero los indicadores.",
+    "«Registros» muestra la tabla y «Gráficas», a su lado, la misma información en imagen.",
+    "Cambia la forma con «Barras», «Círculo» o «Pay».",
+    "Haz clic en un indicador, una fila o un total para ver qué lo forma.",
+    "Lleva el resultado a «PDF» o «Excel»."
    ]
   },
   {
@@ -31,10 +117,11 @@
     "Carga el día-cama todos los días desde el Censo.",
     "Despacha la farmacia siempre desde una orden médica: así cuadra el inventario.",
     "Pide la carta de garantía a la aseguradora antes de una cirugía programada.",
-    "Cobra un anticipo al admitir a pacientes particulares.",
+    "Cobra un anticipo al ingresar a pacientes particulares.",
     "Pasa la auditoría de cuenta y completa la epicrisis antes de facturar el egreso.",
     "Da seguimiento semanal a los reclamos y glosas de más de 60 días.",
-    "Cierra la caja todos los días con el arqueo del efectivo y deposítalo."
+    "Cierra la caja todos los días con el arqueo del efectivo y deposítalo.",
+    "Adjunta la copia firmada de los documentos el mismo día del ingreso."
    ]
   },
   {
@@ -47,25 +134,25 @@
   {
    "tema": "Admisión",
    "p": "¿Cómo admito a un paciente?",
-   "r": "En Registros › Admisión elige el paciente (de la lista o por su número de expediente; solo aparecen los ACTIVOS), el tipo, el médico tratante, la cama, la aseguradora y el diagnóstico de ingreso, y presiona «Admitir». La admisión toma su número correlativo, la cama pasa a OCUPADA y se abre la cuenta del paciente.",
+   "r": "En Registros › Atención › Ingreso de pacientes presiona «Nueva emergencia» o «Nuevo ingreso normal», busca al paciente o llena sus datos, completa la atención, el seguro y el responsable, y presiona «Registrar ingreso». Se abre su cuenta y, si necesita encamamiento, la pantalla para elegir la cama.",
    "pantalla": "hos-admision"
   },
   {
    "tema": "Admisión",
    "p": "El paciente no aparece en la lista de admisión, ¿qué hago?",
-   "r": "Solo se ofrecen pacientes ACTIVOS. Si no existe, créalo en Catálogos › Pacientes con nombres, apellidos, DPI, fecha de nacimiento, aseguradora y póliza; si está inactivo, actívalo en su ficha.",
+   "r": "Si no existe, elige «No está registrado: llenar sus datos» y regístralo en el mismo ingreso. Si está inactivo, actívalo en su ficha de Catálogos › Pacientes.",
    "pantalla": "hos-pacientes"
   },
   {
    "tema": "Admisión",
    "p": "¿Puedo admitir sin asignar cama?",
-   "r": "Sí: deja «Sin cama» para emergencias, consulta externa o procedimientos ambulatorios. Solo aparecen las camas activas y DISPONIBLES; las que están en LIMPIEZA o MANTENIMIENTO se liberan tocándolas en el Censo diario.",
+   "r": "Sí: responde «No» en «¿Necesita encamamiento?» y deja «Sin cama». Si se queda internado, la cama se elige en Encamamiento; solo se ofrecen camas activas y DISPONIBLES.",
    "pantalla": "hos-admision"
   },
   {
    "tema": "Admisión",
    "p": "¿De dónde toma la aseguradora la admisión?",
-   "r": "Si dejas «Según el paciente», toma la aseguradora y la póliza registradas en la ficha del paciente. Puedes elegir otra al admitir; un paciente sin aseguradora queda como particular.",
+   "r": "De la ficha del paciente: se propone su aseguradora y su póliza, y puedes cambiarlas en el ingreso. Sin aseguradora queda como Particular.",
    "pantalla": "hos-admision"
   },
   {
@@ -77,13 +164,13 @@
   {
    "tema": "Emergencia",
    "p": "¿Cómo registro a un paciente de emergencia sin identificar?",
-   "r": "En Emergencia y triaje escribe un «Nombre provisional» en lugar del paciente; el motivo de consulta es obligatorio. Cuando se identifique, regístralo en Pacientes y elígelo en el triaje.",
+   "r": "En Ingreso de pacientes presiona «Nueva emergencia» y marca «No identificado»: se crea un expediente provisional. En Emergencia y triaje puedes escribir un nombre provisional. Al identificarlo, completa sus datos.",
    "pantalla": "hos-triaje"
   },
   {
    "tema": "Emergencia",
    "p": "¿Cómo paso a hospitalización a un paciente de emergencia?",
-   "r": "Pon el destino HOSPITALIZACIÓN: con el paciente registrado y sin admisión aparece «Abrir admisión», que crea una admisión tipo EMERGENCIA con el médico y el diagnóstico. La cama se asigna después en Admisión.",
+   "r": "Pon el destino HOSPITALIZACIÓN: con el paciente registrado y sin ingreso aparece «Abrir admisión». Luego asígnale cama en Ingreso de pacientes. También puedes tomar el triaje en espera desde «Nueva emergencia».",
    "pantalla": "hos-triaje"
   },
   {
@@ -245,7 +332,7 @@
   {
    "tema": "Caja y contabilidad",
    "p": "¿Cómo se genera la partida contable del hospital?",
-   "r": "En Integración contable del hospital genera una partida PI por día (por omisión, ayer), con ingresos netos de IVA por línea de servicio y centro de costo según el área de la cama. Si falta alguna cuenta sale «SIN CONFIGURAR» y no se genera; para rehacer un día, anula antes su partida.",
+   "r": "Cada operación genera su partida al guardarse; la ves en la pestaña «Contabilidad automática». Si prefieres una sola partida por día, apaga «Generar la partida al guardar» y usa «Generar partida del día». Un día con partidas automáticas no admite la diaria.",
    "pantalla": "hos-contabilidad"
   },
   {
@@ -264,6 +351,84 @@
    "tema": "Permisos",
    "p": "¿Por qué no veo los botones para cargar, egresar o cerrar caja?",
    "r": "Tu rol solo tiene permiso de consulta en esa pantalla: puedes ver y exportar a PDF o Excel, pero no aparecen formularios ni botones de registro. El administrador asigna crear, modificar, anular e imprimir por pantalla en Administración › Catálogos › Módulos › Roles módulos."
+  },
+  {
+   "tema": "Ingreso de pacientes",
+   "p": "¿Cuál es la diferencia entre emergencia e ingreso normal?",
+   "r": "«Nueva emergencia» pide prioridad, signos vitales y motivo de consulta, y crea el triaje junto con el ingreso. «Nuevo ingreso normal» pide el tipo (hospitalización, cirugía ambulatoria o consulta externa), la procedencia y el motivo.",
+   "pantalla": "hos-admision"
+  },
+  {
+   "tema": "Ingreso de pacientes",
+   "p": "El sistema dice que el paciente ya tiene un ingreso abierto, ¿qué hago?",
+   "r": "Búscalo en la lista con el número que indica el aviso y corrige ahí lo necesario. Para registrar otro ingreso primero hay que egresar el que está abierto.",
+   "pantalla": "hos-admision"
+  },
+  {
+   "tema": "Ingreso de pacientes",
+   "p": "¿Cómo guardo un documento ya firmado?",
+   "r": "En Documentos de ingreso abre el documento, presiona «Adjuntar documento firmado» y elige el PDF o la foto (hasta 10 MB por archivo). Queda FIRMADO: ya no se modifica, solo se puede anular. Retirar la copia pide un motivo.",
+   "pantalla": "hos-documentos"
+  },
+  {
+   "tema": "Ingreso de pacientes",
+   "p": "¿Cómo encuentro a los pacientes que están en atención?",
+   "r": "En Pacientes elige «Con ingreso abierto» en «Mostrar». La columna «Habitación» indica dónde está cada uno: su habitación, en emergencia o sin cama.",
+   "pantalla": "hos-pacientes"
+  },
+  {
+   "tema": "Caja y contabilidad",
+   "p": "¿Dónde veo la partida de un cargo o de un pago?",
+   "r": "En la misma pantalla abre la pestaña «Contabilidad automática» y haz clic en la operación: a la derecha aparece la partida con sus cuentas, el debe y el haber.",
+   "pantalla": "hos-cuenta"
+  },
+  {
+   "tema": "Caja y contabilidad",
+   "p": "¿Por qué una operación está pendiente de contabilizar?",
+   "r": "Porque falta asignar una cuenta, el mes está cerrado o la generación al guardar está apagada. Abre la operación para ver el motivo, corrígelo y presiona «Contabilizar pendientes». La operación nunca se pierde.",
+   "pantalla": "hos-contabilidad"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo veo qué registros forman un total?",
+   "r": "Haz clic en el indicador, la fila o el total: se abre una ventana con los registros que lo forman. Los reportes clínicos no muestran nombres de pacientes.",
+   "pantalla": "hos-rep-ingresos"
+  },
+  {
+   "tema": "Paquetes de sala",
+   "p": "¿Por qué no puedo cargar un paquete de sala a un paciente?",
+   "r": "Revisa cuatro cosas: que el paquete esté activo, que tenga precio, que hayas guardado sus cambios y que la admisión esté abierta. El aviso indica cuál falta.",
+   "pantalla": "hos-paquetes-sala"
+  },
+  {
+   "tema": "Paquetes de sala",
+   "p": "¿El paquete de sala descarga el inventario?",
+   "r": "Sí, si eliges una bodega: salen los productos que contiene. Con «Sin descargar inventario» solo se cobra el paquete; úsalo cuando los productos ya se entregaron por otro medio.",
+   "pantalla": "hos-paquetes-sala"
+  },
+  {
+   "tema": "Encamamiento",
+   "p": "No hay camas libres del tipo que necesita el paciente, ¿qué hago?",
+   "r": "Guarda el encamamiento sin elegir cama: queda «En espera de cama» y, si ya ocupaba una, sigue en ella. Cuando se libere una del tipo pedido, abre su hoja, elígela y guarda.",
+   "pantalla": "hos-encamamiento"
+  },
+  {
+   "tema": "Encamamiento",
+   "p": "¿Por qué un paciente admitido no aparece en Encamamiento?",
+   "r": "Porque en Ingreso de pacientes «¿Necesita encamamiento?» no dice «Sí». Cámbialo ahí. Si ya egresó, elige «Ya egresados» en «Mostrar».",
+   "pantalla": "hos-encamamiento"
+  },
+  {
+   "tema": "Documentos de ingreso",
+   "p": "Un documento ya firmado tiene un error, ¿cómo lo corrijo?",
+   "r": "Un documento FIRMADO no se modifica. Pulsa «Anular», emite uno nuevo con los datos correctos y vuelve a firmarlo. El anulado se conserva como constancia.",
+   "pantalla": "hos-documentos"
+  },
+  {
+   "tema": "Documentos de ingreso",
+   "p": "¿Cómo guardo la copia firmada por el paciente?",
+   "r": "Escanéala o tómale una fotografía y súbela con «Adjuntar documento firmado» (PDF, JPG, PNG o WebP de hasta 10 MB). El documento queda FIRMADO y luego puedes verla o descargarla.",
+   "pantalla": "hos-documentos"
   }
  ]
 }

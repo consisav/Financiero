@@ -1510,5 +1510,14 @@
  "Catálogos › Parámetros": "Catalogs › Settings",
  "Registros › Datos Personas": "Records › People Data",
  "Procesos › Procesos › Backup": "Processes › Processes › Backup",
- "Consulta este manual en Administración › Ayuda › Manual del módulo": "See this manual in Administration › Help › Module manual"
+ "Consulta este manual en Administración › Ayuda › Manual del módulo": "See this manual in Administration › Help › Module manual",
+ "¿Puedo cambiar la forma de las gráficas de tickets?": "Can I change the shape of the ticket charts?",
+ "Sí. En Visualización General presiona «Barras», «Círculo» o «Pay» junto a las gráficas. El cambio se aplica a las dos y también al PDF.": "Yes. In General Overview press «Bars», «Ring» or «Pie» next to the charts. The change applies to both and also to the PDF.",
+ "JUAN PÉREZ": "JUAN PÉREZ",
+ "emision-de-cheques": "emision-de-cheques",
+ "María López": "María López",
+ "Con «Barras», «Círculo» o «Pay» cambia la forma de las dos gráficas; el PDF sale con la que elijas.": "With «Bars», «Ring» or «Pie» you change the shape of both charts; the PDF comes out with the one you choose.",
+ "Barras · Círculo · Pay": "Bars · Ring · Pie",
+ "Cambia la forma de las dos gráficas en la pantalla y en el PDF.": "Changes the shape of both charts on screen and in the PDF.",
+ "Consultas": "Queries"
 }

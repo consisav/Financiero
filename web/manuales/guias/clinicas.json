@@ -2665,6 +2665,7 @@
    "Escribe el «Paciente *» y elígelo de la lista (expediente · nombre); completa «Médico *», «Fecha», «Hora», «Minutos», «Consultorio», «Servicio», «Cobertura» y «Motivo». Si el paciente no existe créalo antes en Pacientes y expediente clínico.",
    "Presiona «Agendar»: la cita queda PROGRAMADA.",
    "Haz clic en una cita para modificarla («Guardar») o cambiar su estado con «Confirmada», «En espera», «Cancelada» (pide el motivo) o «No asistió»; «Cerrar» oculta el formulario.",
+   "Haz clic en un indicador para ver los registros que lo forman.",
    "Exporta la agenda del día con «PDF» o «Excel»."
   ],
   "ejemplo": {
@@ -2921,6 +2922,35 @@
       "Hora y médico disponibles (se muestran hasta 80); abre la cita prellenada con médico, hora, duración, consultorio del horario y el servicio de consulta."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -2975,7 +3005,8 @@
    "Escribe peso, talla, presión, frecuencias, temperatura, saturación, glucosa y el «Motivo de consulta» (si ya lo cerraste, ábrelo con «Signos»).",
    "Presiona «Guardar signos»: el aviso muestra el IMC.",
    "Cuando el médico lo llame presiona «Pasar»: se abre la consulta y la cita queda EN CONSULTA.",
-   "Con el enlace «Consulta» vas a la consulta médica del paciente."
+   "Con el enlace «Consulta» vas a la consulta médica del paciente.",
+   "Haz clic en un indicador para ver los registros que lo forman."
   ],
   "ejemplo": {
    "columnas": [
@@ -3200,6 +3231,35 @@
       "Botón",
       "",
       "Guarda en la consulta de la cita (la crea si no existe)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
      ]
     ]
    }
@@ -3584,7 +3644,7 @@
       "Trasladar a hospitalización",
       "Botón",
       "",
-      "Pide confirmación y abre en Hospital una admisión tipo HOSPITALIZACIÓN con el médico, los diagnósticos y la aseguradora del paciente; la cama se asigna en Admisión. No cierra la consulta."
+      "Pide confirmación y abre en Hospital una admisión tipo HOSPITALIZACIÓN con el médico, los diagnósticos y la aseguradora del paciente; la cama se asigna en Ingreso de pacientes. No cierra la consulta."
      ]
     ]
    },
@@ -3656,6 +3716,7 @@
    "Revisa las órdenes con su consulta, paciente, médico y examen.",
    "Cuando se toma la muestra o se hace el procedimiento presiona «Realizada».",
    "Al recibir el resultado presiona «Resultado» y escríbelo (texto o valores): la orden queda CON RESULTADO.",
+   "Haz clic en un indicador para ver los registros que lo forman.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "ejemplo": {
@@ -3818,6 +3879,35 @@
       "Columna",
       "HB 13.2 g/dL",
       "Resultado registrado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
      ]
     ]
    }
@@ -4140,7 +4230,9 @@
    "Ajusta las líneas: «Servicio», «Médico», «Paquete» (si usa una sesión), «Cant.» y «Bodega (insumo)»; usa «Agregar servicio» para más líneas.",
    "Elige la «Forma de pago», escribe la «Referencia», el «NIT», el «Nombre factura» y la «Factura (DTE)» si ya existe.",
    "Presiona «Cobrar Q …» (el monto es la parte del paciente): se registra el cobro, el aviso muestra la parte del paciente y la de la aseguradora y se imprime el recibo.",
-   "Reimprime con el botón de impresora; «Anular» (pide motivo) solo aparece en cobros PAGADOS que aún no están en un cierre de caja."
+   "Reimprime con el botón de impresora; «Anular» (pide motivo) solo aparece en cobros PAGADOS que aún no están en un cierre de caja.",
+   "Haz clic en un cobro del listado para ver los servicios que incluye y su factura; haz clic en un indicador para ver los cobros que lo forman.",
+   "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes»."
   ],
   "resultado": {
    "titulo": "Ejemplo · Cobro con aseguradora",
@@ -4457,6 +4549,70 @@
       "Solo PAGADO y sin cierre de caja; pide motivo."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores y las filas abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Partidas de cobros de clínica. El número indica cuántas faltan por contabilizar este mes."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en las fechas elegidas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Filtra por contabilizadas, pendientes, por actualizar, por anular o ya incluidas en otra partida."
+     ],
+     [
+      "Operaciones / Resumen / Cuentas",
+      "Pestaña",
+      "Operaciones",
+      "La lista con su partida al lado, los totales por operación y las cuentas que se usan."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -4519,6 +4675,12 @@
     "Citas ATENDIDA o EN CONSULTA de la fecha",
     "—",
     "Aparecen hasta que tienen un cobro PAGADO; al elegir uno se cargan la cobertura de la cita y la línea con su servicio y médico."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ],
   "campos": [
@@ -4656,6 +4818,7 @@
    "Escribe cada «Resultado» en la tabla: se guarda al salir de la celda y se calcula la «Alerta».",
    "Al validar escribe «Validado por», cambia el «Estado» a VALIDADO o ENTREGADO y registra la «Entrega»; presiona «Guardar».",
    "Presiona «Imprimir» para sacar el informe firmado.",
+   "Haz clic en un indicador para ver los registros que lo forman.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "campos": [
@@ -4966,6 +5129,35 @@
       "Horas entre toma y entrega."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -5021,6 +5213,7 @@
    "El radiólogo completa «Hallazgos» y «Conclusión / impresión diagnóstica» y cambia el «Estado» a INFORMADO.",
    "Presiona «Registrar» (o «Guardar» si ya existe); los campos con «*» son obligatorios.",
    "Haz clic en un registro para abrirlo; «Imprimir» saca el informe firmado por el radiólogo.",
+   "Haz clic en un indicador para ver los registros que lo forman.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "campos": [
@@ -5282,6 +5475,35 @@
       "Estado."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -5338,6 +5560,7 @@
    "Elige el «Médico», revisa el «Próximo control» (propone 30 días) y escribe las «Observaciones».",
    "Presiona «Registrar» (o «Guardar» si ya existe); los campos con «*» son obligatorios.",
    "«Imprimir» saca la hoja del control abierto.",
+   "Haz clic en un indicador para ver los registros que lo forman.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "ejemplo": {
@@ -5615,6 +5838,35 @@
       "Próximo control."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -5663,6 +5915,7 @@
    "Escribe la «Fecha», el «Lote», «Aplicada por» y la «Próxima dosis»; agrega «Observaciones» si hace falta.",
    "Presiona «Registrar» (o «Guardar» si ya existe); los campos con «*» son obligatorios.",
    "Para el carné escribe el paciente en la búsqueda, amplía el período y presiona «PDF».",
+   "Haz clic en un indicador para ver los registros que lo forman.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "ejemplo": {
@@ -5856,6 +6109,35 @@
       "Columna",
       "17/01/{anio}",
       "Próxima dosis."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
      ]
     ]
    }
@@ -6202,6 +6484,7 @@
    "Actualiza el «Estado» cuando el paciente acepte o rechace.",
    "Presiona «Registrar» (o «Guardar» si ya existe); los campos con «*» son obligatorios.",
    "«Imprimir» saca la cotización con su vigencia.",
+   "Haz clic en un indicador para ver los registros que lo forman.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "campos": [
@@ -6476,6 +6759,52 @@
       "Una EMITIDA vencida se muestra VENCIDA."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "",
+      "La cotización no es una operación contable: la partida nace al cargar los servicios a la cuenta o al cobrarlos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -6531,6 +6860,7 @@
    "Cuando responda la aseguradora escribe «No. de autorización», «Monto autorizado Q» y «Vence», y cambia el «Estado».",
    "Presiona «Registrar» (o «Guardar» si ya existe); los campos con «*» son obligatorios.",
    "Con la carta abierta, «Imprimir» saca la ficha de la solicitud con todos sus datos.",
+   "Haz clic en un indicador para ver los registros que lo forman.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "campos": [
@@ -6846,6 +7176,52 @@
       "Estado."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "",
+      "La carta de garantía es una autorización, no un cobro: la partida nace con el reclamo a la aseguradora y con su pago."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -6894,6 +7270,7 @@
    "Para anotar a alguien en espera presiona «Agregar a lista de espera», escribe «Paciente», «Especialidad», «Médico» (o Cualquiera), «Preferencia» y «Prioridad» y presiona «Agregar».",
    "En la lista de espera presiona «Agendar» (marca AGENDADO y abre la Agenda de citas para darle la cita) o «Descartar» (marca DESCARTADO).",
    "Si aparece «Marcar no asistió (n)», presiónalo y confirma: las citas de días anteriores que quedaron PROGRAMADAS o CONFIRMADAS pasan a NO ASISTIÓ.",
+   "Haz clic en un indicador para ver los registros que lo forman.",
    "Exporta las citas por confirmar con «PDF» o «Excel» (por ejemplo, para la lista de llamadas de recepción)."
   ],
   "ejemplo": {
@@ -7142,6 +7519,35 @@
       "Guarda en la lista de espera."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -7249,6 +7655,8 @@
    "Elige la «Forma de pago» y escribe la «Referencia» (voucher, transferencia o cheque) y la «Factura» si ya se emitió.",
    "Presiona «Vender»: el paquete queda ACTIVO, se cobra completo y su monto queda como ingreso diferido.",
    "Cada sesión se usa en Registros › Caja › Cobro de consulta: en la línea del servicio elige en la columna «Paquete» el «No. n (x disp.)»; esa línea no se cobra al paciente y reconoce su parte del ingreso.",
+   "Haz clic en un paquete del listado para ver las sesiones usadas, o en un indicador para ver los paquetes que lo forman.",
+   "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes». La venta del paquete se registra como ingreso por usar; cada sesión usada lo traslada a ingresos por consultas.",
    "Revisa sesiones usadas, monto reconocido, saldo por reconocer y vencimientos (se resaltan los que vencen en menos de 15 días); exporta con «PDF» o «Excel»."
   ],
   "ejemplo": {
@@ -7442,6 +7850,70 @@
       "ACTIVO, AGOTADO o VENCIDO."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores y las filas abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Partidas de cobros de clínica. El número indica cuántas faltan por contabilizar este mes."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en las fechas elegidas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Filtra por contabilizadas, pendientes, por actualizar, por anular o ya incluidas en otra partida."
+     ],
+     [
+      "Operaciones / Resumen / Cuentas",
+      "Pestaña",
+      "Operaciones",
+      "La lista con su partida al lado, los totales por operación y las cuentas que se usan."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -7480,6 +7952,12 @@
     "Con permiso / solo lectura",
     "Según el rol",
     "Sin permiso no aparece el formulario «Vender paquete»; solo se consulta y exporta."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ],
   "resultado": {
@@ -7539,7 +8017,9 @@
    "Cuenta el efectivo físico y escríbelo en «Efectivo contado Q»; agrega «Observaciones» si hay novedades.",
    "Presiona «Cerrar mi caja»: se cierran tus cobros de esa fecha y aparece «Caja cerrada: n cobro(s) por Q …».",
    "Revisa el historial de cierres (las filas con diferencia se resaltan) y expórtalo con «PDF» (firmas Cajero y Revisado por) o «Excel».",
-   "Deposita el efectivo y los cheques en Clínicas Médicas › Procesos › Integración financiera › Depósito de cierres de caja."
+   "Deposita el efectivo y los cheques en Clínicas Médicas › Procesos › Integración financiera › Depósito de cierres de caja.",
+   "Haz clic en un cierre para ver los cobros que incluye, o en un indicador para ver los que forman ese monto.",
+   "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes»."
   ],
   "resultado": {
    "titulo": "Cierre de caja de {usuario} en {empresa}",
@@ -7728,6 +8208,70 @@
       "Contado − efectivo; se resalta si no es cero."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores y las filas abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Partidas de cobros de clínica; faltantes y sobrantes de caja de la clínica; depósitos de caja al banco. El número indica cuántas faltan por contabilizar este mes."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en las fechas elegidas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Filtra por contabilizadas, pendientes, por actualizar, por anular o ya incluidas en otra partida."
+     ],
+     [
+      "Operaciones / Resumen / Cuentas",
+      "Pestaña",
+      "Operaciones",
+      "La lista con su partida al lado, los totales por operación y las cuentas que se usan."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -7760,6 +8304,12 @@
     "Con permiso / solo lectura",
     "Según el rol",
     "Sin permiso, o sin cobros pendientes, no aparecen «Efectivo contado Q» ni «Cerrar mi caja»."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ]
  },
@@ -7775,6 +8325,8 @@
    "Revisa en la tabla de pendientes, por médico, el «Bruto Q», la parte de la «Clínica Q», la «Ret. ISR Q» y el «Líquido Q».",
    "Presiona «Liquidar» en el médico: se crea la liquidación CALCULADA con sus cobros del período y esas líneas ya no vuelven a salir como pendientes.",
    "Al pagarle presiona «Pagada» y escribe la referencia (cheque o transferencia): queda PAGADA con la fecha de hoy y la referencia se muestra en la fila.",
+   "Haz clic en un indicador o en una liquidación para ver los registros que lo forman.",
+   "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes».",
    "Exporta el historial de liquidaciones con «PDF» (firmas Elaborado por y Médico) o «Excel»."
   ],
   "resultado": {
@@ -7972,6 +8524,70 @@
       "Solo CALCULADA: pide la referencia y la marca PAGADA."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores y las filas abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Partidas de honorarios médicos de la clínica; pago de honorarios de la clínica. El número indica cuántas faltan por contabilizar este mes."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en las fechas elegidas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Filtra por contabilizadas, pendientes, por actualizar, por anular o ya incluidas en otra partida."
+     ],
+     [
+      "Operaciones / Resumen / Cuentas",
+      "Pestaña",
+      "Operaciones",
+      "La lista con su partida al lado, los totales por operación y las cuentas que se usan."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -8016,6 +8632,12 @@
     "Con permiso / solo lectura",
     "Según el rol",
     "Sin permiso no aparecen «Liquidar» ni «Pagada»."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ]
  },
@@ -8031,6 +8653,8 @@
    "Presiona «Generar reclamo»: se crea el reclamo PRESENTADO con esos cobros, que ya no vuelven a salir por reclamar.",
    "Al recibir la respuesta escribe en la fila «Aprobado», «Glosa» (lo no reconocido) y «Pagado»; cada celda se guarda al salir de ella y «Pagado» registra la fecha de pago.",
    "Cambia el «Estado» a mano (EN REVISIÓN, APROBADO, PARCIAL, PAGADO o RECHAZADO): el sistema no lo cambia solo.",
+   "Haz clic en un indicador o en un reclamo para ver los registros que lo forman.",
+   "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes».",
    "Revisa el «Saldo» (aprobado, o reclamado si no hay aprobado, menos pagado) y exporta con «PDF» o «Excel»."
   ],
   "reporte": {
@@ -8235,6 +8859,70 @@
       "Editable."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores y las filas abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Partidas de cobros de clínica; pagos de aseguradoras; glosas resueltas. El número indica cuántas faltan por contabilizar este mes."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en las fechas elegidas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Filtra por contabilizadas, pendientes, por actualizar, por anular o ya incluidas en otra partida."
+     ],
+     [
+      "Operaciones / Resumen / Cuentas",
+      "Pestaña",
+      "Operaciones",
+      "La lista con su partida al lado, los totales por operación y las cuentas que se usan."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -8261,6 +8949,12 @@
     "Con permiso / sin permiso",
     "Según el rol",
     "Sin permiso no se generan reclamos ni se editan montos."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ],
   "resultado": {
@@ -8329,7 +9023,8 @@
  "cli-contabilidad": {
   "puntos": [
    "Partida diaria de ingresos de la clínica (tipo PI) con los cobros pagados aún sin contabilizar: caja, bancos y aseguradoras al debe; ingresos netos por tipo de servicio, ingreso diferido de paquetes e IVA débito al haber.",
-   "Cuadre de auxiliares contra contabilidad: cuentas por cobrar a aseguradoras, honorarios por pagar e ingreso diferido de paquetes."
+   "Cuadre de auxiliares contra contabilidad: cuentas por cobrar a aseguradoras, honorarios por pagar e ingreso diferido de paquetes.",
+   "En la pestaña «Contabilidad automática» cada operación tiene su propia partida: se genera al guardarla, se actualiza si cambia y se anula si la operación se anula."
   ],
   "pasos": [
    "Configura antes las cuentas en Contabilidad › Catálogos › Cuentas de integración (CLI_CAJA, CLI_BANCOS, ASEGURADORAS_CXC, ingresos de la clínica, CLI_INGRESO_DIFERIDO, IVA_DEBITO y HONORARIOS_POR_PAGAR).",
@@ -8338,6 +9033,9 @@
    "Revisa los conceptos, su clave y la cuenta asignada; las filas «SIN CONFIGURAR» se resaltan y la nota roja lista las claves que faltan.",
    "Verifica que el indicador «Cuadre» diga «Cuadra» y que «Por contabilizar» tenga cobros.",
    "Presiona «Generar partida del día» y confirma: se crea y aprueba la partida PI con origen CLÍNICA («Partida PI-n generada y aprobada») y esos cobros ya no vuelven a contabilizarse.",
+   "Abre «Contabilidad automática», revisa «Desde», «Hasta» y la «Situación», y haz clic en una operación para ver su partida al lado.",
+   "En la sección «Cuentas» asigna las que falten: con «Usar» aceptas la sugerencia y con el lápiz eliges otra. Ahí también decides si la partida se genera al guardar.",
+   "Presiona «Contabilizar pendientes» para generar las que quedaron sin partida; el motivo de cada pendiente se ve en su detalle.",
    "Revisa la sección «Auxiliares contra contabilidad» (se resaltan las diferencias entre el saldo contable y el auxiliar) y exporta con «PDF» o «Excel»."
   ],
   "resultado": {
@@ -8351,14 +9049,14 @@
    ],
    "filas": [
     [
-     "Efectivo cobrado",
+     "Efectivo y cheques cobrados",
      "CLI_CAJA",
      "{cuenta}",
      "2,550.00",
      ""
     ],
     [
-     "Tarjeta, transferencia y cheque",
+     "Tarjeta y transferencia",
      "CLI_BANCOS",
      "{cuenta}",
      "1,000.00",
@@ -8471,7 +9169,7 @@
      [
       "Concepto",
       "Columna",
-      "Efectivo cobrado",
+      "Efectivo y cheques cobrados",
       "Concepto de la línea."
      ],
      [
@@ -8522,6 +9220,163 @@
       "Saldo por reconocer de paquetes activos ÷ 1.12."
      ]
     ]
+   },
+   {
+    "grupo": "Pestañas",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La partida diaria: un solo asiento con todo lo del día."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Una partida por operación. El número indica las pendientes del mes."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática · filtros y botones",
+    "filas": [
+     [
+      "Desde / Hasta",
+      "Fecha",
+      "Mes en curso",
+      "Período de las operaciones."
+     ],
+     [
+      "Operación",
+      "Lista",
+      "Todas",
+      "Tipo de operación: cobros, honorarios, pagos de aseguradoras, caja y depósitos."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Por contabilizar, Contabilizada, Pendiente, Por actualizar, Por anular, En la partida diaria o En Caja y Bancos."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en esas fechas."
+     ],
+     [
+      "Contabilizar",
+      "Botón",
+      "",
+      "Genera la partida de la operación elegida."
+     ],
+     [
+      "Actualizar la partida",
+      "Botón",
+      "",
+      "Corrige la partida cuando la operación cambió."
+     ],
+     [
+      "Anular la partida",
+      "Botón",
+      "",
+      "Anula la partida de una operación que ya no vale."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Genera la lista para imprimir."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga la lista."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática · secciones",
+    "filas": [
+     [
+      "Operaciones",
+      "Pestaña",
+      "",
+      "Lista con fecha, operación, monto, situación y partida; al lado, la partida con cuenta, debe y haber."
+     ],
+     [
+      "Resumen",
+      "Pestaña",
+      "",
+      "Cantidad y monto por tipo de operación. Haz clic en una fila para filtrar la lista."
+     ],
+     [
+      "Cuentas",
+      "Pestaña",
+      "faltan 2",
+      "Cuenta asignada a cada concepto, con su sugerencia."
+     ],
+     [
+      "Operaciones / Contabilizadas / Por contabilizar / Cuentas por asignar",
+      "Indicador",
+      "40",
+      "Situación del período."
+     ]
+    ]
+   },
+   {
+    "grupo": "Cómo se contabiliza",
+    "filas": [
+     [
+      "Generar la partida al guardar",
+      "Casilla",
+      "Encendida",
+      "Apagada, las partidas se generan con «Contabilizar pendientes» o con la partida diaria."
+     ],
+     [
+      "Pagos de aseguradoras en Caja y Bancos",
+      "Casilla",
+      "Apagada",
+      "Enciéndela si esos pagos ya se contabilizan con su documento de banco."
+     ],
+     [
+      "Pagos de honorarios en Caja y Bancos",
+      "Casilla",
+      "Apagada",
+      "Enciéndela si los honorarios se pagan con cheque o transferencia desde Caja y Bancos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores y las filas de la partida abren los registros que las forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -8545,7 +9400,7 @@
    ],
    [
     "Forma de pago",
-    "EFECTIVO → CLI_CAJA; TARJETA, TRANSFERENCIA, CHEQUE → CLI_BANCOS",
+    "EFECTIVO y CHEQUE → CLI_CAJA; TARJETA y TRANSFERENCIA → CLI_BANCOS",
     "—",
     "Define la cuenta de débito."
    ],
@@ -8572,6 +9427,24 @@
     "Con permiso / solo lectura",
     "Según el rol",
     "Sin permiso no aparece «Generar partida del día»."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
+   ],
+   [
+    "Mes cerrado",
+    "Aviso",
+    "—",
+    "No se generan ni se corrigen partidas en un mes cerrado. Si se anula una operación ya contabilizada, se genera la partida contraria en el mes actual."
+   ],
+   [
+    "Sin duplicar",
+    "Un cobro, una partida",
+    "—",
+    "La partida diaria toma solo los cobros que aún no tienen partida."
    ]
   ],
   "notaElementos": "En pantalla el título es «Integración contable de la clínica»."
@@ -8588,6 +9461,8 @@
    "Presiona «Facturar» en la columna de factura del paciente (o de la aseguradora en hospital).",
    "Escribe el NIT (vacío usa el registrado o CF): se crea la factura interna.",
    "Usa «Ver» para abrir la factura y certifica el DTE en Facturas Ventas.",
+   "Haz clic en un indicador para ver los registros que lo forman.",
+   "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes».",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "resultado": {
@@ -8751,6 +9626,70 @@
       "En hospital: Facturar / Ver; en clínica se cobra con el reclamo."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Partidas de cargos a pacientes; reclamos a aseguradoras; cobros de clínica. El número indica cuántas faltan por contabilizar este mes."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en las fechas elegidas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Filtra por contabilizadas, pendientes, por actualizar, por anular o ya incluidas en otra partida."
+     ],
+     [
+      "Operaciones / Resumen / Cuentas",
+      "Pestaña",
+      "Operaciones",
+      "La lista con su partida al lado, los totales por operación y las cuentas que se usan."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -8783,6 +9722,12 @@
     "Con permiso / sin permiso",
     "Según el rol",
     "Sin permiso no aparece «Facturar»."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ]
  },
@@ -8800,6 +9745,8 @@
    "Escribe el «Concepto glosado *», el «Motivo» y el «Monto glosado Q *».",
    "Si se apela escribe la «Fecha de apelación» y el «Argumento de la apelación»; al resolver escribe el «Monto recuperado Q» y cambia el «Estado».",
    "Presiona «Registrar» (o «Guardar» si ya existe); los campos con «*» son obligatorios.",
+   "Haz clic en un indicador para ver los registros que lo forman.",
+   "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes». La glosa se contabiliza cuando se resuelve; mientras esté RECIBIDA o APELADA no lleva partida.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "ejemplo": {
@@ -9084,6 +10031,70 @@
       "Estado."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Partidas de reclamos a aseguradoras; pagos de aseguradoras; glosas resueltas. El número indica cuántas faltan por contabilizar este mes."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en las fechas elegidas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Filtra por contabilizadas, pendientes, por actualizar, por anular o ya incluidas en otra partida."
+     ],
+     [
+      "Operaciones / Resumen / Cuentas",
+      "Pestaña",
+      "Operaciones",
+      "La lista con su partida al lado, los totales por operación y las cuentas que se usan."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -9128,6 +10139,12 @@
     "Con permiso / sin permiso",
     "Según el rol",
     "Sin permiso no aparecen «Nuevo» ni «Registrar / Guardar» y los campos quedan deshabilitados."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ],
   "resultado": {
@@ -9194,6 +10211,8 @@
    "Revisa los saldos por origen, documento, deudor y días; los de más de 180 días se resaltan.",
    "Presiona «Estimar», confirma el monto y el motivo: se genera la partida PEV.",
    "Cuando se agoten las gestiones presiona «Castigar»: se genera la partida PAJ contra la cuenta por cobrar.",
+   "Haz clic en un indicador para ver los saldos que lo forman, o en una fila de «Registradas» para abrir su partida.",
+   "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes».",
    "Revisa la sección «Registradas» con su partida y exporta con «PDF» o «Excel»."
   ],
   "resultado": {
@@ -9377,6 +10396,70 @@
       "Monto, motivo y partida."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores y las filas abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Partidas de cuentas incobrables. El número indica cuántas faltan por contabilizar este mes."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en las fechas elegidas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Filtra por contabilizadas, pendientes, por actualizar, por anular o ya incluidas en otra partida."
+     ],
+     [
+      "Operaciones / Resumen / Cuentas",
+      "Pestaña",
+      "Operaciones",
+      "La lista con su partida al lado, los totales por operación y las cuentas que se usan."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -9388,9 +10471,9 @@
    ],
    [
     "Cuentas de integración",
-    "ESTIMACION_INCOBRABLES, GASTO_INCOBRABLES, CXC, ASEGURADORAS_CXC",
+    "ESTIMACION_INCOBRABLES, GASTO_INCOBRABLES, HOS_CUENTAS_PACIENTES, ASEGURADORAS_CXC, CXC",
     "Contabilidad › Cuentas de integración",
-    "Sin ellas no aparecen «Estimar» ni «Castigar»."
+    "El castigo rebaja la cuenta de pacientes o la de aseguradoras, según el origen; si no están asignadas usa la de clientes (CXC)."
    ],
    [
     "Tipo de partida",
@@ -9403,6 +10486,12 @@
     "Texto",
     "Saldo con más de 90 días / Agotadas las gestiones de cobro",
     "Se puede cambiar al registrar."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ]
  },
@@ -9421,6 +10510,7 @@
    "Escribe el «Próximo servicio».",
    "Presiona «Registrar» (o «Guardar» si ya existe); los campos con «*» son obligatorios.",
    "«Imprimir» saca la orden de mantenimiento.",
+   "Haz clic en un indicador para ver los registros que lo forman.",
    "Exporta el listado con «PDF» o «Excel»."
   ],
   "ejemplo": {
@@ -9688,6 +10778,52 @@
       "REALIZADO se muestra REALIZADO, CANCELADO como ANULADA y el resto PENDIENTE."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "",
+      "El mantenimiento no genera partida propia: su costo se contabiliza con la factura del proveedor en Compras."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -9799,7 +10935,7 @@
  "med-depositos": {
   "puntos": [
    "Cierres de caja del hospital o de la clínica con el efectivo y los cheques a depositar.",
-   "Se marcan los cierres y se registra la boleta: se crea el depósito en Caja y Bancos, donde se procesa su partida y se concilia."
+   "Se marcan los cierres y se registra la boleta: se crea el depósito en Caja y Bancos, con su partida contable, y queda listo para conciliar."
   ],
   "pasos": [
    "Entra a Clínicas Médicas › Procesos › Integración financiera › Depósito de cierres de caja y elige la «Empresa» ({empresa}).",
@@ -9807,7 +10943,9 @@
    "Revisa los cierres; los pendientes de depósito vienen marcados y resaltados.",
    "Desmarca los que no vas a depositar.",
    "Elige la «Cuenta bancaria», la «Fecha del depósito» y escribe el «No. de boleta».",
-   "Presiona «Registrar depósito»: se crea el depósito en Caja y Bancos; procésalo allí para su partida."
+   "Presiona «Registrar depósito»: se crea el depósito en Caja y Bancos con su partida contable; allí se concilia con el estado de cuenta.",
+   "Haz clic en un indicador o en un cierre para ver los pagos que lo forman y, si ya se depositó, el depósito en el banco.",
+   "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes». La partida del depósito se ve también en Caja y Bancos."
   ],
   "resultado": {
    "titulo": "Cierres de caja · clínica",
@@ -9840,7 +10978,7 @@
      "Boleta 3381"
     ]
    ],
-   "nota": "Al presionar «Registrar depósito» aparece «Depósito de Q 7,750.00 registrado en Caja y Bancos: procésalo allí para su partida»; el cierre queda con su boleta."
+   "nota": "Al presionar «Registrar depósito» aparece «Depósito de Q 7,750.00 registrado en Caja y Bancos»; el cierre queda con su boleta."
   },
   "elementos": [
    {
@@ -9975,6 +11113,70 @@
       "«Boleta n» o PENDIENTE."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Los indicadores y las filas abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Partidas de depósitos de caja al banco; faltantes y sobrantes de caja del hospital; faltantes y sobrantes de caja de la clínica. El número indica cuántas faltan por contabilizar este mes."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en las fechas elegidas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Filtra por contabilizadas, pendientes, por actualizar, por anular o ya incluidas en otra partida."
+     ],
+     [
+      "Operaciones / Resumen / Cuentas",
+      "Pestaña",
+      "Operaciones",
+      "La lista con su partida al lado, los totales por operación y las cuentas que se usan."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -9986,9 +11188,9 @@
    ],
    [
     "Monto a depositar",
-    "Efectivo contado (o efectivo) + cheques",
+    "Efectivo contado + cheques",
     "—",
-    "Tarjetas y transferencias entran directo al banco."
+    "Si el cierre no tiene efectivo contado, usa el efectivo registrado. Tarjetas y transferencias entran directo al banco."
    ],
    [
     "Cuenta bancaria",
@@ -10001,6 +11203,12 @@
     "Con permiso / sin permiso",
     "Según el rol",
     "Sin permiso no se registra el depósito."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ]
  },
@@ -10012,8 +11220,10 @@
   "pasos": [
    "Entra a Clínicas Médicas › Reportes y gráficas › Reportes › Agenda y productividad por médico y elige la «Empresa» ({empresa}).",
    "Elige el rango «Desde» / «Hasta» (no admite fechas futuras).",
-   "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
+   "Deja marcada la casilla «Gráficas» para verlas e imprimirlas; al desmarcarla queda solo la tabla.",
    "Revisa los indicadores de arriba, la tabla (ordenada por consultas atendidas, con la fila «Total») y la gráfica.",
+   "Abre la pestaña «Gráficas», al lado de «Registros», y elige la forma que mejor se lea: «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, una fila o un total para ver los registros que forman ese valor; desde ahí puedes abrir el documento cuando lo hay.",
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
@@ -10076,7 +11286,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra las gráficas bajo la tabla y las incluye en el PDF y el Excel."
+      "Marcada, agrega la pestaña «Gráficas» junto a «Registros» y las incluye en el PDF y el Excel."
      ]
     ]
    },
@@ -10201,6 +11411,58 @@
       "Barras de los 12 médicos con más consultas."
      ]
     ]
+   },
+   {
+    "grupo": "Pestañas del reporte",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "La tabla del reporte con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "Las gráficas del reporte en todo el espacio disponible. Aparece si la casilla «Gráficas» está marcada y hay datos."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas; la que elijas es la que sale en el PDF y el Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Indicadores, filas y totales del reporte abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -10220,7 +11482,7 @@
     "Gráficas",
     "Marcada / desmarcada",
     "Marcada",
-    "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
+    "Decide si aparece la pestaña «Gráficas» y si el PDF y el Excel las llevan. No recalcula los datos."
    ],
    [
     "Espera y duración",
@@ -10272,8 +11534,10 @@
    "Entra a Clínicas Médicas › Reportes y gráficas › Reportes › Morbilidad CIE-10 y elige la «Empresa» ({empresa}).",
    "Elige el rango «Desde» / «Hasta» (no admite fechas futuras).",
    "En «Primeros» elige cuántos diagnósticos mostrar (10, 20, 50 o Todos).",
-   "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
+   "Deja marcada la casilla «Gráficas» para verlas e imprimirlas; al desmarcarla queda solo la tabla.",
    "Revisa los indicadores de arriba, la tabla ordenada de más a menos casos y la gráfica.",
+   "Abre la pestaña «Gráficas», al lado de «Registros», y elige la forma que mejor se lea: «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, una fila o un total para ver los registros que forman ese valor (sin nombres de pacientes).",
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
@@ -10342,7 +11606,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra las gráficas bajo la tabla y las incluye en el PDF y el Excel."
+      "Marcada, agrega la pestaña «Gráficas» junto a «Registros» y las incluye en el PDF y el Excel."
      ]
     ]
    },
@@ -10455,6 +11719,64 @@
       "Barras de los 10 primeros."
      ]
     ]
+   },
+   {
+    "grupo": "Pestañas del reporte",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "La tabla del reporte con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "Las gráficas del reporte en todo el espacio disponible. Aparece si la casilla «Gráficas» está marcada y hay datos."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas; la que elijas es la que sale en el PDF y el Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Indicadores, filas y totales del reporte abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ],
+     [
+      "Privacidad",
+      "Texto",
+      "",
+      "El detalle de los reportes clínicos no muestra el nombre de los pacientes."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -10480,7 +11802,7 @@
     "Gráficas",
     "Marcada / desmarcada",
     "Marcada",
-    "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
+    "Decide si aparece la pestaña «Gráficas» y si el PDF y el Excel las llevan. No recalcula los datos."
    ]
   ],
   "grafica": {
@@ -10530,8 +11852,11 @@
    "Entra a Clínicas Médicas › Reportes y gráficas › Reportes › Ingresos por servicio, médico y forma de pago y elige la «Empresa» ({empresa}).",
    "Elige el rango «Desde» / «Hasta» (no admite fechas futuras).",
    "En «Agrupar por» elige Servicio, Tipo de servicio, Médico, Forma de pago, Cobertura o Mes.",
-   "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
+   "Deja marcada la casilla «Gráficas» para verlas e imprimirlas; al desmarcarla queda solo la tabla.",
    "Revisa los indicadores de arriba, la tabla con sus totales y las gráficas.",
+   "Abre la pestaña «Gráficas», al lado de «Registros», y elige la forma que mejor se lea: «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, una fila o un total para ver los registros que forman ese valor; desde ahí puedes abrir el documento cuando lo hay.",
+   "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes».",
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
@@ -10613,7 +11938,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra las gráficas bajo la tabla y las incluye en el PDF y el Excel."
+      "Marcada, agrega la pestaña «Gráficas» junto a «Registros» y las incluye en el PDF y el Excel."
      ]
     ]
    },
@@ -10720,6 +12045,93 @@
       "Barras de los 12 mayores; por mes, columnas de pacientes y aseguradoras."
      ]
     ]
+   },
+   {
+    "grupo": "Pestañas del reporte",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "La tabla del reporte con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "Las gráficas del reporte en todo el espacio disponible. Aparece si la casilla «Gráficas» está marcada y hay datos."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas; la que elijas es la que sale en el PDF y el Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Indicadores, filas y totales del reporte abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Partidas de cobros de clínica. El número indica cuántas faltan por contabilizar este mes."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en las fechas elegidas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Filtra por contabilizadas, pendientes, por actualizar, por anular o ya incluidas en otra partida."
+     ],
+     [
+      "Operaciones / Resumen / Cuentas",
+      "Pestaña",
+      "Operaciones",
+      "La lista con su partida al lado, los totales por operación y las cuentas que se usan."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -10745,13 +12157,19 @@
     "Gráficas",
     "Marcada / desmarcada",
     "Marcada",
-    "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
+    "Decide si aparece la pestaña «Gráficas» y si el PDF y el Excel las llevan. No recalcula los datos."
    ],
    [
     "Cobertura",
     "Aseguradora o «Particular»",
     "—",
     "Los cobros sin aseguradora se agrupan como «Particular»."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ],
   "grafica": {
@@ -10796,8 +12214,10 @@
   "pasos": [
    "Entra a Clínicas Médicas › Reportes y gráficas › Reportes › Ocupación de consultorios y elige la «Empresa» ({empresa}).",
    "Elige el rango «Desde» / «Hasta» (no admite fechas futuras).",
-   "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
+   "Deja marcada la casilla «Gráficas» para verlas e imprimirlas; al desmarcarla queda solo la tabla.",
    "Revisa los indicadores de arriba, la tabla con sus totales y las gráficas.",
+   "Abre la pestaña «Gráficas», al lado de «Registros», y elige la forma que mejor se lea: «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, una fila o un total para ver los registros que forman ese valor; desde ahí puedes abrir el documento cuando lo hay.",
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
@@ -10850,7 +12270,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra las gráficas bajo la tabla y las incluye en el PDF y el Excel."
+      "Marcada, agrega la pestaña «Gráficas» junto a «Registros» y las incluye en el PDF y el Excel."
      ]
     ]
    },
@@ -10945,6 +12365,58 @@
       "Barras por consultorio."
      ]
     ]
+   },
+   {
+    "grupo": "Pestañas del reporte",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "La tabla del reporte con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "Las gráficas del reporte en todo el espacio disponible. Aparece si la casilla «Gráficas» está marcada y hay datos."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas; la que elijas es la que sale en el PDF y el Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Indicadores, filas y totales del reporte abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -10970,7 +12442,7 @@
     "Gráficas",
     "Marcada / desmarcada",
     "Marcada",
-    "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
+    "Decide si aparece la pestaña «Gráficas» y si el PDF y el Excel las llevan. No recalcula los datos."
    ]
   ],
   "grafica": {
@@ -11016,8 +12488,11 @@
    "Entra a Clínicas Médicas › Reportes y gráficas › Reportes › Cartera de aseguradoras y honorarios y elige la «Empresa» ({empresa}).",
    "Elige el rango «Desde» / «Hasta» (no admite fechas futuras).",
    "El corte es la fecha «Hasta»; «Desde» viene en 01/01/2000 para tomar toda la cartera.",
-   "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
+   "Deja marcada la casilla «Gráficas» para verlas e imprimirlas; al desmarcarla queda solo la tabla.",
    "Revisa los indicadores de arriba, la tabla con sus totales y las gráficas.",
+   "Abre la pestaña «Gráficas», al lado de «Registros», y elige la forma que mejor se lea: «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, una fila o un total para ver los registros que forman ese valor; desde ahí puedes abrir el documento cuando lo hay.",
+   "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes».",
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
@@ -11066,7 +12541,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra las gráficas bajo la tabla y las incluye en el PDF y el Excel."
+      "Marcada, agrega la pestaña «Gráficas» junto a «Registros» y las incluye en el PDF y el Excel."
      ]
     ]
    },
@@ -11173,6 +12648,93 @@
       "Barras por banda de antigüedad."
      ]
     ]
+   },
+   {
+    "grupo": "Pestañas del reporte",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "La tabla del reporte con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "Las gráficas del reporte en todo el espacio disponible. Aparece si la casilla «Gráficas» está marcada y hay datos."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas; la que elijas es la que sale en el PDF y el Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Indicadores, filas y totales del reporte abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Partidas de cobros de clínica; pagos de aseguradoras; honorarios médicos de la clínica. El número indica cuántas faltan por contabilizar este mes."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en las fechas elegidas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Filtra por contabilizadas, pendientes, por actualizar, por anular o ya incluidas en otra partida."
+     ],
+     [
+      "Operaciones / Resumen / Cuentas",
+      "Pestaña",
+      "Operaciones",
+      "La lista con su partida al lado, los totales por operación y las cuentas que se usan."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -11204,13 +12766,19 @@
     "Gráficas",
     "Marcada / desmarcada",
     "Marcada",
-    "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
+    "Decide si aparece la pestaña «Gráficas» y si el PDF y el Excel las llevan. No recalcula los datos."
    ],
    [
     "Sin reclamar",
     "Cobros con parte de aseguradora sin reclamo",
     "—",
     "Se incluyen también en su banda de antigüedad, por eso forman parte del «Total Q»."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ],
   "grafica": {
@@ -11251,8 +12819,10 @@
   "pasos": [
    "Entra a Clínicas Médicas › Reportes y gráficas › Reportes › Indicadores de la clínica y elige la «Empresa» ({empresa}).",
    "Elige el rango «Desde» / «Hasta» (no admite fechas futuras).",
-   "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
+   "Deja marcada la casilla «Gráficas» para verlas e imprimirlas; al desmarcarla queda solo la tabla.",
    "Revisa los indicadores de arriba, la tabla de doce indicadores con su base de cálculo y la gráfica de consultas por mes.",
+   "Abre la pestaña «Gráficas», al lado de «Registros», y elige la forma que mejor se lea: «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, una fila o un total para ver los registros que forman ese valor; desde ahí puedes abrir el documento cuando lo hay.",
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
@@ -11303,7 +12873,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra las gráficas bajo la tabla y las incluye en el PDF y el Excel."
+      "Marcada, agrega la pestaña «Gráficas» junto a «Registros» y las incluye en el PDF y el Excel."
      ]
     ]
    },
@@ -11386,6 +12956,58 @@
       "Columnas por mes del período (hasta 36 meses)."
      ]
     ]
+   },
+   {
+    "grupo": "Pestañas del reporte",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "La tabla del reporte con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "Las gráficas del reporte en todo el espacio disponible. Aparece si la casilla «Gráficas» está marcada y hay datos."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas; la que elijas es la que sale en el PDF y el Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Indicadores, filas y totales del reporte abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -11405,7 +13027,7 @@
     "Gráficas",
     "Marcada / desmarcada",
     "Marcada",
-    "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
+    "Decide si aparece la pestaña «Gráficas» y si el PDF y el Excel las llevan. No recalcula los datos."
    ],
    [
     "Ingresos y ticket promedio",
@@ -11456,8 +13078,10 @@
   "pasos": [
    "Entra a Clínicas Médicas › Reportes y gráficas › Reportes financieros y gerenciales › Laboratorio e imagen y elige la «Empresa» ({empresa}).",
    "Elige el rango «Desde» / «Hasta» (no admite fechas futuras).",
-   "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
+   "Deja marcada la casilla «Gráficas» para verlas e imprimirlas; al desmarcarla queda solo la tabla.",
    "Revisa los indicadores de arriba, la tabla con sus totales y las gráficas.",
+   "Abre la pestaña «Gráficas», al lado de «Registros», y elige la forma que mejor se lea: «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, una fila o un total para ver los registros que forman ese valor (sin nombres de pacientes).",
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
@@ -11513,7 +13137,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra las gráficas bajo la tabla y las incluye en el PDF y el Excel."
+      "Marcada, agrega la pestaña «Gráficas» junto a «Registros» y las incluye en el PDF y el Excel."
      ]
     ]
    },
@@ -11614,6 +13238,64 @@
       "Barras por área de laboratorio."
      ]
     ]
+   },
+   {
+    "grupo": "Pestañas del reporte",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "La tabla del reporte con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "Las gráficas del reporte en todo el espacio disponible. Aparece si la casilla «Gráficas» está marcada y hay datos."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas; la que elijas es la que sale en el PDF y el Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Indicadores, filas y totales del reporte abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ],
+     [
+      "Privacidad",
+      "Texto",
+      "",
+      "El detalle de los reportes clínicos no muestra el nombre de los pacientes."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -11639,7 +13321,7 @@
     "Gráficas",
     "Marcada / desmarcada",
     "Marcada",
-    "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
+    "Decide si aparece la pestaña «Gráficas» y si el PDF y el Excel las llevan. No recalcula los datos."
    ]
   ],
   "grafica": {
@@ -11684,8 +13366,11 @@
   "pasos": [
    "Entra a Clínicas Médicas › Reportes y gráficas › Reportes financieros y gerenciales › Rentabilidad por servicio y elige la «Empresa» ({empresa}).",
    "Elige el rango «Desde» / «Hasta» (no admite fechas futuras).",
-   "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
+   "Deja marcada la casilla «Gráficas» para verlas e imprimirlas; al desmarcarla queda solo la tabla.",
    "Revisa los indicadores de arriba, la tabla con sus totales y las gráficas.",
+   "Abre la pestaña «Gráficas», al lado de «Registros», y elige la forma que mejor se lea: «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, una fila o un total para ver los registros que forman ese valor; desde ahí puedes abrir el documento cuando lo hay.",
+   "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes».",
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
@@ -11734,7 +13419,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra las gráficas bajo la tabla y las incluye en el PDF y el Excel."
+      "Marcada, agrega la pestaña «Gráficas» junto a «Registros» y las incluye en el PDF y el Excel."
      ]
     ]
    },
@@ -11829,6 +13514,93 @@
       "Barras ordenadas de mayor a menor."
      ]
     ]
+   },
+   {
+    "grupo": "Pestañas del reporte",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "La tabla del reporte con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "Las gráficas del reporte en todo el espacio disponible. Aparece si la casilla «Gráficas» está marcada y hay datos."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas; la que elijas es la que sale en el PDF y el Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Indicadores, filas y totales del reporte abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Partidas de cargos a pacientes; cobros de clínica. El número indica cuántas faltan por contabilizar este mes."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en las fechas elegidas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Filtra por contabilizadas, pendientes, por actualizar, por anular o ya incluidas en otra partida."
+     ],
+     [
+      "Operaciones / Resumen / Cuentas",
+      "Pestaña",
+      "Operaciones",
+      "La lista con su partida al lado, los totales por operación y las cuentas que se usan."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -11842,7 +13614,7 @@
     "Honorarios de la clínica",
     "Bruto − participación de la clínica",
     "—",
-    "Se cargan como costo de Consultas."
+    "Se cargan como costo a los servicios que generaron el honorario, en proporción a su valor."
    ],
    [
     "Período",
@@ -11854,7 +13626,13 @@
     "Gráficas",
     "Marcada / desmarcada",
     "Marcada",
-    "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
+    "Decide si aparece la pestaña «Gráficas» y si el PDF y el Excel las llevan. No recalcula los datos."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ],
   "grafica": {
@@ -11900,8 +13678,11 @@
    "Entra a Clínicas Médicas › Reportes y gráficas › Reportes financieros y gerenciales › Facturación y cartera por aseguradora y elige la «Empresa» ({empresa}).",
    "Elige el rango «Desde» / «Hasta» (no admite fechas futuras).",
    "Por omisión «Desde» es el 1 de enero del año anterior.",
-   "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
+   "Deja marcada la casilla «Gráficas» para verlas e imprimirlas; al desmarcarla queda solo la tabla.",
    "Revisa los indicadores de arriba, la tabla con sus totales y las gráficas.",
+   "Abre la pestaña «Gráficas», al lado de «Registros», y elige la forma que mejor se lea: «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, una fila o un total para ver los registros que forman ese valor; desde ahí puedes abrir el documento cuando lo hay.",
+   "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes».",
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
@@ -11979,7 +13760,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra las gráficas bajo la tabla y las incluye en el PDF y el Excel."
+      "Marcada, agrega la pestaña «Gráficas» junto a «Registros» y las incluye en el PDF y el Excel."
      ]
     ]
    },
@@ -12104,6 +13885,93 @@
       "Barras por aseguradora."
      ]
     ]
+   },
+   {
+    "grupo": "Pestañas del reporte",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "La tabla del reporte con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "Las gráficas del reporte en todo el espacio disponible. Aparece si la casilla «Gráficas» está marcada y hay datos."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas; la que elijas es la que sale en el PDF y el Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Indicadores, filas y totales del reporte abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Partidas de reclamos a aseguradoras; pagos de aseguradoras; cobros de clínica. El número indica cuántas faltan por contabilizar este mes."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en las fechas elegidas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Filtra por contabilizadas, pendientes, por actualizar, por anular o ya incluidas en otra partida."
+     ],
+     [
+      "Operaciones / Resumen / Cuentas",
+      "Pestaña",
+      "Operaciones",
+      "La lista con su partida al lado, los totales por operación y las cuentas que se usan."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -12123,7 +13991,13 @@
     "Gráficas",
     "Marcada / desmarcada",
     "Marcada",
-    "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
+    "Decide si aparece la pestaña «Gráficas» y si el PDF y el Excel las llevan. No recalcula los datos."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ],
   "grafica": {
@@ -12170,6 +14044,8 @@
    "Elige el rango «Desde» / «Hasta» (no admite fechas futuras).",
    "Por omisión el período es el mes en curso; para la declaración elige el mes completo.",
    "Revisa los indicadores de arriba, la tabla con sus totales (los médicos sin NIT se resaltan).",
+   "Haz clic en un indicador, una fila o un total para ver los registros que forman ese valor; desde ahí puedes abrir el documento cuando lo hay.",
+   "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes».",
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
@@ -12249,7 +14125,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra las gráficas bajo la tabla y las incluye en el PDF y el Excel."
+      "En este reporte no cambia el resultado: solo tiene tabla."
      ]
     ]
    },
@@ -12357,6 +14233,70 @@
       "Pagado al médico."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Indicadores, filas y totales del reporte abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Partidas de honorarios médicos del hospital; honorarios médicos de la clínica. El número indica cuántas faltan por contabilizar este mes."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en las fechas elegidas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Filtra por contabilizadas, pendientes, por actualizar, por anular o ya incluidas en otra partida."
+     ],
+     [
+      "Operaciones / Resumen / Cuentas",
+      "Pestaña",
+      "Operaciones",
+      "La lista con su partida al lado, los totales por operación y las cuentas que se usan."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -12376,7 +14316,13 @@
     "Gráficas",
     "Marcada / desmarcada",
     "Marcada",
-    "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
+    "En este reporte no cambia el resultado: solo tiene tabla."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ],
   "notaElementos": "Este reporte no tiene gráficas; la casilla «Gráficas» no cambia el resultado.",
@@ -12426,8 +14372,11 @@
   "pasos": [
    "Entra a Clínicas Médicas › Reportes y gráficas › Reportes financieros y gerenciales › Tablero gerencial y elige la «Empresa» ({empresa}).",
    "Elige el rango «Desde» / «Hasta» (no admite fechas futuras).",
-   "Marca o desmarca «Gráficas» según quieras verlas e imprimirlas.",
+   "Deja marcada la casilla «Gráficas» para verlas e imprimirlas; al desmarcarla queda solo la tabla.",
    "Revisa los indicadores de arriba, la tabla con sus totales y las gráficas.",
+   "Abre la pestaña «Gráficas», al lado de «Registros», y elige la forma que mejor se lea: «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, una fila o un total para ver los registros que forman ese valor; desde ahí puedes abrir el documento cuando lo hay.",
+   "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes».",
    "Presiona «PDF» o «Excel» para sacar el reporte."
   ],
   "reporte": {
@@ -12478,7 +14427,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra las gráficas bajo la tabla y las incluye en el PDF y el Excel."
+      "Marcada, agrega la pestaña «Gráficas» junto a «Registros» y las incluye en el PDF y el Excel."
      ]
     ]
    },
@@ -12567,6 +14516,93 @@
       "Solo si hay camas habilitadas."
      ]
     ]
+   },
+   {
+    "grupo": "Pestañas del reporte",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "La tabla del reporte con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "Las gráficas del reporte en todo el espacio disponible. Aparece si la casilla «Gráficas» está marcada y hay datos."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas; la que elijas es la que sale en el PDF y el Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana del detalle",
+    "filas": [
+     [
+      "Ver el detalle",
+      "Enlace",
+      "",
+      "Indicadores, filas y totales del reporte abren los registros que los forman. Al pasar el puntero se nota que se puede hacer clic."
+     ],
+     [
+      "Volver",
+      "Botón",
+      "",
+      "Regresa al nivel anterior cuando abriste un dato dentro de otro."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "",
+      "Muestra los registros siguientes cuando son más de 300."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "",
+      "Cierra la ventana; también con la tecla Escape. No cambia nada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Contabilidad automática",
+    "filas": [
+     [
+      "Operación",
+      "Pestaña",
+      "",
+      "La pantalla de trabajo de siempre."
+     ],
+     [
+      "Contabilidad automática",
+      "Pestaña",
+      "3",
+      "Partidas de todas las operaciones del hospital y de la clínica. El número indica cuántas faltan por contabilizar este mes."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las partidas que faltan en las fechas elegidas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Todas",
+      "Filtra por contabilizadas, pendientes, por actualizar, por anular o ya incluidas en otra partida."
+     ],
+     [
+      "Operaciones / Resumen / Cuentas",
+      "Pestaña",
+      "Operaciones",
+      "La lista con su partida al lado, los totales por operación y las cuentas que se usan."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -12586,7 +14622,13 @@
     "Gráficas",
     "Marcada / desmarcada",
     "Marcada",
-    "Solo cambia la presentación (pantalla, PDF y Excel); no recalcula los datos."
+    "Decide si aparece la pestaña «Gráficas» y si el PDF y el Excel las llevan. No recalcula los datos."
+   ],
+   [
+    "Contabilidad automática",
+    "Encendida / apagada",
+    "Encendida",
+    "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ],
   "grafica": {

@@ -335,6 +335,48 @@
    "p": "¿Cómo reviso el rendimiento de combustible de cada vehículo?",
    "r": "En «Kilómetros y combustible por vehículo» compara «Km/galón real» (km recorridos ÷ galones del cierre) con «Km/galón ficha». Los km salen de km final − km inicial de cada viaje, así que escribe el km final y los galones en cada cierre.",
    "pantalla": "dr-rep-vehiculos"
+  },
+  {
+   "tema": "Mensajes",
+   "p": "¿Cómo le aviso a un piloto que está en la calle?",
+   "r": "Entra a Registros › Datos operativos › «Mensajes a pilotos», marca a la persona, escribe o dicta el mensaje y presiona «Enviar mensaje». La tabla te dice a qué hora le llegó y a qué hora lo leyó.",
+   "pantalla": "dr-mensajes"
+  },
+  {
+   "tema": "Mensajes",
+   "p": "¿Por qué dice «Sin enlace ni usuario: no le llegará»?",
+   "r": "Esa persona no tiene dónde recibir el mensaje. Asígnale su «Usuario del sistema» en «Ruteros y conductores» o envíale su enlace personal. Mientras tanto, llámalo o escríbele por WhatsApp.",
+   "pantalla": "dr-mensajes"
+  },
+  {
+   "tema": "Mensajes",
+   "p": "¿Puede el piloto escribirle a la oficina?",
+   "r": "Sí, desde «Mensajes de Pilotos» o desde su enlace personal. Puede escribir, dictar o grabar su voz. A la oficina le aparece un aviso con sonido en la pantalla donde esté trabajando.",
+   "pantalla": "dr-mensajes-pilotos"
+  },
+  {
+   "tema": "Gastos de ruta",
+   "p": "¿Cómo registro la gasolina o un parqueo de una ruta?",
+   "r": "En Registros › Datos operativos › «Reporte de Gastos» presiona «Nuevo gasto», elige el tipo y el viaje, escribe el documento y el total y adjunta la foto. Al aprobarse genera su póliza.",
+   "pantalla": "dr-gastos"
+  },
+  {
+   "tema": "Gastos de ruta",
+   "p": "¿Por qué un gasto aparece «Pendiente» y sin póliza?",
+   "r": "Falta asignar una cuenta en la paleta «Cuentas» o el mes está cerrado. Corrige la causa y presiona «Contabilizar pendientes» en «Contabilización».",
+   "pantalla": "dr-gastos"
+  },
+  {
+   "tema": "Seguimiento",
+   "p": "¿Dónde veo por dónde va cada vehículo en este momento?",
+   "r": "En Procesos › Seguimiento › «Vehículos en tiempo real». El piloto debe tener abierta su pantalla de entregas o su enlace personal con la ubicación activada.",
+   "pantalla": "dr-vehiculos-vivo"
+  },
+  {
+   "tema": "Evaluación",
+   "p": "¿Por qué un viaje no suma en el total de «Planificado versus Real»?",
+   "r": "El total solo incluye viajes con los dos datos. Anota en el cierre el kilometraje final y el combustible, y registra el rendimiento en la ficha del vehículo.",
+   "pantalla": "dr-plan-real"
   }
  ]
 }

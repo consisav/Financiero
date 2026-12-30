@@ -33,7 +33,7 @@
   let tAviso; const aviso = (t) => { const a = $('aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), 3800); };
   const texto = (e) => {
     const m = e?.message || String(e);
-    if (/can_\w+/.test(m) && /does not exist|schema cache/.test(m)) return 'Falta instalar los scripts 717 a 721 en Supabase.';
+    if (/can_\w+/.test(m) && /does not exist|schema cache/.test(m)) return 'Falta instalar los scripts 717 a 726 en Supabase.';
     if (/row-level security|permission denied/.test(m)) return 'Tu rol no permite hacer este cambio.';
     if (/Failed to fetch|NetworkError/.test(m)) return 'No hay conexión. Intenta de nuevo.';
     if (/enlace_check/.test(m)) return 'El enlace debe empezar con https://';
@@ -101,12 +101,13 @@
   const puedeCanal = (canal, c) => !!c && (canal === 'CORREO' ? /@/.test(c.correo || '') : telefono(c.telefono).length >= 8);
   function comunicar(canal, contacto, trato, inicial = '') {
     if (!puedeCanal(canal, contacto)) return aviso(canal === 'CORREO' ? 'El contacto no tiene correo' : 'El contacto no tiene teléfono');
+    if (!S.editar) return abrirCanal(canal, contacto, inicial); // Quien solo consulta puede comunicarse, pero no registrar.
     const ps = S.plantillas.filter((p) => p.canal === canal && p.activo), llamada = canal === 'LLAMADA';
     formulario({
       titulo: llamada ? `Llamar a ${contacto.nombre}` : `${canal === 'CORREO' ? 'Correo' : 'WhatsApp'} a ${contacto.nombre}`, boton: llamada ? 'Guardar resultado' : 'Abrir y registrar',
-      campos: [...(ps.length && !llamada ? [{ n: 'plantilla', t: 'Plantilla', tipo: 'lista', ops: ps.map((p) => [p.id, p.nombre]), todo: true }] : []), ...(canal === 'CORREO' ? [{ n: 'asunto', t: 'Asunto', todo: true }] : []), { n: 'texto', t: llamada ? 'Resultado de la llamada' : 'Mensaje', v: inicial, tipo: 'area', filas: 6, req: true }],
-      extra: llamada ? `<p><a class="b" href="${esc(enlaceDe('LLAMADA', contacto))}">${icono('phone')} Marcar ${esc(contacto.telefono)}</a></p>` : '',
-      alAbrir: (f) => f.elements.plantilla?.addEventListener('change', () => { const p = de('plantillas', f.elements.plantilla.value); if (p) { f.elements.texto.value = rellenar(p.texto, contacto); if (f.elements.asunto) f.elements.asunto.value = rellenar(p.asunto, contacto); } }),
+      campos: [...(ps.length ? [{ n: 'plantilla', t: llamada ? 'Guion de llamada' : 'Plantilla', tipo: 'lista', ops: ps.map((p) => [p.id, p.nombre]), todo: true }] : []), ...(canal === 'CORREO' ? [{ n: 'asunto', t: 'Asunto', todo: true }] : []), { n: 'texto', t: llamada ? 'Resultado de la llamada' : 'Mensaje', v: inicial, tipo: 'area', filas: 6, req: true }],
+      extra: llamada ? `<p><a class="b" href="${esc(enlaceDe('LLAMADA', contacto))}">${icono('phone')} <span>Marcar</span> <span data-no-traducir>${esc(contacto.telefono)}</span></a></p><p class="panel" id="com-guion" style="white-space:pre-wrap" data-no-traducir hidden></p>` : '',
+      alAbrir: (f) => f.elements.plantilla?.addEventListener('change', () => { const p = de('plantillas', f.elements.plantilla.value); if (llamada) { const g = $('com-guion'); g.textContent = p ? rellenar(p.texto, contacto) : ''; g.hidden = !p; return; } if (p) { f.elements.texto.value = rellenar(p.texto, contacto); if (f.elements.asunto) f.elements.asunto.value = rellenar(p.asunto, contacto); } }),
       guardar: async (v) => {
         if (!llamada) abrirCanal(canal, contacto, v.texto, v.asunto);
         await guardarEn('can_conversaciones', { contacto_id: contacto.id, trato_id: trato?.id || null, canal, direccion: 'SALIENTE', texto: (v.asunto ? `${v.asunto}\n` : '') + v.texto });

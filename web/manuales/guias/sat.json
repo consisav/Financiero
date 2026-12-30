@@ -11,7 +11,7 @@
    "Escribe el «Nombre del emisor (como en el RTU) *» y el «Nombre comercial».",
    "Elige el «Régimen de IVA» (GENERAL, PEQUEÑO CONTRIBUYENTE o EXENTO), el «Régimen de ISR» (UTILIDADES o SIMPLIFICADO) y el «% IVA».",
    "Marca si es «Agente de retención del IVA», «Agente de retención del ISR» o «Contribuyente especial».",
-   "Llena el «Certificador FEL», el «NIT del certificador», el «Usuario del certificador» y el «Correo de notificaciones». Las claves no se guardan aquí.",
+   "Llena el «Certificador FEL», el «NIT del certificador», el «Usuario del certificador» y el «Correo de notificaciones». Las claves no se escriben aquí, sino en Conexión del certificador.",
    "Presiona «Guardar» (solo administradores; los demás ven los campos sin poder cambiarlos). Sale el aviso «Datos del emisor guardados»."
   ],
   "campos": [
@@ -137,7 +137,7 @@
       "Usuario del certificador",
       "Campo",
       "{usuario}",
-      "Usuario de referencia; la clave, el token y el requestor viven en los secretos del servidor, nunca en la aplicación."
+      "Usuario de referencia. Las credenciales con las que se certifica se registran en Conexión del certificador."
      ],
      [
       "Correo de notificaciones",
@@ -241,7 +241,7 @@
    ],
    "nota": "Régimen general: base = total ÷ 1.12 e IVA = total − base."
   },
-  "nota": "La clave y el token del certificador no se guardan en la aplicación: se configuran como secretos del servidor (ver Mantenimientos › FEL › Conexión del certificador)."
+  "nota": "En esta pantalla no se escriben claves. El requestor y el usuario de COFIDI se registran cifrados, por empresa, sucursal y ambiente, en Mantenimientos › FEL › Conexión del certificador."
  },
  "sat-establecimientos": {
   "puntos": [
@@ -676,7 +676,7 @@
    "En «Cuentas contables que aplican» escribe el código o el nombre de cada cuenta (la lista sugiere las de movimiento del catálogo) y elige el «Centro de costo». Se usan cuando la transacción, la caja o el proveedor no traen la suya.",
    "Presiona «Guardar» (administrador): sale «Parámetros de cargas guardados». «Descartar» vuelve a lo último guardado. Después carga las facturas en Compras › Procesos › Procesos › Carga Facturas SAT."
   ],
-  "nota": "Si cambias de empresa con cambios sin guardar, el sistema pregunta «Hay cambios sin guardar en esta empresa. ¿Cambiar de empresa y descartarlos?». Quien no puede editar catálogos ve los datos sin botones ni campos editables. Si falta la tabla en Supabase aparece el aviso de instalar el script 580.",
+  "nota": "Si cambias de empresa con cambios sin guardar, el sistema pregunta «Hay cambios sin guardar en esta empresa. ¿Cambiar de empresa y descartarlos?». Quien no puede editar catálogos ve los datos sin botones ni campos editables.",
   "ejemplo": {
    "titulo": "Ejemplo · Factura de caja chica repartida en varias cuentas",
    "columnas": [
@@ -1205,7 +1205,7 @@
     "Período de emisión consultado."
    ]
   ],
-  "notaElementos": "En pantalla se muestran 600 DTE; el PDF y el Excel llevan todos. Es solo consulta: son documentos certificados. Cada pestaña muestra cuántos registros tiene. Si falta la tabla sale «Falta instalar el script 164 (historial FEL) en Supabase.»",
+  "notaElementos": "En pantalla se muestran 600 DTE; el PDF y el Excel llevan todos. Es solo consulta: son documentos certificados. Cada pestaña muestra cuántos registros tiene. Si aparece un aviso de instalación pendiente, comunícalo al administrador del sistema",
   "campos": [
    [
     "Empresa",
@@ -1867,17 +1867,22 @@
  },
  "sat-mant-conexion": {
   "puntos": [
-   "Ambiente (pruebas o producción), URL e identificadores del web service del certificador de {empresa}; nunca usuario ni contraseña.",
-   "Sin una conexión activa con URL no se puede certificar, anular ni consultar en línea: el envío falla con «La conexión con COFIDI de este establecimiento no está configurada o activa»."
+   "Conexión de {empresa} con el certificador COFIDI, por separado para pruebas y para producción: cada ambiente tiene su dirección y sus credenciales.",
+   "Las credenciales se registran por empresa y, si hace falta, por sucursal. Se guardan cifradas y nunca vuelven a mostrarse completas.",
+   "Aquí también se elige en qué ambiente certifica la empresa. Sin una conexión activa no se puede certificar, anular ni consultar en línea."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Mantenimientos › FEL › Conexión del certificador y elige la «Empresa» ({empresa}).",
-   "Si la banda dice «sin conexión registrada», los campos vienen con los valores por omisión (PRUEBAS, SYSTEM_REQUEST, POST_DOCUMENT_SAT, VOID_DOCUMENT, prefijo COFIDI).",
-   "Elige el «Ambiente» (Pruebas o Producción).",
-   "Escribe la «URL del web service (RequestTransaction)» y, si el certificador la exige, la «SOAP Action».",
-   "Revisa la «Transacción», los identificadores para certificar, anular y consultar, y el «Prefijo de los secretos».",
-   "Marca «Conexión activa» y presiona «Guardar» (administrador). Si está activa sin URL sale «Para activar la conexión indica la URL del web service»; al guardar sale «Conexión guardada».",
-   "El usuario y el requestor se crean como secretos del servidor por empresa y ambiente, no en esta pantalla."
+   "Presiona «Pruebas» o «Producción» para elegir el ambiente que quieres ver: todo lo de abajo es solo de ese ambiente. La marca de al lado indica si está en uso.",
+   "Escribe la «URL del web service (RequestTransaction)» que te dio COFIDI para ese ambiente. Pruebas y producción usan direcciones distintas.",
+   "Revisa los identificadores. Si el ambiente no se ha guardado, vienen propuestos los del otro; cámbialos solo si COFIDI te lo indica.",
+   "En el ambiente en uso marca «Conexión activa» y presiona «Guardar». Sale el aviso «Conexión guardada».",
+   "En «Credenciales de pruebas» o «Credenciales de producción» busca la empresa y presiona «Registrar» (o «Cambiar» si ya tiene).",
+   "Escribe el «Requestor de COFIDI (36 caracteres)» y el «Usuario o clave de COFIDI», y presiona «Guardar cifrado».",
+   "Si una sucursal tiene su propia credencial, regístrala en su fila. Si no, su estado dice «Usa la de la empresa».",
+   "Repite el proceso en el otro ambiente: las credenciales de pruebas no sirven en producción ni al revés.",
+   "Certifica primero una factura en pruebas. Cuando todo salga bien, elige «Producción» y presiona «Facturar en producción».",
+   "Lee la confirmación y acepta solo si es correcto: desde ese momento cada factura certificada es un documento real ante la SAT. Para regresar, elige «Pruebas» y presiona «Facturar en pruebas»."
   ],
   "elementos": [
    {
@@ -1892,155 +1897,291 @@
     ]
    },
    {
+    "grupo": "Ambiente",
+    "filas": [
+     [
+      "Pruebas / Producción",
+      "Botón",
+      "Pruebas",
+      "Elige el ambiente que se ve y se edita. No cambia el ambiente en que se factura."
+     ],
+     [
+      "En uso: aquí se certifican las facturas",
+      "Indicador",
+      "",
+      "La empresa certifica con este ambiente."
+     ],
+     [
+      "Conexión sin activar",
+      "Indicador",
+      "",
+      "Es el ambiente de la empresa, pero falta marcar «Conexión activa»."
+     ],
+     [
+      "Guardada, no está en uso / Sin configurar",
+      "Indicador",
+      "",
+      "El ambiente está listo, pero no se usa, o todavía no se ha guardado."
+     ],
+     [
+      "Facturar en producción / Facturar en pruebas",
+      "Botón",
+      "",
+      "Cambia el ambiente en que certifica la empresa, después de confirmar (administrador). Avisa «Ambiente cambiado»."
+     ]
+    ]
+   },
+   {
     "grupo": "Datos de la conexión",
     "filas": [
      [
-      "Ambiente",
-      "Lista",
-      "Pruebas",
-      "Pruebas o Producción."
-     ],
-     [
       "URL del web service (RequestTransaction)",
       "Campo",
-      "https://certificador.example/ws",
-      "Dirección del servicio del certificador."
+      "https://certificador.example/servicio",
+      "Dirección del servicio en el ambiente elegido."
      ],
      [
       "SOAP Action (solo si el certificador la exige)",
       "Campo",
       "",
-      "Acción SOAP opcional."
+      "Dato opcional que entrega el certificador."
      ],
      [
       "Transacción",
       "Campo",
       "SYSTEM_REQUEST",
-      "Transacción que se invoca."
+      "Transacción que pide COFIDI."
      ],
      [
-      "Identificador para certificar",
+      "Identificador para certificar / para anular",
       "Campo",
-      "POST_DOCUMENT_SAT",
-      "Dato que indica certificación."
+      "POST_DOCUMENT_SAT · VOID_DOCUMENT",
+      "Indican qué se le pide al certificador."
      ],
      [
-      "Identificador para anular",
-      "Campo",
-      "VOID_DOCUMENT",
-      "Dato que indica anulación."
-     ],
-     [
-      "Transacción de consulta",
+      "Transacción de consulta / Identificador de consulta (validación)",
       "Campo",
       "",
-      "Transacción para consultar un documento; si está vacía se usa la «Transacción»."
+      "Se usan para consultar si un documento ya se certificó."
      ],
      [
-      "Identificador de consulta (validación)",
-      "Campo",
-      "",
-      "Dato de la consulta."
-     ],
-     [
-      "Prefijo de los secretos",
+      "Prefijo de los secretos del servidor",
       "Campo",
       "COFIDI",
-      "Prefijo de los secretos del servidor: <prefijo>_REQUESTOR_<AMBIENTE>_<código de empresa> y <prefijo>_USUARIO_<AMBIENTE>_<código de empresa> (el guion del código va como _)."
+      "Credencial general de respaldo; se usa solo si la empresa no tiene la suya. No la cambies sin consultar al administrador del sistema."
      ],
      [
       "Conexión activa",
       "Casilla",
-      "No",
-      "Habilita la certificación en línea con esta conexión."
-     ]
-    ]
-   },
-   {
-    "grupo": "Indicadores",
-    "filas": [
-     [
-      "URL en el sistema anterior",
-      "Texto",
-      "",
-      "Referencia del servicio puente anterior; no se usa para conectar."
+      "Marcada",
+      "Solo en el ambiente en uso: habilita la certificación en línea."
      ],
-     [
-      "Registrada / modificada",
-      "Texto",
-      "01/10/2026 08:00",
-      "Fecha de registro y del último cambio."
-     ]
-    ]
-   },
-   {
-    "grupo": "Botones",
-    "filas": [
      [
       "Guardar",
       "Botón",
       "",
-      "Guarda la conexión de la empresa (administrador)."
+      "Guarda los datos del ambiente elegido (administrador)."
+     ],
+     [
+      "Registrada · modificada",
+      "Texto",
+      "01/10/{anio} 08:00",
+      "Cuándo se guardó y cuándo cambió por última vez."
+     ]
+    ]
+   },
+   {
+    "grupo": "Credenciales (solo administradores)",
+    "filas": [
+     [
+      "Empresa o sucursal / NIT",
+      "Columna",
+      "{empresa}",
+      "Las empresas con emisor FEL y sus sucursales. Sin ninguna: «Sin empresas con emisor FEL.»"
+     ],
+     [
+      "Credencial",
+      "Columna",
+      "Registrada",
+      "Registrada, Usa la de la empresa o Sin registrar."
+     ],
+     [
+      "Requestor",
+      "Columna",
+      "•••• 1A2B",
+      "Solo los últimos 4 caracteres, para reconocerlo."
+     ],
+     [
+      "Actualizada",
+      "Columna",
+      "01/10/{anio} 08:00",
+      "Fecha del último cambio y quién lo hizo."
+     ],
+     [
+      "Certifica en",
+      "Columna",
+      "Pruebas",
+      "Ambiente en uso de la empresa: Pruebas, Producción o Sin activar."
+     ],
+     [
+      "Registrar / Cambiar",
+      "Botón",
+      "",
+      "Abre los campos para escribir la credencial."
+     ],
+     [
+      "Usar la que ya certificó",
+      "Botón",
+      "",
+      "Aparece cuando la empresa ya certificó en pruebas: registra esa misma credencial sin escribirla."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la credencial después de confirmar. No se puede recuperar: habría que escribirla de nuevo."
+     ],
+     [
+      "Guardar cifrado / Cancelar",
+      "Botón",
+      "",
+      "Guarda la credencial o cierra los campos sin cambios."
+     ]
+    ]
+   },
+   {
+    "grupo": "Mensajes frecuentes",
+    "filas": [
+     [
+      "Para activar la conexión indica la URL del web service",
+      "Texto",
+      "",
+      "Falta la dirección del ambiente."
+     ],
+     [
+      "Esa dirección no es la del web service del certificador…",
+      "Texto",
+      "",
+      "Se pegó la página para entrar a COFIDI y no la del servicio. La correcta termina en /webservicefront/factwsfront.asmx."
+     ],
+     [
+      "La dirección es la misma del otro ambiente…",
+      "Texto",
+      "",
+      "Pruebas y producción necesitan direcciones distintas."
+     ],
+     [
+      "Guarda primero los cambios de este ambiente",
+      "Texto",
+      "",
+      "Hay datos sin guardar y se quiso cambiar de ambiente de facturación."
+     ],
+     [
+      "Antes registra el requestor y el usuario de la empresa en ese ambiente.",
+      "Texto",
+      "",
+      "Falta la credencial de la empresa para facturar en ese ambiente."
+     ],
+     [
+      "El requestor no está completo…",
+      "Texto",
+      "",
+      "Son 36 caracteres con guiones, como lo envía COFIDI."
      ]
     ]
    }
   ],
   "parametros": [
    [
-    "Ambiente",
-    "PRUEBAS · PRODUCCION",
-    "PRUEBAS",
-    "Pruebas o Producción; cada ambiente usa sus propios secretos y nunca se mezclan."
+    "Ambiente en uso",
+    "Pruebas · Producción",
+    "Pruebas",
+    "Se cambia con «Facturar en…». Exige que ese ambiente tenga su dirección guardada y la credencial de la empresa."
+   ],
+   [
+    "Credencial que se usa",
+    "Sucursal · Empresa · Respaldo",
+    "La de la empresa",
+    "Al certificar se busca la de la sucursal (por la bodega del documento), luego la de la empresa y al final la de respaldo."
+   ],
+   [
+    "Sucursal sin bodega",
+    "Sí · No",
+    "—",
+    "Una sucursal sin bodega asignada usa la credencial de la empresa hasta que se le asigne una en Sucursales."
    ],
    [
     "Conexión activa",
     "Sí · No",
     "No",
-    "Sin conexión activa no se certifica en línea; para activarla se exige la URL."
+    "Sin activar no se certifica en línea; para activarla se exige la dirección."
    ],
    [
-    "Transacción / identificadores",
-    "Texto",
-    "SYSTEM_REQUEST · POST_DOCUMENT_SAT · VOID_DOCUMENT",
-    "Si se dejan vacíos se conservan los valores anteriores."
+    "Independencia",
+    "Por empresa, sucursal y ambiente",
+    "—",
+    "Cambiar una credencial no afecta a las demás."
    ],
    [
-    "Prefijo de los secretos",
-    "Texto",
-    "COFIDI",
-    "Con él el servidor busca el requestor y el usuario de la empresa en el ambiente elegido; vacío = COFIDI."
+    "Permiso",
+    "Administrador · Consulta",
+    "Según el rol",
+    "Solo el administrador guarda, cambia de ambiente y ve las credenciales."
    ]
   ],
   "ejemplo": {
-   "titulo": "Ejemplo · Lo que envía y recibe el certificador al certificar FE-7082",
+   "titulo": "Ejemplo · Credenciales de pruebas",
    "columnas": [
-    "Dato",
-    "Valor"
+    "Empresa o sucursal",
+    "Credencial",
+    "Requestor",
+    "Con qué certifica"
    ],
    "filas": [
     [
-     "Gran total",
-     "Q 716.80"
+     "{empresa}",
+     "Registrada",
+     "•••• 1A2B",
+     "Con la suya"
     ],
     [
-     "Base (716.80 ÷ 1.12)",
-     "Q 640.00"
+     "Sucursal Centro",
+     "Registrada",
+     "•••• 3C4D",
+     "Con la de la sucursal"
     ],
     [
-     "IVA (716.80 − 640.00)",
-     "Q 76.80"
-    ],
-    [
-     "Respuesta",
-     "Número de autorización, serie y número DTE"
-    ],
-    [
-     "Secretos de la empresa 3-01 en pruebas",
-     "COFIDI_REQUESTOR_PRUEBAS_3_01 y COFIDI_USUARIO_PRUEBAS_3_01"
+     "Sucursal Norte",
+     "Usa la de la empresa",
+     "",
+     "Con la de {empresa}"
     ]
    ],
-   "nota": "La conexión no guarda usuario ni contraseña. El envío espera hasta 60 segundos; si no hay respuesta, usa la consulta antes de volver a certificar."
-  }
+   "nota": "Para facturar en producción hay que registrar aparte las credenciales de producción."
+  },
+  "campos": [
+   [
+    "URL del web service (RequestTransaction)",
+    "https://certificador.example/servicio",
+    "Dirección del ambiente elegido, tal como la entrega el certificador."
+   ],
+   [
+    "Requestor de COFIDI (36 caracteres)",
+    "••••••••",
+    "Identificador de la empresa ante COFIDI, completo y con sus guiones."
+   ],
+   [
+    "Usuario o clave de COFIDI",
+    "••••••••",
+    "Usuario que asignó COFIDI para ese ambiente."
+   ],
+   [
+    "Conexión activa",
+    "Marcada",
+    "Permite certificar en línea con el ambiente en uso."
+   ]
+  ],
+  "nota": "Si el envío falla con «La conexión con COFIDI de este establecimiento no está configurada o activa», revisa aquí el ambiente en uso. En el archivo que recibe COFIDI va un solo correo del emisor y uno del cliente; si hay varios registrados se usa el primero válido."
  },
  "sat-mant-errores": {
   "puntos": [
@@ -2058,10 +2199,10 @@
    "Revisa la tabla: «Fecha», «Documento» (con su proceso), «Total», «Estado», «Motivo del error», «Solución depende de» y «Usuario». Los errores y rechazados se resaltan.",
    "Toca un envío para abrir su panel: «Diagnóstico» (qué pasó, «Qué hacer», «Mensaje del certificador», «Detalle de la respuesta» y la ficha del envío), «Respuesta del certificador» y «XML enviado». Con «Copiar» llevas el texto al portapapeles.",
    "Si el estado es «Sin respuesta», consulta primero el documento en COFIDI antes de volver a certificar, para no duplicarlo.",
-   "Corrige la causa que indica el diagnóstico (por ejemplo, el NIT del cliente) y vuelve a certificar desde el documento. Esta pantalla no certifica.",
+   "Corrige la causa que indica el diagnóstico y vuelve a certificar desde el documento; esta pantalla no certifica. Si depende de «Configuración», revisa la credencial y la dirección en Conexión del certificador.",
    "Presiona «Actualizar» para volver a leer la bitácora y «PDF» o «Excel» para sacar la lista con los mismos filtros."
   ],
-  "nota": "En pantalla se muestran 600 envíos; el PDF y el Excel llevan todos. El diagnóstico se afina al abrir el envío con la respuesta completa de COFIDI. Si falta la tabla sale el aviso de instalar el script 166 (FEL en línea con COFIDI).",
+  "nota": "En pantalla se muestran 600 envíos; el PDF y el Excel llevan todos. El diagnóstico se afina al abrir el envío con la respuesta completa de COFIDI. Si aparece un aviso de instalación pendiente, comunícalo al administrador del sistema.",
   "reporte": {
    "titulo": "Ejemplo del reporte · Errores FEL · noviembre {anio}",
    "puntos": [
@@ -2330,6 +2471,58 @@
       "Cierra el panel."
      ]
     ]
+   },
+   {
+    "grupo": "Errores de conexión y credencial",
+    "filas": [
+     [
+      "Las credenciales del emisor ante COFIDI no son válidas.",
+      "Texto",
+      "Configuración",
+      "Revisa la credencial de la empresa en Conexión del certificador y confirma con COFIDI que el emisor esté activo."
+     ],
+     [
+      "La dirección de la conexión abre una página web…",
+      "Texto",
+      "Configuración",
+      "El documento no llegó al certificador: corrige la URL en Conexión del certificador (termina en factwsfront.asmx)."
+     ],
+     [
+      "No se pudo comunicar con el certificador.",
+      "Texto",
+      "Conexión",
+      "Revisa el internet y usa «Consultar en COFIDI» antes de reintentar."
+     ]
+    ]
+   },
+   {
+    "grupo": "Archivo XML para COFIDI (en la factura o la nota)",
+    "filas": [
+     [
+      "Generar XML",
+      "Botón",
+      "",
+      "Descarga el archivo que se enviaría con los datos actuales del documento."
+     ],
+     [
+      "Enviado",
+      "Botón",
+      "",
+      "Descarga el último archivo enviado a COFIDI, sin cambios."
+     ],
+     [
+      "Certificado",
+      "Botón",
+      "",
+      "Descarga el archivo que devolvió COFIDI; aparece cuando el documento está certificado."
+     ],
+     [
+      "Avisos",
+      "Texto",
+      "Archivo generado: …",
+      "Si faltan datos dice «Se generó …, pero el documento tiene pendientes: …». Si no hay archivo: «Este documento todavía no se ha enviado a COFIDI.» o «COFIDI no ha devuelto el XML certificado de este documento.»"
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -2383,6 +2576,8 @@
    "Elige el «Estado» (TODOS, CERTIFICADO, PENDIENTE o ANULADO).",
    "Revisa los indicadores y los pendientes resaltados.",
    "Certifica los pendientes en Facturación y ventas › Registros › Facturas › Facturas Ventas con «Certificar factura» (o en la nota correspondiente).",
+   "Si COFIDI te pide el archivo de un documento, ábrelo en Facturas Ventas o Notas y, en «Archivo XML para COFIDI», presiona «Generar XML», «Enviado» o «Certificado».",
+   "Toca un documento o un indicador para ver el detalle que lo integra.",
    "Genera «PDF» o «Excel»; la banda lleva la empresa, el NIT del emisor y el período."
   ],
   "reporte": {
@@ -2618,6 +2813,58 @@
       "Columna",
       "05/11/2026 10:35",
       "Fecha y hora de la certificación."
+     ]
+    ]
+   },
+   {
+    "grupo": "Archivo XML para COFIDI (en la factura o la nota)",
+    "filas": [
+     [
+      "Generar XML",
+      "Botón",
+      "",
+      "Descarga el archivo que se enviaría con los datos actuales del documento."
+     ],
+     [
+      "Enviado",
+      "Botón",
+      "",
+      "Descarga el último archivo enviado a COFIDI, sin cambios."
+     ],
+     [
+      "Certificado",
+      "Botón",
+      "",
+      "Descarga el archivo que devolvió COFIDI; aparece cuando el documento está certificado."
+     ],
+     [
+      "Avisos",
+      "Texto",
+      "Archivo generado: …",
+      "Si faltan datos dice «Se generó …, pero el documento tiene pendientes: …». Si no hay archivo: «Este documento todavía no se ha enviado a COFIDI.» o «COFIDI no ha devuelto el XML certificado de este documento.»"
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Documentos / Certificados / Pendientes / Anulados / IVA débito",
+      "Indicador",
+      "",
+      "La lista de documentos en esa situación."
+     ],
+     [
+      "Documento",
+      "Renglón",
+      "",
+      "La factura o nota con sus artículos y su detalle contable."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
      ]
     ]
    }
@@ -3152,6 +3399,7 @@
    "Elige el «Período» (Un mes o Rango de fechas).",
    "Revisa los indicadores y los DTE «SIN REGISTRAR» resaltados.",
    "Registra los pendientes en Compras para no perder el crédito fiscal.",
+   "Toca un indicador para ver sus documentos, o un DTE registrado para ver su compra.",
    "Genera «PDF» o «Excel»."
   ],
   "reporte": {
@@ -3344,6 +3592,29 @@
       "REGISTRADA, SIN REGISTRAR o ANULADA."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "DTE recibidos / Registrados / Sin registrar / IVA de lo recibido",
+      "Indicador",
+      "",
+      "La lista de documentos en esa situación."
+     ],
+     [
+      "DTE registrado",
+      "Renglón",
+      "",
+      "La compra que le corresponde."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -3470,6 +3741,7 @@
    "Elige «Retenciones»: Recibidas de clientes o Emitidas a proveedores.",
    "Elige el «Tipo» (TODAS, IVA o ISR).",
    "Revisa cada constancia con su documento y monto; el total va al final.",
+   "Toca un indicador o una retención para ver el recibo o la compra de donde sale.",
    "Genera «PDF» o «Excel»; las retenciones de IVA recibidas se restan en la liquidación del IVA."
   ],
   "reporte": {
@@ -3670,6 +3942,29 @@
       "Base gravada y monto retenido."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Constancias / IVA retenido / ISR retenido",
+      "Indicador",
+      "",
+      "Las retenciones que forman el valor."
+     ],
+     [
+      "Retención",
+      "Renglón",
+      "",
+      "El recibo del cliente o la compra al proveedor."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -3793,7 +4088,8 @@
    "Elige el «Período» (Un mes con «Año» y «Mes», o Rango de fechas con «Desde» y «Hasta»).",
    "Revisa los indicadores y las cuatro secciones; cada sección muestra en su título cuántos documentos tiene (en pantalla y en el reporte se listan hasta 500 por sección).",
    "Corrige cada diferencia según la columna «Acción»: «Registrar en Ingreso de compras», «Verificar el DTE en la SAT», «Diferencia …» (revisar el valor de la compra) o «Certificar en Facturación».",
-   "Marca o desmarca «Gráficas» y genera «PDF» o «Excel»; vuelve a consultar hasta que las secciones queden en cero."
+   "Toca un indicador o una diferencia para ver los documentos que la forman.",
+   "Genera «PDF» o «Excel»; vuelve a consultar hasta que las secciones queden en cero."
   ],
   "reporte": {
    "titulo": "Ejemplo del reporte · Conciliación fiscal · Noviembre {anio}",
@@ -3912,7 +4208,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+      "Este reporte no tiene gráficas propias: la pantalla, el PDF y el Excel llevan solo las tablas."
      ]
     ]
    },
@@ -4043,6 +4339,29 @@
       "Qué hacer: registrar la compra, verificar el DTE, revisar la diferencia o certificar la venta."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicadores de la conciliación",
+      "Indicador",
+      "",
+      "La lista de documentos de esa diferencia."
+     ],
+     [
+      "Documento",
+      "Renglón",
+      "",
+      "La compra, factura o nota registrada, si existe."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -4153,7 +4472,7 @@
    "Columna ISO: base del año anterior (la mayor entre 1/4 del activo neto y 1/4 de los ingresos brutos) y la cuota trimestral del 1 %.",
    "Revisa los indicadores de arriba (remanente, IVA a pagar con vencimiento, ISR, ISO y «Total impuestos del período») y, si quieres, «Gráficas».",
    "Si todo está bien presiona «Cerrar período» (administrador, mes terminado): confirma el IVA a pagar y el remanente siguiente.",
-   "Presenta en Declaraguate y registra la presentación en el Calendario fiscal o en Cálculo de impuestos del régimen.",
+   "Presenta en Declaraguate y registra la presentación en el Calendario fiscal o en Cálculo de impuestos del régimen. Los indicadores de arriba también se tocan: abren el mismo detalle de su columna, y «Total impuestos del período» muestra qué impuestos lo suman.",
    "Para rectificar, un superadministrador presiona «Reabrir» con el motivo. Genera «PDF» o «Excel» con firmas del contador y del representante legal."
   ],
   "resultado": {
@@ -4424,6 +4743,29 @@
       "Cierra la ventana (también con Esc)."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "IVA, ISR e ISO",
+      "Indicador",
+      "",
+      "El detalle de la columna de ese impuesto."
+     ],
+     [
+      "Total impuestos del período",
+      "Indicador",
+      "",
+      "Cada impuesto que se paga, con su monto."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -4513,7 +4855,7 @@
    ],
    "nota": "Ingresos del mes sin IVA 111,991.07 = 125,430.00 ÷ 1.12. Montos ilustrativos."
   },
-  "nota": "Si desmarcas todos los impuestos aparece «Marca al menos un impuesto en «Impuestos a calcular».». Al cerrar, las facturas, notas y compras del mes ya no se pueden modificar; para corregirlas un superadministrador debe «Reabrir» con el motivo (por ejemplo, rectificación de la declaración). Si falta la base de datos aparece «Falta instalar el script 154 (Integraciones SAT) en Supabase.». Si el período está cerrado, el detalle del IVA se calcula con los datos de hoy y puede avisar «El rubro se guardó al cerrar el período…» con la diferencia por cambios posteriores."
+  "nota": "Si desmarcas todos los impuestos aparece «Marca al menos un impuesto en «Impuestos a calcular».». Al cerrar, las facturas, notas y compras del mes ya no se pueden modificar; para corregirlas un superadministrador debe «Reabrir» con el motivo (por ejemplo, rectificación de la declaración). Si aparece un aviso de instalación pendiente, comunícalo al administrador del sistema. Si el período está cerrado, el detalle del IVA se calcula con los datos de hoy y puede avisar «El rubro se guardó al cerrar el período…» con la diferencia por cambios posteriores."
  },
  "impuestos-regimen": {
   "puntos": [
@@ -4529,6 +4871,7 @@
    "Toca un renglón con monto (lupa y pista, por ejemplo «3 cuentas contables») o «A pagar» para abrir la ventana con el detalle que integra ese valor: documentos, constancias, cuentas contables o el cálculo, con su total y un aviso si no cuadra con el rubro. Tiene «PDF», «Excel» y «Cerrar».",
    "Si falta alguna retención presiona «Retenciones»: abre Retenciones del período del mismo mes.",
    "Presenta en Declaraguate y presiona «Registrar presentación» (administrador): escribe el número de acceso y confirma el monto pagado (propone el calculado).",
+   "Toca un indicador para ver las obligaciones que lo forman.",
    "Genera «PDF» o «Excel» con todas las obligaciones y las firmas del contador y del representante legal."
   ],
   "resultado": {
@@ -4711,6 +5054,23 @@
       "Sacan el detalle o cierran la ventana (también con Esc)."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Obligaciones / Total a pagar / Presentadas / Pendientes",
+      "Indicador",
+      "",
+      "La lista de obligaciones con su vencimiento, estado y monto."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -4781,6 +5141,7 @@
    "Revisa cada obligación con su vencimiento (días hábiles de lunes a viernes, sin asuetos), estado y plazo.",
    "Toca una obligación para abrir su cálculo en Cálculo de impuestos del régimen (las anuales abren diciembre) y registrar ahí la presentación.",
    "Con Alt + clic un administrador registra la presentación directamente (número de acceso y monto) o, si ya estaba, confirma «¿Quitar el registro de presentación de «…»?».",
+   "Toca un indicador para ver solo esas obligaciones.",
    "Genera «PDF» o «Excel» (sin gráficas)."
   ],
   "reporte": {
@@ -4960,6 +5321,23 @@
       "Monto pagado registrado."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Obligaciones / Presentadas / Próximas (10 días) / Vencidas",
+      "Indicador",
+      "",
+      "La lista de obligaciones en esa situación."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -5047,8 +5425,10 @@
   "pasos": [
    "Entra a Integraciones SAT › Reportes y gráficas › Libros › Libro de ventas y elige la «Empresa» ({empresa}).",
    "Elige el «Período» (Un mes con «Año» y «Mes», o Rango de fechas con «Desde» y «Hasta»).",
-   "Marca o desmarca «Gráficas».",
+   "Deja marcada «Gráficas» si las quieres en la pantalla, el PDF y el Excel.",
    "Revisa los indicadores, el detalle y el total del libro.",
+   "Toca un documento, el total o un indicador para ver el detalle que lo integra.",
+   "Abre la pestaña «Gráficas» para ver el resultado en imagen y elige «Barras», «Círculo» o «Pay»; en «Registros» vuelves a la tabla.",
    "Presiona «PDF» (con firmas del contador registrado y del representante legal) o «Excel» (base para preparar el libro que se sube en Asiste Libros)."
   ],
   "reporte": {
@@ -5084,7 +5464,7 @@
      "A1B2C3D4",
      "7083",
      "CF",
-     "ANULADA",
+     "{cliente}",
      "0.00",
      "0.00",
      "0.00",
@@ -5156,7 +5536,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+      "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
      ]
     ]
    },
@@ -5258,6 +5638,52 @@
       "Columnas con el total vendido por día."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicadores y total",
+      "Indicador",
+      "",
+      "Los documentos que forman el valor."
+     ],
+     [
+      "Documento",
+      "Renglón",
+      "",
+      "La factura o nota con sus artículos y su detalle contable."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "Muestra la tabla; es la que se abre primero."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "«Ventas por día»."
+     ],
+     [
+      "Barras · Círculo · Pay",
+      "Botón",
+      "Barras",
+      "Cambia la forma de las gráficas de barras o columnas en la pantalla, el PDF y el Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -5271,7 +5697,7 @@
     "Gráficas",
     "Sí · No",
     "Sí",
-    "Incluye o quita las gráficas de la pantalla y de las salidas."
+    "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
    ],
    [
     "% IVA (Datos del emisor)",
@@ -5349,8 +5775,10 @@
   "pasos": [
    "Entra a Integraciones SAT › Reportes y gráficas › Libros › Libro de compras y elige la «Empresa» ({empresa}).",
    "Elige el «Período»: las compras se toman por su período de presentación (año y mes); con «Rango de fechas» entran los meses completos entre «Desde» y «Hasta».",
-   "Marca o desmarca «Gráficas».",
+   "Deja marcada «Gráficas» si las quieres en la pantalla, el PDF y el Excel.",
    "Revisa bienes, servicios, combustibles (IDP), exento e IVA crédito, y el total.",
+   "Toca un documento, el total o un indicador para ver el detalle que lo integra.",
+   "Abre la pestaña «Gráficas» para ver el resultado en imagen y elige «Barras», «Círculo» o «Pay»; en «Registros» vuelves a la tabla.",
    "Presiona «PDF» (con firmas del contador registrado y del representante legal) o «Excel» (base para Asiste Libros)."
   ],
   "reporte": {
@@ -5454,7 +5882,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+      "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
      ]
     ]
    },
@@ -5550,6 +5978,52 @@
       "Los 10 proveedores con más compras del período."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Documentos / Bienes / Servicios / IVA crédito fiscal",
+      "Indicador",
+      "",
+      "Las compras que forman el valor."
+     ],
+     [
+      "Documento",
+      "Renglón",
+      "",
+      "La compra completa."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "Muestra la tabla; es la que se abre primero."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "«Proveedores con mayor compra del período»."
+     ],
+     [
+      "Barras · Círculo · Pay",
+      "Botón",
+      "Barras",
+      "Cambia la forma de las gráficas de barras o columnas en la pantalla, el PDF y el Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -5563,7 +6037,7 @@
     "Gráficas",
     "Sí · No",
     "Sí",
-    "Incluye o quita las gráficas de la pantalla y de las salidas."
+    "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
    ],
    [
     "Período de presentación",
@@ -5635,8 +6109,10 @@
   "pasos": [
    "Entra a Integraciones SAT › Reportes y gráficas › Análisis › Resumen de IVA y elige la «Empresa» ({empresa}).",
    "Escribe el «Año».",
-   "Marca o desmarca «Gráficas».",
+   "Deja marcada «Gráficas» si las quieres en la pantalla, el PDF y el Excel.",
    "Revisa mes por mes el débito, el crédito, las retenciones, el remanente y el IVA a pagar; los meses cerrados toman lo guardado.",
+   "Toca un mes o un indicador para ver cómo se formó cada valor.",
+   "Abre la pestaña «Gráficas» para ver el resultado en imagen y elige «Barras», «Círculo» o «Pay»; en «Registros» vuelves a la tabla.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
@@ -5705,7 +6181,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+      "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
      ]
     ]
    },
@@ -5813,6 +6289,52 @@
       "Columnas por mes."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Débito / Crédito / IVA por pagar / Meses cerrados",
+      "Indicador",
+      "",
+      "El valor de cada mes."
+     ],
+     [
+      "Mes",
+      "Renglón",
+      "",
+      "Débito, crédito, retenciones, remanente e IVA a pagar, cada uno con sus documentos. En un mes cerrado, «Cambios posteriores al cierre» muestra lo que hoy suma distinto."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "Muestra la tabla; es la que se abre primero."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "«IVA débito vs. crédito por mes» e «IVA a pagar por mes»."
+     ],
+     [
+      "Barras · Círculo · Pay",
+      "Botón",
+      "Barras",
+      "Cambia la forma de las gráficas de barras o columnas en la pantalla, el PDF y el Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -5820,7 +6342,7 @@
     "Gráficas",
     "Sí · No",
     "Sí",
-    "Incluye o quita las gráficas de la pantalla y de las salidas."
+    "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
    ],
    [
     "Estado del mes",
@@ -5892,8 +6414,10 @@
   "pasos": [
    "Entra a Integraciones SAT › Reportes y gráficas › Análisis › DTE por estado y elige la «Empresa» ({empresa}).",
    "Elige el «Período» (Un mes con «Año» y «Mes», o Rango de fechas).",
-   "Marca o desmarca «Gráficas».",
+   "Deja marcada «Gráficas» si las quieres en la pantalla, el PDF y el Excel.",
    "Revisa por tipo de DTE los certificados, pendientes y anulados, con su valor e IVA.",
+   "Toca un tipo de documento o un indicador para ver los documentos que lo forman.",
+   "Abre la pestaña «Gráficas» para ver el resultado en imagen y elige «Barras», «Círculo» o «Pay»; en «Registros» vuelves a la tabla.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
@@ -5977,7 +6501,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "Muestra u oculta las gráficas en pantalla, en el PDF y en el Excel."
+      "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
      ]
     ]
    },
@@ -6067,6 +6591,52 @@
       "Barras por tipo."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Documentos / Certificados / Pendientes de certificar / Anulados",
+      "Indicador",
+      "",
+      "La lista de documentos en ese estado."
+     ],
+     [
+      "Tipo de DTE",
+      "Renglón",
+      "",
+      "Sus documentos; cada uno abre su factura o nota."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "",
+      "Muestra la tabla; es la que se abre primero."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "«Documentos por estado» y «Valor por tipo de DTE»."
+     ],
+     [
+      "Barras · Círculo · Pay",
+      "Botón",
+      "Barras",
+      "Cambia la forma de las gráficas de barras o columnas en la pantalla, el PDF y el Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -6080,7 +6650,7 @@
     "Gráficas",
     "Sí · No",
     "Sí",
-    "Incluye o quita las gráficas de la pantalla y de las salidas."
+    "Marcada, agrega la pestaña «Gráficas» e incluye las gráficas en el PDF y el Excel."
    ],
    [
     "Estado del DTE",
@@ -6156,7 +6726,7 @@
    "Con destino «Caja chica» escribe la «Sucursal» (número 1, 2, 3…) y elige la «Transacción» de esa sucursal (las que tienen ese número en Contabilidad › Objetos contables › Transacciones; si la sucursal tiene una sola, queda elegida). Después elige la «Caja» y la «Subcaja»; el «Período» sale de la subcaja. En una carga nueva a caja chica el sistema pide la sucursal y la transacción antes de cargar el archivo.",
    "Si en Parámetros de cargas está encendido «Aplica varias cuentas contables», la tabla agrega la «Cuenta general» y las columnas de cuenta y valor «Gasto 1» a «Gasto 4» y «Diferencia», para repartir la base de cada factura en varias cuentas (el reparto no puede pasar de la base). El filtro «Con distribución» muestra solo esas facturas, y «Aplicada en» muestra en qué cajas quedó la carga.",
    "Presiona «Generar facturas»: se crean las compras (o los documentos de la subcaja) de las facturas ya clasificadas.",
-   "Imprime la lista con «PDF» o descárgala con «Excel» (las pendientes se resaltan); «Cargas anteriores» abre el historial.",
+   "Imprime la lista con «PDF» o descárgala con «Excel» (las pendientes se resaltan); «Cargas anteriores» abre el historial. Toca un indicador o el total para ver sus facturas; las registradas abren su compra.",
    "Con facturas guardadas, la descarga guiada queda en una sola barra arriba. Para quitar una carga presiona «Revertir carga», descarga su «Excel» de respaldo y presiona «Revertir» (si ya generó compras o caja chica, esos documentos se quedan y no debes generarlos otra vez)."
   ],
   "nota": "Las facturas guardadas alimentan DTE recibidos, Conciliación fiscal, Operaciones SAT y el Libro de compras; las anuladas no suman al total ni generan crédito fiscal. Mensajes comunes: «Al archivo le faltan columnas de la SAT: …» (no es la consulta de DTE recibidos), «El archivo no trae facturas debajo de los encabezados.» y «El archivo es de otro receptor (…): no corresponde al NIT …» (el guardado se bloquea). La sucursal, la transacción, el mes y año, el destino y la distribución en varias cuentas se piden en Carga Facturas SAT; los valores por omisión de la empresa se guardan en Integraciones SAT › Catálogos › Parámetros › Parámetros de cargas.",
@@ -6505,6 +7075,23 @@
       "Cajas y subcajas donde quedaron las facturas de la carga."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Facturas / Nuevas / Ya en compras / Sin registrar / Anuladas / Totales",
+      "Indicador",
+      "",
+      "La lista de facturas que forman el valor."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -6732,10 +7319,10 @@
    "Si el archivo de la SAT no trae los artículos, adjunta en el detalle el XML de la factura (uno, varios o un .zip): se guardan sus productos en la factura con la misma autorización.",
    "Presiona «Guardar n facturas» para guardarlas con todas las columnas del archivo, o «Descartar» para quitar el archivo.",
    "Después usa «Ver Facturas FEL anteriores» para continuar el proceso.",
-   "Imprime la lista con «PDF» o descárgala con «Excel» (las pendientes se resaltan); «Cargas anteriores» abre el historial.",
+   "Imprime la lista con «PDF» o descárgala con «Excel» (las pendientes se resaltan); «Cargas anteriores» abre el historial. Toca un indicador o el total para ver sus facturas; las registradas abren su venta.",
    "Con facturas guardadas, la descarga guiada queda en una sola barra arriba. Para quitar una carga presiona «Revertir carga», descarga su «Excel» de respaldo y presiona «Revertir» (si tiene póliza vigente, primero revérsala)."
   ],
-  "nota": "Las facturas guardadas alimentan Facturas FEL anteriores y la comparación con las ventas del sistema; las anuladas no suman al total. Si aparece «Falta ejecutar en Supabase el script 398 (permisos de las facturas de ventas de la SAT).», pide al administrador que lo instale. Una carga con póliza vigente muestra «Con póliza PD mes-número» y su botón «Revertir» queda deshabilitado.",
+  "nota": "Las facturas guardadas alimentan Facturas FEL anteriores y la comparación con las ventas del sistema; las anuladas no suman al total. Si aparece un aviso de instalación pendiente, comunícalo al administrador del sistema. Una carga con póliza vigente muestra «Con póliza PD mes-número» y su botón «Revertir» queda deshabilitado.",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -7028,6 +7615,23 @@
       "Respaldo de todas las facturas de la carga y quitarla."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Facturas / Nuevas / Ya en ventas / No están en ventas / Anuladas / Totales",
+      "Indicador",
+      "",
+      "La lista de facturas que forman el valor."
+     ],
+     [
+      "Volver / Cerrar / Ver más",
+      "Botón",
+      "",
+      "«Volver» regresa al nivel anterior, «Cerrar» sale de la ventana y «Ver más» aparece cuando hay más de 300 registros. La tecla Esc también regresa o cierra."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -7230,7 +7834,7 @@
    "Si faltan retenciones, un administrador usa la «Descarga guiada» (solo la ven los administradores): paso 1 «Abrir Agencia Virtual» (consulta de constancias de RetenIVA y Retenciones ISR, emitidas y recibidas; entras con tu usuario, que no se guarda aquí).",
    "Paso 2 «Copiar fechas»: copia el rango del mes (ej. 01/11/{anio} - 30/11/{anio}) para pegarlo en la consulta y descarga el resultado en Excel o CSV.",
    "Paso 3 «Subir archivo»: arrastra o elige el archivo (Excel o CSV) o las constancias en PDF o en foto; puedes elegir varios a la vez. Si todas las filas de un Excel o CSV se reconocen, el sistema pregunta si las carga al período; con «Cancelar» abre la revisión. Las constancias en PDF siempre pasan por la revisión.",
-   "Constancias en PDF: cada hoja con un monto retenido es una constancia. El sistema lee por su rótulo el número de constancia, la fecha, si es de IVA o ISR, el NIT y nombre del agente y del retenido, la serie y número de la factura, la base, el porcentaje y el monto retenido; el «Sentido» sale del NIT de la empresa (si es el agente, Compras; si es el retenido, Ventas). Si la constancia trae el «Detalle de retenciones» (por ejemplo, las liquidaciones de tarjeta), se lee cada renglón y se guarda con ella (requiere el script 532); el PDF se guarda con la constancia (requiere el script 533). Si ningún NIT de la constancia es el de la empresa elegida, queda como «OTRA EMPRESA» y no se carga. Un PDF escaneado se lee con reconocimiento de texto (tarda un poco más).",
+   "Constancias en PDF: cada hoja con un monto retenido es una constancia. El sistema lee por su rótulo el número de constancia, la fecha, si es de IVA o ISR, el NIT y nombre del agente y del retenido, la serie y número de la factura, la base, el porcentaje y el monto retenido; el «Sentido» sale del NIT de la empresa (si es el agente, Compras; si es el retenido, Ventas). Si la constancia trae el «Detalle de retenciones» (por ejemplo, las liquidaciones de tarjeta), se lee cada renglón y se guarda con ella; el PDF se guarda con la constancia. Si ningún NIT de la constancia es el de la empresa elegida, queda como «OTRA EMPRESA» y no se carga. Un PDF escaneado se lee con reconocimiento de texto (tarda un poco más).",
    "Constancia anulada por el agente retenedor (rótulo o marca de agua «ANULADA»): aparece con estado «ANULADA» y la fecha de anulación si el PDF la trae, y no se carga. Si ya estaba cargada, el aviso indica el archivo y el período: revierte ese archivo para quitarla de la liquidación.",
    "En «Revisar archivo» marca o desmarca cada fila; en las leídas de PDF puedes corregir constancia, fecha, NIT, nombre, factura, base y retenido (en rojo los que no se encontraron); elige el «Sentido» (Compras o Ventas) y el «Impuesto» (IVA o ISR) de las que no lo traen, o usa «Asignar a todas»; el «Estado» indica NUEVA, OTRO MES, YA CARGADA, REPETIDA o REGISTRADA (las tres últimas no se cargan).",
    "Presiona «Cargar n retenciones · Q …»: quedan en el período con la marca de clip. Cada constancia se aplica sola a su factura (rebaja su saldo) y el aviso dice cuántas quedaron «por aplicar»; si hubo aplicadas, se abre «Contabilizar retenciones». La barra «Archivos cargados al período» muestra cada archivo con su total; un administrador puede revertirlo.",
@@ -7243,7 +7847,7 @@
    "Si dice «Falta en asiento», presiona «Contabilizar» (administrador): revisa las constancias marcadas, elige las cuentas de retenciones por pagar o por acreditar y presiona «Generar partida». «Anular partida» pide el motivo y deja las retenciones por contabilizar.",
    "Presiona «Liquidación» para ir a la Liquidación de impuestos del mismo mes, o genera «PDF» o «Excel» (con gráfica de barras)."
   ],
-  "nota": "La descarga en línea con el certificador («Descargar de la SAT · COFIDI») está pendiente; por ahora se usa la descarga guiada. Requiere el script 512 en Supabase para cargar archivos; para aplicar las retenciones a las facturas se requiere el 609 y para contabilizarlas el 610 (si faltan, un administrador ve el aviso). Un recibo de venta no guarda su detalle contable: su retención se maneja con el recibo y su estado dice «En recibo». Si el archivo no tiene una columna de monto retenido aparece «No se encontraron retenciones en el archivo…». Un PDF que no es constancia muestra «no parece una constancia de retención».",
+  "nota": "La descarga en línea con el certificador («Descargar de la SAT · COFIDI») está pendiente; por ahora se usa la descarga guiada. Si aparece un aviso de instalación pendiente, comunícalo al administrador del sistema. Un recibo de venta no guarda su detalle contable: su retención se maneja con el recibo y su estado dice «En recibo». Si el archivo no tiene una columna de monto retenido aparece «No se encontraron retenciones en el archivo…». Un PDF que no es constancia muestra «no parece una constancia de retención».",
   "reporte": {
    "titulo": "Ejemplo del reporte · Retenciones del período · Noviembre {anio}",
    "puntos": [
@@ -7506,6 +8110,12 @@
       "Monto",
       "ISR Q 1,500.00 · IVA Q 540.00 · Q 2,040.00",
       "Totales del segmento según el «Tipo de retención»."
+     ],
+     [
+      "Ver en cuentas por pagar / Ver en cuentas por cobrar",
+      "Botón",
+      "",
+      "Abre las retenciones del mes con el total de la factura, lo retenido, lo rebajado y el saldo pendiente de hoy."
      ]
     ]
    },
@@ -7666,6 +8276,12 @@
       "Aparece si falta la retención en el asiento de la factura (administrador; constancias cargadas)."
      ],
      [
+      "Ver en cuenta por pagar / Ver en cuenta por cobrar",
+      "Botón",
+      "",
+      "Muestra la factura, sus abonos y su saldo, con la retención resaltada."
+     ],
+     [
       "Fecha / Impuesto / Factura o Recibo / Constancia / Base / Retenido",
       "Indicador",
       "ISR 5 % · Q 1,500.00",
@@ -7706,6 +8322,47 @@
       "Tabla",
       "2 documentos",
       "Si la constancia trae varios documentos, se listan aquí."
+     ]
+    ]
+   },
+   {
+    "grupo": "Retenciones aplicadas (ventana)",
+    "filas": [
+     [
+      "Fecha / Proveedor o Cliente / Factura o Documento / Impuesto",
+      "Columna",
+      "",
+      "Identifican la retención y el documento que rebaja."
+     ],
+     [
+      "Total de la factura / Retenido / Rebajado",
+      "Monto",
+      "Q 1,120.00 · Q 50.00 · Q 50.00",
+      "Valor del documento, lo retenido y lo que ya bajó de su saldo."
+     ],
+     [
+      "Saldo pendiente hoy",
+      "Monto",
+      "Q 0.00",
+      "Lo que falta por pagar o cobrar."
+     ],
+     [
+      "Ver",
+      "Botón",
+      "",
+      "Abre cómo se aplicó esa retención."
+     ],
+     [
+      "Estado de cuenta del proveedor / del cliente",
+      "Botón",
+      "",
+      "Abre su estado de cuenta desde la fecha de la factura."
+     ],
+     [
+      "Aplicar / Cerrar",
+      "Botón",
+      "",
+      "Aplica la retención pendiente a su factura o cierra la ventana."
      ]
     ]
    },
@@ -7821,12 +8478,6 @@
     "Misma constancia, sentido e impuesto",
     "No se cargan",
     "También las ya registradas en compras o recibos."
-   ],
-   [
-    "Script 512",
-    "Instalado en Supabase",
-    "—",
-    "Necesario para adjuntar y cargar archivos."
    ],
    [
     "Permisos",

@@ -1,0 +1,1889 @@
+[
+ {
+  "id": "primeros",
+  "ruta": "inicio",
+  "icono": "book",
+  "grupo": "",
+  "titulo": "Primeros pasos",
+  "resumen": "Canalización Clientes acompaña a cada persona interesada desde el primer mensaje hasta la venta cobrada. Aquí verás cómo entrar, elegir la empresa y recorrer el camino completo.",
+  "antes": [
+   "Tener un usuario activo del Financiero: se usan el mismo usuario y la misma contraseña.",
+   "Que tu rol tenga acceso a Canalización Clientes. Lo decide un administrador en el Financiero."
+  ],
+  "tareas": [
+   {
+    "t": "Entrar al sistema",
+    "pasos": [
+     "Abre «Canalización Clientes» desde el Financiero o con su dirección directa.",
+     "Si te lo pide, escribe «Usuario o correo» y «Contraseña», los mismos del Financiero.",
+     "Pulsa «Iniciar sesión». Verás la pantalla «Inicio» con tus pendientes.",
+     "Para terminar, pulsa «Salir» al pie del menú."
+    ],
+    "nota": "Si tu contraseña venció, entra primero al Financiero para crear una nueva."
+   },
+   {
+    "t": "Elegir la empresa y prepararla",
+    "pasos": [
+     "Elige la empresa en la lista de la parte superior. Todo lo que ves y registras pertenece a esa empresa.",
+     "Si la empresa todavía no usa el sistema, pulsa «Preparar la empresa». Necesitas permiso para modificar.",
+     "Se crean las etapas de prospectos y negociaciones, la secuencia «Primer seguimiento» y dos plantillas de mensaje.",
+     "Revisa y ajusta las etapas en «Etapas, permisos y API»."
+    ],
+    "nota": "El sistema recuerda en ese equipo la última empresa que elegiste."
+   },
+   {
+    "t": "Buscar un cliente o una negociación",
+    "pasos": [
+     "Escribe al menos dos letras en «Buscar cliente, compañía o negociación», en la parte superior.",
+     "Puedes buscar por título, nombre, teléfono o correo del contacto; las compañías también por NIT.",
+     "Pulsa el resultado: se abre la ficha del prospecto o negociación, o la página de la compañía."
+    ],
+    "nota": "Un contacto que no tiene prospecto, negociación ni compañía se busca en la pantalla «Contactos»."
+   },
+   {
+    "t": "Recorrer el camino completo de una venta",
+    "pasos": [
+     "Registra a la persona interesada con «Nuevo prospecto».",
+     "Comunícate con ella y muévela por las etapas conforme avanza.",
+     "Cuando haya una oportunidad real, pulsa «Convertir en negociación» en su ficha.",
+     "En la negociación, pulsa «Cotizar» para preparar la cotización.",
+     "Al cerrar la venta, pasa la negociación a la etapa «Ganada». La factura se emite en el Financiero.",
+     "Pulsa «Cobro» para enviar el enlace de pago de tu banco y confirma el pago al recibirlo.",
+     "Programa la siguiente actividad para conservar la relación con el cliente."
+    ]
+   },
+   {
+    "t": "Consultar este manual",
+    "pasos": [
+     "Pulsa «Manual» en la parte superior: se abre el capítulo de la pantalla en la que estás.",
+     "Escribe una palabra en «Buscar en el manual» para encontrar una tarea.",
+     "Pulsa «Imprimir capítulo» o «Imprimir manual completo» si lo quieres en papel o PDF.",
+     "Pulsa «Volver» para regresar a tu trabajo."
+    ]
+   }
+  ],
+  "preguntas": [
+   [
+    "¿Por qué no veo botones para crear o editar?",
+    "Tu rol solo permite consultar. Puedes ver la información, buscar y exportar, pero no guardar cambios. Pide a un administrador el permiso para modificar."
+   ],
+   [
+    "¿Por qué no veo los registros de mis compañeros?",
+    "Un administrador puede limitarte a lo que tienes a tu cargo o creaste. Se cambia en «Permisos y metas»."
+   ],
+   [
+    "¿Se comunica con el Financiero?",
+    "Sí. Los clientes, cotizaciones, facturas y existencias son los mismos. Las facturas se emiten únicamente en el Financiero."
+   ],
+   [
+    "¿Los mensajes salen solos?",
+    "En general, no: el sistema prepara el texto y abre WhatsApp o tu correo para que tú lo envíes. La excepción es el WhatsApp de la empresa, cuando un administrador lo conectó."
+   ]
+  ]
+ },
+ {
+  "id": "inicio",
+  "ruta": "inicio",
+  "icono": "home",
+  "grupo": "",
+  "titulo": "Inicio",
+  "resumen": "Resume tu día: lo vencido, lo de hoy, lo que viene y los registros que se quedaron sin seguimiento.",
+  "tareas": [
+   {
+    "t": "Organizar tu día",
+    "pasos": [
+     "Elige tu nombre en la lista «Todos los responsables» para ver solo tus actividades.",
+     "Atiende primero la lista «Vencidas», luego «Hoy» y después «Próximas».",
+     "Pulsa «Abrir» para ver la ficha relacionada, con teléfono, historial y documentos.",
+     "Revisa «Sin próxima actividad»: son registros abiertos que nadie tiene programado atender."
+    ],
+    "nota": "La lista de responsables filtra las actividades; los indicadores y «Sin próxima actividad» incluyen a todo el equipo que puedes ver."
+   },
+   {
+    "t": "Programar una actividad",
+    "pasos": [
+     "Pulsa «Actividad».",
+     "Escribe el «Asunto» y elige el «Tipo»: llamada, reunión, tarea, correo o WhatsApp.",
+     "Indica «Fecha y hora» y «Responsable».",
+     "Si es una videollamada, pega el enlace o pulsa «Crear sala de videollamada».",
+     "Pulsa «Guardar»."
+    ],
+    "nota": "Para que quede ligada a un prospecto o negociación, prográmala desde su ficha con «Programar actividad»."
+   },
+   {
+    "t": "Marcar una actividad como realizada",
+    "pasos": [
+     "Pulsa el botón con el signo de cotejo, a la izquierda de la actividad.",
+     "Escribe el resultado en «¿Qué resultó? (opcional)».",
+     "Pulsa «Marcar realizada». La actividad sale de los pendientes y queda en el historial de la ficha."
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Pronóstico ponderado",
+    "Suma del valor de cada negociación abierta multiplicado por la probabilidad de su etapa. Una de Q 10,000.00 en una etapa de 70 % aporta Q 7,000.00."
+   ],
+   [
+    "Ganado este mes",
+    "Valor de las negociaciones que pasaron a una etapa de cierre ganado durante el mes."
+   ],
+   [
+    "Mensajes por atender",
+    "Mensajes recibidos que nadie ha marcado como atendidos en «Contact center»."
+   ]
+  ],
+  "preguntas": [
+   [
+    "¿El sistema me avisa cuando llega la hora de una actividad?",
+    "No envía recordatorios. Las actividades atrasadas aparecen en «Vencidas». Si quieres alarmas, llévalas a tu calendario personal desde la pantalla «Calendario»."
+   ],
+   [
+    "¿Puedo borrar una actividad?",
+    "No. Márcala como realizada y anota el motivo, o edítala para cambiar la fecha."
+   ]
+  ]
+ },
+ {
+  "id": "prospectos",
+  "ruta": "prospectos",
+  "icono": "user-search",
+  "grupo": "Clientes",
+  "titulo": "Prospectos",
+  "resumen": "Reúne a las personas que mostraron interés y todavía no son una oportunidad concreta. Cada una avanza por etapas hasta convertirse en negociación o descartarse.",
+  "antes": [
+   "La empresa debe estar preparada, con sus etapas creadas."
+  ],
+  "tareas": [
+   {
+    "t": "Registrar un prospecto",
+    "pasos": [
+     "Pulsa «Nuevo prospecto».",
+     "Escribe un «Título» que lo distinga, por ejemplo «Equipo de cómputo para oficina».",
+     "Elige el contacto y la compañía, o escribe un nombre nuevo: se crean al guardar.",
+     "Si el contacto es nuevo, escribe su teléfono o su correo.",
+     "Completa «Valor estimado (Q)», «Etapa», «Responsable», «Origen» y «Prioridad».",
+     "Pulsa «Crear». Se abre la ficha del prospecto."
+    ],
+    "nota": "Los prospectos también entran solos desde los formularios, las páginas de destino, el chat web y las llamadas de la web."
+   },
+   {
+    "t": "Mover un prospecto de etapa",
+    "pasos": [
+     "En la vista «Tablero», arrastra la tarjeta a la columna de la nueva etapa.",
+     "También puedes abrir la ficha y pulsar la etapa en la barra superior.",
+     "Si lo pasas a «Descartado», escribe el motivo en «¿Por qué no se cerró?».",
+     "El cambio queda en el historial, con fecha y usuario."
+    ],
+    "nota": "Si te equivocaste, regrésalo a la etapa anterior. En el tablero, las columnas de cierre muestran solo los últimos 30 días; en «Lista» están todos."
+   },
+   {
+    "t": "Convertirlo en negociación",
+    "pasos": [
+     "Abre la ficha del prospecto.",
+     "Pulsa «Convertir en negociación» y confirma con «Convertir».",
+     "Se crea la negociación con el mismo contacto, compañía, valor y responsable, y se abre su ficha.",
+     "Las actividades pendientes pasan a la negociación."
+    ],
+    "nota": "El historial anterior se conserva en el prospecto. El proyecto del Financiero, si lo tenía, pasa a la negociación."
+   },
+   {
+    "t": "Dar seguimiento desde la ficha",
+    "pasos": [
+     "Pulsa la tarjeta para abrir la ficha.",
+     "Usa «Llamar», «WhatsApp» o «Correo» para comunicarte; al guardar, queda registrado en el historial.",
+     "Pulsa «Programar actividad» para fijar el siguiente paso.",
+     "Pulsa «Aplicar secuencia» para programar de una vez varias actividades.",
+     "Pulsa «Subir» para guardar archivos o «Documento a firmar» para preparar un documento."
+    ]
+   },
+   {
+    "t": "Filtrar y exportar",
+    "pasos": [
+     "Escribe en «Filtrar» parte del título, nombre, número u origen.",
+     "Elige un responsable si quieres ver solo sus registros.",
+     "Cambia entre «Tablero» y «Lista».",
+     "Pulsa «Exportar»: se descarga un archivo que puedes abrir en Excel con lo que tienes filtrado."
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Origen",
+    "De dónde llegó la persona: referido, formulario, redes, llamada, evento u otro. Alimenta «Inteligencia de ventas» y las campañas."
+   ],
+   [
+    "Cierre previsto",
+    "Fecha en la que esperas resolver el registro."
+   ],
+   [
+    "Sin actividad",
+    "Etiqueta de la tarjeta que indica que no hay un siguiente paso programado."
+   ]
+  ],
+  "preguntas": [
+   [
+    "¿Puedo eliminar un prospecto?",
+    "No. Pásalo a la etapa «Descartado» con su motivo; así no se pierde la historia."
+   ],
+   [
+    "¿Por qué no puedo convertirlo?",
+    "Si está descartado, regrésalo primero a una etapa abierta. También necesitas permiso para modificar."
+   ],
+   [
+    "¿Qué pasa si escribo un contacto que ya existe?",
+    "Si el nombre coincide y es de la misma compañía, se usa el contacto registrado y no se duplica."
+   ]
+  ]
+ },
+ {
+  "id": "negociaciones",
+  "ruta": "negociaciones",
+  "icono": "filter-dollar",
+  "grupo": "Clientes",
+  "titulo": "Negociaciones",
+  "resumen": "Muestra las oportunidades de venta por etapa, con su valor, y reúne en una sola ficha comunicaciones, cotizaciones, facturas, cobros y documentos.",
+  "tareas": [
+   {
+    "t": "Crear una negociación",
+    "pasos": [
+     "Pulsa «Nueva negociación», o convierte un prospecto desde su ficha.",
+     "Escribe el «Título», el contacto y la compañía.",
+     "Indica «Valor estimado (Q)», «Etapa», «Responsable» y «Cierre previsto».",
+     "Si corresponde, elige el «Proyecto del Financiero».",
+     "Pulsa «Crear». Se abre la ficha."
+    ]
+   },
+   {
+    "t": "Cotizar desde la negociación",
+    "pasos": [
+     "Abre la ficha y pulsa «Cotizar».",
+     "Revisa los datos del cliente y la fecha «Válida hasta».",
+     "Elige cada producto de la lista o escribe un servicio; ajusta cantidad, precio y descuento.",
+     "Pulsa «Agregar línea» si necesitas más renglones.",
+     "Pulsa «Guardar cotización». El valor de la negociación toma el total cotizado."
+    ],
+    "nota": "La cotización se guarda en el Financiero y aparece en las dos partes."
+   },
+   {
+    "t": "Cerrar una negociación",
+    "pasos": [
+     "Arrastra la tarjeta a «Ganada» o «Perdida», o pulsa la etapa en la ficha.",
+     "Si se perdió, escribe el motivo: sirve para los informes.",
+     "Si se ganó y todavía no es cliente, pulsa «Pasar a clientes» en la ficha.",
+     "Escribe el NIT o CF y confirma. Si ya existe un cliente con ese NIT, se enlaza; si no, se crea."
+    ],
+    "nota": "Solo quien puede modificar el catálogo del Financiero puede crear clientes."
+   },
+   {
+    "t": "Ligar una factura",
+    "pasos": [
+     "En la ficha, pulsa «Ligar factura».",
+     "Escribe el número de factura o de DTE.",
+     "Pulsa «Ligar». La factura aparece con su total y saldo.",
+     "Si te equivocaste, pulsa «Desligar»: la factura no cambia en el Financiero."
+    ]
+   },
+   {
+    "t": "Usar el asistente de llamada",
+    "pasos": [
+     "En la ficha, pulsa «Asistente de llamada».",
+     "Avisa a la otra persona antes de escuchar o grabar.",
+     "Pulsa «Escuchar» para dictar, o pega o escribe tus notas.",
+     "Pulsa «Resumir y llenar»: propone resumen, valor, prioridad y próxima actividad.",
+     "Revisa y corrige cada dato.",
+     "Pulsa «Guardar lo revisado». Se guardan la llamada y, si tiene asunto y fecha, la actividad."
+    ],
+    "nota": "«Resumir con Claude» envía el texto a un servicio externo y solo funciona si un administrador lo configuró. «Escuchar» usa el servicio de voz del navegador."
+   }
+  ],
+  "campos": [
+   [
+    "En esta etapa",
+    "Días que lleva sin cambiar de etapa."
+   ],
+   [
+    "Pasar a clientes",
+    "Aparece mientras la negociación no está ligada a un cliente del Financiero."
+   ]
+  ],
+  "preguntas": [
+   [
+    "¿Por qué se movió sola de etapa?",
+    "Al enviar, aceptar, rechazar o convertir en venta una cotización, la negociación abierta se actualiza sola. También puede moverla una regla."
+   ],
+   [
+    "¿Por qué apareció una negociación que no creé?",
+    "Las cotizaciones hechas en el Financiero y los pedidos de la tienda crean su negociación automáticamente."
+   ],
+   [
+    "¿Por qué no aparece mi negociación ganada en el tablero?",
+    "Las columnas de cierre muestran los últimos 30 días. Usa «Lista» para verlas todas."
+   ]
+  ]
+ },
+ {
+  "id": "contactos",
+  "ruta": "contactos",
+  "icono": "address-book",
+  "grupo": "Clientes",
+  "titulo": "Contactos",
+  "resumen": "Es la agenda de personas con las que habla la empresa, con su compañía, teléfono, correo y autorización para recibir publicidad.",
+  "tareas": [
+   {
+    "t": "Agregar un contacto",
+    "pasos": [
+     "Busca primero a la persona por nombre, teléfono o correo para no duplicarla.",
+     "Pulsa «Nuevo contacto».",
+     "Escribe el «Nombre» y, si los tienes, puesto, teléfono y correo.",
+     "Elige la «Compañía» y el «Origen».",
+     "Marca «Aceptó recibir publicidad» solo si la persona lo autorizó.",
+     "Pulsa «Guardar»."
+    ],
+    "nota": "Un teléfono de 8 dígitos se toma como número de Guatemala. Para otros países, escribe el código."
+   },
+   {
+    "t": "Enviar un WhatsApp o un correo",
+    "pasos": [
+     "Pulsa «WhatsApp» o «Correo» en la fila del contacto.",
+     "Elige una «Plantilla» si quieres partir de un texto preparado.",
+     "Revisa el mensaje y pulsa «Abrir y registrar».",
+     "Se abre WhatsApp o tu programa de correo con el texto listo: pulsa enviar ahí."
+    ],
+    "nota": "El mensaje queda registrado al abrirlo. Si decides no enviarlo, déjalo anotado en «Contact center»."
+   },
+   {
+    "t": "Corregir o desactivar un contacto",
+    "pasos": [
+     "Pulsa «Editar» en la fila.",
+     "Cambia los datos necesarios.",
+     "Si ya no se usará, quita la marca de «Activo».",
+     "Pulsa «Guardar». Un contacto inactivo deja de aparecer en la lista."
+    ]
+   }
+  ],
+  "preguntas": [
+   [
+    "¿Por qué no aparece el botón «WhatsApp»?",
+    "El contacto no tiene un teléfono válido. Edítalo y escribe al menos 8 dígitos. Para «Correo» necesita una dirección."
+   ],
+   [
+    "¿Por qué hay contactos que nadie registró aquí?",
+    "Los clientes del Financiero con datos de comunicación se agregan solos, igual que quienes escriben por formularios, chat, tienda, llamadas o el WhatsApp de la empresa."
+   ],
+   [
+    "¿Por qué solo veo 300?",
+    "La pantalla muestra los primeros 300. Usa el buscador para encontrar a los demás."
+   ]
+  ]
+ },
+ {
+  "id": "companias",
+  "ruta": "companias",
+  "icono": "building",
+  "grupo": "Clientes",
+  "titulo": "Compañías",
+  "resumen": "Presenta las empresas a las que vendes con lo que compran y deben según el Financiero, junto con sus contactos y negociaciones.",
+  "tareas": [
+   {
+    "t": "Consultar la historia de una compañía",
+    "pasos": [
+     "Busca por nombre, NIT o giro, y pulsa la fila.",
+     "Revisa los indicadores: compras, últimos 12 meses, por cobrar y crédito.",
+     "Usa las pestañas «Resumen», «Facturas», «Recibos y notas», «Cotizaciones y ventas» y «Envíos, pedidos y proyectos».",
+     "Pulsa «Abrir en el Financiero» para ver el registro completo del cliente."
+    ],
+    "nota": "Al abrir el Financiero, tu empresa activa ahí cambia a la que estás viendo."
+   },
+   {
+    "t": "Encontrar clientes con saldo",
+    "pasos": [
+     "En la lista «Todas», elige «Con saldo» o «Con saldo vencido».",
+     "Elige «Por vencido» para ver primero los montos mayores.",
+     "Abre la compañía y entra a «Facturas».",
+     "Pulsa «Cobrar» en la factura pendiente para preparar un cobro."
+    ]
+   },
+   {
+    "t": "Registrar una compañía",
+    "pasos": [
+     "Pulsa «Nueva compañía».",
+     "Escribe nombre, NIT, giro, teléfono, correo y dirección.",
+     "Pulsa «Guardar»."
+    ],
+    "nota": "Todavía no es cliente del Financiero. Pasa a serlo desde una negociación, con «Pasar a clientes»."
+   },
+   {
+    "t": "Agregar compradores que no están registrados",
+    "pasos": [
+     "Pulsa «Compradores sin registrar».",
+     "Se muestran las 200 personas y empresas que más han comprado y no están en el catálogo de clientes.",
+     "Si no encuentras a alguien, escribe su nombre o NIT y presiona Enter.",
+     "Marca las que quieras y pulsa «Agregar los marcados»."
+    ]
+   },
+   {
+    "t": "Exportar las compañías",
+    "pasos": [
+     "Verifica en la parte superior que estés en la empresa correcta.",
+     "Pulsa «Exportar».",
+     "Se descarga un archivo para Excel con todas las compañías activas, sus compras y sus saldos."
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Por cobrar",
+    "Saldo pendiente de las facturas vigentes."
+   ],
+   [
+    "Vencido",
+    "Parte del saldo cuya fecha de pago ya pasó."
+   ],
+   [
+    "Disponible",
+    "Límite de crédito menos el saldo pendiente."
+   ]
+  ],
+  "preguntas": [
+   [
+    "¿Por qué no puedo cambiar el NIT?",
+    "Si la compañía ya es cliente del Financiero, el NIT se cambia en el catálogo de clientes."
+   ],
+   [
+    "¿Si edito el teléfono, cambia en el Financiero?",
+    "Sí. En los clientes del Financiero, nombre, teléfono, correo y dirección se cambian en los dos sistemas y tu rol debe permitirlo."
+   ],
+   [
+    "¿Por qué veo solo parte de las facturas?",
+    "Se muestran 60: primero las que tienen saldo y luego las más recientes. El resto está en el Financiero."
+   ]
+  ]
+ },
+ {
+  "id": "cotizaciones",
+  "ruta": "cotizaciones",
+  "icono": "file-invoice",
+  "grupo": "Ventas",
+  "titulo": "Cotizaciones",
+  "resumen": "Lista todas las cotizaciones de la empresa, creadas aquí o en el Financiero, con su vigencia, estado y negociación.",
+  "tareas": [
+   {
+    "t": "Crear una cotización",
+    "pasos": [
+     "Entra a «Negociaciones» y abre la ficha correspondiente.",
+     "Pulsa «Cotizar».",
+     "Revisa cliente, NIT, contacto, fecha y «Válida hasta».",
+     "Elige los productos de la lista: el precio se llena solo y puedes cambiarlo.",
+     "Revisa el total y las «Condiciones».",
+     "Pulsa «Guardar cotización»."
+    ],
+    "nota": "Desde esta pantalla se consultan y editan; las nuevas nacen en una negociación, en un pedido de la tienda o en el Financiero."
+   },
+   {
+    "t": "Entregar la cotización al cliente",
+    "pasos": [
+     "Busca la cotización por número, cliente o estado.",
+     "Pulsa «Imprimir». Se abre lista para imprimir o guardar como PDF.",
+     "Envía el archivo por el medio que prefieras.",
+     "Pulsa «Estado», elige «Enviada» y guarda."
+    ],
+    "nota": "Si no se abre nada, permite las ventanas emergentes en el navegador. El sistema no envía el PDF por ti."
+   },
+   {
+    "t": "Registrar la respuesta del cliente",
+    "pasos": [
+     "Pulsa «Estado» en la cotización.",
+     "Elige «Aceptada», «Rechazada» o «Anulada».",
+     "Si se rechaza o anula, escribe el motivo: es obligatorio.",
+     "Pulsa «Guardar». La negociación abierta avanza según la respuesta."
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Enviada",
+    "La negociación avanza a la etapa de cotización, si está antes de ella."
+   ],
+   [
+    "Aceptada",
+    "La negociación pasa a la última etapa abierta."
+   ],
+   [
+    "Rechazada",
+    "La negociación se cierra como perdida si no tiene otra cotización vigente."
+   ],
+   [
+    "Convertida en venta",
+    "La venta se generó en el Financiero; la negociación pasa a ganada."
+   ]
+  ],
+  "preguntas": [
+   [
+    "¿Por qué no aparece «Editar»?",
+    "Solo se editan las cotizaciones en borrador o enviadas que están ligadas a una negociación."
+   ],
+   [
+    "¿Cómo la convierto en venta o factura?",
+    "Pulsa «Financiero» para abrirla ahí y continuar el proceso."
+   ]
+  ]
+ },
+ {
+  "id": "facturas",
+  "ruta": "facturas",
+  "icono": "receipt",
+  "grupo": "Ventas",
+  "titulo": "Facturas",
+  "resumen": "Permite consultar las facturas del Financiero y ligarlas a la negociación que las originó. Aquí no se emiten ni se modifican.",
+  "tareas": [
+   {
+    "t": "Buscar una factura",
+    "pasos": [
+     "Ajusta las fechas «Desde» y «Hasta». Al inicio muestran lo que va del año.",
+     "Escribe el número, el nombre o el NIT del cliente.",
+     "Revisa el estado: pagada, por cobrar o anulada.",
+     "Pulsa «Abrir en el Financiero» para ver el documento completo."
+    ]
+   },
+   {
+    "t": "Ligar una factura a una negociación",
+    "pasos": [
+     "Pulsa «Ligar» en la fila de la factura.",
+     "Elige la «Negociación».",
+     "Pulsa «Ligar». El título de la negociación aparece en la última columna y abre su ficha."
+    ],
+    "nota": "Una factura solo puede estar ligada a una negociación. Las que nacen de una cotización convertida en venta se ligan solas."
+   }
+  ],
+  "preguntas": [
+   [
+    "¿Por qué no aparece una factura reciente?",
+    "Revisa las fechas y la empresa elegida. La pantalla muestra las 300 más recientes del período."
+   ],
+   [
+    "¿Cómo quito una factura mal ligada?",
+    "Abre la ficha de la negociación y pulsa «Desligar»."
+   ]
+  ]
+ },
+ {
+  "id": "cobros",
+  "ruta": "cobros",
+  "icono": "credit-card",
+  "grupo": "Ventas",
+  "titulo": "Pagos en línea",
+  "resumen": "Lleva el control de los cobros que envías con un enlace de pago. El enlace lo genera tu banco o pasarela; este sistema no cobra tarjetas.",
+  "antes": [
+   "Tener el enlace de pago creado en la página de tu banco o pasarela."
+  ],
+  "tareas": [
+   {
+    "t": "Crear un cobro",
+    "pasos": [
+     "Pulsa «Nuevo cobro».",
+     "Escribe el «Concepto» y el «Monto (Q)».",
+     "Indica la fecha de vencimiento y el «Contacto».",
+     "Pega el enlace de tu banco en «Enlace de pago (https://…)».",
+     "Pulsa «Guardar»."
+    ],
+    "nota": "Para que quede ligado a una negociación, créalo desde su ficha con «Cobro». Para una factura con saldo, usa «Cobrar»."
+   },
+   {
+    "t": "Enviar el cobro",
+    "pasos": [
+     "Pulsa «Enviar» en la fila del cobro.",
+     "Elige WhatsApp o correo y revisa el mensaje.",
+     "Pulsa «Abrir y registrar».",
+     "Envía el mensaje en la ventana que se abre. El cobro queda como «Enviado»."
+    ]
+   },
+   {
+    "t": "Confirmar el pago",
+    "pasos": [
+     "Verifica en tu banco que el dinero ingresó.",
+     "Pulsa «Pagado».",
+     "Indica la fecha, el «Medio» y la «Referencia o autorización».",
+     "Pulsa «Confirmar pago»."
+    ],
+    "nota": "Este registro no crea el recibo contable. Emítelo en el Financiero."
+   },
+   {
+    "t": "Anular un cobro",
+    "pasos": [
+     "Busca el cobro por concepto, contacto o estado.",
+     "Pulsa «Anular» y confirma.",
+     "Desactiva también el enlace en tu banco o pasarela: el sistema no puede hacerlo."
+    ]
+   }
+  ],
+  "preguntas": [
+   [
+    "¿El cobro pasa solo a pagado?",
+    "Solo si está ligado a una factura y esta queda sin saldo en el Financiero, o si tu pasarela está conectada por medio de la API. Los demás se confirman a mano."
+   ],
+   [
+    "¿Puedo corregir un cobro pagado o anulado?",
+    "No. Crea uno nuevo si hace falta."
+   ],
+   [
+    "¿Por qué no aparece «Enviar»?",
+    "El cobro no tiene contacto. Pulsa «Editar» y elige uno con teléfono o correo."
+   ]
+  ]
+ },
+ {
+  "id": "catalogo",
+  "ruta": "catalogo",
+  "icono": "packages",
+  "grupo": "Ventas",
+  "titulo": "Catálogo e inventario",
+  "resumen": "Muestra los productos del Financiero con precio y existencia, y permite publicarlos en la tienda en línea.",
+  "tareas": [
+   {
+    "t": "Consultar precio y existencia",
+    "pasos": [
+     "Escribe el nombre o el código en el buscador.",
+     "Revisa las columnas «Precio» y «Existencia». Las existencias en cero o negativas aparecen en rojo.",
+     "Pulsa «Abrir en el Financiero» si necesitas ver movimientos o cambiar el producto."
+    ]
+   },
+   {
+    "t": "Publicar un producto en la tienda",
+    "pasos": [
+     "Busca el producto y pulsa «Publicar en la tienda».",
+     "Revisa el nombre, la descripción, la categoría y el precio.",
+     "Deja marcada «Visible en la tienda».",
+     "Pulsa «Guardar». El producto queda con la etiqueta «En la tienda»."
+    ],
+    "nota": "El precio de la tienda es una copia. Si cambia en el Financiero, actualízalo también en «Tienda y pedidos»."
+   }
+  ],
+  "preguntas": [
+   [
+    "¿Por qué solo veo 200 productos?",
+    "Son los primeros 200. Usa el buscador para llegar a los demás."
+   ],
+   [
+    "¿Puedo cambiar precios o existencias aquí?",
+    "No. Se administran en el Financiero."
+   ]
+  ]
+ },
+ {
+  "id": "tienda",
+  "ruta": "tienda",
+  "icono": "building-store",
+  "grupo": "Ventas",
+  "titulo": "Tienda y pedidos",
+  "resumen": "Publica una página con tus productos para que el cliente arme su pedido. Cada pedido crea una negociación y un mensaje por atender; el pago y la entrega se acuerdan contigo.",
+  "antes": [
+   "Definir quién atenderá los pedidos.",
+   "Tener lista la información de formas de pago y de entrega."
+  ],
+  "tareas": [
+   {
+    "t": "Crear y abrir la tienda",
+    "pasos": [
+     "Pulsa «Crear la tienda». Si ya existe, pulsa «Ajustes».",
+     "Escribe el «Nombre que ve el cliente».",
+     "En «Presentación, formas de pago y de entrega», explica cómo trabajas.",
+     "Elige «Quién atiende los pedidos».",
+     "Decide si marcas «Mostrar precios». Sin esa marca, el cliente ve «Precio a consultar».",
+     "Marca «Abierta: cualquiera con el enlace la ve» y pulsa «Guardar»."
+    ]
+   },
+   {
+    "t": "Agregar productos",
+    "pasos": [
+     "Entra a la pestaña «Productos» y pulsa «Agregar producto».",
+     "Escribe nombre, descripción, categoría y precio.",
+     "Usa «Orden» para decidir cuáles salen primero: los números menores van antes.",
+     "Marca «Visible en la tienda» y pulsa «Guardar»."
+    ],
+    "nota": "Para copiar productos del Financiero, usa «Publicar en la tienda» en «Catálogo e inventario»."
+   },
+   {
+    "t": "Compartir la tienda",
+    "pasos": [
+     "Pulsa «Ver tienda» y revisa cómo la verá el cliente.",
+     "Pulsa «Copiar enlace».",
+     "Pega el enlace en tus redes, tu sitio o tus mensajes."
+    ]
+   },
+   {
+    "t": "Atender un pedido",
+    "pasos": [
+     "Entra a la pestaña «Pedidos». Los pendientes aparecen como «Nuevo».",
+     "Verifica existencias y comunícate con el cliente para acordar pago y entrega.",
+     "Pulsa «Confirmar» cuando esté acordado.",
+     "Pulsa «Cotizar» si quieres preparar la cotización con esos productos.",
+     "Pulsa «Entregado» al completar la entrega."
+    ],
+    "nota": "Si el pedido no procede, pulsa «Anular». La negociación no cambia: ciérrala aparte."
+   },
+   {
+    "t": "Ocultar un producto o cerrar la tienda",
+    "pasos": [
+     "Para ocultar un producto, pulsa «Editar» y quita la marca de «Visible en la tienda».",
+     "Para cerrar la tienda, pulsa «Ajustes» y quita la marca de «Abierta: cualquiera con el enlace la ve».",
+     "Guarda. El enlace deja de mostrar la tienda hasta que la abras de nuevo."
+    ]
+   }
+  ],
+  "preguntas": [
+   [
+    "¿La tienda cobra o descuenta existencias?",
+    "No. El cliente solo envía su pedido. El pago, la factura y la salida del inventario se hacen por separado."
+   ],
+   [
+    "¿Dónde me entero de un pedido nuevo?",
+    "En esta pantalla y en «Contact center», como mensaje por atender. No se envía aviso por correo ni WhatsApp."
+   ],
+   [
+    "¿Qué datos debe dejar el cliente?",
+    "Su nombre y un teléfono o correo. La nota o dirección de entrega es opcional."
+   ]
+  ]
+ },
+ {
+  "id": "calendario",
+  "ruta": "calendario",
+  "icono": "calendar",
+  "grupo": "Equipo",
+  "titulo": "Calendario",
+  "resumen": "Muestra las actividades del equipo por mes o por semana, tanto pendientes como realizadas.",
+  "tareas": [
+   {
+    "t": "Consultar la agenda",
+    "pasos": [
+     "Elige «Mes» o «Semana».",
+     "Usa las flechas para avanzar o retroceder, y «Hoy» para regresar.",
+     "Elige una persona en la lista «Todo el equipo».",
+     "Pulsa una actividad para ver su detalle, editarla o abrir la ficha."
+    ]
+   },
+   {
+    "t": "Programar una reunión con videollamada",
+    "pasos": [
+     "Pulsa «Actividad».",
+     "Escribe el «Asunto», elige el tipo «Reunión» e indica «Fecha y hora».",
+     "Pulsa «Crear sala de videollamada», o pega un enlace de Meet, Zoom o Teams.",
+     "Elige el «Responsable» y pulsa «Guardar».",
+     "Copia el enlace y envíalo a los invitados: el sistema no manda invitaciones.",
+     "A la hora acordada, pulsa «Entrar a la reunión»."
+    ]
+   },
+   {
+    "t": "Llevar las actividades a tu calendario personal",
+    "pasos": [
+     "Elige el mes o la semana, y la persona.",
+     "Pulsa «Llevar a mi calendario». Se descarga un archivo de calendario.",
+     "Ábrelo con Google Calendar, Outlook o el calendario de tu teléfono."
+    ],
+    "nota": "Es una copia de ese momento. Los cambios posteriores no se actualizan solos."
+   }
+  ],
+  "preguntas": [
+   [
+    "¿Por qué falta una actividad?",
+    "Solo se muestran las que tienen fecha. Revisa también el filtro de la persona."
+   ],
+   [
+    "¿Qué significan los colores?",
+    "Se distinguen las actividades pendientes, las atrasadas y las ya realizadas."
+   ]
+  ]
+ },
+ {
+  "id": "chat",
+  "ruta": "chat",
+  "icono": "message-circle",
+  "grupo": "Equipo",
+  "titulo": "Chat del equipo",
+  "resumen": "Permite conversar entre compañeros por canales, compartir archivos e iniciar videollamadas. Los clientes no lo ven.",
+  "tareas": [
+   {
+    "t": "Crear un canal",
+    "pasos": [
+     "Pulsa «Nuevo canal».",
+     "Escribe el «Nombre», por ejemplo «General».",
+     "Para limitarlo, marca «Privado: solo las personas marcadas» y elige a sus miembros.",
+     "Pulsa «Guardar»."
+    ]
+   },
+   {
+    "t": "Enviar un mensaje o un archivo",
+    "pasos": [
+     "Elige el canal en la lista.",
+     "Escribe el mensaje. Presiona Enter para enviarlo, o Mayús + Enter para bajar de línea.",
+     "Si quieres compartir un archivo, pulsa «Adjuntar» y elígelo.",
+     "Pulsa «Enviar»."
+    ],
+    "nota": "Los mensajes nuevos aparecen a los pocos segundos mientras tienes el canal abierto. Se muestran los últimos 200."
+   },
+   {
+    "t": "Iniciar una videollamada",
+    "pasos": [
+     "Abre el canal y pulsa «Videollamada».",
+     "Se abre una sala en otra pestaña y el enlace queda escrito en el canal.",
+     "Tus compañeros entran pulsando ese enlace."
+    ]
+   },
+   {
+    "t": "Cambiar o cerrar un canal",
+    "pasos": [
+     "Abre el canal y pulsa «Editar».",
+     "Cambia el nombre o los miembros.",
+     "Para cerrarlo, quita la marca de «Activo».",
+     "Pulsa «Guardar»."
+    ]
+   }
+  ],
+  "preguntas": [
+   [
+    "¿Me avisa cuando alguien escribe?",
+    "No hay avisos. Entra al canal para ver los mensajes."
+   ],
+   [
+    "¿Quién ve un canal privado?",
+    "Las personas marcadas y quien lo creó."
+   ]
+  ]
+ },
+ {
+  "id": "archivos",
+  "ruta": "archivos",
+  "icono": "folder",
+  "grupo": "Equipo",
+  "titulo": "Archivos",
+  "resumen": "Guarda contratos, fichas técnicas y fotos en un solo lugar, ordenados por carpeta y ligados a una negociación o compañía.",
+  "tareas": [
+   {
+    "t": "Subir archivos",
+    "pasos": [
+     "Pulsa «Subir archivos».",
+     "Elige una «Carpeta» existente o escribe una nueva.",
+     "Si corresponde, elige el prospecto o negociación y la compañía.",
+     "Selecciona uno o varios archivos, de hasta 20 MB cada uno.",
+     "Pulsa «Subir»."
+    ]
+   },
+   {
+    "t": "Encontrar y abrir un archivo",
+    "pasos": [
+     "Elige una carpeta en «Todas las carpetas».",
+     "Escribe parte del nombre, de la negociación o de la compañía.",
+     "Pulsa «Abrir». Las imágenes, los PDF, el audio y el video se ven en el navegador; los demás se descargan."
+    ]
+   },
+   {
+    "t": "Eliminar un archivo",
+    "pasos": [
+     "Busca el archivo y ábrelo para confirmar que es el correcto.",
+     "Pulsa «Eliminar» en la fila.",
+     "Revisa el nombre y confirma."
+    ],
+    "nota": "Se elimina de forma permanente. Solo puede hacerlo quien lo subió o un administrador."
+   }
+  ],
+  "preguntas": [
+   [
+    "¿El cliente puede ver estos archivos?",
+    "No. Son internos. Para compartir uno, descárgalo y envíalo tú."
+   ],
+   [
+    "¿Por qué no me deja elegir la compañía?",
+    "Debes elegirla de la lista tal como aparece. Si no existe, créala primero en «Compañías»."
+   ]
+  ]
+ },
+ {
+  "id": "documentos",
+  "ruta": "documentos",
+  "icono": "signature",
+  "grupo": "Equipo",
+  "titulo": "Documentos y firma",
+  "resumen": "Prepara contratos, propuestas o autorizaciones y pide la firma con un enlace. Guarda quién firmó, cuándo, desde qué conexión y una huella que identifica el texto firmado.",
+  "antes": [
+   "Tener registrado como contacto a quien firmará.",
+   "Revisar con tu asesor legal si el documento admite una firma electrónica simple: esta no es una firma avanzada con certificado."
+  ],
+  "tareas": [
+   {
+    "t": "Escribir un documento",
+    "pasos": [
+     "Pulsa «Nuevo documento».",
+     "Escribe el «Título» y elige «Quién firma».",
+     "Si corresponde, elige el prospecto o negociación.",
+     "En «Se puede firmar hasta», indica la fecha límite. Es opcional.",
+     "Escribe el «Texto del documento». Los comodines que muestra la pantalla se cambian por los datos reales al guardar.",
+     "Pulsa «Guardar» y lee el resultado completo."
+    ]
+   },
+   {
+    "t": "Pedir la firma",
+    "pasos": [
+     "Abre el documento y verifica el texto: después no se podrá cambiar.",
+     "Pulsa «Pedir firma» y confirma con «Crear enlace».",
+     "Comparte el enlace con «WhatsApp», «Correo» o «Copiar enlace».",
+     "En WhatsApp o correo, pulsa enviar en la ventana que se abre."
+    ],
+    "nota": "El documento queda como «Esperando firma». Quien tenga el enlace puede abrirlo: compártelo solo con la persona indicada."
+   },
+   {
+    "t": "Lo que hace quien firma",
+    "pasos": [
+     "Abre el enlace, sin usuario ni contraseña, y lee el documento.",
+     "Escribe su nombre completo y su DPI o pasaporte.",
+     "Dibuja su firma en el recuadro con el dedo o el ratón.",
+     "Marca «Leí el documento y lo acepto» y pulsa «Firmar documento».",
+     "Si no está de acuerdo, pulsa «No estoy de acuerdo» y explica qué habría que cambiar.",
+     "Al terminar, puede pulsar «Imprimir o guardar en PDF»."
+    ]
+   },
+   {
+    "t": "Revisar el resultado",
+    "pasos": [
+     "Entra a la lista y observa el estado y las columnas «Abierto» y «Firmado».",
+     "Abre el documento para ver la firma, la fecha y los datos de constancia.",
+     "Pulsa «Imprimir» para guardar una copia en PDF.",
+     "Si se rechazó, lee el motivo, pulsa «Duplicar», corrige el texto y pide la firma de nuevo."
+    ],
+    "nota": "Si el documento tiene contacto, la firma o el rechazo llegan a «Contact center» como mensaje por atender."
+   },
+   {
+    "t": "Anular un documento",
+    "pasos": [
+     "Abre el documento.",
+     "Pulsa «Anular» y confirma. El enlace deja de funcionar.",
+     "Si hace falta una nueva versión, pulsa «Duplicar»."
+    ],
+    "nota": "Un documento ya firmado no se puede anular."
+   }
+  ],
+  "campos": [
+   [
+    "Dirección IP",
+    "Conexión desde la que se firmó."
+   ],
+   [
+    "Huella del texto (SHA-256)",
+    "Código único calculado con el título y el texto. Si el texto cambiara, el código sería distinto."
+   ],
+   [
+    "Abierto por el cliente",
+    "Primera vez que alguien abrió el enlace."
+   ]
+  ],
+  "preguntas": [
+   [
+    "¿Puedo corregir un documento ya enviado?",
+    "No. Anúlalo, pulsa «Duplicar» y envía la nueva versión."
+   ],
+   [
+    "¿Qué pasa si venció el plazo?",
+    "El cliente ve que el plazo terminó y no puede firmar. Duplica el documento con una fecha nueva."
+   ],
+   [
+    "¿Por qué no aparecen «WhatsApp» o «Correo»?",
+    "El documento no tiene contacto, o al contacto le falta ese dato. También puedes usar «Copiar enlace»."
+   ]
+  ]
+ },
+ {
+  "id": "secuencias",
+  "ruta": "secuencias",
+  "icono": "list-check",
+  "grupo": "Automatización",
+  "titulo": "Automatización de ventas",
+  "resumen": "Define secuencias: listas de actividades de seguimiento que se programan de una sola vez para un prospecto o una negociación.",
+  "antes": [
+   "Acordar con el equipo qué pasos debe recibir todo prospecto y en qué días."
+  ],
+  "tareas": [
+   {
+    "t": "Crear una secuencia",
+    "pasos": [
+     "Pulsa «Nueva secuencia».",
+     "Escribe el «Nombre» y una «Descripción» que diga cuándo usarla.",
+     "En cada paso indica el día, el tipo y la actividad. El día 0 es el mismo día en que se aplica.",
+     "Pulsa «Agregar paso» para añadir más.",
+     "Deja marcada «Activa» y pulsa «Guardar»."
+    ],
+    "nota": "Ejemplo: día 0, llamar para presentarse; día 2, enviar información por WhatsApp; día 7, confirmar interés."
+   },
+   {
+    "t": "Aplicarla a un prospecto o negociación",
+    "pasos": [
+     "Abre la ficha y pulsa «Aplicar secuencia».",
+     "Elige la «Secuencia» y pulsa «Aplicar».",
+     "Las actividades aparecen programadas en la ficha, en «Inicio» y en «Calendario», a cargo del responsable del registro."
+    ],
+    "nota": "Si la aplicas dos veces, las actividades se programan dos veces."
+   },
+   {
+    "t": "Aplicarla sin intervención",
+    "pasos": [
+     "Entra a «Reglas y disparadores» y pulsa «Nueva regla».",
+     "En «Cuándo», elige «Cuando se crea» y en «En», elige «Prospectos».",
+     "En «Qué hacer», elige «Aplicar una secuencia» y selecciona la secuencia.",
+     "Pulsa «Guardar». Cada prospecto nuevo tendrá su seguimiento programado."
+    ]
+   },
+   {
+    "t": "Cambiar, pausar o eliminar una secuencia",
+    "pasos": [
+     "Pulsa «Editar» para cambiar los pasos. Lo que ya se programó no se modifica.",
+     "Quita la marca de «Activa» para que no se ofrezca en las fichas.",
+     "Pulsa «Eliminar» solo si ya no la necesitas. Las reglas que la usan dejarán de funcionar."
+    ]
+   }
+  ],
+  "preguntas": [
+   [
+    "¿La secuencia envía mensajes o hace llamadas?",
+    "No. Programa las actividades para que una persona las realice y las marque como realizadas."
+   ],
+   [
+    "¿Los días son hábiles?",
+    "No. Se cuentan días calendario desde el momento en que se aplica."
+   ],
+   [
+    "¿Se detiene si el cliente compra?",
+    "No. Las actividades pendientes continúan: márcalas como realizadas cuando ya no apliquen."
+   ]
+  ]
+ },
+ {
+  "id": "reglas",
+  "ruta": "reglas",
+  "icono": "bolt",
+  "grupo": "Automatización",
+  "titulo": "Reglas y disparadores",
+  "resumen": "Hace que el sistema reaccione solo: cuando ocurre algo en un prospecto o negociación, ejecuta la acción que elegiste.",
+  "antes": [
+   "Tener definidas las etapas y, si las usarás, las secuencias."
+  ],
+  "tareas": [
+   {
+    "t": "Crear una regla",
+    "pasos": [
+     "Pulsa «Nueva regla» y escribe un «Nombre» fácil de reconocer.",
+     "En «Cuándo», elige qué la dispara.",
+     "En «En», elige prospectos o negociaciones. Si lo dejas vacío, aplica a los dos.",
+     "Completa la etapa o los días, si la opción los pide.",
+     "En «Qué hacer», elige la acción y llena sus datos.",
+     "Deja marcada «Activa» y pulsa «Guardar»."
+    ]
+   },
+   {
+    "t": "Ejemplo: recuperar negociaciones detenidas",
+    "pasos": [
+     "Crea una regla y elige «Cuando pasa días sin movimiento».",
+     "En «En», elige «Negociaciones» y en «Días», escribe 5.",
+     "En «Qué hacer», elige «Programar una actividad».",
+     "Elige el tipo «Llamada» y escribe el asunto «Retomar la negociación».",
+     "Pulsa «Guardar»."
+    ],
+    "nota": "Cuentan como movimiento los cambios de etapa, las comunicaciones y las actividades creadas o realizadas."
+   },
+   {
+    "t": "Comprobar que funciona",
+    "pasos": [
+     "Provoca el caso: por ejemplo, crea un prospecto de prueba.",
+     "Regresa a esta pantalla y mira «Últimas ejecuciones».",
+     "Debe aparecer «Aplicada». Si dice «Falló», lee el motivo debajo.",
+     "Pulsa «Abrir» para ver el registro afectado."
+    ]
+   },
+   {
+    "t": "Pausar, cambiar o eliminar una regla",
+    "pasos": [
+     "Pulsa «Pausar» para detenerla sin perderla y «Activar» para reanudarla.",
+     "Pulsa «Editar» para cambiar sus condiciones.",
+     "Pulsa «Eliminar» para quitarla. También se borra su lista de ejecuciones."
+    ],
+    "nota": "Pausar una regla no deshace lo que ya hizo."
+   }
+  ],
+  "campos": [
+   [
+    "Cuando se crea",
+    "Actúa al momento de registrarse, sin importar si lo creó una persona o llegó de la web."
+   ],
+   [
+    "Cuando llega a una etapa",
+    "Actúa al momento del cambio. La etapa es obligatoria."
+   ],
+   [
+    "Cuando pasa días sin movimiento",
+    "Se revisa cada 15 minutos. Actúa una vez por cada pausa."
+   ],
+   [
+    "Cuando tiene una actividad vencida",
+    "Se revisa cada 15 minutos. Los días indican cuánto atraso esperar."
+   ]
+  ],
+  "preguntas": [
+   [
+    "¿Una regla puede enviar un WhatsApp o un correo?",
+    "No. Puede programar una actividad, aplicar una secuencia, mover de etapa, asignar responsable o cambiar la prioridad."
+   ],
+   [
+    "¿Una regla puede disparar a otra?",
+    "No. Lo que hace una regla no activa otras, para evitar repeticiones sin fin."
+   ],
+   [
+    "¿Actúa sobre lo que ya existía?",
+    "Las que dependen de crear o cambiar de etapa solo actúan de ahí en adelante. Las de tiempo sí revisan todos los registros abiertos."
+   ],
+   [
+    "¿Por qué me dice que la etapa es de otro embudo?",
+    "Mezclaste etapas de prospectos y de negociaciones. Elige las dos del mismo grupo."
+   ]
+  ]
+ },
+ {
+  "id": "centro",
+  "ruta": "centro",
+  "icono": "messages",
+  "grupo": "Comunicación",
+  "titulo": "Contact center",
+  "resumen": "Reúne en una sola conversación por persona los mensajes, llamadas, formularios, pedidos y chats, y muestra cuáles esperan respuesta.",
+  "antes": [
+   "Para contestar con el WhatsApp de la empresa, un administrador debe conectarlo en «Central telefónica», pestaña «Configuración». Sin esa conexión puedes usar tu propio WhatsApp.",
+   "Para el chat web, activa un formulario con chat y coloca el código en tu sitio."
+  ],
+  "tareas": [
+   {
+    "t": "Atender los mensajes pendientes",
+    "pasos": [
+     "Entra a la pestaña «Conversaciones». Primero aparecen las que tienen mensajes «por atender».",
+     "Pulsa el nombre de la persona para leer la conversación.",
+     "Si el mensaje de WhatsApp trae foto, audio, video o documento, pulsa «Ver archivo».",
+     "Responde o pulsa «Ver ficha» si necesitas revisar la negociación.",
+     "Cuando no quede nada pendiente, pulsa «Marcar atendida»."
+    ],
+    "nota": "Al contestar por WhatsApp o por el chat web, los mensajes pendientes de esa persona quedan atendidos solos. Si solo registras una nota, márcalos tú. Los archivos de más de 20 MB se abren únicamente en WhatsApp."
+   },
+   {
+    "t": "Contestar con el WhatsApp de la empresa",
+    "pasos": [
+     "Abre la conversación. Debajo del cuadro de texto verás hasta qué hora puedes contestar directo.",
+     "En la lista de envío, elige «Enviar por WhatsApp de la empresa».",
+     "Escribe el mensaje, de hasta 4,096 letras.",
+     "Pulsa «Enviar». El mensaje sale sin abrir otra ventana.",
+     "Observa su estado: «Enviado», «Entregado» o «Leído». Si no salió, se muestra «No se envió» con el motivo."
+    ],
+    "nota": "WhatsApp permite contestar libremente durante 24 horas desde el último mensaje que la persona escribió al número de la empresa. Pasado ese plazo, la opción desaparece hasta que vuelva a escribir."
+   },
+   {
+    "t": "Enviar con mi WhatsApp",
+    "pasos": [
+     "En la lista de envío, elige «Enviar con mi WhatsApp». Si la empresa no está conectada, se llama «Enviar por WhatsApp».",
+     "Escribe el mensaje y pulsa «Enviar».",
+     "Se abre WhatsApp con el texto listo.",
+     "Pulsa enviar en WhatsApp. El mensaje sale de tu número."
+    ],
+    "nota": "El sistema registra el mensaje al abrir WhatsApp, pero no puede saber si lo enviaste. La respuesta llega a tu teléfono: regístrala aquí con «Respondió por WhatsApp»."
+   },
+   {
+    "t": "Registrar una conversación",
+    "pasos": [
+     "Pulsa «Registrar conversación».",
+     "Elige si fue con un cliente o contacto, o con un usuario de la aplicación.",
+     "Busca y elige a la «Persona».",
+     "Elige el «Canal» y «Quién escribió o llamó».",
+     "Escribe el «Texto o resumen».",
+     "Marca «Queda por atender» si alguien debe responder, y pulsa «Guardar»."
+    ],
+    "nota": "Usa esta opción para Instagram, Facebook, SMS, correos y llamadas hechas fuera del sistema: esos mensajes no entran solos."
+   },
+   {
+    "t": "Preparar y usar plantillas",
+    "pasos": [
+     "Entra a la pestaña «Plantillas» y pulsa «Nueva plantilla».",
+     "Escribe el «Nombre» y elige el «Canal».",
+     "Redacta el «Texto». La pantalla muestra los comodines que se cambian por los datos de cada persona. En correo, agrega también el asunto.",
+     "Deja marcada «Activa» y pulsa «Guardar».",
+     "Para usarla, abre la conversación y pulsa «WhatsApp» o «Correo».",
+     "Elige la «Plantilla», revisa el mensaje y pulsa «Abrir y registrar»."
+    ],
+    "nota": "Al pulsar «Llamar» puedes elegir un guion y leerlo durante la conversación. Las plantillas de SMS se consultan y copian desde «Plantillas»."
+   },
+   {
+    "t": "Crear un formulario y activar el chat web",
+    "pasos": [
+     "Entra a «Formularios y chat web» y pulsa «Nuevo formulario».",
+     "Escribe el nombre interno, elige el responsable y redacta el título y el texto que verá el cliente.",
+     "Marca «Activo: cualquiera con el enlace puede enviarlo».",
+     "Para usarlo como chat, marca también «Usarlo también como chat en el sitio web». Pulsa «Guardar».",
+     "Pulsa «Copiar enlace» para compartir el formulario.",
+     "Para el chat, pulsa «Código del chat» y entrégalo a quien administra tu sitio web: aparecerá un botón para conversar.",
+     "Contesta en «Conversaciones» con la opción «Contestar por el chat web»."
+    ],
+    "nota": "El chat lo responde una persona, no un robot. El visitante debe dejar su nombre y un teléfono o correo antes de escribir."
+   }
+  ],
+  "campos": [
+   [
+    "Asunto (correo)",
+    "Solo se usa en las plantillas de correo."
+   ],
+   [
+    "Guion de llamada",
+    "Plantilla para leer durante una llamada. Se elige en la ventana que abre el botón «Llamar»."
+   ],
+   [
+    "Usuario",
+    "Etiqueta de las conversaciones con compañeros del equipo, no con clientes."
+   ]
+  ],
+  "preguntas": [
+   [
+    "¿Por qué no aparece «Enviar por WhatsApp de la empresa»?",
+    "La empresa no tiene activos los mensajes, la persona no ha escrito al número de la empresa o ya pasaron 24 horas. Mientras tanto, usa tu propio WhatsApp."
+   ],
+   [
+    "¿Los mensajes de Facebook e Instagram entran solos?",
+    "No. Contesta en esas aplicaciones y registra aquí lo importante."
+   ],
+   [
+    "¿Puedo enviar fotos o documentos desde aquí?",
+    "No. Desde esta pantalla se contesta con texto; para mandar un archivo, usa tu WhatsApp o tu correo."
+   ],
+   [
+    "¿Cada cuánto se actualiza?",
+    "El contador de pendientes se revisa cada 30 segundos. Con el WhatsApp de la empresa activo, la conversación abierta se revisa cada pocos segundos."
+   ]
+  ]
+ },
+ {
+  "id": "central",
+  "ruta": "central",
+  "icono": "phone-call",
+  "grupo": "Comunicación",
+  "titulo": "Central telefónica",
+  "resumen": "Convierte cada computadora o celular en una extensión. El equipo habla entre sí, los clientes llaman desde la web y se puede llamar por WhatsApp con el número de la empresa.",
+  "antes": [
+   "Usar Chrome, Edge o Safari actualizado, con micrófono y buena conexión a internet.",
+   "Para llamadas desde la web o por WhatsApp, un administrador debe completar la pestaña «Configuración».",
+   "Esta central no marca a números de Claro, Tigo ni a teléfonos fijos, y tampoco recibe llamadas de ellos: todo viaja por internet."
+  ],
+  "tareas": [
+   {
+    "t": "Conectar mi teléfono",
+    "pasos": [
+     "Elige la empresa correcta y pulsa «Conectar mi teléfono».",
+     "Permite el uso del micrófono y, si lo pide, de las notificaciones.",
+     "Aparece el teléfono en pantalla con tu número de extensión y el estado «Disponible».",
+     "Marca «Atender llamadas de la web» si te corresponde contestar a clientes.",
+     "Marca «No molestar» cuando no puedas atender.",
+     "Al terminar tu jornada, pulsa «Desconectar teléfono»."
+    ],
+    "nota": "Deja la página abierta: si la cierras, tu extensión deja de timbrar. La próxima vez que entres en ese equipo se conecta sola."
+   },
+   {
+    "t": "Llamar a un compañero y contestar",
+    "pasos": [
+     "Marca la extensión en el teclado, o pulsa a la persona en la lista si está «Libre».",
+     "Para contestar una llamada que entra, pulsa «Contestar»; para no tomarla, «Rechazar».",
+     "Durante la llamada usa «Silenciar» para apagar tu micrófono y «Hablar» para reactivarlo.",
+     "Pulsa «Espera» para pausar la conversación: la otra persona oye música. Pulsa «Retomar» para seguir.",
+     "Para pasarla a otra persona, pulsa «Transferir» y elige una extensión libre. Tú sales de la llamada.",
+     "Pulsa «Colgar» para terminar."
+    ],
+    "nota": "Las llamadas por WhatsApp no se pueden transferir. Al terminar la llamada de un cliente, pulsa «Registrar con el asistente» para guardar un resumen."
+   },
+   {
+    "t": "Invitar a un cliente a llamar",
+    "pasos": [
+     "Pulsa «Invitar a llamar».",
+     "En «Invitar a», elige «Cliente o contacto», busca a la persona y pulsa «Continuar».",
+     "Revisa el mensaje: incluye el enlace y el horario de atención.",
+     "Pulsa «Abrir y registrar» y envíalo en WhatsApp.",
+     "El cliente abre el enlace, escribe sus datos y pulsa «Llamar ahora». Timbra en las extensiones conectadas."
+    ],
+    "nota": "Para ensayar con un compañero, elige «Usuario del equipo, para pruebas»."
+   },
+   {
+    "t": "Llamar por WhatsApp",
+    "pasos": [
+     "Pulsa «Llamar por WhatsApp» y elige a la persona.",
+     "Pulsa «Llamar ahora» para hablar desde esta página con el número de la empresa.",
+     "Si la persona no ha dado permiso, pulsa «Pedir permiso» y espera a que lo acepte en su WhatsApp. Para pedírselo, debe haber escrito a la empresa en las últimas 24 horas.",
+     "Vuelve a pulsar «Llamar ahora» cuando acepte.",
+     "Si prefieres usar tu número, pulsa «Abrir WhatsApp» y, en el chat, el icono del teléfono. Después escribe el resultado."
+    ],
+    "nota": "«Llamar ahora» necesita el WhatsApp de la empresa conectado, y Meta cobra esas llamadas por duración. Las llamadas que un cliente hace al WhatsApp de la empresa no timbran en esta central."
+   },
+   {
+    "t": "Grabar y escuchar llamadas",
+    "pasos": [
+     "Un administrador elige cuándo grabar: en «Configuración», bajo «Grabación de llamadas», pulsa «Configurar».",
+     "Avisa a la otra persona y pide su autorización antes de grabar.",
+     "Si se graba con botón, pulsa «Grabar» durante la llamada y «Detener» para terminar.",
+     "En llamadas internas y de la web, la otra persona oye un tono y ve el aviso. En WhatsApp no hay aviso: díselo y pulsa «Aceptó, grabar».",
+     "Al colgar, no cierres la página hasta ver «Grabación guardada en Llamadas».",
+     "Entra a la pestaña «Llamadas» y pulsa «Escuchar». Ahí puedes pulsar «Descargar»; un administrador también puede «Eliminar»."
+    ],
+    "nota": "Escuchan quienes participaron y los administradores. Eliminar es permanente. Las llamadas por WhatsApp no se graban solas, aunque esté elegido el modo automático."
+   },
+   {
+    "t": "Revisar y devolver llamadas",
+    "pasos": [
+     "Entra a la pestaña «Llamadas».",
+     "Elige el período y el resultado; por ejemplo, «Sin contestar».",
+     "Pulsa «Devolver» para comunicarte: usa «Marcar» si tu equipo puede llamar por teléfono y escribe el resultado.",
+     "Pulsa «Guardar resultado»."
+    ],
+    "nota": "Las llamadas de la web que nadie contesta y las solicitudes de «Pedir que me llamen» también quedan por atender en «Contact center»."
+   }
+  ],
+  "campos": [
+   [
+    "Canales libres",
+    "Llamadas que todavía caben al mismo tiempo. Si se llenan, quien llama oye ocupado."
+   ],
+   [
+    "En cola",
+    "Cliente que espera a que alguien conteste."
+   ],
+   [
+    "Colgó antes",
+    "El cliente terminó la llamada antes de que le contestaran."
+   ],
+   [
+    "Sin líneas",
+    "La llamada no entró porque todos los canales estaban ocupados."
+   ],
+   [
+    "No molestar",
+    "Tu extensión no timbra y aparece ocupada para quien te marque."
+   ]
+  ],
+  "preguntas": [
+   [
+    "¿Puedo marcar al celular o al teléfono fijo de un cliente?",
+    "No desde la central. El botón «Marcar» de la ventana de llamada abre la aplicación de teléfono de tu equipo, si tiene una, y la llamada corre por tu cuenta."
+   ],
+   [
+    "¿Por qué no timbra mi extensión?",
+    "Revisa que tu teléfono esté conectado en la empresa correcta, que la página siga abierta y que «No molestar» no esté marcado. Para clientes, marca «Atender llamadas de la web»."
+   ],
+   [
+    "¿Por qué no puedo usar el micrófono?",
+    "Permítelo en el navegador y ciérralo en otras aplicaciones. Después vuelve a conectar tu teléfono."
+   ],
+   [
+    "¿Puedo cerrar la página durante una llamada?",
+    "No: la llamada se corta. Si estabas grabando, también podrías perder el audio."
+   ]
+  ]
+ },
+ {
+  "id": "central-config",
+  "ruta": "central",
+  "icono": "settings",
+  "grupo": "Comunicación",
+  "titulo": "Central telefónica: configuración",
+  "resumen": "Explica al administrador cómo repartir las extensiones, publicar la página de llamadas, resolver redes con bloqueo y conectar el WhatsApp de la empresa.",
+  "antes": [
+   "Tener rol de administrador: la pestaña «Configuración» solo la ven ellos.",
+   "Definir el horario, las áreas que atenderán y las personas de cada una."
+  ],
+  "tareas": [
+   {
+    "t": "Asignar extensiones",
+    "pasos": [
+     "En la pestaña «Tablero», pulsa «Asignar».",
+     "Escribe un número de 100 a 9999 junto a cada persona, o pulsa «Numerar a quienes faltan».",
+     "Deja vacío el espacio de quien no tendrá extensión.",
+     "Pulsa «Guardar».",
+     "Pide a cada persona que entre con su usuario, elija la empresa y pulse «Conectar mi teléfono»."
+    ],
+    "nota": "No se puede quitar la extensión a alguien que está en una llamada. Quien no tenga número recibe uno al conectarse."
+   },
+   {
+    "t": "Configurar menú, horario y enlace",
+    "pasos": [
+     "En «Configuración», bajo «Llamadas desde la web», pulsa «Configurar».",
+     "Marca «Recibir llamadas desde la web» y escribe el título y el saludo.",
+     "Indica cuántos canales tendrás, de 1 a 30: es la cantidad de llamadas al mismo tiempo.",
+     "Escribe la hora en que abre y cierra, los días de atención y la espera máxima en cola.",
+     "Pulsa «Agregar opción» para cada área, por ejemplo Ventas, y marca quién la atiende. Puedes tener hasta nueve.",
+     "Pulsa «Guardar» y prueba con «Ver».",
+     "Comparte la página con «Copiar enlace», o usa «Código para el sitio» para poner un botón en tu sitio web."
+    ],
+    "nota": "Si una opción no tiene personas marcadas, timbra a todos los que tengan activado «Atender llamadas de la web». Fuera de horario, el visitante puede pedir que le devuelvan la llamada."
+   },
+   {
+    "t": "Resolver redes con bloqueo",
+    "pasos": [
+     "Normalmente no debes hacer nada: si la red impide la voz directa, a los pocos segundos pasa cifrada por el servidor, con un poco más de retraso.",
+     "Si aparece «La voz no pasa entre sus redes», prueben otra conexión, recarguen la página en los dos equipos y vuelvan a llamar.",
+     "Si ocurre seguido, contrata un servicio TURN, que ayuda a pasar la voz. Es opcional.",
+     "Escribe sus datos en «Configurar», en los espacios «Servidor TURN», «Usuario TURN» y «Clave TURN».",
+     "Conecta tu teléfono y pulsa «Probar TURN»."
+    ]
+   },
+   {
+    "t": "Conectar el WhatsApp de la empresa con Meta",
+    "pasos": [
+     "En Meta, prepara la cuenta de WhatsApp para empresas con el número que usarás, una aplicación con WhatsApp y un método de pago válido.",
+     "Reúne cuatro datos: el identificador del número (Phone number ID), una clave de acceso permanente con permiso para mensajes y llamadas, el secreto de la aplicación y una palabra de verificación que tú inventas.",
+     "Pide a quien administra Supabase que escriba los tres secretos que indica la ventana «Configurar». Las claves nunca se escriben en esta pantalla ni se envían por chat.",
+     "En «Configuración», bajo «WhatsApp de la empresa», pulsa «Configurar». Escribe el identificador y el número con código de país.",
+     "Marca lo que usarás: recibir y contestar mensajes, y permitir «Llamar ahora». Pulsa «Guardar».",
+     "Pulsa «Copiar dirección» y pégala en Meta como dirección de avisos, junto con la misma palabra de verificación. Suscribe los avisos de mensajes y de llamadas.",
+     "Pulsa «Revisar conexión». Debe decir «Conectado con» y el número; si falta algo, lo indica.",
+     "Si harás llamadas, pulsa «Activar llamadas en Meta».",
+     "Escribe al número desde otro teléfono y confirma que el mensaje aparece en «Contact center»."
+    ],
+    "nota": "Meta decide si un número puede hacer llamadas: exige cierto nivel de envíos y no las permite en todos los países. Con un número de prueba solo funcionan los teléfonos autorizados en su panel."
+   }
+  ],
+  "campos": [
+   [
+    "Canales (1 a 30)",
+    "Cantidad máxima de llamadas al mismo tiempo."
+   ],
+   [
+    "Espera máxima en cola (segundos)",
+    "Tiempo que un cliente espera antes de que la llamada se dé por no contestada. Va de 20 a 600 segundos."
+   ],
+   [
+    "Identificador del número en Meta (Phone number ID)",
+    "Solo dígitos. Está en el panel de Meta y no es el número de teléfono."
+   ],
+   [
+    "Prueba de carga",
+    "Ocupa los canales durante un minuto para ver la central llena. No la uses en horario de atención; se detiene con «Quitar la prueba»."
+   ]
+  ],
+  "preguntas": [
+   [
+    "¿Las claves de Meta se escriben en esta pantalla?",
+    "No. Las guarda quien administra Supabase, en los secretos que indica la ventana «Configurar». Nadie debe compartirlas por mensaje."
+   ],
+   [
+    "¿Qué hago si «Revisar conexión» muestra un error?",
+    "Lee el motivo. Lo más común es que falte un secreto, que la clave de acceso haya vencido o que no tenga permiso para llamadas."
+   ],
+   [
+    "¿El WhatsApp de la empresa contesta solo?",
+    "No. Los mensajes entran solos, pero los contesta una persona en «Contact center»."
+   ],
+   [
+    "¿Por qué dice «Fuera de horario»?",
+    "La página está activa, pero el día o la hora no están dentro de la atención configurada."
+   ]
+  ]
+ },
+ {
+  "id": "marketing",
+  "ruta": "marketing",
+  "icono": "speakerphone",
+  "grupo": "Comunicación",
+  "titulo": "Marketing",
+  "resumen": "Organiza campañas por WhatsApp, correo, SMS, llamadas o redes, y muestra cuánto se vendió después a quienes las recibieron.",
+  "antes": [
+   "Que los contactos hayan aceptado recibir publicidad: los demás no se incluyen.",
+   "Que tengan teléfono o correo, según el canal."
+  ],
+  "tareas": [
+   {
+    "t": "Crear una campaña",
+    "pasos": [
+     "En la pestaña «Campañas», pulsa «Nueva campaña».",
+     "Escribe el «Nombre» y elige el «Canal».",
+     "En «A quién», elige el segmento: todos, con prospecto abierto, con negociación ganada o con registro perdido.",
+     "Si quieres, limítala con «Solo del origen» y anota el «Costo (Q)».",
+     "Redacta el mensaje. La pantalla muestra los comodines que se cambian por los datos de cada persona.",
+     "Pulsa «Guardar». La campaña queda en «Borrador»."
+    ]
+   },
+   {
+    "t": "Agregar destinatarios",
+    "pasos": [
+     "Abre la campaña y pulsa «Agregar destinatarios».",
+     "Entran los contactos del segmento que aceptaron publicidad y tienen el dato del canal.",
+     "Revisa la lista. Usa «Omitir» en quienes no deban recibirla."
+    ],
+    "nota": "Puedes repetirlo más adelante: solo se agregan los que falten. Con destinatarios en la lista ya no se puede cambiar el canal."
+   },
+   {
+    "t": "Enviar la campaña",
+    "pasos": [
+     "Pulsa «Enviar al siguiente».",
+     "Se abre WhatsApp, tu correo, los mensajes o el teléfono con el texto listo para esa persona.",
+     "Pulsa enviar en esa aplicación y regresa.",
+     "Repite hasta terminar la lista. Cada uno queda con fecha y hora de envío.",
+     "Pulsa «Terminar» al completarla."
+    ],
+    "nota": "No hay envío masivo automático: cada mensaje lo envía una persona. Se marca como enviado al abrirlo."
+   },
+   {
+    "t": "Anunciar en redes sociales",
+    "pasos": [
+     "Crea la campaña con el canal «Publicidad en redes» y anota su costo.",
+     "Ábrela y pulsa «Página para esta campaña».",
+     "Completa la página, publícala y pulsa «Copiar enlace».",
+     "Crea el anuncio en Facebook, Instagram o TikTok y usa ese enlace como destino.",
+     "Regresa a la campaña para ver visitas, solicitudes y el costo por solicitud."
+    ],
+    "nota": "El sistema no publica en tus redes ni lee sus resultados: el costo se escribe a mano."
+   }
+  ],
+  "campos": [
+   [
+    "Enviados",
+    "Mensajes enviados del total de destinatarios."
+   ],
+   [
+    "Ganado después",
+    "Negociaciones ganadas de esas personas con fecha posterior al envío. Es una referencia: no prueba que la campaña causó la venta."
+   ],
+   [
+    "Telemarketing (llamadas)",
+    "Abre la aplicación de teléfono para llamar a cada persona."
+   ]
+  ],
+  "preguntas": [
+   [
+    "¿Por qué se agregaron cero destinatarios?",
+    "Ningún contacto nuevo cumple: revisa que hayan aceptado publicidad, que tengan teléfono o correo y que coincidan el segmento y el origen."
+   ],
+   [
+    "¿Cómo autoriza una persona la publicidad?",
+    "Marcando la casilla en tus formularios o páginas. También puedes marcar «Aceptó recibir publicidad» en su contacto, si te lo autorizó."
+   ],
+   [
+    "¿Puedo reabrir una campaña terminada?",
+    "No. Crea una nueva."
+   ]
+  ]
+ },
+ {
+  "id": "paginas",
+  "ruta": "paginas",
+  "icono": "browser",
+  "grupo": "Comunicación",
+  "titulo": "Páginas de destino",
+  "resumen": "Son páginas sencillas con tu oferta y un formulario. Cada solicitud crea un prospecto y un mensaje por atender.",
+  "tareas": [
+   {
+    "t": "Crear una página",
+    "pasos": [
+     "Entra a «Marketing», pestaña «Páginas de destino», y pulsa «Nueva página».",
+     "Escribe el «Nombre interno» y, si corresponde, elige la «Campaña».",
+     "Redacta el «Título», el «Texto» y las «Ventajas (una por línea)».",
+     "Escribe el «Texto del botón» y elige el «Color».",
+     "Si se muestra la lista, elige el formulario que recibirá las solicitudes. Su responsable quedará a cargo de los prospectos.",
+     "Marca «Publicada: cualquiera con el enlace la ve» y pulsa «Guardar»."
+    ]
+   },
+   {
+    "t": "Revisarla y compartirla",
+    "pasos": [
+     "Pulsa «Ver» y comprueba cómo se lee, también en un celular.",
+     "Envía una solicitud de prueba y confirma que llega a «Contact center».",
+     "Pulsa «Copiar enlace» y úsalo en tus anuncios o mensajes."
+    ]
+   },
+   {
+    "t": "Medir y despublicar",
+    "pasos": [
+     "Compara las columnas «Visitas», «Solicitudes» y «Conversión».",
+     "Ajusta el título o las ventajas con «Editar» si la conversión es baja.",
+     "Al terminar la oferta, edítala y quita la marca de «Publicada: cualquiera con el enlace la ve»."
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Conversión",
+    "Solicitudes divididas entre visitas. Con 200 visitas y 10 solicitudes, la conversión es 5 %."
+   ],
+   [
+    "Visitas",
+    "Veces que se abrió la página, incluidas tus propias revisiones."
+   ]
+  ],
+  "preguntas": [
+   [
+    "¿Por qué la página dice que el formulario no está disponible?",
+    "El formulario que usa está inactivo. Actívalo en «Contact center», pestaña «Formularios y chat web»."
+   ],
+   [
+    "¿Se le responde solo al interesado?",
+    "Solo ve un mensaje de agradecimiento. Una persona del equipo debe contestarle."
+   ]
+  ]
+ },
+ {
+  "id": "inteligencia",
+  "ruta": "inteligencia",
+  "icono": "chart-histogram",
+  "grupo": "Análisis",
+  "titulo": "Inteligencia de ventas",
+  "resumen": "Analiza el embudo: cuánto se gana, cuánto se tarda, de dónde vienen los prospectos y por qué se pierden ventas.",
+  "antes": [
+   "Registrar siempre el origen y el motivo de pérdida: sin ellos, el análisis queda incompleto."
+  ],
+  "tareas": [
+   {
+    "t": "Leer el resultado del período",
+    "pasos": [
+     "Elige «3 meses», «6 meses» o «12 meses».",
+     "Revisa lo ganado, la tasa de cierre, los prospectos convertidos y el ciclo de venta.",
+     "Mira «Ganado por mes» para reconocer la tendencia.",
+     "Baja a la tabla por responsable para comparar valor abierto, pronóstico y ventas ganadas."
+    ]
+   },
+   {
+    "t": "Encontrar dónde mejorar",
+    "pasos": [
+     "En «Embudo abierto por etapa», ubica la etapa donde se acumulan más negociaciones.",
+     "En «De dónde vienen los prospectos», compara cuántos convierte cada origen, no solo cuántos trae.",
+     "En «Por qué se pierden», identifica los motivos más frecuentes.",
+     "Decide una acción, por ejemplo una regla para retomar las negociaciones detenidas."
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Tasa de cierre",
+    "Negociaciones ganadas entre todas las cerradas del período. Con 6 ganadas y 4 perdidas, es 60 %."
+   ],
+   [
+    "Ciclo de venta",
+    "Promedio de días desde que se registró el prospecto hasta que se ganó."
+   ],
+   [
+    "Pronóstico ponderado",
+    "Valor abierto multiplicado por la probabilidad de cada etapa."
+   ]
+  ],
+  "preguntas": [
+   [
+    "¿Por qué lo ganado no coincide con lo facturado?",
+    "Aquí se suma el valor de las negociaciones ganadas. Lo facturado está en «Informes del Financiero»."
+   ],
+   [
+    "¿Por qué veo menos que mis compañeros?",
+    "Si tu acceso está limitado a lo tuyo, los cálculos usan solo esos registros."
+   ]
+  ]
+ },
+ {
+  "id": "informes",
+  "ruta": "informes",
+  "icono": "report-analytics",
+  "grupo": "Análisis",
+  "titulo": "Informes del Financiero",
+  "resumen": "Presenta lo facturado, los mejores clientes y productos, el desempeño del equipo y los clientes que dejaron de comprar.",
+  "tareas": [
+   {
+    "t": "Consultar un período",
+    "pasos": [
+     "Elige las fechas de inicio y fin. Al abrir muestra lo que va del año.",
+     "Revisa lo facturado, la factura promedio, los compradores y lo que está por cobrar hoy.",
+     "Compara «Mejores clientes», «Productos más vendidos» y «Por vendedor»."
+    ],
+    "nota": "«Facturado por mes» muestra como máximo los últimos 12 meses del período."
+   },
+   {
+    "t": "Evaluar al equipo",
+    "pasos": [
+     "Busca la tabla «Desempeño del equipo».",
+     "Compara actividades realizadas, vencidas, mensajes, prospectos y ventas ganadas.",
+     "Contrasta «Valor ganado» con «Meta mensual». La meta se fija en «Permisos y metas»."
+    ],
+    "nota": "La meta es de un mes: para compararla bien, elige un solo mes."
+   },
+   {
+    "t": "Recuperar clientes que dejaron de comprar",
+    "pasos": [
+     "Revisa «Clientes sin comprar hace más de 90 días».",
+     "Pulsa el nombre para ver su historia de compras.",
+     "Pulsa «Recuperar» para crear una negociación con esa compañía.",
+     "Programa una llamada desde la ficha."
+    ]
+   },
+   {
+    "t": "Exportar el informe",
+    "pasos": [
+     "Elige las fechas de inicio y fin.",
+     "Pulsa «Exportar».",
+     "Se descarga un archivo para Excel con meses, clientes, productos, vendedores y equipo."
+    ]
+   }
+  ],
+  "preguntas": [
+   [
+    "¿Se incluyen las facturas anuladas?",
+    "No."
+   ],
+   [
+    "¿El saldo por cobrar cambia con las fechas?",
+    "No. Es el saldo de hoy de todas las facturas vigentes."
+   ]
+  ]
+ },
+ {
+  "id": "etapas",
+  "ruta": "etapas",
+  "icono": "settings",
+  "grupo": "Ajustes",
+  "titulo": "Etapas, permisos y API",
+  "resumen": "Define las etapas que recorren los prospectos y las negociaciones, su orden, color y probabilidad de cierre. Desde aquí se llega también a «Permisos y metas» y «API».",
+  "tareas": [
+   {
+    "t": "Agregar una etapa",
+    "pasos": [
+     "Pulsa «Agregar» en Prospectos o en Negociaciones.",
+     "Escribe el «Nombre» y elige el «Color».",
+     "Indica el «Orden»: los números menores aparecen primero.",
+     "Escribe la «Probabilidad de cierre (%)».",
+     "Pulsa «Guardar». La columna aparece en el tablero."
+    ]
+   },
+   {
+    "t": "Ajustar o desactivar una etapa",
+    "pasos": [
+     "Pulsa «Editar» en la etapa.",
+     "Cambia nombre, color, orden o probabilidad.",
+     "Para dejar de usarla, mueve primero sus registros a otra etapa y quita la marca de «Activa».",
+     "Pulsa «Guardar»."
+    ],
+    "nota": "Las etapas de cierre ganado y perdido se pueden renombrar, pero no desactivar."
+   }
+  ],
+  "campos": [
+   [
+    "Probabilidad de cierre (%)",
+    "Qué tan probable es ganar una negociación en esa etapa. Se usa en el pronóstico: Q 20,000.00 al 45 % aportan Q 9,000.00."
+   ],
+   [
+    "Cierre ganado",
+    "Al llegar aquí, el registro se cierra como ganado."
+   ],
+   [
+    "Cierre perdido",
+    "Al llegar aquí, el sistema pide el motivo."
+   ]
+  ],
+  "preguntas": [
+   [
+    "¿Por qué no puedo desactivar una etapa?",
+    "Todavía tiene registros. Muévelos primero, incluidos los que no se ven por los filtros."
+   ],
+   [
+    "¿Por qué la negociación no avanza al enviar la cotización?",
+    "El sistema busca una etapa abierta cuyo nombre empiece con «Cotiza». Si la renombraste, el avance se hace a mano."
+   ]
+  ]
+ },
+ {
+  "id": "equipo",
+  "ruta": "equipo",
+  "icono": "users",
+  "grupo": "Ajustes",
+  "titulo": "Permisos y metas",
+  "resumen": "Limita lo que ve cada persona y fija su meta de ventas del mes. Solo un administrador puede cambiarlo.",
+  "antes": [
+   "Que la persona tenga usuario y acceso a la empresa. Eso se define en el Financiero, en Administración."
+  ],
+  "tareas": [
+   {
+    "t": "Limitar lo que ve una persona",
+    "pasos": [
+     "Entra a «Etapas, permisos y API» y pulsa «Permisos y metas».",
+     "Pulsa «Cambiar» junto a la persona.",
+     "En «Qué ve», elige «Solo lo que tiene a su cargo o creó».",
+     "Pulsa «Guardar». En la tabla aparecerá como «Solo lo suyo»."
+    ],
+    "nota": "El límite cubre prospectos, negociaciones, actividades y lo ligado a ellos. Los contactos y las compañías los ve todo el equipo."
+   },
+   {
+    "t": "Fijar la meta de ventas",
+    "pasos": [
+     "Pulsa «Cambiar» junto a la persona.",
+     "Escribe el monto en «Meta de ventas del mes (Q)».",
+     "Pulsa «Guardar».",
+     "Compárala con lo ganado en «Informes del Financiero»."
+    ]
+   }
+  ],
+  "preguntas": [
+   [
+    "¿Cómo doy permiso para modificar o solo para consultar?",
+    "En el Financiero, en Administración, con los permisos del rol. Aquí no se cambian."
+   ],
+   [
+    "¿Puedo quitar la meta?",
+    "Sí. Deja vacío el monto y guarda."
+   ]
+  ]
+ },
+ {
+  "id": "api",
+  "ruta": "api",
+  "icono": "key",
+  "grupo": "Ajustes",
+  "titulo": "API",
+  "resumen": "Permite que tu sitio, tu pasarela de pagos u otro programa intercambie información con esta empresa. Es una pantalla para administradores y personal técnico.",
+  "antes": [
+   "Contar con una persona técnica que haga la conexión.",
+   "Tener un lugar seguro para guardar la clave."
+  ],
+  "tareas": [
+   {
+    "t": "Crear una clave",
+    "pasos": [
+     "Entra a «Etapas, permisos y API» y pulsa «API».",
+     "Pulsa «Nueva clave» y escribe «Para qué se usará».",
+     "Pulsa «Crear». La clave se muestra una sola vez.",
+     "Pulsa «Copiar y cerrar» y guárdala en un lugar seguro."
+    ],
+    "nota": "Quien tenga la clave puede leer contactos y negociaciones de esta empresa. No la envíes por chat ni la coloques en una página pública."
+   },
+   {
+    "t": "Entregar la información a quien hará la conexión",
+    "pasos": [
+     "Muéstrale la sección «Acciones»: indica qué se puede hacer y qué datos pide cada una.",
+     "En «Ejemplo», pulsa «Copiar» y envíale el texto. No contiene tu clave.",
+     "Entrega la clave por un medio seguro y aparte.",
+     "Después de la prueba, revisa «Último uso» en la lista de claves."
+    ]
+   },
+   {
+    "t": "Desactivar una clave",
+    "pasos": [
+     "Identifica la clave por su nombre y su último uso.",
+     "Pulsa «Desactivar» y confirma.",
+     "Los programas que la usan dejan de funcionar de inmediato."
+    ],
+    "nota": "No se puede volver a activar: crea otra si la necesitas."
+   }
+  ],
+  "campos": [
+   [
+    "Límite",
+    "Cada clave admite 1,000 solicitudes por hora y sirve solo para una empresa."
+   ]
+  ],
+  "preguntas": [
+   [
+    "Perdí la clave, ¿puedo verla de nuevo?",
+    "No. Desactívala y crea otra."
+   ],
+   [
+    "¿Un pago con tarjeta puede marcarse solo?",
+    "Sí, si tu pasarela puede conectarse y una persona técnica la configura para avisar el pago. De lo contrario, confírmalo a mano en «Pagos en línea»."
+   ]
+  ]
+ }
+]

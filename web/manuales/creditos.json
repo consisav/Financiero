@@ -31,7 +31,7 @@
   {
    "tipo": "concepto",
    "titulo": "Preparar el módulo de créditos",
-   "subtitulo": "Créditos › Catálogos",
+   "subtitulo": "Créditos Cooperativa › Catálogos",
    "pasos": [
     "Presiona «Cargar catálogos base» en cualquier catálogo para crear los destinos, garantías, parentescos y demás listas.",
     "Tipos de crédito y dimensionales: escribe tus clases de crédito y sus plazos con el interés y la mora anual.",
@@ -43,7 +43,7 @@
   {
    "tipo": "pasos",
    "titulo": "Registrar un asociado",
-   "subtitulo": "Créditos › Registros › Asociados",
+   "subtitulo": "Créditos Cooperativa › Operaciones › Asociados",
    "pasos": [
     "Presiona «Nuevo», llena los datos generales y guarda: el código se asigna solo.",
     "Completa las pestañas de trabajo, referencias, estado patrimonial y beneficiarios.",
@@ -55,7 +55,7 @@
   {
    "tipo": "pasos",
    "titulo": "De la solicitud al crédito",
-   "subtitulo": "Créditos › Registros › Solicitudes de crédito",
+   "subtitulo": "Créditos Cooperativa › Operaciones › Solicitudes de crédito",
    "pasos": [
     "Presiona «Nueva», elige el asociado, el tipo de crédito, el monto y el plazo, y guarda.",
     "Revisa las cuotas, agrega las garantías y ajusta los descuentos en la pestaña Liquidación.",
@@ -67,7 +67,7 @@
   {
    "tipo": "pasos",
    "titulo": "Administrar un crédito",
-   "subtitulo": "Créditos › Mantenimientos › Administrar créditos",
+   "subtitulo": "Créditos Cooperativa › Operaciones › Administrar créditos",
    "pasos": [
     "Elige el crédito en la lista de la izquierda; a la derecha están sus saldos y sus cuotas.",
     "«Operar pago» cubre en orden: gastos, mora, interés, otros y capital.",
@@ -80,7 +80,7 @@
   {
    "tipo": "concepto",
    "titulo": "Cobro de la cartera",
-   "subtitulo": "Créditos › Mantenimientos y Procesos",
+   "subtitulo": "Créditos Cooperativa › Operaciones y Procesos",
    "puntos": [
     "Cálculo de mora: actualiza la mora y los gastos administrativos de todos los créditos atrasados.",
     "Asignar cartera: marca varios créditos y pásalos juntos a una cartera.",
@@ -91,7 +91,7 @@
   {
    "tipo": "pasos",
    "titulo": "Ahorros y certificados",
-   "subtitulo": "Créditos › Ahorros",
+   "subtitulo": "Créditos Cooperativa › Ahorros",
    "pasos": [
     "Abre la cuenta del asociado con «Nueva cuenta» y opera sus aportaciones y retiros.",
     "Con «Nuevo certificado» proyecta el ahorro a plazo: el capital indica el plan y el plazo indica la tasa.",
@@ -114,19 +114,213 @@
   {
    "tipo": "cierre",
    "titulo": "¡Listo para atender a los asociados!",
-   "subtitulo": "Consulta este manual en Créditos › Ayuda › Manual del módulo"
+   "subtitulo": "Consulta este manual en Créditos Cooperativa › Ayuda › Manual del módulo"
   }
  ],
  "preguntas": [
-  { "tema": "Catálogos", "p": "¿Cómo empiezo a usar el módulo de créditos?", "r": "Presiona «Cargar catálogos base» en Destinos, revisa los parámetros generales, escribe tus tipos de crédito con sus plazos y elige las cuentas contables. Después registra los asociados.", "pantalla": "cre-destinos" },
-  { "tema": "Catálogos", "p": "¿Qué diferencia hay entre los tipos de amortización?", "r": "Con interés y capital al final se paga solo interés cada mes y todo el capital en la última cuota. En la cuota nivelada siempre se paga lo mismo. Con capital fijo se paga el mismo capital cada mes más el interés sobre el saldo.", "pantalla": "cre-amortizaciones" },
-  { "tema": "Registros", "p": "¿Por qué ya no puedo modificar una solicitud?", "r": "Solo se modifica mientras está ingresada. Si está finalizada usa «Regresar a ingresado»; si ya fue autorizada, los cambios se hacen en Administrar créditos.", "pantalla": "cre-solicitudes" },
-  { "tema": "Registros", "p": "¿Cómo amplío o renegocio un crédito?", "r": "Crea una solicitud del mismo asociado, cambia el tipo a ampliación, novación o renegociación y marca los créditos que se cancelan. Su saldo se descuenta en la liquidación.", "pantalla": "cre-solicitudes" },
-  { "tema": "Mantenimientos", "p": "¿En qué orden se aplica un pago?", "r": "Primero los gastos administrativos, luego la mora, el interés, los otros cobros y al final el capital, empezando por la cuota más antigua. También puedes elegir una cuota.", "pantalla": "cre-creditos" },
-  { "tema": "Mantenimientos", "p": "¿Qué pasa con las cuotas al abonar a capital?", "r": "El número de cuotas se mantiene y las que aún no vencen se calculan de nuevo con el capital que queda.", "pantalla": "cre-creditos" },
-  { "tema": "Mantenimientos", "p": "¿Cómo corrijo un pago equivocado?", "r": "En la pestaña Pagos del crédito presiona «Anular» en el recibo y escribe el motivo: el saldo vuelve a las cuotas. Un abono a capital ya no se anula si el crédito se ajustó después.", "pantalla": "cre-creditos" },
-  { "tema": "Ahorros", "p": "¿Qué tasa gana un certificado?", "r": "El capital indica el plan y el plazo indica la tasa: desde 1, desde 5 o desde 10 años. Al proyectarlo puedes escribir una tasa distinta.", "pantalla": "aho-certificados" },
-  { "tema": "Ahorros", "p": "¿Cuánto se descuenta por un retiro anticipado?", "r": "El porcentaje del capital o el valor mínimo de la penalización elegida, el que sea mayor. Los intereses que faltan se anulan.", "pantalla": "aho-penalizaciones" },
-  { "tema": "Procesos", "p": "¿Por qué no se genera una partida?", "r": "Falta la cuenta de algún concepto o la cuenta elegida agrupa a otras. Revisa Cuentas contables y la cuenta contable del banco.", "pantalla": "cre-cuentas" }
+  {
+   "tema": "Catálogos",
+   "p": "¿Cómo empiezo a usar el módulo de créditos?",
+   "r": "Presiona «Cargar catálogos base» en Destinos, revisa los parámetros generales, escribe tus tipos de crédito con sus plazos y elige las cuentas contables. Después registra los asociados.",
+   "pantalla": "cre-destinos"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Qué diferencia hay entre los tipos de amortización?",
+   "r": "Con interés y capital al final se paga solo interés cada mes y todo el capital en la última cuota. En la cuota nivelada siempre se paga lo mismo. Con capital fijo se paga el mismo capital cada mes más el interés sobre el saldo.",
+   "pantalla": "cre-amortizaciones"
+  },
+  {
+   "tema": "Operaciones",
+   "p": "¿Por qué ya no puedo modificar una solicitud?",
+   "r": "Solo se modifica mientras está ingresada. Si está finalizada usa «Regresar a ingresado»; si ya fue autorizada, los cambios se hacen en Administrar créditos.",
+   "pantalla": "cre-solicitudes"
+  },
+  {
+   "tema": "Operaciones",
+   "p": "¿Cómo amplío o renegocio un crédito?",
+   "r": "Crea una solicitud del mismo asociado, cambia el tipo a ampliación, novación o renegociación y marca los créditos que se cancelan. Su saldo se descuenta en la liquidación.",
+   "pantalla": "cre-solicitudes"
+  },
+  {
+   "tema": "Operaciones",
+   "p": "¿En qué orden se aplica un pago?",
+   "r": "Primero los gastos administrativos, luego la mora, el interés, los otros cobros y al final el capital, empezando por la cuota más antigua. También puedes elegir una cuota.",
+   "pantalla": "cre-creditos"
+  },
+  {
+   "tema": "Operaciones",
+   "p": "¿Qué pasa con las cuotas al abonar a capital?",
+   "r": "El número de cuotas se mantiene y las que aún no vencen se calculan de nuevo con el capital que queda.",
+   "pantalla": "cre-creditos"
+  },
+  {
+   "tema": "Operaciones",
+   "p": "¿Cómo corrijo un pago equivocado?",
+   "r": "En la pestaña Pagos del crédito presiona «Anular» en el recibo y escribe el motivo: el saldo vuelve a las cuotas. Un abono a capital ya no se anula si el crédito se ajustó después.",
+   "pantalla": "cre-creditos"
+  },
+  {
+   "tema": "Ahorros",
+   "p": "¿Qué tasa gana un certificado?",
+   "r": "El capital indica el plan y el plazo indica la tasa: desde 1, desde 5 o desde 10 años. Al proyectarlo puedes escribir una tasa distinta.",
+   "pantalla": "aho-certificados"
+  },
+  {
+   "tema": "Ahorros",
+   "p": "¿Cuánto se descuenta por un retiro anticipado?",
+   "r": "El porcentaje del capital o el valor mínimo de la penalización elegida, el que sea mayor. Los intereses que faltan se anulan.",
+   "pantalla": "aho-penalizaciones"
+  },
+  {
+   "tema": "Procesos",
+   "p": "¿Por qué no se genera una partida?",
+   "r": "Falta la cuenta de algún concepto o la cuenta elegida agrupa a otras. Revisa Cuentas contables y la cuenta contable del banco.",
+   "pantalla": "cre-cuentas"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Por qué veo los catálogos pero no puedo modificarlos?",
+   "r": "Los catálogos solo los modifican los administradores. Los demás usuarios los consultan y los sacan en PDF o Excel; pide el cambio a un administrador.",
+   "pantalla": "cre-tipos"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "¿Por qué un plazo no aparece en la solicitud?",
+   "r": "Puede estar inactivo o pertenecer a otro tipo de crédito. En Dimensionales de tiempo revisa la casilla «Activo» y deja «Tipo de crédito» en «—» si el plazo sirve para todos.",
+   "pantalla": "cre-dimensionales"
+  },
+  {
+   "tema": "Catálogos",
+   "p": "Cambié los días de gracia y una cuota sigue igual, ¿por qué?",
+   "r": "Los días de gracia quedan grabados en las cuotas al autorizar el crédito. El cambio aplica a los que se autoricen después; en los anteriores se puede mover la fecha de una cuota con «Cambiar fecha».",
+   "pantalla": "cre-parametros"
+  },
+  {
+   "tema": "Asociados",
+   "p": "¿Por qué no puedo eliminar a un asociado?",
+   "r": "Porque ya tiene operaciones, como créditos, recibos o cuentas. Cambia su estado a INACTIVO o RETIRADO: se conserva su historia y deja de ofrecerse en solicitudes nuevas.",
+   "pantalla": "cre-asociados"
+  },
+  {
+   "tema": "Asociados",
+   "p": "¿Qué archivos puedo guardar en el expediente?",
+   "r": "En la ficha del asociado, PDF e imágenes JPG, PNG o WEBP de hasta 15 MB. En la solicitud y en el crédito también Word, Excel, ZIP y video MP4, de hasta 50 MB.",
+   "pantalla": "cre-asociados"
+  },
+  {
+   "tema": "Operaciones",
+   "p": "¿Dónde quedó la cotización que convertí?",
+   "r": "Pasó a Solicitudes de crédito con los mismos datos y un código propio. Desde allí se finaliza y se autoriza.",
+   "pantalla": "cre-solicitudes"
+  },
+  {
+   "tema": "Operaciones",
+   "p": "Al finalizar dice que los descuentos pasan del monto, ¿qué hago?",
+   "r": "Abre la pestaña «Liquidación»: la comisión, los honorarios, los intereses anticipados y los créditos que se cancelan suman más que el préstamo. Baja los descuentos o aumenta el monto.",
+   "pantalla": "cre-solicitudes"
+  },
+  {
+   "tema": "Operaciones",
+   "p": "¿Cómo entrego el dinero de un crédito autorizado?",
+   "r": "En Administrar créditos abre la pestaña «Desembolsos» y presiona «Pagar» en cada línea pendiente. Con «Emitirlo también en Caja y Bancos» se crea además el cheque o la nota de débito.",
+   "pantalla": "cre-creditos"
+  },
+  {
+   "tema": "Operaciones",
+   "p": "¿Qué diferencia hay entre pagar una cuota y abonar a capital?",
+   "r": "«Operar pago» cubre lo pendiente de las cuotas: gastos, mora, interés, otros y capital. «Abonar a capital» rebaja la deuda futura y baja el valor de las cuotas que aún no vencen; no paga lo atrasado.",
+   "pantalla": "cre-creditos"
+  },
+  {
+   "tema": "Procesos",
+   "p": "¿Por qué una cuota atrasada no cambia al calcular la mora?",
+   "r": "La mora no se recalcula si se cambió a mano o se exoneró, si el crédito está congelado o si la cuota aún está en sus días de gracia. Para ajustarla usa «Mora y gastos» en Administrar créditos.",
+   "pantalla": "cre-mora"
+  },
+  {
+   "tema": "Procesos",
+   "p": "¿Puedo cobrar un crédito congelado?",
+   "r": "No mientras siga congelado. Búscalo en Congelar crédito con el filtro «Congelados», descongélalo con su motivo y después opera el pago.",
+   "pantalla": "cre-congelar"
+  },
+  {
+   "tema": "Procesos",
+   "p": "¿Se pueden unir varios créditos en uno solo?",
+   "r": "Sí, si son del mismo asociado y siguen vigentes. En Renegociar crédito marca todos los que se unen: se cancelan con el crédito nuevo y se copian sus garantías.",
+   "pantalla": "cre-renegociar"
+  },
+  {
+   "tema": "Ahorros",
+   "p": "¿Por qué el disponible es menor que el saldo de la cuenta?",
+   "r": "Porque el capital de los certificados vigentes queda reservado. El disponible es el saldo menos ese capital, y es lo máximo que se puede retirar.",
+   "pantalla": "aho-cuentas"
+  },
+  {
+   "tema": "Ahorros",
+   "p": "¿Cómo entrego el capital de un certificado que venció?",
+   "r": "En Certificados pulsa «Finalizar»: el capital vuelve a quedar disponible en la cuenta. Después abre la cuenta y opera el retiro con «Retirar».",
+   "pantalla": "aho-certificados"
+  },
+  {
+   "tema": "Ahorros",
+   "p": "¿Puedo pagar en un solo recibo los intereses de varios certificados?",
+   "r": "No. Cada recibo paga cuotas de un solo certificado; al marcar una cuota de otro se desmarcan las anteriores. Opera un pago por certificado.",
+   "pantalla": "aho-intereses"
+  },
+  {
+   "tema": "Recibos",
+   "p": "¿Cómo cobro varias cuotas en un solo recibo?",
+   "r": "En Recibos de pago elige el crédito y marca la casilla de cada cuota. Los valores se suman por concepto y se aplican desde la cuota más antigua.",
+   "pantalla": "cre-recibos-pago"
+  },
+  {
+   "tema": "Recibos",
+   "p": "¿Qué hago si el asociado no completa el valor de la cuota?",
+   "r": "Escribe lo que entrega en «Valor del recibo Q». Se cubren primero los gastos, luego la mora, el interés, los otros cobros y al final el capital; el resto queda pendiente en la cuota.",
+   "pantalla": "cre-recibos-pago"
+  },
+  {
+   "tema": "Recibos",
+   "p": "¿Por qué no puedo reversar un pago de hace varios meses?",
+   "r": "Solo se reversa el último pago activo del crédito. Reversa primero los más recientes, corrige el equivocado y vuelve a operar los demás.",
+   "pantalla": "cre-reversar-pago"
+  },
+  {
+   "tema": "Procesos",
+   "p": "¿Qué pasa con la partida cuando anulo o reverso un recibo?",
+   "r": "La partida se anula sola. Si su mes contable ya está cerrado, se genera la partida contraria en el mes actual y la original se conserva.",
+   "pantalla": "cre-contabilizar"
+  },
+  {
+   "tema": "Consultas",
+   "p": "¿Cómo cuadro los recibos del día con caja y bancos?",
+   "r": "En Consulta de recibos elige la fecha y un solo movimiento, ingresos o egresos. Los indicadores muestran el total de cada forma de pago y al tocarlos se ven sus recibos.",
+   "pantalla": "cre-consulta-recibos"
+  },
+  {
+   "tema": "Propiedades",
+   "p": "¿Por qué un contrato no aparece al facturar las rentas del mes?",
+   "r": "Porque su vigencia no cubre ese mes o el contrato no está vigente. Revisa las fechas y, si continúa, pulsa «Renovar» en el contrato.",
+   "pantalla": "prop-facturar-mes"
+  },
+  {
+   "tema": "Propiedades",
+   "p": "¿Cómo uso el depósito en garantía para pagar una renta pendiente?",
+   "r": "Pulsa «Cobrar» en el contrato, indica cuánto se paga de cada documento y escribe el valor en «Con el depósito en garantía». Lo que sobre se entrega con «Devolver depósito».",
+   "pantalla": "prop-contratos"
+  },
+  {
+   "tema": "Propiedades",
+   "p": "¿Cómo corrijo una renta facturada con un valor equivocado?",
+   "r": "Si no tiene pagos, anúlala en Facturación, corrige la renta en el contrato y factura el mes de nuevo. Si ya se cobró, anula primero su recibo.",
+   "pantalla": "prop-facturacion"
+  },
+  {
+   "tema": "Propiedades",
+   "p": "¿La factura electrónica se emite desde Gestión de Propiedades?",
+   "r": "No. Aquí se crea el documento de cobro y se anota la serie y el número de la factura ya certificada. El filtro «Sin factura electrónica» muestra las que faltan.",
+   "pantalla": "prop-facturacion"
+  }
  ]
 }

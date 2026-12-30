@@ -404,6 +404,66 @@
    "p": "¿Qué descuentos lleva la nómina de comisiones?",
    "r": "IGSS laboral 4.83 % sobre la comisión (y la cuota patronal de 12.67 % en la partida). El ISR solo si el tipo de planilla de clase COMISIONES lo tiene marcado; además las operaciones del tipo (porcentaje de la comisión o valor fijo). Ejemplo: comisión Q 262.50 − IGSS Q 12.68 = líquido Q 249.82.",
    "pantalla": "nom-comisiones-ot"
+  },
+  {
+   "tema": "Marcaje",
+   "p": "Un empleado cambió de teléfono y ya no puede marcar, ¿qué hago?",
+   "r": "El enlace queda ligado al primer celular que lo usó. En «Empleados y celulares» pulsa «Cambiar enlace» y envíale el nuevo; el anterior deja de servir. Si también cambió de número, actualiza primero su celular de marcaje.",
+   "pantalla": "nom-marcaje"
+  },
+  {
+   "tema": "Marcaje",
+   "p": "¿Por qué el sistema rechaza el marcaje de un empleado que sí está en la empresa?",
+   "r": "Revisa «Intentos rechazados»: muestra el motivo, la distancia y la precisión del GPS. Si la señal es imprecisa, que active el Wi-Fi o se acerque a una ventana. Si la distancia es pequeña, corrige el punto o amplía el radio en «Ubicaciones».",
+   "pantalla": "nom-marcaje"
+  },
+  {
+   "tema": "Marcaje",
+   "p": "¿El Reporte de marcaje descuenta las ausencias en la planilla?",
+   "r": "No. Muestra quién faltó o llegó tarde. Las ausencias, los permisos y las horas extra se registran en Nóminas para que la planilla los tome.",
+   "pantalla": "nom-rep-marcaje"
+  },
+  {
+   "tema": "Marcaje",
+   "p": "¿Cómo veo el tiempo que un empleado estuvo en cada lugar?",
+   "r": "En el Reporte de marcaje elige «Lugares visitados» en «Ver». Muestra la llegada, la salida, el tiempo en el lugar y las visitas sin salida marcada.",
+   "pantalla": "nom-rep-marcaje"
+  },
+  {
+   "tema": "Planilla",
+   "p": "¿Tengo que generar la póliza de la nómina a mano?",
+   "r": "No. Se genera sola al calcular la nómina, se actualiza si la recalculas y se anula si la anulas. Solo usas «Generar póliza» si quedó pendiente por una cuenta o un mes cerrado.",
+   "pantalla": "nom-planilla"
+  },
+  {
+   "tema": "Planilla",
+   "p": "La póliza de la nómina quedó pendiente, ¿qué reviso?",
+   "r": "Lee el motivo que aparece junto a los botones. Si falta una cuenta, elígela en la transacción de nómina o en «Parámetros de nómina»; si el mes está cerrado, pide que lo abran. Luego presiona «Generar póliza».",
+   "pantalla": "nom-detalle-salarios"
+  },
+  {
+   "tema": "Planilla",
+   "p": "¿Dónde guardo las boletas de pago firmadas?",
+   "r": "En Procesos › Planillas › «Detalle de salarios», botón «Boletas firmadas», con la nómina aprobada o pagada. Puedes subir varias a la vez: revisa de quién es cada una y presiona «Guardar boletas».",
+   "pantalla": "nom-detalle-salarios"
+  },
+  {
+   "tema": "Planilla",
+   "p": "¿Cómo saco la acreditación, el IGSS y el ISR sin cambiar de pantalla?",
+   "r": "En «Detalle de salarios» elige la nómina y presiona «Acreditación bancaria», «Planilla del IGSS» o «Retenciones de ISR». Los dos últimos corresponden al mes completo.",
+   "pantalla": "nom-detalle-salarios"
+  },
+  {
+   "tema": "Planilla",
+   "p": "¿Por qué un empleado no sale en la acreditación bancaria?",
+   "r": "Porque se paga con cheque o efectivo, o porque su ficha no tiene banco o cuenta. El listado lo indica al pie con su monto. Completa esos datos en «Empleados», sección «Pago y control».",
+   "pantalla": "nom-empleados"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo sé de dónde sale una cifra de la planilla?",
+   "r": "Tócala. Los indicadores, los renglones y los totales abren una ventana con los registros que la forman, y desde ahí llegas al documento.",
+   "pantalla": "nom-planilla"
   }
  ]
 }

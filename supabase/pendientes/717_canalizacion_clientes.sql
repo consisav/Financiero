@@ -358,8 +358,8 @@ begin
   if t.tipo <> 'PROSPECTO' then raise exception 'Solo se convierten prospectos.'; end if;
   select id into v from public.can_tratos where prospecto_id = t.id limit 1; if v is not null then return v; end if;
   if t.estado = 'PERDIDO' then raise exception 'El prospecto está descartado: regrésalo a una etapa abierta antes de convertirlo.'; end if;
-  insert into public.can_tratos (localidad_id, tipo, titulo, compania_id, contacto_id, cliente_id, valor, origen, prioridad, responsable_id, cierre_previsto, notas, prospecto_id)
-  values (t.localidad_id, 'NEGOCIO', t.titulo, t.compania_id, t.contacto_id, t.cliente_id, t.valor, t.origen, t.prioridad, t.responsable_id, t.cierre_previsto, t.notas, t.id) returning id into v;
+  insert into public.can_tratos (localidad_id, tipo, titulo, compania_id, contacto_id, cliente_id, valor, origen, prioridad, responsable_id, cierre_previsto, notas, prospecto_id, proyecto_id)
+  values (t.localidad_id, 'NEGOCIO', t.titulo, t.compania_id, t.contacto_id, t.cliente_id, t.valor, t.origen, t.prioridad, t.responsable_id, t.cierre_previsto, t.notas, t.id, t.proyecto_id) returning id into v;
   update public.can_actividades set trato_id = v where trato_id = t.id and hecha_en is null;
   select id into g from public.can_etapas where localidad_id = t.localidad_id and tipo = 'PROSPECTO' and cierre = 'GANADA' and activo order by orden limit 1;
   if g is not null then update public.can_tratos set etapa_id = g where id = t.id; end if;

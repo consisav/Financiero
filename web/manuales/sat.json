@@ -54,7 +54,7 @@
   {
    "tema": "Configuración",
    "p": "¿Qué debo configurar antes de emitir facturas FEL?",
-   "r": "1) Datos del emisor: NIT, nombre, régimen de IVA e ISR y si es agente de retención. 2) Establecimientos con su código de la SAT. 3) Frases y escenarios de la empresa. 4) Conexión del certificador (COFIDI) activa con su URL y las credenciales como secretos en Supabase.",
+   "r": "1) Datos del emisor: NIT, nombre y régimen. 2) Establecimientos con su código de la SAT. 3) Frases y escenarios. 4) En Conexión del certificador, la dirección y las credenciales de COFIDI del ambiente que usarás, con la conexión activa.",
    "pantalla": "sat-emisor"
   },
   {
@@ -66,7 +66,7 @@
   {
    "tema": "Configuración",
    "p": "¿Dónde se guardan el usuario y la llave del certificador?",
-   "r": "Nunca en tablas: son secretos de las Edge Functions de Supabase, por empresa y ambiente (prefijo_REQUESTOR_AMBIENTE_empresa y prefijo_USUARIO_AMBIENTE_empresa). En Conexión del certificador solo se indican la URL, el ambiente y si la conexión está activa.",
+   "r": "En Mantenimientos › FEL › Conexión del certificador, en la tabla de credenciales. Se registran por empresa o sucursal y por ambiente, se guardan cifradas y la pantalla solo muestra los últimos 4 caracteres del requestor.",
    "pantalla": "sat-mant-conexion"
   },
   {
@@ -235,6 +235,42 @@
    "tema": "Permisos",
    "p": "¿Quién puede cerrar períodos, revertir cargas o cambiar la configuración FEL?",
    "r": "Los administradores: Guardar en Datos del emisor, la conexión del certificador, revertir cargas, registrar presentaciones y cerrar períodos. Reabrir un período cerrado es solo del superadministrador. Los demás usuarios consultan e imprimen."
+  },
+  {
+   "tema": "Configuración",
+   "p": "¿Cómo paso de pruebas a producción?",
+   "r": "En Conexión del certificador elige «Producción», guarda la dirección y registra las credenciales de producción de la empresa. Luego presiona «Facturar en producción» y confirma. Desde ese momento cada factura certificada es real ante la SAT.",
+   "pantalla": "sat-mant-conexion"
+  },
+  {
+   "tema": "Configuración",
+   "p": "¿Puede una sucursal certificar con su propia credencial?",
+   "r": "Sí. Regístrala en la fila de la sucursal. El sistema reconoce la sucursal por la bodega del documento; si la sucursal no tiene bodega o credencial, usa la de la empresa.",
+   "pantalla": "sat-mant-conexion"
+  },
+  {
+   "tema": "Configuración",
+   "p": "Si cambio una credencial de COFIDI, ¿afecta a otras empresas?",
+   "r": "No. Cada credencial es independiente por empresa, sucursal y ambiente. Si la quitas no se puede recuperar: hay que escribirla de nuevo.",
+   "pantalla": "sat-mant-conexion"
+  },
+  {
+   "tema": "FEL",
+   "p": "¿Cómo obtengo el archivo XML de una factura para enviarlo a COFIDI?",
+   "r": "Abre el documento en Facturas Ventas o Notas y busca «Archivo XML para COFIDI». «Generar XML» lo arma con los datos actuales, «Enviado» descarga el último que se envió y «Certificado» el que devolvió COFIDI.",
+   "pantalla": "dte-emitidos"
+  },
+  {
+   "tema": "FEL",
+   "p": "El emisor o el cliente tiene varios correos, ¿cuál se envía?",
+   "r": "El archivo para COFIDI lleva un solo correo por cada uno: se toma el primero válido de los registrados. Así COFIDI no rechaza el documento.",
+   "pantalla": "sat-mant-conexion"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo veo qué documentos forman un total?",
+   "r": "Toca el indicador, el renglón o el total: se abre una ventana con sus documentos y cada uno abre la factura, nota o compra. «Volver» regresa un nivel.",
+   "pantalla": "libro-ventas"
   }
  ]
 }

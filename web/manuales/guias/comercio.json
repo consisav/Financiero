@@ -394,8 +394,7 @@
     "Sí",
     "Un tipo inactivo ya no se elige, pero los adjuntos que lo tienen lo siguen mostrando."
    ]
-  ],
-  "notaParametros": "Si el catálogo aún no existe en la base, la pantalla pide ejecutar el script 458 y los adjuntos piden escribir la descripción a mano."
+  ]
  },
  "com-incoterms": {
   "puntos": [
@@ -753,7 +752,7 @@
     "Cada empresa (localidad) guarda sus propios parámetros."
    ]
   ],
-  "notaParametros": "Si falta el script 519 en Supabase, la pantalla lo indica y la pestaña Precios toma los porcentajes como 0 %."
+  "notaParametros": "Si la pestaña Precios toma los porcentajes como 0 %, falta completar la instalación: avisa al administrador."
  },
  "com-partidas": {
   "puntos": [
@@ -1075,10 +1074,12 @@
    "En una póliza LIQUIDADA también se registran o quitan gastos: el sistema muestra el costo anterior y el nuevo y pide confirmar antes de recalcular; si la póliza ya tiene partida contable, primero hay que anularla. En INGRESADA los gastos ya no cambian.",
    "En la pestaña «Adjuntos» escribe el «No.», elige el «Tipo de documento» del catálogo, elige el PDF (máximo 15 MB) y presiona «Adjuntar»; en la tabla se puede cambiar el numeral o el tipo, ver, reemplazar o quitar cada PDF.",
    "En la pestaña «Precios» revisa el precio de venta sugerido de cada producto con el % de gastos de administración y el % de rentabilidad de Parámetros generales.",
+   "Haz clic en un indicador para comprobarlo: «Valor CIF», «DAI», «IVA importación (crédito)» y «Costo total» muestran cada producto con sus componentes; «Gastos al costo», cada factura.",
    "Presiona «Liquidar»: el sistema muestra CIF, DAI, IVA, gastos y costo total y pide confirmar; la póliza pasa a LIQUIDADA con el costo guardado en cada línea.",
    "Presiona «Ingresar a bodega»: en la ventana elige la «Bodega de ingreso» (por omisión la de la póliza o la bodega 1) y marca «1. Documentos completos» y «2. Gastos completos».",
    "En «3. Productos a ingresar al inventario» vincula cada línea en «Producto del inventario»: la varita indica que se asoció automáticamente por la descripción (revísalo), la cadena que ya estaba vinculado y la alerta que no tiene producto y no entrará.",
    "Revisa la columna de cada tipo de precio de Ventas y corrige el precio si hace falta; presiona «Cargar al inventario costos y precios» y confirma (si la DUCA no tiene levante, el sistema lo advierte). La póliza pasa a INGRESADA, los productos entran al kardex al costo y los precios quedan en Ventas › Precios.",
+   "Para etiquetar lo que ingresa usa «Etiq.» en una línea o «Imprimir etiquetas» para todas. En la ventana «Imprimir etiquetas» elige «Todos» o «Del producto … al …», escribe cuántas quieres de cada artículo y revisa la «Vista previa». Presiona «Imprimir» con la impresora sin márgenes y a escala 100 %.",
    "Para deshacer presiona «Reversar», elige «Solo el ingreso a bodega» (vuelve a LIQUIDADA) o «Todos los procesos» (vuelve a REGISTRADA), escribe el «Motivo de la reversión» y presiona «Reversar».",
    "Para dejar sin efecto una póliza REGISTRADA o LIQUIDADA presiona «Anular» y escribe el motivo.",
    "Presiona «PDF» o «Excel» para sacar la liquidación de la póliza con firmas Elaboró, Revisó y Autorizó y la gráfica de composición del costo."
@@ -1921,6 +1922,88 @@
       "Ejecuta la reversa con confirmación."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador",
+      "Botón",
+      "Costo total",
+      "Productos con FOB, flete, seguro, DAI y gastos."
+     ],
+     [
+      "Costo de un producto",
+      "Botón",
+      "{producto}",
+      "Valor FOB, flete, seguro, DAI y gastos locales que le tocan."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana Imprimir etiquetas",
+    "filas": [
+     [
+      "Productos o artículos / Cajas y bultos",
+      "Pestaña",
+      "Productos o artículos",
+      "Una etiqueta por unidad, o una por caja con su cantidad y el número de caja."
+     ],
+     [
+      "Imprimir: Todos / Del producto … al …",
+      "Opción",
+      "Todos",
+      "Imprime toda la lista o solo del producto inicial al final que escribas."
+     ],
+     [
+      "Una por unidad / Una por artículo",
+      "Botón",
+      "Una por unidad",
+      "Llenan de una vez la columna «Etiquetas»."
+     ],
+     [
+      "Etiquetas de cada artículo",
+      "Número",
+      "2",
+      "Pone la misma cantidad a todos los artículos de la lista."
+     ],
+     [
+      "Dato del artículo",
+      "Texto",
+      "Conservación: 2 a 5 °C",
+      "Texto propio que se imprime: talla, conservación, registro o garantía."
+     ],
+     [
+      "Generar códigos faltantes (n)",
+      "Botón",
+      "3",
+      "Asigna el código interno a los artículos que no tienen; sin código no se imprimen."
+     ],
+     [
+      "Empezar en la etiqueta",
+      "Número",
+      "1",
+      "En hoja carta, aprovecha una hoja ya empezada."
+     ],
+     [
+      "Vista previa",
+      "Indicador",
+      "50 × 25 mm",
+      "Etiqueta tal como saldrá impresa."
+     ],
+     [
+      "Imprimir",
+      "Botón",
+      "120 etiqueta(s)",
+      "No hay límite de cantidad: las listas grandes se imprimen por partes, en orden, y puedes repetir una parte si la impresora se detuvo."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -2312,6 +2395,7 @@
    "Entra a Import. y export. › Procesos › Importaciones › Costeo y elige la «Empresa» ({empresa}).",
    "Elige el «Año», el «Estado» (por omisión TODAS; usa REGISTRADA para ver las pendientes de liquidar) y la «Póliza».",
    "Revisa los indicadores: Valor CIF, DAI, IVA importación (crédito), Gastos al costo, Costo total y Costo sobre FOB; si aparece el aviso del Incoterm, revisa que el flete no se sume dos veces.",
+   "Haz clic en un indicador o en un producto para ver sus componentes: valor FOB, flete, seguro, DAI y gastos locales.",
    "En la pestaña «Costeo» revisa la barra «Composición del costo» (FOB, flete, seguro, DAI y gastos con su porcentaje) y la leyenda con el método de prorrateo y el tipo de cambio.",
    "Revisa la tabla por producto: FOB en moneda y en quetzales, flete, seguro, CIF, DAI con su porcentaje, IVA (crédito), gastos, costo y unitario, con el total de la póliza.",
    "Debajo revisa «Prorrateo de la columna Gastos»: la participación de cada producto, la columna de cada factura al costo (hasta cinco; las demás se juntan en «Otras»), el total de gastos, el costo total y el unitario; confirma el indicador «Cuadra al centavo».",
@@ -2678,6 +2762,29 @@
       "Totales del producto con los gastos."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador",
+      "Botón",
+      "Costo total",
+      "Productos con cada componente del costo."
+     ],
+     [
+      "Costo de un producto",
+      "Botón",
+      "{producto}",
+      "Parte del flete, del seguro y de los gastos que le toca."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -2718,6 +2825,7 @@
    "Entra a Import. y export. › Procesos › Importaciones › Integración con inventarios y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y en «Mostrar» elige POR INGRESAR (liquidadas), INGRESADAS o TODAS.",
    "Revisa los indicadores: pólizas por ingresar con su costo, ingresadas en el año, líneas sin producto y unidades ingresadas.",
+   "Haz clic en un indicador para ver las pólizas o las líneas que lo forman, y desde ahí cada póliza completa.",
    "En la lista de la izquierda haz clic en una póliza para ver su detalle a la derecha (DUCA, proveedor, fecha de liquidación y etapa de la DUCA).",
    "Elige la «Bodega de ingreso».",
    "En cada línea escribe o elige el producto del inventario en «Vincular producto…»; las líneas en rojo no tienen producto y no entrarán.",
@@ -2918,6 +3026,35 @@
       "Confirma que el producto del inventario es el de esa línea; la casilla del encabezado confirma todos."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador",
+      "Botón",
+      "Pendientes",
+      "Documentos que forman la cifra."
+     ],
+     [
+      "Póliza",
+      "Enlace",
+      "Póliza 24",
+      "Mercadería, gastos, recibos de gastos y partida contable de la póliza."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -2952,7 +3089,8 @@
    "Elige «Desde» y «Hasta» (por omisión del 1 de enero a hoy) y marca o desmarca «Gráficas».",
    "Revisa los indicadores: productos importados, ventas netas, costo de lo vendido, utilidad bruta, margen, productos con pérdida y sin ventas.",
    "Revisa la tabla ordenada de mayor a menor utilidad; las filas con pérdida se resaltan.",
-   "Revisa la gráfica «Utilidad bruta por producto importado (Q, 10 mayores)».",
+   "En la paleta «Gráficas» revisa «Utilidad bruta por producto importado (Q, 10 mayores)» y elige «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, un producto o el total para comprobarlo: verás las facturas del período con su venta, costo y utilidad, y las pólizas que forman el costo promedio.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
@@ -3123,6 +3261,52 @@
       "Barras de los 10 productos con más utilidad."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Producto",
+      "Botón",
+      "{producto}",
+      "Ventas del período y pólizas ingresadas."
+     ],
+     [
+      "Póliza",
+      "Enlace",
+      "Póliza 24",
+      "Mercadería, gastos, recibos de gastos y partida contable de la póliza."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -3199,6 +3383,7 @@
    "Entra a Import. y export. › Procesos › Importaciones › Integración contable y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y en «Mostrar» elige PENDIENTES, CONTABILIZADAS o TODAS.",
    "Revisa los indicadores: pólizas pendientes de contabilizar y contabilizadas con su costo, IVA de importación (crédito) y DAI del año.",
+   "Haz clic en un indicador para ver las pólizas que lo suman; en una póliza contabilizada, el número de partida muestra sus cuentas.",
    "Haz clic en una póliza de la lista para ver a la derecha su CIF, DAI, gastos y la partida propuesta.",
    "Revisa la «Fecha de la partida» (por omisión la del ingreso a bodega o la de liquidación) y la «Descripción».",
    "Revisa cada línea: si una cuenta sale en rojo, escríbela (con la lista de cuentas de la empresa) o configúrala en Contabilidad › Cuentas de integración.",
@@ -3450,6 +3635,35 @@
       "Partida generada; «Anular partida» pide el motivo y la deja pendiente otra vez."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador",
+      "Botón",
+      "Pendientes",
+      "Documentos que forman la cifra."
+     ],
+     [
+      "Póliza",
+      "Enlace",
+      "Póliza 24",
+      "Mercadería, gastos, recibos de gastos y partida contable de la póliza."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -3490,6 +3704,7 @@
    "Corrige el «Costo unit. Q» si hace falta (en amarillo se ve el costo del inventario). La existencia en rojo indica que la bodega no alcanza.",
    "En «Gastos» arrastra las facturas (XML FEL, ZIP, PDF o foto), revisa proveedor, tipo, monto e IVA y presiona «Registrar gasto(s)»; o usa «Gasto manual».",
    "Revisa la pestaña «Costeo y margen» y presiona «Costear»: se fijan los costos, los gastos y el flete a cargo.",
+   "Haz clic en un indicador para ver cómo se forma: la venta y el costo por producto, los gastos por factura y la utilidad como venta menos costos. En «Cobros», el detalle explica el saldo y el diferencial cambiario de cada pago.",
    "Presiona «Despachar de bodega», marca «Documentos completos» y «Gastos completos», elige la bodega, revisa los productos e imprime las etiquetas si las necesitas; presiona «Despachar de bodega».",
    "Registra las etapas de la DUCA en el panel izquierdo hasta «Embarcada», y en «Cobros» cada pago del cliente con su tipo de cambio y comprobante (se ve el saldo y el diferencial cambiario).",
    "En «Adjuntos» guarda la factura de exportación, el BL, el certificado de origen y los demás documentos en PDF.",
@@ -3920,6 +4135,35 @@
       "Lo que sale y lo que hay; en rojo si la existencia no alcanza."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Venta / Costo / Gastos",
+      "Botón",
+      "Q 40,000.00",
+      "Productos o facturas que suman la cifra."
+     ],
+     [
+      "Utilidad",
+      "Botón",
+      "Q 9,000.00",
+      "Venta menos costo, gastos, flete y seguro."
+     ],
+     [
+      "Saldo / Diferencial cambiario Q",
+      "Botón",
+      "Q 250.00",
+      "Cobros con su tipo de cambio."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -3957,7 +4201,9 @@
    "En «Mercadería» revisa o corrige el «Costo unit. Q» de cada línea (propone el costo actual del producto); si ya salió de bodega, el costo queda fijado por la salida.",
    "Revisa «Flete y seguro a cargo del exportador (Q)»: con un Incoterm a cargo del vendedor se propone (flete + seguro) × tipo de cambio, salvo que ya registraste esos gastos.",
    "Registra cada gasto de exportación: «Tipo», «Proveedor», «Documento», «Monto sin IVA Q» e «IVA Q» (si lo dejas vacío se propone el 12 %); presiona «Agregar». La papelera quita un gasto.",
+   "Haz clic en «Mercadería», «Gastos» o «Utilidad», o en un indicador de arriba, para ver el camino de la venta a la utilidad con los productos y las facturas que lo forman.",
    "Presiona «Guardar costeo»: se guardan el costo de la mercadería, los gastos y el flete a cargo, con quién costeó y cuándo.",
+   "Abre la paleta «Gráficas» para comparar el valor y el costo de cada exportación, los gastos por tipo y el costo por cliente.",
    "Presiona «PDF» o «Excel» para sacar la lista de exportaciones con su costo y utilidad."
   ],
   "resultado": {
@@ -4140,6 +4386,64 @@
       "Datos del gasto."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "De la venta a la utilidad",
+      "Texto",
+      "Valor exportado − mercadería − gastos − flete y seguro",
+      "Resultado de la exportación."
+     ],
+     [
+      "Exportación",
+      "Enlace",
+      "Exportación 12",
+      "Valor exportado, mercadería, gastos, cobros y partida contable."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paleta Gráficas",
+    "filas": [
+     [
+      "Valor y costo por exportación",
+      "Gráfica",
+      "Exportación 12",
+      "Cuánto se vendió y cuánto costó cada una."
+     ],
+     [
+      "Gastos de la exportación por tipo",
+      "Gráfica",
+      "FLETE INTERNO",
+      "Gastos de la exportación elegida."
+     ],
+     [
+      "Costo por cliente",
+      "Gráfica",
+      "{cliente}",
+      "Costo total de lo exportado a cada cliente."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -4172,6 +4476,7 @@
    "Entra a Import. y export. › Procesos › Exportaciones › Integración con inventarios y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y en «Mostrar» elige POR SALIR, CON SALIDA o TODAS.",
    "Revisa los indicadores: por salir de bodega, con salida, costo de lo exportado y líneas sin producto.",
+   "Haz clic en un indicador para ver las exportaciones o las líneas que lo forman.",
    "Haz clic en una exportación de la lista.",
    "Elige la «Bodega de salida»: la columna «Existencia» se recalcula y sale en rojo si no alcanza.",
    "Vincula cada línea a su producto en «Vincular producto…» y presiona «Guardar productos».",
@@ -4334,6 +4639,35 @@
       "Costo de la salida."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador",
+      "Botón",
+      "Pendientes",
+      "Documentos que forman la cifra."
+     ],
+     [
+      "Exportación",
+      "Enlace",
+      "Exportación 12",
+      "Valor exportado, mercadería, gastos, cobros y partida contable."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -4361,7 +4695,8 @@
    "Elige «Desde» y «Hasta», el criterio en «Agrupar por» (EXPORTACIÓN, PAÍS, CLIENTE o PRODUCTO) y marca o desmarca «Gráficas».",
    "Revisa los indicadores: exportaciones, valor exportado, costo de la mercadería, gastos y fletes, utilidad y margen.",
    "Revisa la tabla ordenada de mayor a menor utilidad; las filas con pérdida se resaltan y las de costo estimado llevan *.",
-   "Revisa la gráfica de utilidad por el criterio elegido (12 mayores).",
+   "En la paleta «Gráficas» revisa la utilidad por el criterio elegido (12 mayores) y elige «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, un renglón o el total para ver las exportaciones que lo forman y, en cada una, el camino de la venta a la utilidad.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
@@ -4515,6 +4850,52 @@
       "Barras de los 12 grupos con más utilidad."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Renglón",
+      "Botón",
+      "País, cliente o producto",
+      "Exportaciones del grupo. Por producto, cada una aporta la parte que le corresponde según su valor."
+     ],
+     [
+      "De la venta a la utilidad",
+      "Texto",
+      "Valor exportado − mercadería − gastos − flete y seguro",
+      "Resultado de cada exportación."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -4584,6 +4965,7 @@
    "Entra a Import. y export. › Procesos › Exportaciones › Integración contable y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y en «Mostrar» elige PENDIENTES, CONTABILIZADAS o TODAS.",
    "Revisa los indicadores: pendientes de contabilizar, contabilizadas y sin salida de bodega.",
+   "Haz clic en un indicador para ver las exportaciones que lo suman; en una contabilizada, el número de partida muestra sus cuentas.",
    "Haz clic en una exportación; si aún no salió de bodega, el aviso indica que la partida no llevará el costo de ventas: da la salida primero en Integración con inventarios.",
    "Revisa la «Fecha de la partida» (la de la exportación), la «Descripción» y las cuentas; escribe las que falten o configúralas en Contabilidad › Cuentas de integración.",
    "Confirma que cuadre y presiona «Generar partida».",
@@ -4770,6 +5152,35 @@
       "Partida generada; «Anular partida» pide el motivo y la deja pendiente otra vez."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador",
+      "Botón",
+      "Pendientes",
+      "Documentos que forman la cifra."
+     ],
+     [
+      "Exportación",
+      "Enlace",
+      "Exportación 12",
+      "Valor exportado, mercadería, gastos, cobros y partida contable."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -4797,6 +5208,7 @@
    "Para registrar uno (administrador) elige «Tipo», «Póliza / exportación» y «Transportista» y escribe «BL / guía», «Contenedor», «Origen», «Destino», «Fecha de embarque» y «ETA».",
    "Presiona «Registrar embarque»: queda PROGRAMADO, o EN TRÁNSITO si tiene fecha de embarque, con su primer evento en la bitácora.",
    "Haz clic en un embarque (administrador) para avanzarlo al siguiente estado y escribe la nota del evento; al pasar a EN PUERTO se registra la fecha de llegada. Si ya está ENTREGADO el sistema avisa «El embarque ya fue entregado».",
+   "Haz clic en un indicador para ver los embarques que cuenta, con su documento, transportista, contenedor, ETA y estado.",
    "Revisa los indicadores, en especial «Con ETA vencida»; presiona «PDF» o «Excel»."
   ],
   "ejemplo": {
@@ -4972,6 +5384,29 @@
       "Último registro de la bitácora."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador",
+      "Botón",
+      "Con ETA vencida",
+      "Embarques que forman la cifra."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -5027,8 +5462,9 @@
   "pasos": [
    "Entra a Import. y export. › Reportes y gráficas › Reportes › Importaciones por período y elige la «Empresa» ({empresa}).",
    "Elige «Desde» y «Hasta» (por omisión del 1 de enero a hoy).",
-   "Marca o desmarca «Gráficas».",
+   "Marca o desmarca «Gráficas» para mostrarlas u ocultarlas en la pantalla, el PDF y el Excel. La tabla queda en la paleta «Registros» y las gráficas en «Gráficas», donde eliges «Barras», «Círculo» o «Pay».",
    "Revisa las pólizas agrupadas por mes con su subtotal y el total del período.",
+   "Haz clic en una póliza, un subtotal o el total para ver las pólizas que lo forman y, en cada una, su mercadería, gastos y partida.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
@@ -5150,6 +5586,52 @@
       "Columnas por mes."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Renglón o total",
+      "Botón",
+      "Total",
+      "Documentos que forman la cifra."
+     ],
+     [
+      "Póliza",
+      "Enlace",
+      "Póliza 24",
+      "Mercadería, gastos, recibos de gastos y partida contable de la póliza."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -5209,12 +5691,13 @@
   "pasos": [
    "Entra a Import. y export. › Reportes y gráficas › Reportes › Costo por póliza y elige la «Empresa» ({empresa}).",
    "Elige «Desde» y «Hasta» (por omisión del 1 de enero a hoy): entran las pólizas LIQUIDADAS e INGRESADAS de ese rango.",
-   "Marca o desmarca «Gráficas» para mostrarlas u ocultarlas en la pantalla, el PDF y el Excel.",
+   "Marca o desmarca «Gráficas» para mostrarlas u ocultarlas en la pantalla, el PDF y el Excel. La tabla queda en la paleta «Registros» y las gráficas en «Gráficas», donde eliges «Barras», «Círculo» o «Pay».",
    "Revisa el renglón de grupo de cada póliza: número, DUCA, proveedor del exterior y fecha.",
    "Revisa cada producto: cantidad, FOB, flete y seguro, DAI, gastos y costo total en quetzales.",
    "Compara el «Unitario» (costo total ÷ cantidad) con el precio de venta del producto para validar su margen.",
    "Revisa el «Recargo sobre FOB»: cuánto encarecen flete, seguro, DAI y gastos al precio de compra.",
    "Verifica el renglón «Total de la póliza» contra la liquidación de la póliza.",
+   "Haz clic en un producto para ver sus componentes (valor FOB, flete, seguro, DAI y gastos), o en el total de la póliza para ver el documento completo.",
    "Presiona «PDF» o «Excel» para sacar el reporte con el encabezado de la empresa."
   ],
   "reporte": {
@@ -5347,6 +5830,64 @@
       "Costo ÷ FOB − 1."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Renglón o total",
+      "Botón",
+      "Total",
+      "Documentos que forman la cifra."
+     ],
+     [
+      "Póliza",
+      "Enlace",
+      "Póliza 24",
+      "Mercadería, gastos, recibos de gastos y partida contable de la póliza."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
+     ],
+     [
+      "Composición del costo",
+      "Gráfica",
+      "FOB · flete · DAI · gastos",
+      "Qué parte del costo es cada componente."
+     ],
+     [
+      "Gastos por producto / Costo por producto",
+      "Gráfica",
+      "{producto}",
+      "Productos con más gastos y con mayor costo."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -5399,8 +5940,9 @@
   "pasos": [
    "Entra a Import. y export. › Reportes y gráficas › Reportes › Exportaciones por destino y elige la «Empresa» ({empresa}).",
    "Elige «Desde» y «Hasta».",
-   "Marca o desmarca «Gráficas».",
+   "Marca o desmarca «Gráficas» para mostrarlas u ocultarlas en la pantalla, el PDF y el Excel. La tabla queda en la paleta «Registros» y las gráficas en «Gráficas», donde eliges «Barras», «Círculo» o «Pay».",
    "Revisa los países ordenados de mayor a menor valor y el total.",
+   "Haz clic en un país o en el total para ver sus exportaciones y, en cada una, el valor, la mercadería, los gastos y los cobros.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
@@ -5517,6 +6059,52 @@
       "Barras por país."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Renglón o total",
+      "Botón",
+      "Total",
+      "Documentos que forman la cifra."
+     ],
+     [
+      "Exportación",
+      "Enlace",
+      "Exportación 12",
+      "Valor exportado, mercadería, gastos, cobros y partida contable."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -5575,8 +6163,9 @@
   "pasos": [
    "Entra a Import. y export. › Reportes y gráficas › Reportes › Tributos de aduana y elige la «Empresa» ({empresa}).",
    "Elige «Desde» y «Hasta».",
-   "Marca o desmarca «Gráficas».",
+   "Marca o desmarca «Gráficas» para mostrarlas u ocultarlas en la pantalla, el PDF y el Excel. La tabla queda en la paleta «Registros» y las gráficas en «Gráficas», donde eliges «Barras», «Círculo» o «Pay».",
    "Revisa el CIF, el DAI y el IVA por mes y aduana con el total de tributos.",
+   "Haz clic en un mes y aduana o en el total para ver las pólizas con su DAI y su IVA.",
    "Presiona «PDF» o «Excel»."
   ],
   "reporte": {
@@ -5686,6 +6275,52 @@
       "Barras por aduana."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Renglón o total",
+      "Botón",
+      "Total",
+      "Documentos que forman la cifra."
+     ],
+     [
+      "Póliza",
+      "Enlace",
+      "Póliza 24",
+      "Mercadería, gastos, recibos de gastos y partida contable de la póliza."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -5750,13 +6385,14 @@
    "Deja «Desde» vacío para ver todos los recibos hasta la fecha de corte, o escribe una fecha para ver solo los emitidos desde ese día; si borras la fecha, el reporte vuelve a tomar todos.",
    "Elige «Hasta» (por omisión hoy, {hoy}): entran los recibos emitidos hasta ese día.",
    "Elige el «Estado»: «Pendientes de factura» (por omisión), «Liquidados con factura» o «Todos (sin anulados)». Los recibos ANULADOS nunca salen.",
-   "Marca o desmarca «Gráficas» para mostrarlas u ocultarlas en la pantalla, el PDF y el Excel.",
+   "Marca o desmarca «Gráficas» para mostrarlas u ocultarlas en la pantalla, el PDF y el Excel. La tabla queda en la paleta «Registros» y las gráficas en «Gráficas», donde eliges «Barras», «Círculo» o «Pay».",
    "Revisa la banda superior con el título, la empresa, el período y el estado elegidos.",
    "Revisa cada póliza: su renglón de grupo, sus recibos ordenados por número y el renglón «Total póliza N (n recibos)». Al final está el «Total (n recibos en n pólizas)».",
    "En «Detalle del gasto» se ve cada línea del recibo con su tipo, descripción y monto; las que no forman parte del costo dicen «no al costo».",
    "Revisa «Días pendiente»: días desde la emisión del recibo hasta hoy (no hasta la fecha «Hasta»). En los recibos liquidados queda en blanco y la columna «Factura» muestra la serie, el número y la fecha de la factura.",
    "Revisa las gráficas: quién concentra los pagos sin factura y cuánto pasa de 30, 60 o 90 días. Con «Liquidados con factura» solo sale la gráfica por proveedor.",
    "Pide la factura a cada proveedor y, cuando llegue, liquídala en Import. y export. › Registros › Comercio exterior › Importaciones › Recibos de gastos con «Liquidar recibo con la factura»: el recibo sale de este reporte.",
+   "Haz clic en un recibo para ver sus gastos, o en un total para ver los recibos que lo suman.",
    "Presiona «PDF» o «Excel» para sacar el reporte con el encabezado de la empresa y las gráficas si están marcadas."
   ],
   "reporte": {
@@ -6044,6 +6680,52 @@
       "Pendientes en tramos de 0-30, 31-60, 61-90 y más de 90 días (no sale con «Liquidados con factura»)."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Renglón o total",
+      "Botón",
+      "Total",
+      "Documentos que forman la cifra."
+     ],
+     [
+      "Recibo",
+      "Enlace",
+      "Recibo 15",
+      "Tipo de gasto, detalle, si va al costo y monto."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -6078,7 +6760,7 @@
     "Incluye o quita las gráficas de la pantalla y de las salidas."
    ]
   ],
-  "notaParametros": "Si no hay recibos con el filtro, el reporte dice «No hay recibos pendientes de factura» (o «No hay recibos con ese filtro»). Si falta el script de recibos en Supabase, la pantalla lo indica.",
+  "notaParametros": "Si no hay recibos con el filtro, el reporte dice «No hay recibos pendientes de factura» (o «No hay recibos con ese filtro»).",
   "grafica": {
    "titulo": "Gráfica · Antigüedad de los recibos pendientes de factura",
    "tipo": "barras",
@@ -6521,12 +7203,6 @@
     "Solo administradores",
     "",
     "Pide motivo y el número de la póliza; si no coincide aparece «El número no coincide: no se restauró»."
-   ],
-   [
-    "Script",
-    "Supabase",
-    "",
-    "Si falta, la pantalla avisa «Falta ejecutar en Supabase el script 538 (bitácora de reversiones).»"
    ]
   ],
   "ejemplo": {

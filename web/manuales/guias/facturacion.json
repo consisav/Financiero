@@ -19,7 +19,8 @@
    "Si el NIT no pasa la validación, al guardar el sistema pregunta si deseas guardarlo de todos modos; si el documento ya es de otro cliente de la empresa, avisa con su número y nombre y no guarda.",
    "Presiona «Crear cliente» (o «Guardar» si lo editas); el cliente aparece en Facturas, Recibos y Ventas Inteligentes.",
    "Para cambiar el crédito presiona «Modificar crédito», escribe el «Motivo del cambio *» y «Aplicar»; el cambio queda en la pestaña «Historial de crédito».",
-   "«Duplicar» abre un cliente nuevo con los mismos datos (sin documento ni razón social); «Imprimir» saca el listado en el «Formato» elegido (PDF o EXCEL)."
+   "«Duplicar» abre un cliente nuevo con los mismos datos (sin documento ni razón social); «Imprimir» saca el listado en el «Formato» elegido (PDF o EXCEL).",
+   "Si tu usuario tiene acceso al módulo, «Canalización Clientes» abre el seguimiento comercial del cliente en otra pestaña del navegador."
   ],
   "campos": [
    [
@@ -126,6 +127,12 @@
       "Botón",
       "",
       "Guarda la ficha; valida documento repetido y el NIT."
+     ],
+     [
+      "Canalización Clientes",
+      "Enlace",
+      "Canalización Clientes",
+      "Seguimiento comercial del cliente. Aparece en clientes ya guardados y si tienes acceso al módulo."
      ]
     ]
    },
@@ -943,7 +950,7 @@
     "Número desde el que arranca la serie."
    ]
   ],
-  "nota": "Mensajes al guardar: «Cada fila necesita su serie.», «Hay series repetidas.» y «El recibo inicial debe ser un número.». Si falta la tabla se avisa «Falta instalar el script 138 (series, correlativos, envíos y despachos) en Supabase.»."
+  "nota": "Mensajes al guardar: «Cada fila necesita su serie.», «Hay series repetidas.» y «El recibo inicial debe ser un número.». Si la pantalla avisa que falta instalar algo, dale el mensaje completo al administrador."
  },
  "correlativo-dte": {
   "puntos": [
@@ -1629,25 +1636,27 @@
  },
  "productos-y-servicios": {
   "puntos": [
-   "Definición de artículos de {empresa}: arriba la lista con filtros y abajo la ficha con artículo (nombre, códigos, marca, principio activo, estado, genérico), clasificación y medida, costo y existencias (costo, bodega, punto mínimo, ubicación) y las pestañas Precios, Otros proveedores e Imagen.",
-   "Código de barras: la ficha muestra el código dibujado (EAN-13 o Code 39) y si es EAN-13 interno, de fabricante o con dígito verificador incorrecto; se imprimen etiquetas de uno o de todos los artículos de la lista.",
-   "Solo administradores y superadministradores ven «Nuevo artículo», «Generar códigos», «Interno» y «Guardar»; los demás consultan e imprimen etiquetas.",
-   "La misma pantalla se abre desde Inventarios › Catálogos (mismo catálogo de artículos)."
+   "Definición de artículos de {empresa}: a la izquierda la lista de artículos por páginas; a la derecha la ficha completa del artículo elegido, sin desplazarse.",
+   "La ficha une clasificación, medida, proveedor, costo, existencia por bodega, ubicación, precios, otros proveedores e imagen; «Último costo» y «Costo promedio» salen del Kardex.",
+   "Cada artículo tiene código de barras: el del fabricante o el interno de la empresa (EAN-13 que empieza con 2). Lo leen el lector de compras, ventas y toma física, y se imprime en etiquetas.",
+   "Es el mismo catálogo en Compras, Inventarios y Facturación. Solo administradores y superadministradores crean o modifican; los demás consultan e imprimen."
   ],
   "pasos": [
    "Entra a Facturación y ventas › Catálogos › Productos › Productos y servicios y elige la «Empresa» ({empresa}).",
-   "Busca el artículo en la lista (filtra por «Estado» y «Clasificación») o presiona «Nuevo artículo».",
-   "Escribe el «Nombre *», el «Código producto», la «Marca» y el «Principio activo» (medicamentos); elige el «Estado» y marca «¿Es genérico?» si aplica.",
-   "En «Código de barras» escanea el código del fabricante con el lector (o escríbelo); debajo se dibuja y se indica su tipo. En un artículo nuevo, si lo dejas vacío, al guardar se asigna el código interno de la empresa. En uno existente, un administrador puede presionar «Interno» (2 + organización + localidad + artículo + verificador) y luego guardar.",
-   "Elige la «Clasificación» y el «Tipo producto» (solo los tipos de la clasificación elegida). El botón «…» abre la lista de valores: buscas, eliges con Enter o clic y un administrador puede crear uno ahí mismo con «Agregar y elegir».",
-   "Elige «Unidad de medida» y «Presentación» (también con «…») y escribe o busca el «Proveedor principal» (código, NIT o nombre; debe existir en el catálogo de proveedores).",
-   "Escribe el «Precio costo Q» («Costo US$» solo muestra el dato del sistema anterior).",
-   "Elige la «Bodega»; marca «Punto mínimo» y escribe «Mínimo» y «Máximo» (alertas de reorden).",
-   "Escribe la ubicación: «Estante», «Fila» y «Bloque».",
-   "En la pestaña «Precios» escribe el precio de cada tipo de precio activo (vacío = el calculado; en los de Precio fijo hay que escribirlo); en «Otros proveedores» agrega proveedores con «Proveedor» (sin repetir); en «Imagen» elige la foto (PNG, JPG o WebP hasta 5 MB).",
-   "Presiona «Crear artículo» (o «Guardar»).",
-   "«Etiqueta» abre la ventana de etiquetas con el artículo abierto y «Etiquetas» con los de la lista (con su búsqueda): elige cuántas y presiona «Imprimir». «Generar códigos» (administrador) pone el código interno a los artículos que no tienen.",
-   "«Imprimir» saca el catálogo en el «Formato» elegido (PDF o EXCEL)."
+   "En «Artículos» busca por nombre, código o código de barras, o filtra por «Estado» y «Clasificación». Pasa de página con los botones, escribe el número de página o usa las flechas y las teclas Re Pág y Av Pág.",
+   "Haz clic en el artículo para abrir su ficha, o presiona «Nuevo artículo». Si la pantalla es pequeña, la ficha se divide en «General» y «Costo y precios».",
+   "Escribe el «Nombre *», el «Código producto», la «Marca» y el «Principio activo»; elige el «Estado» y marca «¿Es genérico?» si aplica.",
+   "En «Código de barras» escanea el código del fabricante. Si lo dejas vacío en un artículo nuevo, al guardar se asigna el código interno de la empresa; en uno existente presiona «Interno» y luego «Guardar».",
+   "En «Dato para la etiqueta» escribe el texto propio del artículo: talla y color, conservación, registro sanitario, medida o garantía.",
+   "En «Clasificación y medida» elige «Clasificación», «Tipo producto», «Unidad de medida», «Presentación» y «Proveedor principal». El botón «…» abre la lista de valores para buscar y elegir.",
+   "En «Costo y existencias» escribe el «Precio costo Q», elige la «Bodega», marca «Punto mínimo» con su «Mínimo» y «Máximo», y escribe «Estante», «Fila» y «Bloque».",
+   "Revisa «Existencia actual» (total y por bodega), «Último costo» con su fecha y compra, y «Costo promedio». «Ver Kardex con costos» abre todos sus movimientos; «Volver al artículo» te regresa a la misma ficha.",
+   "En los precios revisa por cada «Tipo de precio» el «% Util.», el «% Desc.» y el precio «Calculado» con el costo. Escribe un «Precio Q» propio solo si no quieres usar el calculado; en los tipos «Precio fijo» es necesario.",
+   "En «Otros proveedores» agrega con «Proveedor» los demás proveedores con su código y último costo; en «Imagen» elige la foto (PNG, JPG o WebP de hasta 5 MB).",
+   "Presiona «Crear artículo» o «Guardar». Si sales con cambios pendientes, el sistema pregunta antes de descartarlos.",
+   "«Etiqueta» prepara la del artículo abierto y «Etiquetas» las de la lista con su búsqueda. En la ventana «Imprimir etiquetas» elige «Todos» o «Del producto … al …», escribe cuántas quieres de cada artículo y revisa la «Vista previa». Presiona «Imprimir» con la impresora sin márgenes y a escala 100 %.",
+   "«Generar códigos» asigna el código interno a los artículos que no tienen; los que ya tienen código no cambian.",
+   "Elige el «Formato» (PDF o EXCEL) y presiona «Imprimir» para sacar el listado. El Excel incluye la existencia, el último costo y el costo promedio."
   ],
   "campos": [
    [
@@ -1758,78 +1767,60 @@
       "Generar códigos",
       "Botón",
       "",
-      "Genera el código interno a los artículos sin código (administrador; script 423)."
+      "Genera el código interno a los artículos sin código (administrador)."
      ]
     ]
    },
    {
-    "grupo": "Columnas del listado",
+    "grupo": "Lista Artículos",
     "filas": [
      [
-      "Buscar",
+      "Buscar artículos",
       "Campo",
-      "{codigoProducto}",
-      "Filtra por número, nombre, código producto, código de barras o marca."
+      "Nombre, código o código de barras…",
+      "Reduce la lista mientras escribes."
      ],
      [
       "Artículo",
       "Columna",
-      "1520",
-      "Número del artículo."
+      "1024",
+      "Número interno del artículo."
      ],
      [
-      "Código producto",
+      "Código",
       "Columna",
       "{codigoProducto}",
-      "Código interno."
+      "Código del producto."
      ],
      [
-      "Nombre",
+      "Nombre y proveedor",
       "Columna",
-      "{producto}",
-      "Nombre del artículo."
-     ],
-     [
-      "Tipo",
-      "Columna",
-      "GEN",
-      "Siglas del tipo de producto."
-     ],
-     [
-      "Medida",
-      "Columna",
-      "CAJA",
-      "Unidad de medida."
-     ],
-     [
-      "Presentación",
-      "Columna",
-      "Caja x 10 tabletas",
-      "Presentación."
-     ],
-     [
-      "Bodega",
-      "Columna",
-      "{bodega}",
-      "Bodega principal."
+      "{producto} · {proveedor}",
+      "Nombre completo y proveedor principal; el botón junto al proveedor abre su definición."
      ],
      [
       "Costo Q",
       "Columna",
-      "32.15",
-      "Precio costo."
+      "36.00",
+      "Precio costo de la ficha."
      ],
      [
-      "Precios",
+      "Último costo",
       "Columna",
-      "3",
-      "Cuántos precios tiene definidos."
+      "36.50",
+      "Costo de la última compra según el Kardex."
      ],
      [
-      "Estado",
-      "Indicador",
-      "ACTIVO",
-      "ACTIVO, INACTIVO o DESCONTINUADO."
+      "Costo promedio",
+      "Columna",
+      "35.80",
+      "Promedio ponderado según el Kardex."
+     ],
+     [
+      "Página",
+      "Número",
+      "1",
+      "Página que se muestra; escribe otra para ir directamente."
      ]
     ]
    },
@@ -1895,6 +1886,24 @@
       "Botón",
       "",
       "Imprime la etiqueta del artículo."
+     ],
+     [
+      "Dato para la etiqueta",
+      "Texto",
+      "Talla M · Azul",
+      "Se imprime en la etiqueta si está activado en Parámetros módulo."
+     ],
+     [
+      "General / Costo y precios",
+      "Pestaña",
+      "General",
+      "Aparecen en pantallas pequeñas y dividen la ficha en dos vistas."
+     ],
+     [
+      "Volver al artículo",
+      "Botón",
+      "Volver al artículo",
+      "En el Kardex o en el proveedor, regresa a esta ficha."
      ]
     ]
    },
@@ -1977,6 +1986,59 @@
       "Indicador",
       "Correlativo bodega: 15 · Revisado: Sí",
       "Línea informativa con datos migrados (correlativo de bodega, código visual, barras o proveedor anterior, foto)."
+     ],
+     [
+      "Existencia actual",
+      "Indicador",
+      "120",
+      "Unidades en todas las bodegas, con el detalle por bodega."
+     ],
+     [
+      "Último costo",
+      "Indicador",
+      "Q 36.50",
+      "Costo, fecha y documento de la última compra o ajuste."
+     ],
+     [
+      "Costo promedio",
+      "Indicador",
+      "Q 35.80",
+      "Promedio ponderado de las existencias."
+     ],
+     [
+      "Ver Kardex con costos",
+      "Botón",
+      "Ver Kardex con costos",
+      "Abre los movimientos del artículo con todos sus costos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Precios del artículo",
+    "filas": [
+     [
+      "Tipo de precio",
+      "Columna",
+      "{tipoPrecio}",
+      "Cada tipo de precio activo."
+     ],
+     [
+      "% Util. / % Desc.",
+      "Columna",
+      "30 / 0",
+      "Utilidad sobre el costo y descuento del tipo de precio."
+     ],
+     [
+      "Calculado",
+      "Columna",
+      "46.80",
+      "Costo más utilidad menos descuento."
+     ],
+     [
+      "Precio Q",
+      "Monto",
+      "47.00",
+      "Precio propio del artículo; vacío usa el calculado."
      ]
     ]
    },
@@ -1987,7 +2049,7 @@
       "Precios",
       "Pestaña",
       "3",
-      "Tipo de precio, % Utilidad, % Descuento, Precio calculado y Precio del producto (editable)."
+      "Tipo de precio, % Utilidad, % Descuento, Calculado y Precio Q (editable)."
      ],
      [
       "Otros proveedores",
@@ -2000,6 +2062,65 @@
       "Pestaña",
       "",
       "«Elegir imagen» / «Cambiar imagen» (PNG, JPG o WebP hasta 5 MB) y «Quitar»."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana Imprimir etiquetas",
+    "filas": [
+     [
+      "Productos o artículos / Cajas y bultos",
+      "Pestaña",
+      "Productos o artículos",
+      "Una etiqueta por unidad, o una por caja con su cantidad y el número de caja."
+     ],
+     [
+      "Imprimir: Todos / Del producto … al …",
+      "Opción",
+      "Todos",
+      "Imprime toda la lista o solo del producto inicial al final que escribas."
+     ],
+     [
+      "Una por unidad / Una por artículo",
+      "Botón",
+      "Una por unidad",
+      "Llenan de una vez la columna «Etiquetas»."
+     ],
+     [
+      "Etiquetas de cada artículo",
+      "Número",
+      "2",
+      "Pone la misma cantidad a todos los artículos de la lista."
+     ],
+     [
+      "Dato del artículo",
+      "Texto",
+      "Conservación: 2 a 5 °C",
+      "Texto propio que se imprime: talla, conservación, registro o garantía."
+     ],
+     [
+      "Generar códigos faltantes (n)",
+      "Botón",
+      "3",
+      "Asigna el código interno a los artículos que no tienen; sin código no se imprimen."
+     ],
+     [
+      "Empezar en la etiqueta",
+      "Número",
+      "1",
+      "En hoja carta, aprovecha una hoja ya empezada."
+     ],
+     [
+      "Vista previa",
+      "Indicador",
+      "50 × 25 mm",
+      "Etiqueta tal como saldrá impresa."
+     ],
+     [
+      "Imprimir",
+      "Botón",
+      "120 etiqueta(s)",
+      "No hay límite de cantidad: las listas grandes se imprimen por partes, en orden, y puedes repetir una parte si la impresora se detuvo."
      ]
     ]
    }
@@ -2110,7 +2231,7 @@
   ],
   "pasos": [
    "Entra a Facturación y ventas › Catálogos › Productos › Armar producto y elige la «Empresa» ({empresa}).",
-   "Elige la bodega (lista con ícono de bodega) de donde salen los componentes y a donde entra el producto armado; se propone la bodega principal.",
+   "Elige la bodega (lista con ícono de bodega) de donde salen los componentes y a donde entra el producto armado; se propone la que tiene más productos en existencia.",
    "Escribe en el buscador el código, código de barras o nombre del producto; el botón «Con existencia» (encendido por omisión) muestra solo lo que hay en la bodega y «Marcados» solo lo que ya marcaste. Los productos inactivos no aparecen.",
    "Marca con un clic (o Espacio/Enter) cada producto que forma el producto nuevo; queda marcado y pasa a «Componentes». «Limpiar» quita todas las marcas.",
    "Si aparece el aviso «Este producto ya existe» (mismos componentes y cantidades) o «Ya existe un producto con estos mismos componentes» (otras cantidades), presiona «Usar este producto»: se elige ese producto armado y solo se confirma el ingreso del armado y el despacho de los componentes.",
@@ -2459,7 +2580,7 @@
    ],
    "nota": "El valor del inventario no cambia: lo que sale en componentes entra en el producto armado."
   },
-  "nota": "Requiere los scripts 524 y 525 en Supabase. Mensajes del sistema: «No hay existencia suficiente en la bodega: …», «Ya existe un producto llamado «…»: elígelo como producto existente o cambia el nombre.», «El producto armado no puede ser uno de sus componentes.», «Escribe el motivo de la anulación.» y «Ya se vendieron o movieron unidades del producto armado (quedan … de …): no se puede anular.»."
+  "nota": "Mensajes del sistema: «No hay existencia suficiente en la bodega: …», «Ya existe un producto llamado «…»: elígelo como producto existente o cambia el nombre.», «El producto armado no puede ser uno de sus componentes.», «Escribe el motivo de la anulación.» y «Ya se vendieron o movieron unidades del producto armado (quedan … de …): no se puede anular.»."
  },
  "precios-de-venta": {
   "puntos": [
@@ -2766,6 +2887,7 @@
    "Pestaña «Procedimientos»: presiona «Certificar factura» y confirma: se envía a la SAT por COFIDI y regresan «No. de autorización», «Serie» y «No. DTE» (aviso «Factura certificada · Serie … · DTE …»). Si falla aparece «No se certificó la factura:» con el motivo; corrige y vuelve a presionar «Certificar factura» (en las empresas que lo tienen habilitado, los datos FEL se copian a la orden de trabajo).",
    "Presiona «Imprimir factura» (PDF) y, si hay despacho, «Imprimir rep. salida», «Imprimir rep. envío» o «Imprimir guía» (Completa, Mediana o Pequeña).",
    "Presiona «Validar factura» para revisar que tenga cliente del catálogo, NIT, productos, total igual a sus productos, partida cuadrada con débito igual al total, vendedor, bodega y certificación.",
+   "Si COFIDI, la SAT o tu contador te piden el archivo electrónico, en «Procedimientos» busca «Archivo XML para COFIDI» y presiona «Generar XML», «Enviado» o «Certificado».",
    "En «Detalle contable» revisa la partida y en «Detalle inventario» la salida por producto, bodega y lote (solo las líneas con «Inv.» y si la factura tiene bodega).",
    "Si la pagan en el momento registra el cobro en «Pagos» («Pago manual» y luego «Guardar pagos»); si no, se cobra con un Recibo («Registrar recibo», visible mientras tenga saldo).",
    "Para anular presiona «Anular» o «Anular factura»: se abre Anulación de Documentos DTE con la factura (allí se anula ante la SAT y se registra el motivo)."
@@ -3696,6 +3818,41 @@
       "Indicador",
       "Ingresa · Modifica · Anula",
       "Usuario y fecha de cada acción."
+     ],
+     [
+      "Canalización Clientes",
+      "Enlace",
+      "Canalización Clientes",
+      "Abre el seguimiento comercial de esta venta. Aparece si tu usuario tiene acceso a ese módulo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Archivo XML para COFIDI",
+    "filas": [
+     [
+      "Generar XML",
+      "Botón",
+      "Generar XML",
+      "Descarga el archivo que se enviaría con los datos actuales. Si falta algún dato, lo avisa."
+     ],
+     [
+      "Enviado",
+      "Botón",
+      "Enviado",
+      "Último archivo que se envió a COFIDI, sin cambios."
+     ],
+     [
+      "Certificado",
+      "Botón",
+      "Certificado",
+      "Archivo que devolvió COFIDI; aparece cuando el documento está certificado."
+     ],
+     [
+      "Este documento todavía no se ha enviado a COFIDI.",
+      "Mensaje",
+      "",
+      "Sale al pedir «Enviado» antes de certificar."
      ]
     ]
    },
@@ -3754,12 +3911,6 @@
       "Mensaje",
       "",
       "COFIDI o la SAT rechazaron la factura; el texto trae el motivo. Corrige y vuelve a certificar."
-     ],
-     [
-      "La función «fel-cofidi» no está instalada en Supabase (Edge Functions).",
-      "Mensaje",
-      "",
-      "El servicio de certificación no está disponible; avisa al administrador del sistema."
      ],
      [
       "El código … no existe en el catálogo de productos",
@@ -3884,6 +4035,12 @@
     "Automático",
     "—",
     "Si el último envío quedó ENVIADO o sin respuesta HTTP, primero se consulta a COFIDI para recuperar la certificación sin duplicar el DTE."
+   ],
+   [
+    "Moneda de la factura",
+    "Quetzales, Dólares u otra",
+    "Quetzales",
+    "En otra moneda escribe el «Cambio»: el valor MI queda en la moneda del cliente y los reportes, saldos y cuentas por cobrar usan su valor en quetzales."
    ]
   ],
   "notaElementos": "Una factura certificada ya no se modifica; solo se anula en Anulación de Documentos DTE. Los botones Nueva, Modificar, Anular, Pago manual y Guardar pagos solo los ven los administradores."
@@ -3900,6 +4057,7 @@
    "Revisa «Fecha inicial» (por omisión el primer día del mes) y «Fecha final» (hoy); la lista se actualiza sola al cambiarlas.",
    "Elige «Ordenar por» y «Estado»; escribe en el buscador número, serie, DTE o cliente. Si no hay facturas en el rango, «Ver todas» amplía las fechas.",
    "Lee los totales y haz clic en una factura (o Enter sobre la fila) para ver sus productos, su detalle contable (con la marca Cuadra o No cuadra) y sus pagos.",
+   "Haz clic en un total de arriba («facturadas», «saldo», «al crédito», «sin certificar» o «anuladas») para ver la lista de facturas que lo forma; en el saldo, cada factura muestra sus cobros y notas.",
    "Ábrela en Facturas Ventas con «Consultar» de la fila o «Ver en Facturas Ventas».",
    "Presiona «Imprimir en PDF» o «Generar Excel», elige «Resumido» (el listado) o «Detallado» (cada factura con sus productos) y confirma; el reporte usa los filtros de la pantalla."
   ],
@@ -4162,6 +4320,41 @@
       "Columna",
       "Recibo, Fecha, Forma, Documento, Valor",
       "Pagos con enlace al recibo o «Manual»."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Totales",
+      "Botón",
+      "Q 25,000.00 saldo",
+      "Facturas que integran la cifra."
+     ],
+     [
+      "Saldo de la factura",
+      "Texto",
+      "Documento − retenciones − notas − pagos",
+      "Explica cómo se llegó al saldo, documento por documento. Si hay una diferencia sin respaldo, lo indica."
+     ],
+     [
+      "Pago",
+      "Enlace",
+      "Recibo 1050",
+      "En los pagos de la factura abre el recibo que la cobró."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
      ]
     ]
    }
@@ -4913,12 +5106,6 @@
       "Mensaje",
       "",
       "En el maestro, si «De fecha» es mayor que «A fecha»."
-     ],
-     [
-      "Falta instalar el script 219 (moneda y responsable de los envíos) en Supabase.",
-      "Mensaje",
-      "",
-      "La base no tiene los campos de moneda y responsable."
      ]
     ]
    }
@@ -4977,12 +5164,6 @@
     "Tipo factura · Tipo envío",
     "",
     "Tipo factura: con precios, total y valor en letras. Tipo envío: sin precios, con lote y vencimiento."
-   ],
-   [
-    "Script 219 (Supabase)",
-    "Instalado · no instalado",
-    "",
-    "Sin él no se guardan moneda ni responsable y la pantalla muestra el aviso."
    ]
   ],
   "notaElementos": "El detalle del envío es la misma pantalla de Mantenimientos › Administración de envíos, con el botón «Listado».",
@@ -5902,6 +6083,7 @@
    "Si hay recibos fuera de las fechas elegidas (con la misma forma de pago), el botón «n fuera de estas fechas · Ver todos» cambia «Fechas» a toda la historia.",
    "Escribe en el buscador número, serie, cliente o documento para filtrar la lista; clic en el título de Recibo, Fecha o Valor para ordenar.",
    "Elige un recibo para ver abajo las facturas pagadas con su abono, retención y saldo actual.",
+   "Haz clic en un total de arriba (cobrados, aplicados a facturas, disponible, anulados, asignados o sin liquidar) para ver los recibos que lo forman, y en cada uno sus facturas y su forma de pago.",
    "Presiona «Consultar» en la fila o «Ver en Recibos» para abrirlo en Recibos; ahí, en la pestaña «Documento de pago», están sus depósitos o transferencias, su contabilización y su comprobante.",
    "Presiona «Imprimir en PDF» o «Generar Excel» y elige el reporte Resumido o Detallado."
   ],
@@ -6149,6 +6331,35 @@
       "Montos de cada factura; el pie suma lo aplicado y el disponible."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Totales",
+      "Botón",
+      "Q 25,000.00 cobrados",
+      "Recibos que integran la cifra."
+     ],
+     [
+      "Recibo",
+      "Enlace",
+      "{recibo}",
+      "Abre sus facturas y su forma de pago."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -6294,6 +6505,7 @@
    "Revisa los indicadores de arriba: cuántos pagos hay, cuánto se abonó, cuántas facturas y cuántas quedaron liquidadas, y cuánto queda por cobrar.",
    "Lee cada renglón de izquierda a derecha: «Recibos» (serie, recibo físico, fecha y valor), «Depósitos» y «Transferencias» (cuenta bancaria, número, fecha y valor) y «Factura liquidada» (factura, cliente, total, abono y casilla «Liquidada»).",
    "Haz clic en un renglón para ver arriba el nombre completo del cliente; pasa el ratón sobre la casilla vacía de «Liquidada» para saber por qué no lo está (el saldo que queda, o que el recibo todavía no está liquidado).",
+   "Haz clic en un indicador (pagos, abonados, facturas, liquidadas o por cobrar) para ver los documentos que lo integran.",
    "Haz clic en el número del recibo, de la factura o del depósito o la nota para abrirlos. Si el documento está marcado como «Anotado», el enlace abre la pestaña «Documento de pago» del recibo para contabilizarlo o enlazarlo.",
    "Presiona «PDF» o «Excel» para sacar el listado con los mismos filtros; «Limpiar» quita todos los filtros, incluidas las fechas."
   ],
@@ -6535,6 +6747,35 @@
       "Suma del total de las facturas y de los abonos; si hay más de 1,000 pagos, avisa que se muestran los más recientes."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador",
+      "Botón",
+      "Q 25,000.00 abonados",
+      "Pagos o facturas que forman la cifra."
+     ],
+     [
+      "Saldo de la factura",
+      "Texto",
+      "Documento − retenciones − notas − pagos",
+      "Explica cómo se llegó al saldo, documento por documento. Si hay una diferencia sin respaldo, lo indica."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -6747,6 +6988,7 @@
    "Si es devolución elige la «Bodega destino»; «Copiar productos» trae las líneas de la factura (marca «Inv.» en los bienes).",
    "Ajusta cantidades y precios de lo devuelto o descontado, revisa la casilla «Inv.» y, si aplica, escribe la partida en «Detalle contable».",
    "Presiona «Registrar» (queda Emitida); luego en «Procedimientos» presiona «Validar nota» y «Certificar nota».",
+   "Si COFIDI, la SAT o tu contador te piden el archivo electrónico, en «Procedimientos» busca «Archivo XML para COFIDI» y presiona «Generar XML», «Enviado» o «Certificado».",
    "«Imprimir nota» o «Imprimir en PDF» saca el PDF; el saldo de la factura baja y, si es devolución, el producto entra a la bodega destino."
   ],
   "campos": [
@@ -7215,6 +7457,35 @@
       "Usuario y fecha."
      ]
     ]
+   },
+   {
+    "grupo": "Archivo XML para COFIDI",
+    "filas": [
+     [
+      "Generar XML",
+      "Botón",
+      "Generar XML",
+      "Descarga el archivo que se enviaría con los datos actuales. Si falta algún dato, lo avisa."
+     ],
+     [
+      "Enviado",
+      "Botón",
+      "Enviado",
+      "Último archivo que se envió a COFIDI, sin cambios."
+     ],
+     [
+      "Certificado",
+      "Botón",
+      "Certificado",
+      "Archivo que devolvió COFIDI; aparece cuando el documento está certificado."
+     ],
+     [
+      "Este documento todavía no se ha enviado a COFIDI.",
+      "Mensaje",
+      "",
+      "Sale al pedir «Enviado» antes de certificar."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -7275,6 +7546,7 @@
    "Revisa el «Tipo de ajuste» (INTERESES por omisión) y escribe el motivo (ej. Intereses por mora).",
    "En «Detalle nota» escribe el concepto, cantidad y precio («Producto» agrega otra línea) y, si hace falta, la partida en «Detalle contable» («Línea contable»).",
    "Presiona «Registrar» y en «Procedimientos» «Validar nota» y «Certificar nota».",
+   "Si COFIDI, la SAT o tu contador te piden el archivo electrónico, en «Procedimientos» busca «Archivo XML para COFIDI» y presiona «Generar XML», «Enviado» o «Certificado».",
    "Imprime la nota; el saldo de la factura sube."
   ],
   "resultado": {
@@ -7708,6 +7980,35 @@
       "Usuario y fecha."
      ]
     ]
+   },
+   {
+    "grupo": "Archivo XML para COFIDI",
+    "filas": [
+     [
+      "Generar XML",
+      "Botón",
+      "Generar XML",
+      "Descarga el archivo que se enviaría con los datos actuales. Si falta algún dato, lo avisa."
+     ],
+     [
+      "Enviado",
+      "Botón",
+      "Enviado",
+      "Último archivo que se envió a COFIDI, sin cambios."
+     ],
+     [
+      "Certificado",
+      "Botón",
+      "Certificado",
+      "Archivo que devolvió COFIDI; aparece cuando el documento está certificado."
+     ],
+     [
+      "Este documento todavía no se ha enviado a COFIDI.",
+      "Mensaje",
+      "",
+      "Sale al pedir «Enviado» antes de certificar."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -7856,6 +8157,7 @@
    "Revisa el «Tipo de ajuste» (DEVOLUCIÓN por omisión), elige la «Bodega destino» y ajusta el motivo.",
    "Presiona «Copiar productos» o agrega las líneas con «Producto»; ajusta cantidades y precios.",
    "Presiona «Registrar» y en «Procedimientos» «Validar nota» y «Certificar nota».",
+   "Si COFIDI, la SAT o tu contador te piden el archivo electrónico, en «Procedimientos» busca «Archivo XML para COFIDI» y presiona «Generar XML», «Enviado» o «Certificado».",
    "Imprime; el saldo de la factura baja y lo devuelto entra a la bodega destino."
   ],
   "resultado": {
@@ -8300,6 +8602,35 @@
       "Indicador",
       "Ingresa · Modifica · Anula",
       "Usuario y fecha."
+     ]
+    ]
+   },
+   {
+    "grupo": "Archivo XML para COFIDI",
+    "filas": [
+     [
+      "Generar XML",
+      "Botón",
+      "Generar XML",
+      "Descarga el archivo que se enviaría con los datos actuales. Si falta algún dato, lo avisa."
+     ],
+     [
+      "Enviado",
+      "Botón",
+      "Enviado",
+      "Último archivo que se envió a COFIDI, sin cambios."
+     ],
+     [
+      "Certificado",
+      "Botón",
+      "Certificado",
+      "Archivo que devolvió COFIDI; aparece cuando el documento está certificado."
+     ],
+     [
+      "Este documento todavía no se ha enviado a COFIDI.",
+      "Mensaje",
+      "",
+      "Sale al pedir «Enviado» antes de certificar."
      ]
     ]
    }
@@ -12089,7 +12420,7 @@
     "Se pide al eliminar y se muestra en la venta eliminada."
    ]
   ],
-  "notaParametros": "Requiere el script 174 (Ventas Inteligentes) ejecutado en Supabase; la voz funciona en Chrome o Edge.",
+  "notaParametros": "La voz funciona en Chrome o Edge.",
   "nota": "Mensajes al guardar o confirmar: «Elige el cliente», ««texto» no está en el catálogo de productos», «Agrega al menos un producto», «Indica la cantidad de <producto>» y, al confirmar, «<producto> no tiene precio». Con el lector, un código desconocido avisa «El código n no existe en el catálogo de productos». La venta no descuenta existencias ni genera partida: eso ocurre al certificar la factura en Facturas Ventas.",
   "resultado": {
    "titulo": "Resultado del proceso · Generar Ventas",
@@ -12418,7 +12749,7 @@
     "Si no está generada pide confirmar y la regresa a GENERADA."
    ]
   ],
-  "nota": "Requiere el script 174 (Ventas Inteligentes) en Supabase; sin él la pantalla avisa «Falta ejecutar en Supabase el script 174 (Ventas Inteligentes).».",
+  "nota": "Si la pantalla avisa que falta instalar algo, dale el mensaje completo al administrador.",
   "resultado": {
    "titulo": "Resultado del proceso · Consulta de Ventas",
    "puntos": [
@@ -12843,12 +13174,6 @@
     "Mientras la carga no tenga póliza vigente",
     "",
     "Con póliza, primero «Reversar póliza»."
-   ],
-   [
-    "Script 459",
-    "Instalado en Supabase",
-    "—",
-    "Sin él no se lee ni guarda el detalle contable."
    ]
   ]
  },
@@ -12860,8 +13185,9 @@
   "pasos": [
    "Entra a Facturación y ventas › Procesos › Procesos › Operaciones SAT y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y el «Mes» (por omisión el mes actual): la consulta se actualiza sola.",
-   "Marca o desmarca «Gráficas» y presiona «Actualizar» si hiciste cambios.",
+   "Marca o desmarca «Gráficas» y presiona «Actualizar» si hiciste cambios. La tabla queda en la paleta «Registros» y las gráficas en «Gráficas», donde eliges «Barras», «Círculo» o «Pay».",
    "Revisa los indicadores (facturas, notas, certificadas, pendientes, IVA débito y total) y la lista por grupos: facturas emitidas (FEL), notas (ajustes) y retenciones recibidas; los documentos pendientes aparecen resaltados: certifícalos en Facturas Ventas o en su Nota.",
+   "Haz clic en un indicador, un subtotal o un documento para ver lo que lo integra: por ejemplo, «Pendientes de certificar» lista las facturas y notas que faltan.",
    "Genera «PDF» o «Excel» (con firmas de Contador registrado y Representante legal)."
   ],
   "reporte": {
@@ -13124,6 +13450,52 @@
       "IVA por tipo de DTE."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador",
+      "Botón",
+      "Pendientes de certificar",
+      "Documentos que cuenta la cifra."
+     ],
+     [
+      "Documento",
+      "Enlace",
+      "A1B2C3D4-1234567890",
+      "Abre la factura, la nota o la retención."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -13213,7 +13585,8 @@
  "cxc-mensual": {
   "puntos": [
    "Cuentas por cobrar de un mes de todas las ventas: cada factura vigente con su emisión, fecha estimada de cobro, días de mora, valor total y saldo actual.",
-   "Se filtra por cliente, tipo de fecha (estimada de cobro o emisión), saldo y tipo de cliente; sale en PDF o Excel (listado, resumido, detallado o por día) y genera el estado de cuenta."
+   "Se filtra por cliente, tipo de fecha (estimada de cobro o emisión), saldo y tipo de cliente; sale en PDF o Excel (listado, resumido, detallado o por día) y genera el estado de cuenta.",
+   "Las facturas en dólares se muestran en quetzales con el tipo de cambio del documento."
   ],
   "pasos": [
    "Entra a Facturación y ventas › Procesos › Cuentas x Cobrar › Consolidado CXC mensual y elige la «Empresa» ({empresa}).",
@@ -13221,6 +13594,7 @@
    "Escribe el «Cliente» o déjalo en TODOS y elige el «Tipo fecha» (ESTIMADA COBRO, por omisión, o EMISIÓN).",
    "En «Saldo?» elige CON SALDO (por omisión), SIN SALDO o TODAS; elige «Tipo cliente», «Ordenar por» y «Orden» (también con clic en el encabezado de la columna).",
    "Revisa cada factura con su emisión, fecha estimada de cobro, días de mora, valor total y saldo; el número abre la factura. Si el mes no tiene facturas aparece el botón «Ver SEPTIEMBRE {anio} (n)» con el mes más cercano que sí tiene.",
+   "Haz clic en el «Valor total» de una factura para ver sus productos, en su «Saldo» para ver cómo se integra, o en el total del pie para ver todas las facturas que lo suman.",
    "Elige el «Formato» y presiona «Imprimir» (o «Generar Excel»); «Excel» descarga lo que ves en pantalla y «Est. cuenta» genera el estado de cuenta del mes."
   ],
   "reporte": {
@@ -13441,6 +13815,41 @@
       "Número de facturas y suma del valor total y del saldo."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Valor total",
+      "Botón",
+      "Q 1,000.00",
+      "Productos y servicios de la factura."
+     ],
+     [
+      "Saldo de la factura",
+      "Texto",
+      "Documento − retenciones − notas − pagos",
+      "Explica cómo se llegó al saldo, documento por documento. Si hay una diferencia sin respaldo, lo indica."
+     ],
+     [
+      "Total del pie",
+      "Botón",
+      "Q 25,000.00",
+      "Todas las facturas del listado. Con miles de renglones el detalle se abre solo desde los totales."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -13543,7 +13952,8 @@
  "cxc-general": {
   "puntos": [
    "Cuentas por cobrar de todas las ventas en un rango de fechas, con su valor y saldo actual en quetzales y los días de mora.",
-   "Se filtra por cliente, tipo de fecha, saldo y tipo de cliente; sale en PDF o Excel (listado, resumido, detallado o por mes) y genera el estado de cuenta del rango."
+   "Se filtra por cliente, tipo de fecha, saldo y tipo de cliente; sale en PDF o Excel (listado, resumido, detallado o por mes) y genera el estado de cuenta del rango.",
+   "Las facturas en dólares se muestran en quetzales con el tipo de cambio del documento."
   ],
   "pasos": [
    "Entra a Facturación y ventas › Procesos › Cuentas x Cobrar › Consolidado general y elige la «Empresa» ({empresa}).",
@@ -13551,6 +13961,7 @@
    "Escribe el «Cliente» o déjalo en TODOS; elige «Tipo fecha» (EMISIÓN por omisión), «Saldo?» (TODAS por omisión) y «Tipo cliente».",
    "Elige «Ordenar por» y «Orden» (o haz clic en el encabezado de la columna).",
    "Revisa cada factura con su valor total y saldo en Q y los días de mora.",
+   "Haz clic en el «Valor total» de una factura para ver sus productos, en su «Saldo» para ver cómo se integra, o en el total del pie para ver todas las facturas que lo suman.",
    "Elige el «Formato» (PDF o Excel; listado, resumido por cliente, detallado o por periodo) y presiona «Imprimir»; «Excel» descarga la vista y «Est. cuenta» el estado de cuenta."
   ],
   "reporte": {
@@ -13760,6 +14171,41 @@
       "Número de facturas y suma del valor total y del saldo."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Valor total",
+      "Botón",
+      "Q 1,000.00",
+      "Productos y servicios de la factura."
+     ],
+     [
+      "Saldo de la factura",
+      "Texto",
+      "Documento − retenciones − notas − pagos",
+      "Explica cómo se llegó al saldo, documento por documento. Si hay una diferencia sin respaldo, lo indica."
+     ],
+     [
+      "Total del pie",
+      "Botón",
+      "Q 25,000.00",
+      "Todas las facturas del listado. Con miles de renglones el detalle se abre solo desde los totales."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -13858,13 +14304,15 @@
  "cxc-periodo": {
   "puntos": [
    "Saldo de las ventas a una fecha de corte («Saldo al»): cada factura del «Año venta» con su saldo reconstruido con los cobros y notas hasta ese día.",
-   "Tiene resumen por cliente (botón «Resumen»), estado de cuenta y salidas en PDF o Excel, incluida la antigüedad del saldo a la fecha."
+   "Tiene resumen por cliente (botón «Resumen»), estado de cuenta y salidas en PDF o Excel, incluida la antigüedad del saldo a la fecha.",
+   "Las facturas en dólares se muestran en quetzales con el tipo de cambio del documento."
   ],
   "pasos": [
    "Entra a Facturación y ventas › Procesos › Cuentas x Cobrar › CXC por periodo y elige la «Empresa» ({empresa}).",
    "Escribe el «Año venta» (al cambiarlo, «Saldo al» pasa al 31 de diciembre de ese año o a hoy) y la fecha «Saldo al» (fecha de corte).",
    "Escribe el «Cliente» o déjalo en TODOS; elige «Saldo?», «Tipo cliente», «Ordenar por» y «Orden».",
    "Revisa el saldo de cada factura al corte; «Resumen» muestra un renglón por cliente y un clic en el renglón del cliente abre su estado de cuenta.",
+   "Haz clic en el «Valor total» de una factura para ver sus productos, en su «Saldo» para ver cómo se integra, o en el total del pie para ver todas las facturas que lo suman.",
    "«Est. cuenta» genera el estado de cuenta del cliente elegido o de todos (del 1 de enero del año al corte); «Regresar» vuelve a la pantalla anterior.",
    "Elige el «Formato» y presiona «Imprimir» (o «Generar Excel»); «Excel» descarga lo que ves en pantalla (listado o resumen)."
   ],
@@ -14128,6 +14576,41 @@
       "Clientes, facturas, valor total y saldo."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Valor total",
+      "Botón",
+      "Q 1,000.00",
+      "Productos y servicios de la factura."
+     ],
+     [
+      "Saldo de la factura",
+      "Texto",
+      "Documento − retenciones − notas − pagos",
+      "Explica cómo se llegó al saldo, documento por documento. Si hay una diferencia sin respaldo, lo indica."
+     ],
+     [
+      "Total del pie",
+      "Botón",
+      "Q 25,000.00",
+      "Todas las facturas del listado. Con miles de renglones el detalle se abre solo desde los totales."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -14253,7 +14736,8 @@
    "Elige «Fecha inicial» (por omisión el 1 de enero) y «Fecha final» (hoy); escribe el «Cliente» o déjalo en TODOS.",
    "Elige «Tipo cliente», «Mostrar» (solo aplica con todos los clientes) y «Ordenar clientes».",
    "Revisa los indicadores (saldo anterior, cargos, abonos, saldo al y vencido) y la barra de antigüedad; con todos los clientes, un clic en el renglón (o Enter) muestra sus movimientos y «Expandir todo» abre todos.",
-   "En cada cliente revisa «Documentos pendientes al …» (lo que forma el saldo anterior), «Movimientos del … al …» y el recuadro «Resumen».",
+   "En cada cliente revisa «Documentos pendientes» (lo que forma el saldo anterior), «Movimientos» y el recuadro «Resumen».",
+   "Haz clic en un indicador («Saldo anterior», «Cargos», «Abonos», «Saldo al» o «Vencido»), en un tramo de la barra de antigüedad o en un movimiento para ver sus documentos.",
    "En «Contenido» elige detallado (movimientos) o resumido (un renglón por cliente).",
    "Presiona «PDF» o «Excel»; en la ventana «Imprimir estado de cuenta» confirma el contenido y el formato y presiona «Generar PDF» o «Generar Excel»; «Cancelar» o Esc cierra sin generar."
   ],
@@ -14543,7 +15027,7 @@
       "Cargos / Abonos / Saldo",
       "Columna",
       " · 3,450.00 · 0.00",
-      "Importe y saldo acumulado; secciones «Documentos pendientes al …» y «Movimientos del … al …» con sus subtotales «Saldo anterior al …» y «Movimientos del periodo», y al final el «Resumen» con la antigüedad."
+      "Importe y saldo acumulado; secciones «Documentos pendientes» y «Movimientos» con sus subtotales «Saldo anterior al …» y «Movimientos del periodo», y al final el «Resumen» con la antigüedad."
      ]
     ]
    },
@@ -14573,6 +15057,41 @@
       "Botón",
       "",
       "Genera el estado de cuenta."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Cargos / Abonos",
+      "Botón",
+      "Q 12,000.00",
+      "Facturas y notas de débito, o cobros, retenciones y notas de crédito del período."
+     ],
+     [
+      "Tramo de antigüedad",
+      "Botón",
+      "1 - 30",
+      "Facturas pendientes de ese tramo."
+     ],
+     [
+      "Saldo de la factura",
+      "Texto",
+      "Documento − retenciones − notas − pagos",
+      "Explica cómo se llegó al saldo, documento por documento. Si hay una diferencia sin respaldo, lo indica."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
      ]
     ]
    }
@@ -14665,7 +15184,8 @@
  "cxc-antiguedad": {
   "puntos": [
    "Saldo de los clientes a una fecha por días de mora (Vigente, 1 - 30, 31 - 60, 61 - 90 y 91 o más), detallado por factura o resumido por cliente, en PDF o Excel.",
-   "El saldo al corte se reconstruye: saldo actual + cobros y notas de crédito posteriores − notas de débito posteriores."
+   "El saldo al corte se reconstruye: saldo actual + cobros y notas de crédito posteriores − notas de débito posteriores.",
+   "Las facturas en dólares se muestran en quetzales con el tipo de cambio del documento."
   ],
   "pasos": [
    "Entra a Facturación y ventas › Procesos › Cuentas x Cobrar › Antigüedad de Saldos y elige la «Empresa» ({empresa}).",
@@ -14673,6 +15193,7 @@
    "Elige «Cliente» (o déjalo en TODOS), «Tipo cliente» y «Vence según» (ESTIMADA COBRO o EMISIÓN).",
    "Elige el «Período de vencimiento», el «Contenido» (DETALLADO o RESUMIDO), «Ordenar por» y «Orden».",
    "Revisa los indicadores por banda y la vista; en detallado el documento abre la factura y los de más de 90 días se resaltan.",
+   "Haz clic en un indicador, en la banda de un cliente o en un total para ver las facturas que lo forman; desde el saldo de cada factura llegas a sus cobros y notas.",
    "Presiona «PDF» (sale horizontal) o «Excel»."
   ],
   "reporte": {
@@ -14749,7 +15270,7 @@
      [
       "Cliente",
       "Campo",
-      "TODOS",
+      "{cliente}",
       "Cliente (código · nombre con autocompletar) o todos; si el texto no coincide con uno de la lista, filtra por el código o nombre que lo contenga."
      ],
      [
@@ -14922,6 +15443,35 @@
       "Totales por banda y general."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Banda o indicador",
+      "Botón",
+      "61 - 90",
+      "Facturas con esos días de mora."
+     ],
+     [
+      "Saldo de la factura",
+      "Texto",
+      "Documento − retenciones − notas − pagos",
+      "Explica cómo se llegó al saldo, documento por documento. Si hay una diferencia sin respaldo, lo indica."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -15018,13 +15568,17 @@
  },
  "ventas-por-periodo": {
   "puntos": [
-   "Ventas del período por mes (resumido) o por factura (detallado), de un producto o de todos, con gráfica."
+   "Ventas del período por mes (resumido) o por factura (detallado), de un producto o de todos, con gráfica.",
+   "El detallado puede imprimir debajo de cada factura los productos y servicios que la forman.",
+   "Las paletas «Registros» y «Gráficas» separan la tabla y las gráficas, y cada cifra abre los documentos que la integran."
   ],
   "pasos": [
    "Entra a Facturación y ventas › Reportes y gráficas › Reportes de ventas › Ventas por período y elige la «Empresa» ({empresa}).",
    "En «Fechas» elige Rango de fechas o Toda la historia; escribe «Desde» (por omisión 1 de enero) y «Al» (hoy, no posterior a hoy).",
    "Escribe un «Producto» (nombre o código) o déjalo en Todos los productos y elige el «Contenido» (Resumido por mes o Detallado por factura).",
-   "Marca o desmarca «Gráficas» y revisa la vista previa con sus indicadores y la gráfica «Ventas por mes (Q)».",
+   "Con «Detallado» y todos los productos aparece la casilla «Productos y servicios», ya marcada: cada factura muestra debajo sus productos con cantidad, precio e importe. Desmárcala si solo necesitas la lista de facturas.",
+   "Marca o desmarca «Gráficas» y revisa los indicadores y la tabla en la paleta «Registros». En la paleta «Gráficas» ves «Ventas por mes (Q)» y eliges su forma: «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, un mes, una factura o un total para ver los documentos que lo forman.",
    "Presiona «PDF» o «Excel» (las gráficas van al final)."
   ],
   "reporte": {
@@ -15099,6 +15653,12 @@
       "Resumido por mes o detallado por factura."
      ],
      [
+      "Productos y servicios",
+      "Casilla",
+      "Marcada",
+      "Solo con «Contenido» Detallado y sin elegir un producto: imprime debajo de cada factura los productos y servicios que la forman."
+     ],
+     [
       "Gráficas",
       "Casilla",
       "Marcada",
@@ -15149,6 +15709,12 @@
       "Monto",
       "Q 1,281.50",
       "Total entre número de facturas."
+     ],
+     [
+      "Productos y servicios",
+      "Indicador",
+      "312",
+      "Solo en el detallado con productos: líneas impresas."
      ]
     ]
    },
@@ -15207,6 +15773,24 @@
       "Columna",
       "640.00",
       "Valor de la factura (o de la línea del producto)."
+     ],
+     [
+      "Cliente / Producto o servicio",
+      "Columna",
+      "{cliente}",
+      "El cliente de la factura y, debajo, cada producto o servicio vendido."
+     ],
+     [
+      "Cantidad / Precio Q",
+      "Columna",
+      "10 · 64.00",
+      "Unidades y precio de cada línea."
+     ],
+     [
+      "Descuento Q / Importe Q",
+      "Columna",
+      "0.00 · 640.00",
+      "Descuento (la columna aparece solo si hay alguno) e importe de la línea."
      ]
     ]
    },
@@ -15218,6 +15802,52 @@
       "Gráfica",
       "",
       "Columnas con las ventas de cada mes."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador, mes o total",
+      "Botón",
+      "Octubre {anio}",
+      "Lista de facturas que suman la cifra."
+     ],
+     [
+      "Factura",
+      "Enlace",
+      "A1B2C3D4-1234567890",
+      "Abre sus productos, sus cobros y sus notas; «Abrir la factura» va al documento."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
      ]
     ]
    }
@@ -15264,6 +15894,12 @@
     "Automático",
     "",
     "Si no hay información, PDF y Excel avisan «No hay información con esos parámetros»."
+   ],
+   [
+    "Productos y servicios",
+    "Sí, No",
+    "Sí (en Detallado)",
+    "Agrega los productos de cada factura a la vista, al PDF y al Excel. La vista previa muestra hasta 6,000 renglones (1,500 sin productos); el PDF y el Excel siempre salen completos."
    ]
   ],
   "notaElementos": "La vista previa muestra hasta 1,500 renglones; el PDF y el Excel llevan el reporte completo.",
@@ -15295,18 +15931,67 @@
     "Úsala para fijar metas mensuales y planificar compras e inventario."
    ],
    "nota": "Ejemplo con el rango de julio a octubre; septiembre (Q 123,424.00) y octubre (Q 132,876.80) son los mismos del reporte."
+  },
+  "ejemplo": {
+   "titulo": "Ejemplo · Contenido Detallado con «Productos y servicios»",
+   "columnas": [
+    "Fecha",
+    "Documento",
+    "Cliente / Producto o servicio",
+    "NIT",
+    "Cantidad",
+    "Precio Q",
+    "Importe Q",
+    "Valor Q"
+   ],
+   "filas": [
+    [
+     "{hoy}",
+     "A1B2C3D4-1234567890",
+     "{cliente}",
+     "1234567-8",
+     "",
+     "",
+     "",
+     "1,000.00"
+    ],
+    [
+     "",
+     "",
+     "{producto}",
+     "",
+     "10",
+     "64.00",
+     "640.00",
+     ""
+    ],
+    [
+     "",
+     "",
+     "Servicio de entrega",
+     "",
+     "1",
+     "360.00",
+     "360.00",
+     ""
+    ]
+   ],
+   "nota": "El importe de cada producto va en su propia columna: no se suma dos veces con el valor de la factura."
   }
  },
  "ventas-por-cliente": {
   "puntos": [
-   "Ventas del período por cliente con su participación, de un producto o de todos; detallado con sus facturas."
+   "Ventas del período por cliente con su participación, de un producto o de todos; detallado con sus facturas.",
+   "El detallado puede imprimir debajo de cada factura los productos y servicios que la forman.",
+   "Un clic en un cliente, una factura o un total abre los documentos que lo integran."
   ],
   "pasos": [
    "Entra a Facturación y ventas › Reportes y gráficas › Reportes de ventas › Ventas por cliente y elige la «Empresa» ({empresa}).",
    "Elige «Fechas», «Desde» y «Al», y un «Producto» o todos.",
    "Elige un «Cliente» o todos y «Ordenar clientes» (código, nombre o valor, ascendente o descendente).",
-   "Elige el «Contenido» (resumido por cliente o detallado con sus facturas) y marca «Gráficas».",
-   "Revisa la vista previa con sus indicadores y la gráfica de clientes principales.",
+   "Elige el «Contenido» (resumido por cliente o detallado con sus facturas) y marca «Gráficas». En el detallado, la casilla «Productos y servicios» (marcada) agrega los productos de cada factura.",
+   "Revisa los indicadores y la tabla en la paleta «Registros»; en «Gráficas» ves los clientes principales y eliges «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, un cliente, una factura o un total para ver los documentos que lo forman.",
    "Presiona «PDF» o «Excel» (las gráficas van al final)."
   ],
   "reporte": {
@@ -15385,7 +16070,7 @@
      [
       "Cliente",
       "Lista",
-      "Todos (25)",
+      "{cliente}",
       "Lista de los clientes con facturas en el período (código · nombre) o «Todos (n)»; se ordena igual que «Ordenar clientes»."
      ],
      [
@@ -15399,6 +16084,12 @@
       "Lista",
       "Resumido",
       "Resumido por cliente o detallado con sus facturas."
+     ],
+     [
+      "Productos y servicios",
+      "Casilla",
+      "Marcada",
+      "Solo con «Contenido» Detallado y sin elegir un producto: imprime debajo de cada factura los productos y servicios que la forman."
      ],
      [
       "Gráficas",
@@ -15457,6 +16148,12 @@
       "Monto",
       "Q 1,281.50",
       "Total entre número de facturas."
+     ],
+     [
+      "Productos y servicios",
+      "Indicador",
+      "312",
+      "Solo en el detallado con productos: líneas impresas."
      ]
     ]
    },
@@ -15515,6 +16212,24 @@
       "Columna",
       "{hoy} · A1B2C3D4-1234567890 · {cliente} · CF · 640.00",
       "Encabezado por cliente (código · nombre · NIT) con sus facturas, más recientes primero, «Total cliente (n)» y al final «Total general (n)»."
+     ],
+     [
+      "Cliente / Producto o servicio",
+      "Columna",
+      "{cliente}",
+      "El cliente de la factura y, debajo, cada producto o servicio vendido."
+     ],
+     [
+      "Cantidad / Precio Q",
+      "Columna",
+      "10 · 64.00",
+      "Unidades y precio de cada línea."
+     ],
+     [
+      "Descuento Q / Importe Q",
+      "Columna",
+      "0.00 · 640.00",
+      "Descuento (la columna aparece solo si hay alguno) e importe de la línea."
      ]
     ]
    },
@@ -15526,6 +16241,52 @@
       "Gráfica",
       "",
       "Barras de los 10 clientes con más ventas y su porcentaje."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Cliente",
+      "Botón",
+      "{cliente}",
+      "Facturas del cliente en el período."
+     ],
+     [
+      "Factura",
+      "Enlace",
+      "A1B2C3D4-1234567890",
+      "Abre sus productos, sus cobros y sus notas; «Abrir la factura» va al documento."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
      ]
     ]
    }
@@ -15584,6 +16345,12 @@
     "Agrupados por cliente, NIT o nombre de la factura",
     "",
     "Las facturas a consumidor final o a clientes que no están en el catálogo se agrupan por su NIT o nombre."
+   ],
+   [
+    "Productos y servicios",
+    "Sí, No",
+    "Sí (en Detallado)",
+    "Agrega los productos de cada factura a la vista, al PDF y al Excel."
    ]
   ],
   "notaElementos": "La vista previa muestra hasta 1,500 renglones; el PDF y el Excel llevan el reporte completo.",
@@ -15623,17 +16390,65 @@
     "Compara con el período anterior para detectar clientes que dejaron de comprar."
    ],
    "nota": "Suma Q 118,600.00, igual al total del reporte (25 clientes)."
+  },
+  "ejemplo": {
+   "titulo": "Ejemplo · Contenido Detallado con «Productos y servicios»",
+   "columnas": [
+    "Fecha",
+    "Documento",
+    "Cliente / Producto o servicio",
+    "NIT",
+    "Cantidad",
+    "Precio Q",
+    "Importe Q",
+    "Valor Q"
+   ],
+   "filas": [
+    [
+     "{hoy}",
+     "A1B2C3D4-1234567890",
+     "{cliente}",
+     "1234567-8",
+     "",
+     "",
+     "",
+     "1,000.00"
+    ],
+    [
+     "",
+     "",
+     "{producto}",
+     "",
+     "10",
+     "64.00",
+     "640.00",
+     ""
+    ],
+    [
+     "",
+     "",
+     "Servicio de entrega",
+     "",
+     "1",
+     "360.00",
+     "360.00",
+     ""
+    ]
+   ],
+   "nota": "El importe de cada producto va en su propia columna: no se suma dos veces con el valor de la factura."
   }
  },
  "reporte-cuentas-por-cobrar": {
   "puntos": [
-   "Saldo por cobrar a una fecha con antigüedad (no vencido, 1-30, 31-60, 61-90 y más de 90 días), por cliente o por factura."
+   "Saldo por cobrar a una fecha con antigüedad (no vencido, 1-30, 31-60, 61-90 y más de 90 días), por cliente o por factura.",
+   "Las facturas en dólares se muestran en quetzales con el tipo de cambio del documento."
   ],
   "pasos": [
    "Entra a Facturación y ventas › Reportes y gráficas › Reportes de ventas › Cuentas por cobrar y elige la «Empresa» ({empresa}).",
    "Escribe «Saldo al» (fecha de corte, no posterior a hoy) y, si quieres, un «Producto» para ver solo las facturas que lo incluyen.",
    "Elige el «Contenido» (Resumido por cliente con antigüedad o Detallado por factura) y marca «Gráficas».",
-   "Revisa la vista previa con sus indicadores (clientes, facturas con saldo, saldo total, vencido y más de 90 días) y las gráficas; los clientes o facturas con más de 90 días de mora se resaltan.",
+   "Revisa en la paleta «Registros» los indicadores (clientes, facturas con saldo, saldo total, vencido y más de 90 días) y la tabla; los clientes o facturas con más de 90 días de mora se resaltan. En «Gráficas» eliges «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, un tramo de antigüedad, un cliente o un saldo para ver las facturas que lo forman; el saldo de cada factura muestra sus cobros, retenciones y notas.",
    "Presiona «PDF» o «Excel» (las gráficas van al final)."
   ],
   "reporte": {
@@ -15855,6 +16670,58 @@
       "Los 10 clientes con más saldo."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Tramo de antigüedad",
+      "Botón",
+      "31 a 60",
+      "Facturas del cliente dentro de ese tramo."
+     ],
+     [
+      "Saldo de la factura",
+      "Texto",
+      "Documento − retenciones − notas − pagos",
+      "Explica cómo se llegó al saldo, documento por documento. Si hay una diferencia sin respaldo, lo indica."
+     ],
+     [
+      "Factura",
+      "Enlace",
+      "A1B2C3D4-1234567890",
+      "Abre sus productos, sus cobros y sus notas; «Abrir la factura» va al documento."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -15944,7 +16811,7 @@
  "grafica-de-ventas": {
   "puntos": [
    "Ventas por mes, clientes principales y productos principales del período, con su tabla de datos por mes.",
-   "Las tres gráficas se ven en pantalla y van al final del PDF y del Excel; no tiene «Contenido» (resumido o detallado)."
+   "Abre directamente en la paleta «Gráficas»; la tabla de datos por mes está en «Registros». No tiene «Contenido» (resumido o detallado)."
   ],
   "pasos": [
    "Entra a Facturación y ventas › Reportes y gráficas › Reportes de ventas › Gráfica de ventas y elige la «Empresa» ({empresa}).",
@@ -15953,8 +16820,8 @@
    "Deja «Producto» en Todos los productos para ver los productos principales, o escribe un producto (nombre o código) para ver solo sus ventas; con producto no aparece la gráfica de productos.",
    "Deja marcada la casilla «Gráficas».",
    "Revisa los indicadores: facturas, total ventas, cantidad (con producto) y promedio por documento.",
-   "Revisa la tabla por mes (Mes, Facturas, Valor Q y % del total con su renglón «Total»).",
-   "Lee las gráficas «Ventas por mes (Q)», «Clientes principales (10)» y «Productos principales (10)».",
+   "En la paleta «Registros» revisa la tabla por mes (Mes, Facturas, Valor Q y % del total con su renglón «Total»); un clic en un mes muestra sus facturas.",
+   "En la paleta «Gráficas» lee «Ventas por mes (Q)», «Clientes principales (10)» y «Productos principales (10)», y elige su forma: «Barras», «Círculo» o «Pay».",
    "Presiona «PDF» o «Excel»: las gráficas van al final del archivo."
   ],
   "reporte": {
@@ -16118,6 +16985,52 @@
       "Los 10 productos más vendidos (no aparece si se elige un producto)."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador o mes",
+      "Botón",
+      "Total ventas",
+      "Facturas que suman la cifra."
+     ],
+     [
+      "Factura",
+      "Enlace",
+      "A1B2C3D4-1234567890",
+      "Abre sus productos, sus cobros y sus notas; «Abrir la factura» va al documento."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -16195,12 +17108,14 @@
  "reportes-gerenciales": {
   "puntos": [
    "Reportes del módulo por organización, localidad y usuario con sus salidas (PDF, Excel, voz, WhatsApp y correo), generados manual o automáticamente con su frecuencia.",
-   "El asistente por voz pregunta en voz alta qué reporte generar y con qué parámetros."
+   "El asistente por voz pregunta en voz alta qué reporte generar y con qué parámetros.",
+   "La lista se divide en pestañas por segmento: los reportes de facturación y las tablas de Análisis de Ventas; la prioridad es una sola para todos."
   ],
   "pasos": [
    "Entra a Facturación y ventas › Reportes y gráficas › Reportes de ventas › Reportes Gerenciales y elige la «Organización» ({organizacion}) y la «Localidad» ({empresa}).",
    "En la pestaña «Usuarios» marca los usuarios a los que se aplica la generación (o «Todos los usuarios»); su teléfono y correo se agregan a los destinos.",
-   "En la pestaña «Reportes» ordena los reportes por «Prioridad» (1 … n) y marca sus salidas: PDF, Excel, Voz, WhatsApp y Correo (o «Todo»); elige el «Período», el «Contenido» y «Con gráficas».",
+   "En la pestaña «Reportes» elige el segmento que quieres configurar; cada uno indica cuántos de sus reportes están marcados. La marca del encabezado de una columna solo cambia los reportes del segmento visible.",
+   "En la pestaña «Reportes» ordena los reportes por «Prioridad» (1 … n) y marca sus salidas: PDF, Excel, Voz, WhatsApp y Correo (o «Todo»); elige el «Período», el «Contenido», «Con gráficas» y el «Tipo de gráfica» (Barras, Círculo o Pay).",
    "En «Destinos» revisa los números de WhatsApp y los correos separados por coma.",
    "En «Horario» elige «Manual» o «Automática»; en automática elige la «Frecuencia» (cada hora, diaria, semanal, quincenal o mensual), el «Día» o «Día del mes» y la hora; presiona «Guardar».",
    "Para generar ya, presiona «Generar ahora» (si hay cambios sin guardar se guardan primero) y llena los parámetros que pide cada reporte («Empresa», «Período», «Fecha inicial», «Fecha final» o «Saldo al», «Producto», «Nombre del vendedor», «Nombre del cliente», «Mostrar», «Período de vencimiento», «Contenido»…); presiona «Generar n reporte(s)».",
@@ -16370,6 +17285,18 @@
       "Texto",
       "Hoy sería del 01/11/{anio} al {hoy}",
       "Fechas que tomaría hoy el período elegido."
+     ],
+     [
+      "Segmentos",
+      "Pestaña",
+      "Reportes de facturación",
+      "Separan los reportes del módulo y las tablas de Análisis de Ventas."
+     ],
+     [
+      "Tipo de gráfica",
+      "Lista",
+      "Barras",
+      "Forma de las gráficas en todos los reportes: Barras, Círculo o Pay."
      ]
     ]
    },
@@ -16644,9 +17571,15 @@
     "Por localidad y módulo",
     "PDF marcado en todos",
     "Al abrir por primera vez: salida PDF en todos los reportes, el usuario actual marcado y sus datos de contacto como destinos."
+   ],
+   [
+    "Período de Análisis de Ventas",
+    "Fecha inicial y final",
+    "Mes elegido",
+    "Estas tablas siempre se generan entre dos fechas; no tienen la opción «A la fecha»."
    ]
   ],
-  "notaParametros": "Requiere los scripts 171 y 172 (Reportes gerenciales) en Supabase; el teléfono y correo para reportes salen del script 173.",
+  "notaParametros": "El teléfono y el correo de cada usuario se toman de sus datos de contacto.",
   "grafica": {
    "titulo": "Gráfica · Reportes Gerenciales (salidas configuradas)",
    "tipo": "barras",
@@ -17044,6 +17977,7 @@
    "Usa el buscador (serie, documento, póliza…) para encontrar un resumen.",
    "Revisa en cada resumen: fecha, serie y tipo (Factura, Nota de crédito, Nota de débito), del · al (rango de documentos), número de documentos, servicios, bienes, IVA, total y póliza.",
    "Selecciona un resumen para ver arriba sus documentos, neto, IVA, total y póliza; sus documentos uno por uno (servicios, bienes, exento, exportación; marca «fuera de rango» si el número no está entre el inicial y el final) y la partida contable con la marca Cuadra o No cuadra.",
+   "Haz clic en un total de arriba (documentos, neto, IVA, total o anulados) para ver los resúmenes diarios que lo suman y, en cada uno, sus documentos.",
    "Presiona «Imprimir en PDF» o «Generar Excel» y elige «Resumido» (el listado de resúmenes) o «Detallado» (cada resumen con sus documentos)."
   ],
   "nota": "Los totales de bienes, servicios e IVA deben cuadrar con el libro de ventas presentado a la SAT en esos meses.",
@@ -17226,6 +18160,35 @@
       "Botón",
       "Resumido o detallado",
       "El mismo libro en Excel (el resumido con autofiltro)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Totales",
+      "Botón",
+      "Q 25,000.00 total",
+      "Resúmenes diarios que forman la cifra."
+     ],
+     [
+      "Resumen diario",
+      "Botón",
+      "{hoy}",
+      "Documentos del resumen con servicios, bienes e IVA."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
      ]
     ]
    }
@@ -17793,5 +18756,721 @@
     "La factura queda anulada; si no existe, se rechaza."
    ]
   ]
+ },
+ "cotizaciones-venta": {
+  "puntos": [
+   "Prepara la cotización para un cliente del catálogo o para uno que todavía no existe, con los precios de su tipo de precio, y entrégala en un formato PDF.",
+   "Sigue su recorrido: Borrador, Enviada, Aceptada, Rechazada, Convertida en venta, Anulada o Vencida. Una cotización aceptada se convierte en venta con los mismos productos y precios, sin volver a digitarla.",
+   "La pestaña «Pedidos pendientes» compara lo pedido con la existencia y avisa qué falta para surtir.",
+   "Solo se modifican las cotizaciones en Borrador o Enviada. Una convertida en venta ya no cambia: usa «Copiar en una nueva» si necesitas otra parecida."
+  ],
+  "pasos": [
+   "Entra a Facturación y ventas › Cotizaciones y pedidos pendientes y elige {empresa}.",
+   "Pulsa «Nueva cotización».",
+   "En «Cliente» escribe el nombre o el código y elígelo: se llenan su NIT y sus datos de contacto. Si es nuevo, escribe su nombre y completa los datos a mano.",
+   "Revisa «Fecha» y «Válida hasta» (se propone una vigencia de 15 días) y elige el «Vendedor».",
+   "En cada línea elige el producto o servicio, la cantidad, el precio y el descuento; pulsa «Agregar línea» para cada producto más.",
+   "Escribe las «Condiciones» y las «Observaciones» que verá el cliente y pulsa «Guardar».",
+   "En la lista, abre «Formato en PDF», entrégalo al cliente y pulsa «Marcar como enviada».",
+   "Cuando responda, pulsa «El cliente la aceptó» o «El cliente la rechazó»; el rechazo pide el motivo.",
+   "Con la cotización aceptada pulsa «Convertir en venta»: la venta queda lista para facturar y desde aquí la abres con «Ver la venta».",
+   "Revisa «Pedidos pendientes» para saber qué productos dicen «Falta existencia» antes de prometer la entrega."
+  ],
+  "campos": [
+   [
+    "Cliente *",
+    "{cliente}",
+    "Elígelo de la lista o escribe el nombre de un cliente nuevo."
+   ],
+   [
+    "NIT",
+    "1234567-8",
+    "Se llena solo con el cliente del catálogo."
+   ],
+   [
+    "Fecha y Válida hasta *",
+    "{hoy}",
+    "La vigencia no puede terminar antes de la fecha."
+   ],
+   [
+    "Vendedor",
+    "{vendedor}",
+    "Quien atiende al cliente."
+   ],
+   [
+    "Atención, Teléfono y Correo",
+    "Ana Ejemplo",
+    "A quién va dirigida y cómo contactarla."
+   ],
+   [
+    "Producto o servicio *",
+    "{producto}",
+    "Del catálogo o una descripción libre. Se necesita al menos una línea."
+   ],
+   [
+    "Cantidad y Precio *",
+    "2 · 500.00",
+    "La cantidad debe ser mayor que cero; el precio se propone según el tipo de precio del cliente."
+   ],
+   [
+    "Descuento %",
+    "10",
+    "Rebaja sobre esa línea."
+   ],
+   [
+    "Condiciones",
+    "Precios en quetzales, IVA incluido.",
+    "Forma de pago, tiempo de entrega y garantía."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Desde",
+      "Fecha",
+      "01/01/{anio}",
+      "Primera fecha; por omisión, los últimos 180 días."
+     ],
+     [
+      "Al",
+      "Fecha",
+      "{hoy}",
+      "Última fecha."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "Enviada",
+      "Muestra solo las cotizaciones en ese estado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas",
+    "filas": [
+     [
+      "Cotizaciones",
+      "Pestaña",
+      "",
+      "La lista con su estado, total y acciones."
+     ],
+     [
+      "Pedidos pendientes",
+      "Pestaña",
+      "3",
+      "Productos pedidos que falta surtir, comparados con la existencia."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Cotizaciones abiertas",
+      "Indicador",
+      "5",
+      "Las que esperan respuesta."
+     ],
+     [
+      "Aceptación",
+      "Indicador",
+      "60 %",
+      "Parte de las cotizaciones que terminó aceptada o vendida."
+     ],
+     [
+      "Vencen en 7 días",
+      "Indicador",
+      "2",
+      "A cuáles conviene darles seguimiento."
+     ],
+     [
+      "Productos por surtir",
+      "Indicador",
+      "4",
+      "Productos con pedidos pendientes."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones",
+    "filas": [
+     [
+      "Nueva cotización",
+      "Botón",
+      "",
+      "Abre el formulario en blanco."
+     ],
+     [
+      "Formato en PDF",
+      "Botón",
+      "",
+      "Imprime o guarda la cotización para el cliente."
+     ],
+     [
+      "Marcar como enviada",
+      "Botón",
+      "",
+      "Deja constancia de que ya se entregó."
+     ],
+     [
+      "El cliente la aceptó",
+      "Botón",
+      "",
+      "La deja lista para convertir en venta."
+     ],
+     [
+      "El cliente la rechazó",
+      "Botón",
+      "Precio",
+      "La cierra y guarda el motivo."
+     ],
+     [
+      "Convertir en venta",
+      "Botón",
+      "",
+      "Crea la venta con los mismos productos y precios."
+     ],
+     [
+      "Copiar en una nueva",
+      "Botón",
+      "",
+      "Crea otra cotización con los mismos datos."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "La deja sin efecto, con su motivo."
+     ],
+     [
+      "PDF y Excel",
+      "Botón",
+      "",
+      "Exporta la lista que ves."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Cotización de dos productos (datos ficticios)",
+   "columnas": [
+    "Producto",
+    "Cantidad",
+    "Precio Q",
+    "Descuento %",
+    "Total Q"
+   ],
+   "filas": [
+    [
+     "Producto Ejemplo A",
+     "2",
+     "500.00",
+     "10",
+     "900.00"
+    ],
+    [
+     "Servicio de instalación",
+     "1",
+     "100.00",
+     "0",
+     "100.00"
+    ],
+    [
+     "Total",
+     "",
+     "",
+     "",
+     "1,000.00"
+    ]
+   ],
+   "nota": "Al aceptarla, «Convertir en venta» crea una venta por Q 1,000.00 con esas dos líneas."
+  },
+  "resultado": {
+   "titulo": "Qué sucede en cada estado",
+   "puntos": [
+    "La cotización no mueve inventario, contabilidad ni saldo del cliente.",
+    "La venta creada sigue el proceso normal: se factura desde la pantalla de ventas."
+   ],
+   "columnas": [
+    "Estado",
+    "Se puede modificar",
+    "Siguiente paso"
+   ],
+   "filas": [
+    [
+     "Borrador",
+     "Sí",
+     "Marcar como enviada"
+    ],
+    [
+     "Enviada",
+     "Sí",
+     "Aceptar, rechazar o convertir en venta"
+    ],
+    [
+     "Aceptada",
+     "No",
+     "Convertir en venta"
+    ],
+    [
+     "Convertida en venta",
+     "No",
+     "Ver la venta y facturarla"
+    ]
+   ]
+  },
+  "nota": "Si no deja guardar, revisa el aviso: falta el cliente, no hay productos, una cantidad está en cero o la vigencia termina antes de la fecha."
+ },
+ "ganancia-neta": {
+  "puntos": [
+   "Calcula cuánto queda de cada venta después del IVA, el costo, las comisiones, los gastos de la empresa y el ISR, separado en equipos, accesorios, repuestos y servicios.",
+   "Cada cifra se abre: al presionarla ves las facturas, cuentas o nóminas que la forman. La columna «Cómo se calcula» explica cada paso.",
+   "Los gastos se reparten por venta o por nómina, y puedes decidir si un rubro «Aplica». Tus cambios se ven solo en tu pantalla hasta que se guarden para la empresa.",
+   "Es una estimación gerencial: no genera pólizas ni sustituye el estado de resultados. Antes deben estar las cuentas y tasas de la hoja «Datos y tasas»."
+  ],
+  "pasos": [
+   "Entra a Facturación y ventas › Cálculo de la ganancia neta y elige {empresa}.",
+   "Escribe las fechas «Desde» y «Al».",
+   "La primera vez abre «Datos y tasas», revisa los porcentajes y las cuentas contables de cada rubro y guarda.",
+   "Vuelve a «Ganancia» y lee la tabla de arriba hacia abajo: facturado, venta sin IVA, costo, ganancia bruta, gastos, ISR y ganancia neta.",
+   "Presiona un valor para ver qué lo integra. En «Aplica» cambia a «No» lo que no corresponda a estas ventas.",
+   "En «Prorrateo de los gastos de operación» elige «Por venta» o «Por nómina».",
+   "Si los cambios deben quedar para todos, pulsa «Guardar para la empresa»; si solo eran una prueba, pulsa «Deshacer».",
+   "Para ver una sola venta, escribe la «Factura» (FEL, serie o DTE) o elige un cliente o producto; con «Ver todas las facturas» regresas.",
+   "Si vendes servicios, llena «Registro de OT» con la gasolina del mes, los kilómetros, las horas y los viáticos de cada orden de trabajo.",
+   "Revisa «Pendientes»: enumera los datos provisionales y cuánto cambiaría la ganancia al completarlos.",
+   "Exporta con «PDF» o «Excel»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Desde",
+      "Fecha",
+      "01/01/{anio}",
+      "Inicio de las ventas."
+     ],
+     [
+      "Al",
+      "Fecha",
+      "{hoy}",
+      "Fin de las ventas."
+     ],
+     [
+      "Cliente",
+      "Campo",
+      "{cliente}",
+      "Solo las ventas de ese cliente."
+     ],
+     [
+      "Producto o servicio",
+      "Campo",
+      "{producto}",
+      "Solo ese producto."
+     ],
+     [
+      "Factura",
+      "Campo",
+      "{factura}",
+      "Número FEL, serie o número de DTE."
+     ],
+     [
+      "Gastos de la empresa",
+      "Lista",
+      "Año, meses completos",
+      "Período de los gastos que se reparten."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas",
+    "filas": [
+     [
+      "Ganancia",
+      "Pestaña",
+      "",
+      "El cálculo paso a paso y la ganancia por factura, cliente o producto."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "En qué se va la venta y qué clientes y productos dejan más."
+     ],
+     [
+      "Impuestos",
+      "Pestaña",
+      "",
+      "Todos los impuestos de la venta."
+     ],
+     [
+      "Empresa",
+      "Pestaña",
+      "",
+      "La ganancia neta de toda la empresa."
+     ],
+     [
+      "Reglas del sistema",
+      "Pestaña",
+      "",
+      "De dónde sale cada dato."
+     ],
+     [
+      "Datos y tasas",
+      "Pestaña",
+      "",
+      "Porcentajes y cuentas contables de la empresa."
+     ],
+     [
+      "Registro de OT",
+      "Pestaña",
+      "",
+      "Combustible, viáticos y tiempo de cada orden de trabajo."
+     ],
+     [
+      "Pendientes",
+      "Pestaña",
+      "2",
+      "Datos que falta completar para afinar el resultado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Aplica",
+      "Casilla",
+      "Sí",
+      "Incluye o deja en cero ese rubro."
+     ],
+     [
+      "Guardar para la empresa",
+      "Botón",
+      "",
+      "Aplica tus cambios a todos los usuarios. Solo quien administra."
+     ],
+     [
+      "Deshacer",
+      "Botón",
+      "",
+      "Descarta los cambios de tu pantalla."
+     ],
+     [
+      "Guardar gasolina del mes",
+      "Botón",
+      "",
+      "Registra el gasto de gasolina sin IVA del mes."
+     ],
+     [
+      "Agregar OT",
+      "Botón",
+      "",
+      "Guarda el viaje de una orden de trabajo."
+     ],
+     [
+      "PDF y Excel",
+      "Botón",
+      "",
+      "Exporta el cálculo."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "IVA (%)",
+    "Porcentaje",
+    "12",
+    "Estima el IVA ya pagado en la compra; el de la venta sale de cada factura."
+   ],
+   [
+    "Bonificación de ventas y Comisión del técnico (%)",
+    "Porcentaje",
+    "0",
+    "Se restan de equipos y accesorios, y de servicios."
+   ],
+   [
+    "ISR sobre utilidades (%)",
+    "Porcentaje",
+    "25",
+    "Solo se calcula si la utilidad es positiva."
+   ],
+   [
+    "Costo estimado de lo vendido sin costo",
+    "Porcentaje de la venta",
+    "0",
+    "Se usa con productos sin costo; en cero solo se avisa."
+   ],
+   [
+    "Gastos de la empresa",
+    "Año, meses completos · Mismo período",
+    "Año, meses completos",
+    "Cambia qué gastos se reparten entre las ventas."
+   ],
+   [
+    "Prorrateo",
+    "Por venta · Por nómina",
+    "Por venta",
+    "Por nómina requiere nóminas aprobadas en el período y permiso del módulo de Nóminas."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ganancia neta de Q 11,200.00 facturados (datos ficticios)",
+   "puntos": [
+    "La ganancia bruta es de 38 % y la neta de 18 % de la venta sin IVA.",
+    "El ISR se estima con 25 % de la utilidad.",
+    "Una venta con ganancia neta negativa se resalta para que la revises."
+   ],
+   "columnas": [
+    "Paso",
+    "Valor Q"
+   ],
+   "filas": [
+    [
+     "Venta sin IVA",
+     "10,000.00"
+    ],
+    [
+     "Costo de lo vendido y bonificación",
+     "6,200.00"
+    ],
+    [
+     "Ganancia bruta",
+     "3,800.00"
+    ],
+    [
+     "Gastos de la empresa",
+     "1,400.00"
+    ],
+    [
+     "Utilidad antes de ISR",
+     "2,400.00"
+    ],
+    [
+     "ISR",
+     "600.00"
+    ],
+    [
+     "Ganancia neta estimada",
+     "1,800.00"
+    ]
+   ]
+  },
+  "voz": "De diez mil quetzales vendidos sin IVA quedan mil ochocientos de ganancia neta, el dieciocho por ciento.",
+  "nota": "Si la ganancia parece demasiado alta, revisa primero «Pendientes»: lo más común es que falte el costo de un producto o las cuentas de gastos."
+ },
+ "analisis-ventas": {
+  "puntos": [
+   "Reúne en una pantalla qué se vende, a quién, a qué precio, con cuánta ganancia y cómo va contra la meta o el año anterior.",
+   "Las cifras son las mismas del Cálculo de la ganancia neta: quetzales, sin IVA, con los gastos y tasas que tiene {empresa}.",
+   "Cada renglón se abre para ver las facturas que lo forman.",
+   "Es de consulta. Lo único que se registra son las metas anuales, y solo quien administra puede definirlas."
+  ],
+  "pasos": [
+   "Entra a Facturación y ventas › Análisis de Ventas y elige {empresa}.",
+   "Escribe «Desde» y «Al»; si lo necesitas, limita por cliente, producto o servicio y clase.",
+   "En «Resumen» mira la venta por semana y por mes, los cinco productos principales y «Lo que dicen las ventas»; presiona un hallazgo para ir a su detalle.",
+   "En «Productos» ordena la lista y compara costo, precio promedio, ganancia por unidad y margen neto.",
+   "En «Por mes» elige la medida, cantidad, venta sin IVA o ganancia bruta, y localiza los meses fuertes y débiles.",
+   "En «Clientes», «Vendedores» y «Precios» revisa quién compra más, cuánto vende cada quien y a qué precio se vende el mismo producto.",
+   "En «Presupuesto» pulsa «Definir metas», escribe la meta anual por clase o vendedor y guarda; después compara lo real con lo previsto.",
+   "En «Venta prevista» mira qué clientes deberían volver a comprar, según sus compras de los últimos dos años.",
+   "En «Inteligencia» revisa la clasificación ABC, el punto de equilibrio, los segmentos y prueba el simulador.",
+   "Exporta con «PDF» o «Excel»: llevan todas las hojas del análisis."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Desde",
+      "Fecha",
+      "01/01/{anio}",
+      "Inicio del período."
+     ],
+     [
+      "Al",
+      "Fecha",
+      "{hoy}",
+      "Fin del período."
+     ],
+     [
+      "Cliente",
+      "Campo",
+      "{cliente}",
+      "Solo sus ventas."
+     ],
+     [
+      "Producto o servicio",
+      "Campo",
+      "{producto}",
+      "Solo ese producto."
+     ],
+     [
+      "Clase",
+      "Lista",
+      "Todas",
+      "Equipos, Accesorios, Repuestos o Servicios."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas",
+    "filas": [
+     [
+      "Resumen",
+      "Pestaña",
+      "",
+      "Indicadores, gráficas y hallazgos."
+     ],
+     [
+      "Productos",
+      "Pestaña",
+      "",
+      "Costo, precio, ganancia y margen de cada producto."
+     ],
+     [
+      "Por mes",
+      "Pestaña",
+      "",
+      "Cada producto mes a mes."
+     ],
+     [
+      "Clientes",
+      "Pestaña",
+      "",
+      "Compras por mes y clientes que más compran."
+     ],
+     [
+      "Vendedores",
+      "Pestaña",
+      "",
+      "Venta por vendedor y mes."
+     ],
+     [
+      "Precios",
+      "Pestaña",
+      "",
+      "Precio de cada producto por cliente."
+     ],
+     [
+      "Presupuesto",
+      "Pestaña",
+      "",
+      "Lo real contra la meta, por clase y trimestre."
+     ],
+     [
+      "Venta prevista",
+      "Pestaña",
+      "",
+      "Clientes en ritmo, por comprar, atrasados y en riesgo."
+     ],
+     [
+      "Inteligencia",
+      "Pestaña",
+      "",
+      "ABC, segmentos, indicadores, punto de equilibrio y simulador."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Definir metas",
+      "Botón",
+      "",
+      "Escribe la meta anual de venta sin IVA."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Portada con gráficas y todas las tablas."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Una hoja por cada análisis."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Meta anual",
+    "Monto por clase o vendedor",
+    "Venta del año anterior",
+    "Se reparte por días en el período. Sin meta se compara con el año anterior."
+   ],
+   [
+    "Medida por mes",
+    "Cantidad · Venta sin IVA · Ganancia bruta",
+    "Cantidad",
+    "Cambia lo que se compara mes a mes."
+   ],
+   [
+    "Clase",
+    "Todas o una",
+    "Todas",
+    "Limita todas las tablas y gráficas."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Productos vendidos en el período (datos ficticios)",
+   "puntos": [
+    "La ganancia neta ya descuenta los gastos de la empresa y el ISR.",
+    "Un producto con mucha venta y poco margen pide revisar su costo o su precio."
+   ],
+   "columnas": [
+    "Producto",
+    "Cantidad",
+    "Venta sin IVA Q",
+    "% de la venta",
+    "Ganancia neta Q",
+    "Margen neto"
+   ],
+   "filas": [
+    [
+     "Producto Ejemplo A",
+     "10",
+     "6,000.00",
+     "60 %",
+     "1,200.00",
+     "20 %"
+    ],
+    [
+     "Producto Ejemplo B",
+     "5",
+     "3,000.00",
+     "30 %",
+     "300.00",
+     "10 %"
+    ],
+    [
+     "Servicio Ejemplo",
+     "2",
+     "1,000.00",
+     "10 %",
+     "300.00",
+     "30 %"
+    ],
+    [
+     "Total",
+     "17",
+     "10,000.00",
+     "100 %",
+     "1,800.00",
+     "18 %"
+    ]
+   ]
+  },
+  "voz": "Se vendieron diez mil quetzales sin IVA con una ganancia neta de mil ochocientos; el producto A aporta el sesenta por ciento.",
+  "nota": "La venta prevista es una estimación según el ritmo de compra de cada cliente, no un pedido. Si los gastos salen en cero, falta llenar «Datos y tasas» en el Cálculo de la ganancia neta."
  }
 }

@@ -3077,7 +3077,7 @@ td.tk-vacio > .ti { display: block; margin: 0 auto 6px; }
 .mm-t-portada .mm-cuerpo, .mm-t-cierre .mm-cuerpo { display: flex; align-items: center; }
 .mm-t-portada h2 { font-size: 40px; }
 .mm-t-portada .mm-tipo, .mm-t-cierre .mm-tipo { width: 72px; height: 72px; font-size: 40px; }
-.mm-nav { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 13px; color: var(--suave); }
+.mm-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; font-size: 13px; color: var(--suave); }
 .mm-estado:empty { display: none; }
 .mm-estado { margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--cl-amarillo); font-size: 13px; }
 @media (max-width: 900px), (max-width: 1366px) and (hover: none) { .mm-cuerpo-visor { grid-template-columns: 1fr; } .mm-indice { display: none; } .mm-dia { padding: 16px; } .mm-dia h2 { font-size: 22px; } }

@@ -692,6 +692,48 @@
    "p": "¿Cómo se clasifica la rotación de inventario?",
    "r": "Rotación = costo de las salidas ÷ inventario promedio ((inicial + final) ÷ 2) del 1 de enero a la fecha de corte; días de inventario = días del período ÷ rotación. Alta hasta 30 días, media hasta 90, baja más de 90 y «Sin movimiento» si no tuvo salidas. Las dos últimas se resaltan y alimentan la gráfica de valor inmovilizado.",
    "pantalla": "rotacion-de-inventario"
+  },
+  {
+   "tema": "Valuación por método",
+   "p": "¿Puedo cambiar el inventario a PEPS o UEPS desde Valuación por método?",
+   "r": "No. La pantalla solo compara; el sistema sigue trabajando con el costo promedio. El UEPS se incluye únicamente como referencia, porque la NIC 2 no lo permite.",
+   "pantalla": "valuacion-metodos"
+  },
+  {
+   "tema": "Valuación por método",
+   "p": "¿Qué significa «Con capas incompletas»?",
+   "r": "Que las entradas registradas del producto no alcanzan para explicar su existencia, por ejemplo por un saldo inicial sin detalle. Esa parte se valúa al costo promedio.",
+   "pantalla": "valuacion-metodos"
+  },
+  {
+   "tema": "Kardex",
+   "p": "¿Dónde veo el último costo y el costo promedio de un producto?",
+   "r": "En la ficha de Definición de artículos y en Kardex con costos. El último costo es el de la compra más reciente con costo; el promedio pondera todas las entradas. En el Kardex cada movimiento muestra además el costo unitario, el del movimiento y el total.",
+   "pantalla": "kardex-con-costos"
+  },
+  {
+   "tema": "Artículos",
+   "p": "¿Cómo llego del artículo a sus movimientos y regreso?",
+   "r": "En Definición de artículos presiona «Ver Kardex con costos». Al terminar, «Volver al artículo» abre otra vez la misma ficha. Con el proveedor funciona igual.",
+   "pantalla": "productos-y-servicios"
+  },
+  {
+   "tema": "Artículos",
+   "p": "¿Cuándo escribo un «Precio Q» y cuándo uso el calculado?",
+   "r": "Déjalo vacío para que el precio siga al costo: se calcula con el porcentaje de utilidad y el descuento del tipo de precio. Escríbelo si el artículo necesita un precio propio; en los tipos de precio fijo es necesario.",
+   "pantalla": "productos-y-servicios"
+  },
+  {
+   "tema": "Etiquetas",
+   "p": "¿Puedo imprimir etiquetas solo de una parte de la lista?",
+   "r": "Sí. En «Imprimir etiquetas» elige «Del producto» y escribe el producto inicial y el final. No hay límite de cantidad: las listas grandes se imprimen por partes, en orden.",
+   "pantalla": "productos-y-servicios"
+  },
+  {
+   "tema": "Etiquetas",
+   "p": "La etiqueta sale cortada o el lector no la lee, ¿qué hago?",
+   "r": "Imprime sin márgenes y a escala 100 %, y revisa que la medida de «Parámetros módulo › Etiquetas» sea la de tu papel. Si la ventana avisa que el código es largo para esa medida, usa una etiqueta más ancha.",
+   "pantalla": "parametros-compras"
   }
  ]
 }

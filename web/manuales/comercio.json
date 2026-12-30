@@ -338,6 +338,24 @@
    "p": "¿Cómo saco la liquidación de una póliza firmada?",
    "r": "Abre la póliza en Pólizas de importación o en Costeo y presiona «PDF» o «Excel»: sale la liquidación por producto con FOB, flete, seguro, CIF, DAI, IVA, gastos, costo y unitario, la gráfica de composición del costo y las firmas Elaboró, Revisó y Autorizó.",
    "pantalla": "com-polizas"
+  },
+  {
+   "tema": "Costeo",
+   "p": "¿Cómo compruebo de dónde sale el costo de un producto importado?",
+   "r": "Haz clic en el producto en el Costeo o en el reporte Costo por póliza. Verás su valor FOB, el DAI y la parte del flete, del seguro y de los gastos locales que le corresponde.",
+   "pantalla": "com-costo-poliza"
+  },
+  {
+   "tema": "Rentabilidad",
+   "p": "¿Qué facturas forman la utilidad de un producto importado?",
+   "r": "En Rentabilidad de importaciones haz clic en el producto: aparecen las facturas del período con su venta, costo y utilidad, y las pólizas que forman su costo promedio.",
+   "pantalla": "com-imp-rentabilidad"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Puedo ver los reportes de comercio en gráficas?",
+   "r": "Sí. Abre la paleta «Gráficas» y elige «Barras», «Círculo» o «Pay»; el PDF y el Excel salen con la misma forma.",
+   "pantalla": "com-importaciones-periodo"
   }
  ]
 }

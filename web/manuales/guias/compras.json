@@ -613,21 +613,27 @@
  },
  "productos-y-servicios": {
   "puntos": [
-   "Definición de artículos (el mismo catálogo de Facturación e Inventarios): clasificación y tipo, proveedor, presentación, medida, punto mínimo, costo, ubicación, bodega, precios e imagen.",
-   "Cada artículo tiene código de barras: el del fabricante o el interno de la empresa (EAN-13 que empieza con 2, único entre empresas). Lo leen el lector de compras, ventas y toma física, y se imprime en etiquetas."
+   "Definición de artículos de {empresa}: a la izquierda la lista de artículos por páginas; a la derecha la ficha completa del artículo elegido, sin desplazarse.",
+   "La ficha une clasificación, medida, proveedor, costo, existencia por bodega, ubicación, precios, otros proveedores e imagen; «Último costo» y «Costo promedio» salen del Kardex.",
+   "Cada artículo tiene código de barras: el del fabricante o el interno de la empresa (EAN-13 que empieza con 2). Lo leen el lector de compras, ventas y toma física, y se imprime en etiquetas.",
+   "Es el mismo catálogo en Compras, Inventarios y Facturación. Solo administradores y superadministradores crean o modifican; los demás consultan e imprimen."
   ],
   "pasos": [
    "Entra a Compras › Catálogos › Generales › Productos y servicios y elige la «Empresa» ({empresa}).",
-   "Filtra por «Estado» y «Clasificación» o busca el artículo por nombre, código o código de barras; o presiona «Nuevo artículo».",
-   "En «Artículo» escribe el «Nombre *», el «Código producto», «Marca» y «Principio activo»; elige el «Estado» y marca «¿Es genérico?» si aplica.",
-   "Escanea o escribe el «Código de barras» del fabricante; si lo dejas vacío en un artículo nuevo, al guardar se asigna el código interno de la empresa (en uno existente usa «Interno»).",
-   "En «Clasificación y medida» elige «Clasificación», «Tipo producto», «Unidad de medida», «Presentación» y «Proveedor principal» (el botón «…» abre la lista de valores).",
-   "En «Costo y existencias» escribe el «Precio costo Q», elige la «Bodega», marca «Punto mínimo» con su «Mínimo» y «Máximo» y escribe «Estante», «Fila» y «Bloque».",
-   "En la pestaña «Precios» revisa el precio calculado de cada tipo de precio o escribe el «Precio del producto».",
-   "En «Otros proveedores» agrega con «Proveedor» los demás proveedores con su código y último costo; en «Imagen» presiona «Elegir imagen» (PNG, JPG o WebP de hasta 5 MB).",
-   "Presiona «Crear artículo» o «Guardar».",
-   "«Etiqueta» imprime la del artículo; «Etiquetas» imprime las de la lista y «Generar códigos» asigna el código interno a los artículos que no tienen.",
-   "Elige el «Formato» (PDF o EXCEL) y presiona «Imprimir» para sacar el listado de artículos."
+   "En «Artículos» busca por nombre, código o código de barras, o filtra por «Estado» y «Clasificación». Pasa de página con los botones, escribe el número de página o usa las flechas y las teclas Re Pág y Av Pág.",
+   "Haz clic en el artículo para abrir su ficha, o presiona «Nuevo artículo». Si la pantalla es pequeña, la ficha se divide en «General» y «Costo y precios».",
+   "Escribe el «Nombre *», el «Código producto», la «Marca» y el «Principio activo»; elige el «Estado» y marca «¿Es genérico?» si aplica.",
+   "En «Código de barras» escanea el código del fabricante. Si lo dejas vacío en un artículo nuevo, al guardar se asigna el código interno de la empresa; en uno existente presiona «Interno» y luego «Guardar».",
+   "En «Dato para la etiqueta» escribe el texto propio del artículo: talla y color, conservación, registro sanitario, medida o garantía.",
+   "En «Clasificación y medida» elige «Clasificación», «Tipo producto», «Unidad de medida», «Presentación» y «Proveedor principal». El botón «…» abre la lista de valores para buscar y elegir.",
+   "En «Costo y existencias» escribe el «Precio costo Q», elige la «Bodega», marca «Punto mínimo» con su «Mínimo» y «Máximo», y escribe «Estante», «Fila» y «Bloque».",
+   "Revisa «Existencia actual» (total y por bodega), «Último costo» con su fecha y compra, y «Costo promedio». «Ver Kardex con costos» abre todos sus movimientos; «Volver al artículo» te regresa a la misma ficha.",
+   "En los precios revisa por cada «Tipo de precio» el «% Util.», el «% Desc.» y el precio «Calculado» con el costo. Escribe un «Precio Q» propio solo si no quieres usar el calculado; en los tipos «Precio fijo» es necesario.",
+   "En «Otros proveedores» agrega con «Proveedor» los demás proveedores con su código y último costo; en «Imagen» elige la foto (PNG, JPG o WebP de hasta 5 MB).",
+   "Presiona «Crear artículo» o «Guardar». Si sales con cambios pendientes, el sistema pregunta antes de descartarlos.",
+   "«Etiqueta» prepara la del artículo abierto y «Etiquetas» las de la lista con su búsqueda. En la ventana «Imprimir etiquetas» elige «Todos» o «Del producto … al …», escribe cuántas quieres de cada artículo y revisa la «Vista previa». Presiona «Imprimir» con la impresora sin márgenes y a escala 100 %.",
+   "«Generar códigos» asigna el código interno a los artículos que no tienen; los que ya tienen código no cambian.",
+   "Elige el «Formato» (PDF o EXCEL) y presiona «Imprimir» para sacar el listado. El Excel incluye la existencia, el último costo y el costo promedio."
   ],
   "campos": [
    [
@@ -721,73 +727,55 @@
     ]
    },
    {
-    "grupo": "Columnas del listado",
+    "grupo": "Lista Artículos",
     "filas": [
      [
-      "Buscar",
+      "Buscar artículos",
       "Campo",
-      "{codigoProducto}",
-      "Nombre, código o código de barras."
+      "Nombre, código o código de barras…",
+      "Reduce la lista mientras escribes."
      ],
      [
       "Artículo",
       "Columna",
-      "1045",
-      "Código interno."
+      "1024",
+      "Número interno del artículo."
      ],
      [
-      "Código producto",
+      "Código",
       "Columna",
       "{codigoProducto}",
       "Código del producto."
      ],
      [
-      "Nombre",
+      "Nombre y proveedor",
       "Columna",
-      "{producto}",
-      "Nombre (con la clasificación al pasar el cursor)."
-     ],
-     [
-      "Tipo",
-      "Columna",
-      "GEN",
-      "Siglas del tipo de producto."
-     ],
-     [
-      "Medida",
-      "Columna",
-      "Caja",
-      "Unidad de medida."
-     ],
-     [
-      "Presentación",
-      "Columna",
-      "Caja x 10 tabletas",
-      "Presentación."
-     ],
-     [
-      "Bodega",
-      "Columna",
-      "{bodega}",
-      "Bodega principal."
+      "{producto} · {proveedor}",
+      "Nombre completo y proveedor principal; el botón junto al proveedor abre su definición."
      ],
      [
       "Costo Q",
       "Columna",
-      "32.15",
-      "Precio de costo."
+      "36.00",
+      "Precio costo de la ficha."
      ],
      [
-      "Precios",
+      "Último costo",
       "Columna",
-      "3",
-      "Cantidad de precios definidos."
+      "36.50",
+      "Costo de la última compra según el Kardex."
      ],
      [
-      "Estado",
+      "Costo promedio",
       "Columna",
-      "ACTIVO",
-      "Estado del artículo."
+      "35.80",
+      "Promedio ponderado según el Kardex."
+     ],
+     [
+      "Página",
+      "Número",
+      "1",
+      "Página que se muestra; escribe otra para ir directamente."
      ]
     ]
    },
@@ -882,6 +870,24 @@
       "Casilla",
       "Sí",
       "Marca el artículo como genérico."
+     ],
+     [
+      "Dato para la etiqueta",
+      "Texto",
+      "Talla M · Azul",
+      "Se imprime en la etiqueta si está activado en Parámetros módulo."
+     ],
+     [
+      "General / Costo y precios",
+      "Pestaña",
+      "General",
+      "Aparecen en pantallas pequeñas y dividen la ficha en dos vistas."
+     ],
+     [
+      "Volver al artículo",
+      "Botón",
+      "Volver al artículo",
+      "En el Kardex o en el proveedor, regresa a esta ficha."
      ]
     ]
    },
@@ -964,6 +970,59 @@
       "Texto",
       "Correlativo bodega: 12",
       "Datos migrados, si existen."
+     ],
+     [
+      "Existencia actual",
+      "Indicador",
+      "120",
+      "Unidades en todas las bodegas, con el detalle por bodega."
+     ],
+     [
+      "Último costo",
+      "Indicador",
+      "Q 36.50",
+      "Costo, fecha y documento de la última compra o ajuste."
+     ],
+     [
+      "Costo promedio",
+      "Indicador",
+      "Q 35.80",
+      "Promedio ponderado de las existencias."
+     ],
+     [
+      "Ver Kardex con costos",
+      "Botón",
+      "Ver Kardex con costos",
+      "Abre los movimientos del artículo con todos sus costos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Precios del artículo",
+    "filas": [
+     [
+      "Tipo de precio",
+      "Columna",
+      "{tipoPrecio}",
+      "Cada tipo de precio activo."
+     ],
+     [
+      "% Util. / % Desc.",
+      "Columna",
+      "30 / 0",
+      "Utilidad sobre el costo y descuento del tipo de precio."
+     ],
+     [
+      "Calculado",
+      "Columna",
+      "46.80",
+      "Costo más utilidad menos descuento."
+     ],
+     [
+      "Precio Q",
+      "Monto",
+      "47.00",
+      "Precio propio del artículo; vacío usa el calculado."
      ]
     ]
    },
@@ -974,7 +1033,7 @@
       "Precios",
       "Pestaña",
       "3",
-      "Tipo de precio, % Utilidad, % Descuento, Precio calculado y Precio del producto."
+      "Tipo de precio, % Utilidad, % Descuento, Calculado y Precio Q."
      ],
      [
       "Otros proveedores",
@@ -998,6 +1057,65 @@
       "Indicador",
       "Creó {usuario} · {hoy}",
       "Usuario y fecha de creación y última modificación."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana Imprimir etiquetas",
+    "filas": [
+     [
+      "Productos o artículos / Cajas y bultos",
+      "Pestaña",
+      "Productos o artículos",
+      "Una etiqueta por unidad, o una por caja con su cantidad y el número de caja."
+     ],
+     [
+      "Imprimir: Todos / Del producto … al …",
+      "Opción",
+      "Todos",
+      "Imprime toda la lista o solo del producto inicial al final que escribas."
+     ],
+     [
+      "Una por unidad / Una por artículo",
+      "Botón",
+      "Una por unidad",
+      "Llenan de una vez la columna «Etiquetas»."
+     ],
+     [
+      "Etiquetas de cada artículo",
+      "Número",
+      "2",
+      "Pone la misma cantidad a todos los artículos de la lista."
+     ],
+     [
+      "Dato del artículo",
+      "Texto",
+      "Conservación: 2 a 5 °C",
+      "Texto propio que se imprime: talla, conservación, registro o garantía."
+     ],
+     [
+      "Generar códigos faltantes (n)",
+      "Botón",
+      "3",
+      "Asigna el código interno a los artículos que no tienen; sin código no se imprimen."
+     ],
+     [
+      "Empezar en la etiqueta",
+      "Número",
+      "1",
+      "En hoja carta, aprovecha una hoja ya empezada."
+     ],
+     [
+      "Vista previa",
+      "Indicador",
+      "50 × 25 mm",
+      "Etiqueta tal como saldrá impresa."
+     ],
+     [
+      "Imprimir",
+      "Botón",
+      "120 etiqueta(s)",
+      "No hay límite de cantidad: las listas grandes se imprimen por partes, en orden, y puedes repetir una parte si la impresora se detuvo."
      ]
     ]
    }
@@ -1979,16 +2097,18 @@
   "puntos": [
    "Parámetros del módulo de compras de la empresa: encargados de compras, pedidos y facturación (con su usuario), quién recibe traslados, la transacción principal de ventas y los avisos por correo.",
    "Una configuración por empresa: el Super Administrador Global puede elegir cualquier empresa; los demás, solo las empresas a las que tienen acceso (empieza en la empresa conectada).",
-   "Pestaña «Etiquetas»: medida, papel y datos de las etiquetas con código de barras de productos, activos fijos y cajas, propuestos según el giro del negocio (medicamentos, insumos médicos, perecederos, cosméticos, agropecuario, comercio general, ferretería, ropa y tecnología)."
+   "Pestaña «Etiquetas»: medida, papel y datos de las etiquetas con código de barras de productos, activos fijos y cajas, propuestos según el giro del negocio (medicamentos, insumos médicos, perecederos, cosméticos, agropecuario, comercio general, ferretería, ropa y tecnología).",
+   "La pantalla tiene dos pestañas: «Generales» y «Etiquetas». «Cambios sin guardar» avisa si falta presionar «Guardar»."
   ],
   "pasos": [
    "Entra a Compras › Catálogos › Generales › Parámetros módulo; se abre la empresa conectada ({empresa}) y, si tienes acceso a varias, puedes cambiarla en «Empresa».",
+   "En la pestaña «Generales» completa los tres bloques: Encargados, Inventario y ventas y Avisos por correo.",
    "En «Encargados» escribe el nombre del «Encargado de compras», «Encargado de pedidos» y «Encargado de facturación» y elige el «Usuario» de cada uno (si el nombre está vacío se llena con el del usuario).",
    "En «Inventario y ventas» escribe quién «Recibe traslados» y elige la «Transacción principal de ventas».",
    "En «Avisos por correo» escribe los correos de «Orden cotizada» y «Orden autorizada», separados por coma.",
    "Presiona «Guardar»; «Descartar» deshace los cambios no guardados.",
    "Abre la pestaña «Etiquetas» y toca el «Giro del negocio»: se proponen la medida y los datos de cada etiqueta. Por ejemplo, medicamentos usa 50 × 25 mm con lote, vencimiento y precio, y ropa usa 40 × 60 mm con talla, color y precio.",
-   "Ajusta «Medida (mm)» (o escribe «Ancho» y «Alto»), el «Papel» (rollo térmico u hoja carta), las etiquetas «Por fila» del rollo y marca los datos que lleva; la vista previa cambia al momento.",
+   "En cada etiqueta (Productos o artículos, Activos fijos, Cajas y bultos) ajusta «Medida (mm)» o escribe «Ancho» (25 a 200) y «Alto» (20 a 250). Elige el «Papel»: Rollo, con hasta cuatro etiquetas «Por fila», o Carta, que indica cuántas caben «Por hoja». Marca los datos que lleva; la muestra cambia al momento.",
    "En «Precio que se imprime» elige el tipo de precio de la etiqueta y presiona «Guardar». Las etiquetas de Compras, Productos y servicios, Activos Fijos, Importaciones, Exportaciones y Armar productos usan esta configuración."
   ],
   "elementos": [
@@ -2140,6 +2260,41 @@
       "Casillas",
       "Lote, vencimiento, precio",
       "Lo que se imprime. El lote y el vencimiento van en la franja negra; si el producto no los tiene, van el código y el precio."
+     ],
+     [
+      "Ancho / Alto",
+      "Número",
+      "50 × 25",
+      "Medida propia en milímetros con «Otra medida»."
+     ],
+     [
+      "Por hoja",
+      "Indicador",
+      "40",
+      "Etiquetas que caben en una hoja carta con esa medida."
+     ],
+     [
+      "Muestra",
+      "Indicador",
+      "50 × 25 mm",
+      "Etiqueta de ejemplo con los datos marcados."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas de la pantalla",
+    "filas": [
+     [
+      "Generales",
+      "Pestaña",
+      "Generales",
+      "Encargados, transacciones y avisos por correo."
+     ],
+     [
+      "Etiquetas",
+      "Pestaña",
+      "Etiquetas",
+      "Giro del negocio, precio, medida, papel y datos de cada etiqueta."
      ]
     ]
    }
@@ -2213,6 +2368,7 @@
    "Elige la «Forma de pago» y la «Moneda» y, para transferencias, «Banco», «Tipo cuenta», «Cuenta bancaria», «Titular», «Beneficiario» y «Correo pagos».",
    "Si marcaste «Varias cuentas», presiona el botón «Varias cuentas» y agrega con «Cuenta» la distribución del gasto (cuenta, centro y %).",
    "Presiona «Crear proveedor» o «Guardar cambios».",
+   "Si abriste el proveedor desde la ficha de un artículo, «Volver al artículo» te regresa a ella.",
    "Elige «Formato» y presiona «Imprimir listado» para sacarlo en PDF o Excel."
   ],
   "campos": [
@@ -2398,6 +2554,12 @@
       "Botón",
       "",
       "Guarda la ficha."
+     ],
+     [
+      "Volver al artículo",
+      "Botón",
+      "Volver al artículo",
+      "Aparece cuando el proveedor se abrió desde un artículo."
      ]
     ]
    },
@@ -5379,6 +5541,7 @@
    "Entra a Compras › Registros › Compras › Procesar Compras › Ingreso de compras y elige la «Empresa» ({empresa}).",
    "Presiona «Nueva»: se abre la paleta «Proveedor».",
    "Escribe el «Proveedor *» (código, NIT o nombre, ej. {proveedor}): se llenan régimen, días de crédito, forma de pago, bodega y transacción; revisa «Bodega», «Régimen ISR», «Clasificación», «Tipo de operación», «Rubro» y «Descripción».",
+   "El «Tipo de operación» define si la compra es local o importación en los reportes: elígelo bien, porque también sirve para corregir una compra mal clasificada.",
    "Abre la paleta «Documento»: elige «Tipo de documento», «Presentación» y «Año» y escribe «# Serie», «# Documento *» y «Fecha *».",
    "Elige el destino de la compra en «Destino de la compra»: «Mercadería para la venta» (con Artículos e inventario) o «Activo fijo». Con activo fijo no se cargan artículos al inventario (quita la marca «Inv?» de los artículos si la tienen).",
    "En la misma paleta revisa «Días de crédito» y «Fecha de pago» (o marca «Pago inmediato») y marca «Original recibida» si ya tienes la factura física.",
@@ -5390,8 +5553,9 @@
    "Si no es de bienes, en «Compras varias» agrega líneas con «Línea» o usa «Usar el detalle como total».",
    "En «Detalle contable» / «Contabilidad» revisa la «Transacción» y la «Cuenta por pagar (proveedor)» y presiona «Contabilizar»; en «Otras funciones, integración» elige la «Forma de pago» y las cuentas de pago.",
    "Presiona «Registrar compra»; en una compra de activo fijo sin activos, se abre en Activos fijos › Altas la ficha del activo con los datos de la compra (cuando ya hay activos, «Dar de alta el activo» u «Otro activo» lo hace mientras quede costo sin IVA por registrar). En las de mercadería sigue «Cargar inventario» (bienes), «Contraseña» de pago y «Generar partida».",
-   "Para etiquetar lo comprado presiona «Etiquetas» (en la banda de botones de «Artículos» o el ícono de código de barras de arriba): cada línea llega con su lote, vencimiento y cantidad. Elige «Productos o artículos», «Cajas y bultos» (escribe las unidades por caja) o «Activos fijos», ajusta cuántas etiquetas quieres y presiona «Imprimir».",
+   "Para etiquetar lo comprado presiona «Etiquetas» (en la banda de botones de «Artículos» o el ícono de código de barras de arriba): cada línea llega con su lote, vencimiento y cantidad. Elige «Productos o artículos», «Cajas y bultos» (escribe las unidades por caja) o «Activos fijos», ajusta cuántas etiquetas quieres y presiona «Imprimir». Con «Todos» sale la lista completa y con «Del producto … al …» solo una parte; no hay límite de cantidad.",
    "La compra queda por pagar en Caja y Bancos (botón «Pagar»); «Anular compra» la deja sin efecto si no tiene pagos.",
+   "Los pagos hechos con una boleta del banco llevan la marca «Boleta lote …»: un clic muestra la boleta completa. La ves en los abonos de la compra.",
    "Para una compra de activo fijo ya registrada, los activos dados de alta aparecen como enlaces (código) bajo el destino y abren la ficha del activo; si quedó costo sin dar de alta, presiona «Dar de alta el activo» (o «Otro activo»)."
   ],
   "campos": [
@@ -6176,6 +6340,65 @@
       "Estado de pago."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana Imprimir etiquetas",
+    "filas": [
+     [
+      "Productos o artículos / Cajas y bultos",
+      "Pestaña",
+      "Productos o artículos",
+      "Una etiqueta por unidad, o una por caja con su cantidad y el número de caja."
+     ],
+     [
+      "Imprimir: Todos / Del producto … al …",
+      "Opción",
+      "Todos",
+      "Imprime toda la lista o solo del producto inicial al final que escribas."
+     ],
+     [
+      "Una por unidad / Una por artículo",
+      "Botón",
+      "Una por unidad",
+      "Llenan de una vez la columna «Etiquetas»."
+     ],
+     [
+      "Etiquetas de cada artículo",
+      "Número",
+      "2",
+      "Pone la misma cantidad a todos los artículos de la lista."
+     ],
+     [
+      "Dato del artículo",
+      "Texto",
+      "Conservación: 2 a 5 °C",
+      "Texto propio que se imprime: talla, conservación, registro o garantía."
+     ],
+     [
+      "Generar códigos faltantes (n)",
+      "Botón",
+      "3",
+      "Asigna el código interno a los artículos que no tienen; sin código no se imprimen."
+     ],
+     [
+      "Empezar en la etiqueta",
+      "Número",
+      "1",
+      "En hoja carta, aprovecha una hoja ya empezada."
+     ],
+     [
+      "Vista previa",
+      "Indicador",
+      "50 × 25 mm",
+      "Etiqueta tal como saldrá impresa."
+     ],
+     [
+      "Imprimir",
+      "Botón",
+      "120 etiqueta(s)",
+      "No hay límite de cantidad: las listas grandes se imprimen por partes, en orden, y puedes repetir una parte si la impresora se detuvo."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -6266,10 +6489,12 @@
   ],
   "pasos": [
    "Entra a Compras › Registros › Compras › Procesar Compras › Consultar Compras y elige la «Empresa» ({empresa}).",
-   "Escribe el «Proveedor» (o deja Todos) y elige «Fecha inicial», «Fecha final», «Clasificación», «Ordenar por» y «Estado»; la consulta se actualiza sola.",
+   "Escribe el «Proveedor» (o deja Todos) y elige «Fecha inicial», «Fecha final», «Clasificación», «Tipo de compra» (Todos, Compras locales o Importaciones), «Ordenar por» y «Estado»; la consulta se actualiza sola.",
    "Revisa los totales (total, IVA, saldo, modificables y contabilizadas) y busca por compra, documento, proveedor o NIT.",
    "Haz clic en una compra para ver en la paleta «Detalle» sus artículos (o compras varias) y su detalle contable.",
+   "Haz clic en un total de arriba (total, IVA, saldo, modificables o contabilizadas) para ver las compras que lo forman; en el saldo, cada compra muestra sus pagos.",
    "«Consultar» la abre en Ingreso de compras; «Modificar ingreso de compra» la abre para corregirla (solo si no está anulada, su mes está abierto y no tiene partida).",
+   "Abre la paleta «Gráficas» para comparar las compras de la lista por mes, proveedor, clasificación y tipo de compra; no incluye las anuladas.",
    "Presiona «Generar Excel» y elige Resumido, Detallado con artículos, Detallado contable o ambos."
   ],
   "reporte": {
@@ -6369,6 +6594,35 @@
       "Botón",
       "",
       "Reporte .xlsx resumido o detallado con el encabezado de la empresa."
+     ],
+     [
+      "Tipo de compra",
+      "Lista",
+      "Todos",
+      "Todos, Compras locales o Importaciones."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Registros / Detalle",
+      "Pestaña",
+      "Registros",
+      "La lista de compras y la compra elegida."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "Gráficas",
+      "Compras y gastos por mes, por proveedor, por clasificación y por tipo de compra."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas."
      ]
     ]
    },
@@ -6469,6 +6723,12 @@
       "Botón",
       "",
       "Abre la compra en Ingreso de compras para consultarla (con permiso de edición; si está bloqueada el aviso dice por qué no se puede modificar)."
+     ],
+     [
+      "Tipo de compra",
+      "Columna",
+      "Compra local",
+      "Compra local, Importación o, en un proveedor con ambas, Local e importación."
      ]
     ]
    },
@@ -6510,6 +6770,41 @@
       "Columna",
       "1.1.3.01 · 4,010.00",
       "Contabilización de la compra."
+     ],
+     [
+      "Tipo de compra",
+      "Indicador",
+      "Compra local",
+      "Indica si es local o importación."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Totales",
+      "Botón",
+      "Q 25,000.00 saldo",
+      "Compras que integran la cifra, en quetzales."
+     ],
+     [
+      "Saldo de la compra",
+      "Texto",
+      "Documento − retenciones − notas − pagos",
+      "Explica cómo se llegó al saldo, documento por documento. Si hay una diferencia sin respaldo, lo indica."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
      ]
     ]
    }
@@ -6538,6 +6833,12 @@
     "Mes abierto / cerrado",
     "Según Contabilidad",
     "Las compras de un mes cerrado no se modifican."
+   ],
+   [
+    "Tipo de compra",
+    "Todos, Compras locales, Importaciones",
+    "Todos",
+    "Decide el «Tipo de operación» de la compra. Si no lo tiene, es importación cuando así lo dice la clasificación, la declaración aduanera, el proveedor del exterior o el IVA de importación o DAI registrado; las demás son locales. Las facturas de pequeño contribuyente siempre son locales."
    ]
   ],
   "campos": [
@@ -8383,18 +8684,22 @@
  },
  "kardex-productos": {
   "puntos": [
-   "Movimientos de inventario de cada producto por bodega: entradas, salidas, existencia y costo promedio ponderado, con su tipo de movimiento, documento interno y documento físico.",
-   "El diseño depende del tipo de venta de la empresa: medicamentos y perecederos (por lote, fabricación, vencimiento y costo promedio, entre fechas) o no perecederos (existencia por serie).",
+   "Movimientos de cada producto en bodega con todos sus costos: unitario, del movimiento, promedio y total, además del último costo y el valor en bodega.",
+   "El costo es promedio ponderado: cada entrada con costo lo recalcula y las salidas salen a ese promedio. Los movimientos que vienen del sistema anterior conservan el costo con que se guardaron.",
    "Incluye las entradas de las pólizas de importación ingresadas a bodega (con la DUCA como documento físico y su costo liquidado) y las salidas de exportaciones; si después se liquida un recibo de gastos de la póliza, el costo de esas entradas se actualiza.",
-   "Los movimientos se muestran del más reciente al más antiguo; con «Fecha inicial» aparece al final la fila «Saldo al … (antes de la fecha inicial)» con la existencia con que empieza el periodo."
+   "Los productos y los movimientos se ven por páginas, sin desplazarse; el más reciente aparece primero y cada movimiento abre su documento."
   ],
   "pasos": [
    "Entra a Compras › Mantenimientos › Inventarios › Kardex de Productos y elige la «Empresa» ({empresa}).",
-   "Busca el producto por código, código de barras, nombre o principio activo y elígelo en el catálogo; con «Subir» / «Bajar» recorres la lista.",
-   "Elige la «Bodega» o marca «Todas las bodegas» (con todas aparece la columna Bodega); marca «Inactivos» si necesitas productos inactivos (medicamentos y perecederos).",
-   "Escribe «Fecha inicial» y «Fecha final» (medicamentos y perecederos); sin fecha inicial se ve desde el primer movimiento.",
-   "Revisa el resumen (entradas, salidas, existencia, costo promedio y total) y cada movimiento con su documento, lote, cantidades y costos.",
-   "Elige PDF o EXCEL y presiona «Imprimir» (en no perecederos el formato y el botón están en el catálogo de productos)."
+   "Busca el producto por código, código de barras, nombre o principio activo, o recorre la lista con «Subir» y «Bajar». Marca «Inactivos» para incluir los que ya no se usan.",
+   "Haz clic en el producto. La tabla de arriba ya muestra su existencia, «Último costo», «Costo promedio» y «Valor en bodega».",
+   "Elige la «Bodega» o deja «Todas las bodegas», que es la opción inicial cuando la empresa tiene varias.",
+   "Escribe «Fecha inicial» y «Fecha final». Sin fecha inicial se ve desde el primer movimiento; con ella, el último renglón muestra el saldo anterior.",
+   "Revisa el resumen: «Entradas», «Salidas», «Existencia», «Último costo» con su fecha, «Costo promedio» y «Costo total» (existencia por costo promedio).",
+   "Lee cada movimiento: documento, fecha, bodega y lote; la cantidad y las existencias; los costos en quetzales, y el estado con el usuario que lo registró. Usa las flechas del pie para cambiar de página.",
+   "Haz clic en un movimiento para ver el documento que lo originó, o en «Entradas», «Salidas» o «Existencia» para ver los movimientos que suman la cifra.",
+   "Elige PDF o EXCEL y presiona «Imprimir»: el reporte lleva todos los movimientos, no solo la página visible.",
+   "Si llegaste desde la ficha de un artículo, «Volver al artículo» te regresa a ella."
   ],
   "reporte": {
    "titulo": "Ejemplo · Kardex de {producto} en {bodega} (en orden cronológico)",
@@ -8460,13 +8765,13 @@
   "voz": "Kardex de {producto} en {bodega}: existencia de ciento ocho unidades, costo promedio de treinta y dos quetzales con cinco centavos y costo total de tres mil cuatrocientos sesenta y un quetzales con cuarenta y nueve centavos.",
   "elementos": [
    {
-    "grupo": "Filtros",
+    "grupo": "Parámetros",
     "filas": [
      [
       "Empresa",
       "Lista",
-      "{empresa}",
-      "Localidad del inventario."
+      "01 · {empresa}",
+      "Empresa que se consulta."
      ],
      [
       "Buscar producto",
@@ -8475,40 +8780,28 @@
       "Código, código de barras, nombre o principio activo."
      ],
      [
+      "Inactivos",
+      "Casilla",
+      "Desmarcada",
+      "Incluye los productos inactivos."
+     ],
+     [
       "Subir / Bajar",
       "Botón",
-      "",
-      "Producto anterior o siguiente del catálogo."
+      "Bajar",
+      "Pasa al producto anterior o al siguiente."
      ],
      [
       "Bodega",
       "Lista",
       "{bodega}",
-      "Bodega del kardex (deshabilitada con Todas las bodegas)."
-     ],
-     [
-      "Bodega seleccionada / Todas las bodegas",
-      "Opción",
-      "Bodega seleccionada",
-      "Kardex de una bodega o de todas (medicamentos y perecederos)."
+      "Una bodega o todas."
      ],
      [
       "Fecha inicial / Fecha final",
       "Fecha",
-      "vacía – {hoy}",
-      "Rango de movimientos (medicamentos y perecederos); sin fecha inicial, desde el primero."
-     ],
-     [
-      "Inactivos",
-      "Casilla",
-      "No",
-      "Incluye productos inactivos en el catálogo (medicamentos y perecederos)."
-     ],
-     [
-      "Tipo de venta",
-      "Indicador",
-      "Medicamentos",
-      "Tipo de venta de la empresa que define el diseño."
+      "01/11/{anio} – {hoy}",
+      "Período de los movimientos."
      ],
      [
       "Formato",
@@ -8519,218 +8812,194 @@
      [
       "Imprimir",
       "Botón",
-      "",
-      "Genera el kardex."
+      "Imprimir",
+      "Genera el kardex del producto elegido."
      ]
     ]
    },
    {
-    "grupo": "Catálogo de productos",
+    "grupo": "Tabla de productos",
     "filas": [
      [
-      "Código / ID",
+      "ID / Código / Nombre",
       "Columna",
-      "1045",
-      "Código interno."
+      "1024 · {codigoProducto} · {producto}",
+      "Identificación del producto."
      ],
      [
-      "Código producto",
+      "Clasificación / Principio activo",
       "Columna",
-      "{codigoProducto}",
-      "Código del producto."
-     ],
-     [
-      "Nombre",
-      "Columna",
-      "{producto}",
-      "Nombre."
-     ],
-     [
-      "Principio activo / Estado",
-      "Columna",
-      "Acetaminofén · Activo",
-      "Medicamentos y perecederos."
-     ],
-     [
-      "Clasificación / Línea / principio activo",
-      "Columna",
-      "Medicamentos · Analgésicos",
-      "No perecederos."
+      "Medicamentos",
+      "En productos no perecederos la segunda columna es «Línea»."
      ],
      [
       "Existencia",
       "Columna",
       "108",
-      "Existencia en la bodega elegida."
+      "Unidades en la bodega elegida o en todas."
+     ],
+     [
+      "Último costo",
+      "Columna",
+      "32.15",
+      "Costo de la última compra o ajuste con costo."
+     ],
+     [
+      "Costo promedio",
+      "Columna",
+      "32.05",
+      "Promedio ponderado de la empresa."
+     ],
+     [
+      "Valor en bodega",
+      "Columna",
+      "3,461.40",
+      "Existencia por costo promedio."
      ]
     ]
    },
    {
-    "grupo": "Resumen",
+    "grupo": "Resumen del producto",
     "filas": [
      [
       "Entradas / Salidas / Existencia",
       "Indicador",
       "100 · 10 · 108",
-      "Totales del periodo."
+      "Unidades del período; un clic muestra los movimientos."
      ],
      [
-      "Costo promedio / Costo total",
+      "Último costo",
       "Indicador",
-      "Q 32.05 · Q 3,461.49",
-      "Costo del producto al último movimiento."
+      "Q 32.15",
+      "Indica la fecha y si fue compra o ajuste."
      ],
      [
-      "Bodega",
+      "Costo promedio",
       "Indicador",
-      "{bodega}",
-      "Bodega consultada o «Todas las bodegas»."
+      "Q 32.05",
+      "Ponderado."
+     ],
+     [
+      "Costo total",
+      "Indicador",
+      "Q 3,461.40",
+      "Existencia por costo promedio."
      ]
     ]
    },
    {
-    "grupo": "Columnas del kardex (medicamentos y perecederos)",
+    "grupo": "Columnas de movimientos",
     "filas": [
-     [
-      "#",
-      "Columna",
-      "1",
-      "Línea."
-     ],
-     [
-      "Mov.",
-      "Columna",
-      "2",
-      "Código del tipo de movimiento (2 = compra, 8 = factura…)."
-     ],
      [
       "Movimiento",
       "Columna",
       "INGRESO - COMPRA",
-      "Tipo de movimiento: INGRESO - … o SALIDA - …"
+      "Tipo de entrada o salida."
      ],
      [
-      "Docto. interno",
+      "Documento",
       "Columna",
-      "981",
-      "Documento del sistema."
+      "A-4521 · Interno 981",
+      "Documento físico y número interno."
      ],
      [
-      "Fecha movto.",
+      "Fecha",
       "Columna",
-      "02/11/{anio} 10:15",
-      "Fecha y hora del movimiento."
-     ],
-     [
-      "Docto. físico",
-      "Columna",
-      "A-4521",
-      "Documento físico."
+      "02/11/{anio}",
+      "Fecha del documento y, debajo, la hora en que se registró."
      ],
      [
       "Bodega",
       "Columna",
       "{bodega}",
-      "Solo con Todas las bodegas."
+      "Aparece si la empresa tiene varias."
      ],
      [
-      "Fabricación / Vencimiento / Lote",
+      "Lote",
       "Columna",
-      "01/06/2026 · 30/06/2028 · L2406",
-      "Datos del lote."
-     ],
-     [
-      "Cant. ingreso / Cant. salida",
-      "Columna",
-      "100 · 0",
-      "Entrada y salida."
-     ],
-     [
-      "Exist. lote / Exist. producto",
-      "Columna",
-      "100 · 118",
-      "Existencias después del movimiento."
-     ],
-     [
-      "Costo unitario / Costo movimiento",
-      "Columna",
-      "32.15 · 3,215.00",
-      "Costo del movimiento."
-     ],
-     [
-      "Costo promedio / Costo total",
-      "Columna",
-      "32.05 · 3,782.00",
-      "Costo promedio ponderado y valor de la existencia."
-     ],
-     [
-      "Saldo al … (antes de la fecha inicial)",
-      "Fila",
-      "18",
-      "Existencia antes de la fecha inicial."
-     ],
-     [
-      "n movimiento(s)",
-      "Total",
-      "2 movimiento(s) · 100 · -10 · 108",
-      "Pie con entradas, salidas, existencia, costo promedio y costo total."
-     ]
-    ]
-   },
-   {
-    "grupo": "Columnas del kardex (no perecederos)",
-    "filas": [
-     [
-      "#, Mov., Movimiento",
-      "Columna",
-      "1 · 2 · INGRESO - COMPRA",
-      "Movimiento."
-     ],
-     [
-      "# Interno dcto. / Docto. físico / Fecha movto.",
-      "Columna",
-      "981 · A-4521 · 02/11/{anio}",
-      "Documento y fecha."
-     ],
-     [
-      "Serie",
-      "Columna",
-      "SN-0001",
-      "Serie del artículo."
+      "L2406 · Vence 30/06/2028",
+      "Lote, vencimiento y fabricación; «Serie» en productos no perecederos. Un vencimiento pasado sale en rojo."
      ],
      [
       "Cantidad",
       "Columna",
-      "1",
-      "Cantidad del movimiento."
+      "100",
+      "Entradas y salidas en distinto color."
      ],
      [
-      "Existencia serie / Exist. total",
+      "En el lote / Total",
       "Columna",
-      "1 · 25",
-      "Existencia de la serie y del producto."
+      "100 · 118",
+      "Existencia del lote y del producto después del movimiento."
+     ],
+     [
+      "Unitario / Movimiento",
+      "Columna",
+      "32.15 · 3,215.00",
+      "Costo por unidad y costo de todo el movimiento."
+     ],
+     [
+      "Promedio / Total",
+      "Columna",
+      "32.05 · 3,782.00",
+      "Costo promedio y valor de la existencia después del movimiento."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "Vigente",
+      "Vigente o Anulado, con el usuario que lo registró."
+     ],
+     [
+      "Observaciones",
+      "Columna",
+      "Compra local",
+      "Nota del documento."
+     ],
+     [
+      "Saldo al …",
+      "Texto",
+      "18",
+      "Existencia antes de la fecha inicial."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Movimiento",
+      "Enlace",
+      "A-4521",
+      "Muestra el documento que lo originó y permite abrirlo."
+     ],
+     [
+      "Volver al artículo",
+      "Botón",
+      "Volver al artículo",
+      "Aparece cuando se abrió desde la ficha del artículo."
+     ],
+     [
+      "Primera / anterior / siguiente / última página",
+      "Botón",
+      "2 / 5",
+      "Cambian la página de productos o de movimientos."
      ]
     ]
    }
   ],
   "parametros": [
    [
-    "Tipo de venta de la empresa",
-    "MEDICAMENTOS / PERECEDEROS / NO PERECEDEROS / sin definir",
-    "Según la localidad",
-    "No perecederos muestra existencia por serie; los demás, movimientos por lote con costos y fechas."
-   ],
-   [
     "Bodega",
-    "Bodega seleccionada / Todas las bodegas",
-    "Bodega seleccionada",
-    "Alcance del kardex."
+    "Una bodega o Todas las bodegas",
+    "Todas las bodegas (si hay varias)",
+    "Alcance de la existencia y de los movimientos."
    ],
    [
     "Fecha inicial / final",
     "Fechas",
     "Desde el inicio – hoy",
-    "Rango de movimientos."
+    "Lo anterior a la fecha inicial se resume en el saldo anterior."
    ],
    [
     "Inactivos",
@@ -8743,6 +9012,18 @@
     "PDF / EXCEL",
     "PDF",
     "Salida de «Imprimir»."
+   ],
+   [
+    "Tipo de venta de la empresa",
+    "Medicamentos, Perecederos, No perecederos",
+    "Según la empresa",
+    "En no perecederos el lote se muestra como serie; los costos son los mismos."
+   ],
+   [
+    "Costo promedio",
+    "Promedio ponderado",
+    "—",
+    "Las entradas con costo lo recalculan; las salidas usan el promedio vigente."
    ]
   ],
   "nota": "Tipos de movimiento: INGRESO - ORDEN DE COMPRA, INGRESO - COMPRA, SALIDA - NOTA DE CRÉDITO, INGRESO - NOTA DE DÉBITO, INGRESO/SALIDA - CONSIGNACIÓN, SALIDA - FACTURA, INGRESO - DEVOLUCIÓN CLIENTE, INGRESO/SALIDA - TRASLADO, AJUSTE, AJUSTE DE LOTE, REINGRESO/DEVOLUCIÓN, ARMADO DE PRODUCTO y EXPORTACIÓN. Una fecha de vencimiento ya pasada sale en rojo.",
@@ -8750,7 +9031,7 @@
    [
     "Empresa",
     "{empresa}",
-    "Su tipo de venta define el diseño del kardex."
+    "Empresa que se consulta."
    ],
    [
     "Buscar producto",
@@ -8760,12 +9041,12 @@
    [
     "Bodega",
     "{bodega}",
-    "Bodega del kardex; «Todas las bodegas» agrega la columna Bodega."
+    "Elige una para ver solo sus movimientos."
    ],
    [
     "Fecha inicial",
     "01/11/{anio}",
-    "Lo anterior sale como «Saldo al … (antes de la fecha inicial)»."
+    "Lo anterior se resume en el saldo anterior."
    ],
    [
     "Fecha final",
@@ -8775,17 +9056,12 @@
    [
     "Inactivos",
     "No",
-    "Incluye productos inactivos en el catálogo."
+    "Incluye productos inactivos."
    ],
    [
     "Formato",
     "PDF",
     "PDF o EXCEL para «Imprimir»."
-   ],
-   [
-    "Resumen",
-    "100 · 10 · 108",
-    "Entradas, salidas y existencia del periodo, con costo promedio Q 32.05."
    ]
   ],
   "ejemplo": {
@@ -8840,6 +9116,7 @@
    "Busca el producto por código, nombre o principio activo (marca «Incluir inactivos» si hace falta) y elígelo.",
    "Revisa cada compra del producto: documento, proveedor, cantidad, descuento, costo unitario y su barra comparativa.",
    "Compara el «Promedio compras», el «Costo neto promedio» (menos bonificaciones y notas de crédito), el último, mínimo y máximo contra el «Precio costo catálogo» (la diferencia sale en rojo si pasa de 5 %).",
+   "Haz clic en una compra, un indicador o el promedio para ver los documentos y los cálculos que lo forman.",
    "Presiona «Imprimir» para el análisis del producto elegido."
   ],
   "reporte": {
@@ -9041,6 +9318,35 @@
       "Diferencia contra la ficha (en rojo si pasa de 5 %)."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Compra",
+      "Enlace",
+      "Compra 981",
+      "Abre la compra con sus artículos."
+     ],
+     [
+      "Costo neto promedio",
+      "Botón",
+      "Q 31.60",
+      "Muestra compras, descuentos, bonificaciones y notas de crédito que lo forman."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -9173,10 +9479,11 @@
   ],
   "pasos": [
    "Entra a Compras › Procesos › Procesos › Operaciones SAT y elige la «Empresa» ({empresa}).",
-   "Elige el «Año» y el «Mes»; marca o desmarca «Gráficas».",
+   "Elige el «Año» y el «Mes»; marca o desmarca «Gráficas». La tabla queda en la paleta «Registros» y las gráficas en «Gráficas», donde eliges «Barras», «Círculo» o «Pay».",
    "Si no has cargado el archivo de DTE recibidos del mes, presiona «Cargar archivo de la SAT» (abre Carga Facturas SAT).",
    "Revisa los indicadores: compras, notas, IVA crédito, retenciones, DTE en la SAT y sin registrar.",
    "Revisa las secciones: compras del período, notas de proveedores, retenciones y DTE en la SAT sin registrar en compras.",
+   "Haz clic en un indicador, un subtotal o un documento para ver lo que lo integra: «Sin registrar», por ejemplo, lista los documentos de la SAT que faltan en compras.",
    "Registra o corrige las diferencias y presiona «Actualizar»; genera «PDF» o «Excel»."
   ],
   "reporte": {
@@ -9451,6 +9758,52 @@
       "Barras por tipo de documento."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador",
+      "Botón",
+      "Sin registrar",
+      "Documentos que cuenta la cifra."
+     ],
+     [
+      "Compra",
+      "Enlace",
+      "Compra 981",
+      "Muestra sus artículos, abonos y partida; el enlace abre la compra."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -9538,6 +9891,7 @@
    "Haz clic en una fila para seleccionarla; los días de mora salen en rojo cuando la compra está vencida.",
    "Revisa cada compra con su fecha estimada de pago, días de mora, valor y saldo; haz clic en un encabezado para ordenar.",
    "Si el mes sale vacío, usa el botón «Ver …» que propone el mes más cercano con documentos.",
+   "Haz clic en el valor de una compra para ver sus artículos, en su saldo para ver cómo se integra, o en el total del pie para ver todas las compras que lo suman.",
    "Elige el «Formato» y presiona «Imprimir» o «Generar Excel».",
    "Presiona «Est. cuenta» para el estado de cuenta del proveedor o de todos."
   ],
@@ -9771,6 +10125,41 @@
       "Cantidad de compras y suma de valor y saldo."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Valor total",
+      "Botón",
+      "Q 1,120.00",
+      "Artículos o servicios de la compra."
+     ],
+     [
+      "Saldo de la compra",
+      "Texto",
+      "Documento − retenciones − notas − pagos",
+      "Explica cómo se llegó al saldo, documento por documento. Si hay una diferencia sin respaldo, lo indica."
+     ],
+     [
+      "Total del pie",
+      "Botón",
+      "Q 25,000.00",
+      "Todas las compras del listado. Con miles de renglones el detalle se abre solo desde los totales."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -9880,6 +10269,7 @@
    "Escribe «Fecha inicio» y «Fecha final».",
    "Elige «Proveedor», «Tipo fecha», «Saldo?» y «Tipo proveedor».",
    "Revisa valor y saldo en quetzales y los días de mora de cada compra.",
+   "Haz clic en el valor de una compra para ver sus artículos, en su saldo para ver cómo se integra, o en el total del pie para ver todas las compras que lo suman.",
    "Elige el «Formato» y presiona «Imprimir» o «Generar Excel».",
    "Presiona «Est. cuenta» para el estado de cuenta del proveedor o de todos."
   ],
@@ -10108,6 +10498,41 @@
       "Si el rango no tiene documentos, propone el más cercano con documentos."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Valor total",
+      "Botón",
+      "Q 1,120.00",
+      "Artículos o servicios de la compra."
+     ],
+     [
+      "Saldo de la compra",
+      "Texto",
+      "Documento − retenciones − notas − pagos",
+      "Explica cómo se llegó al saldo, documento por documento. Si hay una diferencia sin respaldo, lo indica."
+     ],
+     [
+      "Total del pie",
+      "Botón",
+      "Q 25,000.00",
+      "Todas las compras del listado. Con miles de renglones el detalle se abre solo desde los totales."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -10203,6 +10628,7 @@
    "Elige «Proveedor», «Saldo?» y «Tipo proveedor».",
    "Revisa el saldo de cada compra a la fecha final (descontando solo los abonos hasta esa fecha).",
    "Presiona «Resumen» para ver el total por proveedor con su mayor mora.",
+   "Haz clic en el valor de una compra para ver sus artículos, en su saldo para ver cómo se integra, o en el total del pie para ver todas las compras que lo suman.",
    "Elige el «Formato» y presiona «Imprimir» o «Generar Excel»; «Est. cuenta» para el estado de cuenta."
   ],
   "reporte": {
@@ -10465,6 +10891,41 @@
       "Totales en quetzales y en moneda extranjera."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Valor total",
+      "Botón",
+      "Q 1,120.00",
+      "Artículos o servicios de la compra."
+     ],
+     [
+      "Saldo de la compra",
+      "Texto",
+      "Documento − retenciones − notas − pagos",
+      "Explica cómo se llegó al saldo, documento por documento. Si hay una diferencia sin respaldo, lo indica."
+     ],
+     [
+      "Total del pie",
+      "Botón",
+      "Q 25,000.00",
+      "Todas las compras del listado. Con miles de renglones el detalle se abre solo desde los totales."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -10582,7 +11043,8 @@
    "Estado de cuenta de uno o todos los proveedores en un rango de fechas: saldo anterior, compras (cargos), pagos (abonos), saldo final, lo vencido y la antigüedad del saldo a la fecha final, en PDF o Excel.",
    "Con un proveedor muestra su ficha (NIT, tipo, días de crédito y mayor mora) y su detalle; con todos, una fila por proveedor que se despliega para ver sus movimientos.",
    "El detalle de cada proveedor trae los documentos pendientes antes de la fecha inicial con el «Saldo anterior», los movimientos del periodo con saldo acumulado y un resumen con la antigüedad (Por vencer, 1 a 30, 31 a 60, 61 a 90 y Más de 90 días).",
-   "Solo entran compras ACTIVAS; las de moneda extranjera se pasan a quetzales con el tipo de cambio de cada compra."
+   "Solo entran compras ACTIVAS; las de moneda extranjera se pasan a quetzales con el tipo de cambio de cada compra.",
+   "Los pagos hechos con una boleta del banco llevan la marca «Boleta lote …»: un clic muestra la boleta completa."
   ],
   "pasos": [
    "Entra a Compras › Procesos › Cuentas x Pagar › Estado de cuenta proveedores y elige la «Empresa» ({empresa}).",
@@ -10590,6 +11052,7 @@
    "Escribe o elige el «Proveedor» (vacío = TODOS) y, si hace falta, el «Tipo proveedor».",
    "Elige «Mostrar», «Ordenar proveedores» y «Contenido» (detallado o resumido).",
    "Revisa los indicadores, la antigüedad del saldo y, con varios proveedores, abre cada fila o usa «Expandir todo».",
+   "Haz clic en un indicador («Saldo anterior», «Cargos», «Abonos», el saldo final o «Vencido»), en un tramo de la antigüedad o en un movimiento para ver sus documentos.",
    "Presiona «PDF» o «Excel»: en la ventana confirma el contenido (detallado o resumido) y el formato, y presiona «Generar PDF» o «Generar Excel»."
   ],
   "reporte": {
@@ -10948,6 +11411,47 @@
       "Cierra la ventana sin generar."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Cargos / Abonos",
+      "Botón",
+      "Q 12,000.00",
+      "Compras del período, o pagos, retenciones y notas."
+     ],
+     [
+      "Tramo de antigüedad",
+      "Botón",
+      "1 a 30",
+      "Compras pendientes de ese tramo."
+     ],
+     [
+      "Boleta lote …",
+      "Enlace",
+      "Boleta lote 1024",
+      "Boleta de pago del banco con sus proveedores y facturas."
+     ],
+     [
+      "Saldo de la compra",
+      "Texto",
+      "Documento − retenciones − notas − pagos",
+      "Explica cómo se llegó al saldo, documento por documento. Si hay una diferencia sin respaldo, lo indica."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -11049,15 +11553,19 @@
    "Compras del período por mes (resumido) o por documento (detallado), de un producto o de todos, con gráfica de compras por mes.",
    "Solo entran compras ACTIVAS por su fecha de documento; los montos en otra moneda se pasan a quetzales con su tipo de cambio. Los meses sin compras salen en cero.",
    "Con un producto se leen las líneas de artículos de las compras: en lugar del IVA aparecen la cantidad y, en el detallado, el precio promedio.",
-   "La vista previa muestra hasta 1,500 renglones; el PDF y el Excel llevan el reporte completo con las gráficas al final."
+   "La vista previa muestra hasta 1,500 renglones; el PDF y el Excel llevan el reporte completo con las gráficas al final.",
+   "Separa compras locales e importaciones, y el detallado puede imprimir debajo de cada compra sus productos y servicios."
   ],
   "pasos": [
    "Entra a Compras › Reportes y gráficas › Reportes de compras › Compras por período y elige la «Empresa» ({empresa}).",
    "Elige «Fechas» (Rango de fechas o Toda la historia), «Desde» y «Al».",
+   "En «Tipo de compra» deja Todos o elige Compras locales o Importaciones; el título del reporte indica lo que elegiste.",
    "Escribe un «Producto» (nombre — código, o su código) o deja Todos los productos; si no está en el catálogo avisa «Ese producto no está en el catálogo».",
    "Elige el «Contenido»: Resumido (por mes) o Detallado (cada compra agrupada por mes).",
+   "Con «Detallado» y todos los productos aparece la casilla «Productos y servicios», ya marcada: cada compra muestra debajo sus productos con cantidad, costo e importe. Desmárcala si solo necesitas la lista de compras.",
    "Marca o desmarca «Gráficas».",
-   "Revisa la vista previa con sus indicadores, la tabla y las gráficas (la vista muestra hasta 1,500 renglones).",
+   "Revisa los indicadores y la vista previa. La tabla está en la paleta «Registros» y las gráficas en «Gráficas», donde eliges su forma: «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, un mes, una compra o un total para ver los documentos que lo forman.",
    "Presiona «PDF» o «Excel»: llevan el reporte completo."
   ],
   "reporte": {
@@ -11152,6 +11660,18 @@
       "Botón",
       "",
       "Genera el reporte en Excel con las gráficas como imagen."
+     ],
+     [
+      "Tipo de compra",
+      "Lista",
+      "Todos",
+      "Todos, Compras locales o Importaciones."
+     ],
+     [
+      "Productos y servicios",
+      "Casilla",
+      "Marcada",
+      "Solo con «Contenido» Detallado y sin elegir un producto: imprime debajo de cada compra los productos y servicios que la forman."
      ]
     ]
    },
@@ -11181,6 +11701,18 @@
       "Indicador",
       "Q 1,749.33",
       "Total ÷ documentos."
+     ],
+     [
+      "Compras locales / Importaciones",
+      "Indicador",
+      "Q 90,000.00 · Q 30,000.00",
+      "Valor de cada tipo; salen con Todos."
+     ],
+     [
+      "Productos y servicios",
+      "Indicador",
+      "312",
+      "Solo en el detallado con productos: líneas impresas."
      ]
     ]
    },
@@ -11216,6 +11748,12 @@
       "Columna",
       "29.6 %",
       "Participación del mes."
+     ],
+     [
+      "Compras locales Q / Importaciones Q",
+      "Columna",
+      "9,000.00 · 3,000.00",
+      "Valor de cada tipo en el mes; salen con Todos."
      ]
     ]
    },
@@ -11257,6 +11795,30 @@
       "Columna",
       "4,491.20",
       "Valor; con total por mes y del período."
+     ],
+     [
+      "Tipo de compra",
+      "Columna",
+      "Compra local",
+      "Compra local, Importación o, en un proveedor con ambas, Local e importación."
+     ],
+     [
+      "Proveedor / Producto o servicio",
+      "Columna",
+      "{proveedor}",
+      "El proveedor de la compra y, debajo, cada producto o servicio."
+     ],
+     [
+      "Cantidad / Costo Q",
+      "Columna",
+      "100 · 32.15",
+      "Unidades y costo de cada línea."
+     ],
+     [
+      "Descuento Q / Importe Q",
+      "Columna",
+      "0.00 · 3,215.00",
+      "Descuento (la columna aparece solo si hay alguno) e importe de la línea."
      ]
     ]
    },
@@ -11268,6 +11830,52 @@
       "Gráfica",
       "",
       "Columnas con el valor de cada mes."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador o total",
+      "Botón",
+      "Total compras",
+      "Compras que suman la cifra."
+     ],
+     [
+      "Compra",
+      "Enlace",
+      "Compra 981",
+      "Muestra sus artículos, abonos y partida; el enlace abre la compra."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
      ]
     ]
    }
@@ -11308,6 +11916,18 @@
     "Resumido / Detallado",
     "Resumido",
     "Resumido agrupa; detallado lista cada documento con subtotales."
+   ],
+   [
+    "Tipo de compra",
+    "Todos, Compras locales, Importaciones",
+    "Todos",
+    "Decide el «Tipo de operación» de la compra. Si no lo tiene, es importación cuando así lo dice la clasificación, la declaración aduanera, el proveedor del exterior o el IVA de importación o DAI registrado; las demás son locales. Las facturas de pequeño contribuyente siempre son locales."
+   ],
+   [
+    "Productos y servicios",
+    "Sí, No",
+    "Sí (en Detallado)",
+    "Agrega los productos de cada compra a la vista, al PDF y al Excel."
    ]
   ],
   "grafica": {
@@ -11346,6 +11966,60 @@
     "Compara la tendencia con las ventas del mismo período para ajustar los pedidos y el flujo de pagos a proveedores."
    ],
    "nota": "Total del período Q 406,550.00. Octubre y noviembre coinciden con el ejemplo del reporte (Q 92,300.00 y Q 38,900.00); noviembre fue el mes con menos compras."
+  },
+  "ejemplo": {
+   "titulo": "Ejemplo · Contenido Detallado con «Productos y servicios»",
+   "columnas": [
+    "Fecha",
+    "Documento",
+    "Proveedor / Producto o servicio",
+    "NIT",
+    "Tipo de compra",
+    "Cantidad",
+    "Costo Q",
+    "Importe Q",
+    "IVA Q",
+    "Valor Q"
+   ],
+   "filas": [
+    [
+     "{hoy}",
+     "A-4521",
+     "{proveedor}",
+     "1234567-8",
+     "Compra local",
+     "",
+     "",
+     "",
+     "120.00",
+     "1,120.00"
+    ],
+    [
+     "",
+     "",
+     "{producto}",
+     "",
+     "",
+     "10",
+     "82.00",
+     "820.00",
+     "",
+     ""
+    ],
+    [
+     "",
+     "",
+     "Flete local",
+     "",
+     "",
+     "1",
+     "300.00",
+     "300.00",
+     "",
+     ""
+    ]
+   ],
+   "nota": "El importe de cada línea va en su propia columna: no se suma dos veces con el valor de la compra. Una compra sin artículos muestra su descripción."
   }
  },
  "compras-por-proveedor": {
@@ -11353,15 +12027,19 @@
    "Compras del período por proveedor con su participación en el total; detallado con sus documentos (del más reciente al más antiguo) y subtotal por proveedor.",
    "La lista «Proveedor» solo trae los que tienen compras en el período; «Ordenar proveedores» ordena la lista y las filas (por omisión Código ↑).",
    "Con un producto se leen las líneas de artículos: el resumido agrega la columna Cantidad y el detallado muestra cantidad y precio promedio en lugar del IVA.",
-   "Gráfica de los 10 proveedores principales con su valor y porcentaje; PDF y Excel con el reporte completo."
+   "Gráfica de los 10 proveedores principales con su valor y porcentaje; PDF y Excel con el reporte completo.",
+   "Separa compras locales e importaciones, y el detallado puede imprimir debajo de cada compra sus productos y servicios."
   ],
   "pasos": [
    "Entra a Compras › Reportes y gráficas › Reportes de compras › Compras por proveedor y elige la «Empresa» ({empresa}).",
    "Elige «Fechas», «Desde» y «Al», y si quieres un «Producto».",
+   "En «Tipo de compra» deja Todos o elige Compras locales o Importaciones; el título del reporte indica lo que elegiste.",
    "Elige un «Proveedor» (o Todos) y cómo «Ordenar proveedores».",
    "Elige el «Contenido»: Resumido (una fila por proveedor) o Detallado (sus documentos).",
+   "Con «Detallado» y todos los productos aparece la casilla «Productos y servicios», ya marcada: cada compra muestra debajo sus productos con cantidad, costo e importe. Desmárcala si solo necesitas la lista de compras.",
    "Marca o desmarca «Gráficas».",
-   "Revisa la vista previa con sus indicadores, la tabla y las gráficas (la vista muestra hasta 1,500 renglones).",
+   "Revisa los indicadores y la vista previa. La tabla está en la paleta «Registros» y las gráficas en «Gráficas», donde eliges su forma: «Barras», «Círculo» o «Pay». La vista muestra hasta 1,500 renglones, o 6,000 con productos.",
+   "Haz clic en un indicador, un proveedor, una compra o un total para ver los documentos que lo forman.",
    "Presiona «PDF» o «Excel»: llevan el reporte completo."
   ],
   "reporte": {
@@ -11472,6 +12150,18 @@
       "Botón",
       "",
       "Genera el reporte en Excel con las gráficas como imagen."
+     ],
+     [
+      "Tipo de compra",
+      "Lista",
+      "Todos",
+      "Todos, Compras locales o Importaciones."
+     ],
+     [
+      "Productos y servicios",
+      "Casilla",
+      "Marcada",
+      "Solo con «Contenido» Detallado y sin elegir un producto: imprime debajo de cada compra los productos y servicios que la forman."
      ]
     ]
    },
@@ -11507,6 +12197,18 @@
       "Indicador",
       "Q 1,749.33",
       "Total ÷ documentos."
+     ],
+     [
+      "Compras locales / Importaciones",
+      "Indicador",
+      "Q 90,000.00 · Q 30,000.00",
+      "Valor de cada tipo; salen con Todos."
+     ],
+     [
+      "Productos y servicios",
+      "Indicador",
+      "312",
+      "Solo en el detallado con productos: líneas impresas."
      ]
     ]
    },
@@ -11554,6 +12256,12 @@
       "Columna",
       "17.1 %",
       "Participación."
+     ],
+     [
+      "Tipo de compra",
+      "Columna",
+      "Compra local",
+      "Compra local, Importación o, en un proveedor con ambas, Local e importación."
      ]
     ]
    },
@@ -11577,6 +12285,30 @@
       "Columna",
       "4,491.20",
       "Valor con total por proveedor y general."
+     ],
+     [
+      "Tipo de compra",
+      "Columna",
+      "Compra local",
+      "Compra local, Importación o, en un proveedor con ambas, Local e importación."
+     ],
+     [
+      "Proveedor / Producto o servicio",
+      "Columna",
+      "{proveedor}",
+      "El proveedor de la compra y, debajo, cada producto o servicio."
+     ],
+     [
+      "Cantidad / Costo Q",
+      "Columna",
+      "100 · 32.15",
+      "Unidades y costo de cada línea."
+     ],
+     [
+      "Descuento Q / Importe Q",
+      "Columna",
+      "0.00 · 3,215.00",
+      "Descuento (la columna aparece solo si hay alguno) e importe de la línea."
      ]
     ]
    },
@@ -11588,6 +12320,52 @@
       "Gráfica",
       "",
       "Barras con valor y porcentaje de los 10 mayores."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador o total",
+      "Botón",
+      "Total compras",
+      "Compras que suman la cifra."
+     ],
+     [
+      "Compra",
+      "Enlace",
+      "Compra 981",
+      "Muestra sus artículos, abonos y partida; el enlace abre la compra."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
      ]
     ]
    }
@@ -11634,6 +12412,18 @@
     "Código ↑, Código ↓, Nombre ↑, Nombre ↓, Valor ↓, Valor ↑",
     "Código ↑",
     "Orden de la lista de proveedores y de las filas."
+   ],
+   [
+    "Tipo de compra",
+    "Todos, Compras locales, Importaciones",
+    "Todos",
+    "Decide el «Tipo de operación» de la compra. Si no lo tiene, es importación cuando así lo dice la clasificación, la declaración aduanera, el proveedor del exterior o el IVA de importación o DAI registrado; las demás son locales. Las facturas de pequeño contribuyente siempre son locales."
+   ],
+   [
+    "Productos y servicios",
+    "Sí, No",
+    "Sí (en Detallado)",
+    "Agrega los productos de cada compra a la vista, al PDF y al Excel."
    ]
   ],
   "grafica": {
@@ -11676,6 +12466,60 @@
     "Si un solo proveedor pasa de un tercio del total, evalúa tener un proveedor alterno para no depender de él."
    ],
    "nota": "Suma de las barras = Q 131,200.00, el total del ejemplo del reporte ({proveedor} 22.9 %, PROVEEDOR DEMO, S.A. 17.1 %)."
+  },
+  "ejemplo": {
+   "titulo": "Ejemplo · Contenido Detallado con «Productos y servicios»",
+   "columnas": [
+    "Fecha",
+    "Documento",
+    "Proveedor / Producto o servicio",
+    "NIT",
+    "Tipo de compra",
+    "Cantidad",
+    "Costo Q",
+    "Importe Q",
+    "IVA Q",
+    "Valor Q"
+   ],
+   "filas": [
+    [
+     "{hoy}",
+     "A-4521",
+     "{proveedor}",
+     "1234567-8",
+     "Compra local",
+     "",
+     "",
+     "",
+     "120.00",
+     "1,120.00"
+    ],
+    [
+     "",
+     "",
+     "{producto}",
+     "",
+     "",
+     "10",
+     "82.00",
+     "820.00",
+     "",
+     ""
+    ],
+    [
+     "",
+     "",
+     "Flete local",
+     "",
+     "",
+     "1",
+     "300.00",
+     "300.00",
+     "",
+     ""
+    ]
+   ],
+   "nota": "El importe de cada línea va en su propia columna: no se suma dos veces con el valor de la compra. Una compra sin artículos muestra su descripción."
   }
  },
  "reporte-cuentas-por-pagar": {
@@ -11688,10 +12532,12 @@
   "pasos": [
    "Entra a Compras › Reportes y gráficas › Reportes de compras › Cuentas por pagar y elige la «Empresa» ({empresa}).",
    "Escribe la fecha «Saldo al» (corte); se suman los pagos posteriores para obtener el saldo a esa fecha.",
+   "En «Tipo de compra» deja Todos o elige Compras locales o Importaciones; el título del reporte indica lo que elegiste.",
    "Escribe un «Producto» o deja Todos los productos: con un producto solo salen las compras que lo incluyen (con su saldo completo).",
    "Elige el «Contenido»: Resumido (antigüedad por proveedor) o Detallado (cada documento con sus días de mora).",
    "Marca o desmarca «Gráficas».",
-   "Revisa la vista previa con sus indicadores, la tabla y las gráficas (la vista muestra hasta 1,500 renglones).",
+   "Revisa los indicadores y la vista previa. La tabla está en la paleta «Registros» y las gráficas en «Gráficas», donde eliges su forma: «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador, un tramo de antigüedad, un proveedor o un saldo para ver las compras que lo forman; el saldo de cada compra muestra sus pagos, retenciones y notas.",
    "Presiona «PDF» o «Excel»: llevan el reporte completo."
   ],
   "reporte": {
@@ -11790,6 +12636,12 @@
       "Botón",
       "",
       "Genera el reporte en Excel con las gráficas como imagen."
+     ],
+     [
+      "Tipo de compra",
+      "Lista",
+      "Todos",
+      "Todos, Compras locales o Importaciones."
      ]
     ]
    },
@@ -11825,6 +12677,12 @@
       "Indicador",
       "Q 0.00",
       "Saldo con más de 90 días (en alerta)."
+     ],
+     [
+      "Compras locales / Importaciones",
+      "Indicador",
+      "Q 9,000.00 · Q 3,000.00",
+      "Saldo de cada tipo; salen con Todos."
      ]
     ]
    },
@@ -11860,6 +12718,12 @@
       "Columna",
       "4,131.12",
       "Saldo total del proveedor."
+     ],
+     [
+      "Tipo de compra",
+      "Columna",
+      "Compra local",
+      "Compra local, Importación o, en un proveedor con ambas, Local e importación."
      ]
     ]
    },
@@ -11901,6 +12765,12 @@
       "Columna",
       "4,131.12",
       "Saldo al corte."
+     ],
+     [
+      "Tipo de compra",
+      "Columna",
+      "Compra local",
+      "Compra local, Importación o, en un proveedor con ambas, Local e importación."
      ]
     ]
    },
@@ -11918,6 +12788,58 @@
       "Gráfica",
       "",
       "Los 10 proveedores con más saldo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Tramo de antigüedad",
+      "Botón",
+      "31 a 60",
+      "Compras del proveedor dentro de ese tramo."
+     ],
+     [
+      "Saldo de la compra",
+      "Texto",
+      "Documento − retenciones − notas − pagos",
+      "Explica cómo se llegó al saldo, documento por documento. Si hay una diferencia sin respaldo, lo indica."
+     ],
+     [
+      "Compra",
+      "Enlace",
+      "Compra 981",
+      "Muestra sus artículos, abonos y partida; el enlace abre la compra."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
      ]
     ]
    }
@@ -11958,6 +12880,12 @@
     "Quetzales",
     "Fijo",
     "Saldos en otra moneda se convierten con el tipo de cambio de cada compra."
+   ],
+   [
+    "Tipo de compra",
+    "Todos, Compras locales, Importaciones",
+    "Todos",
+    "Decide el «Tipo de operación» de la compra. Si no lo tiene, es importación cuando así lo dice la clasificación, la declaración aduanera, el proveedor del exterior o el IVA de importación o DAI registrado; las demás son locales. Las facturas de pequeño contribuyente siempre son locales."
    ]
   ],
   "nota": "A diferencia de Antigüedad de saldos, este reporte no suma los días de crédito del proveedor a las compras sin fecha de vencimiento: las cuenta desde la fecha del documento.",
@@ -11999,14 +12927,17 @@
   "puntos": [
    "Compras por mes, proveedores principales y productos principales del período, con su tabla de datos por mes (no tiene «Contenido»: siempre es resumida).",
    "La gráfica de productos principales usa las líneas de artículos de las compras (valor y unidades) y solo aparece con Todos los productos.",
-   "Solo entran compras ACTIVAS; montos en quetzales con el tipo de cambio de cada compra. PDF y Excel llevan las gráficas al final."
+   "Solo entran compras ACTIVAS; montos en quetzales con el tipo de cambio de cada compra. PDF y Excel llevan las gráficas al final.",
+   "Abre directamente en la paleta «Gráficas»; la tabla de datos por mes está en «Registros»."
   ],
   "pasos": [
    "Entra a Compras › Reportes y gráficas › Reportes de compras › Gráfica de compras y elige la «Empresa» ({empresa}).",
    "Elige «Fechas», «Desde» y «Al».",
+   "En «Tipo de compra» deja Todos o elige Compras locales o Importaciones; el título del reporte indica lo que elegiste.",
    "Escribe un «Producto» o deja Todos los productos (con todos se agrega la gráfica de productos principales).",
    "Marca o desmarca «Gráficas».",
-   "Revisa la vista previa con sus indicadores, la tabla y las gráficas (la vista muestra hasta 1,500 renglones).",
+   "Revisa los indicadores y las gráficas. La tabla está en la paleta «Registros» y las gráficas en «Gráficas», donde eliges su forma: «Barras», «Círculo» o «Pay».",
+   "Haz clic en un indicador o en un mes de la tabla para ver las compras que lo forman.",
    "Presiona «PDF» o «Excel»: llevan el reporte completo."
   ],
   "reporte": {
@@ -12091,6 +13022,12 @@
       "Botón",
       "",
       "Genera el reporte en Excel con las gráficas como imagen."
+     ],
+     [
+      "Tipo de compra",
+      "Lista",
+      "Todos",
+      "Todos, Compras locales o Importaciones."
      ]
     ]
    },
@@ -12149,6 +13086,12 @@
       "Columna",
       "29.6 %",
       "Participación."
+     ],
+     [
+      "Compras locales Q / Importaciones Q",
+      "Columna",
+      "9,000.00 · 3,000.00",
+      "Valor de cada tipo en el mes; salen con Todos."
      ]
     ]
    },
@@ -12172,6 +13115,52 @@
       "Gráfica",
       "",
       "Los 10 productos más comprados con unidades (solo con Todos los productos)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Indicador o mes",
+      "Botón",
+      "Total compras",
+      "Compras que suman la cifra."
+     ],
+     [
+      "Compra",
+      "Enlace",
+      "Compra 981",
+      "Muestra sus artículos, abonos y partida; el enlace abre la compra."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas y tipo de gráfica",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Pestaña",
+      "Registros",
+      "Separan la tabla y las gráficas; cada una usa todo el alto de la pantalla. Aparecen cuando hay gráficas."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma de las gráficas. La elección se aplica también al PDF y al Excel."
      ]
     ]
    }
@@ -12206,6 +13195,12 @@
     "Quetzales",
     "Fijo",
     "Las compras en otra moneda se convierten con su tipo de cambio."
+   ],
+   [
+    "Tipo de compra",
+    "Todos, Compras locales, Importaciones",
+    "Todos",
+    "Decide el «Tipo de operación» de la compra. Si no lo tiene, es importación cuando así lo dice la clasificación, la declaración aduanera, el proveedor del exterior o el IVA de importación o DAI registrado; las demás son locales. Las facturas de pequeño contribuyente siempre son locales."
    ]
   ],
   "grafica": {
@@ -12555,7 +13550,8 @@
    "Revisa la barra de colores de la mora y las alertas: proveedores con saldo de más de 120 días (90 con tramos cortos), el mayor saldo vencido, lo que vence en 7 días y documentos sin fecha de vencimiento.",
    "La tabla se ordena por lo vencido; las filas con mora mayor al límite de alerta se resaltan y los montos vencidos salen en rojo.",
    "Al final revisa el «Consolidado general (quetzales)»: por empresa (en consolidado), por tipo de proveedor y por moneda, con el total general y el % de cada tramo.",
-   "Presiona «Gráficas» para ver el saldo por tramo, los proveedores con mayor saldo vencido y vencido contra por vencer; «Tabla» regresa.",
+   "Haz clic en un indicador, un tramo, una alerta o un total para ver las compras que lo forman; desde el saldo de cada compra llegas a sus pagos y notas.",
+   "Presiona «Gráficas» para ver el saldo por tramo, los proveedores con mayor saldo vencido y vencido contra por vencer; «Tabla» regresa. Elige «Barras», «Círculo» o «Pay» según cómo prefieras verlas.",
    "Imprime con «PDF» (horizontal, con gráficas) o descarga con «Excel» (con el consolidado y las alertas)."
   ],
   "nota": "Usa este reporte para programar los pagos: empieza por lo que vence en los próximos 7 días y por los tramos de mora más antiguos.",
@@ -12764,6 +13760,35 @@
       "Por empresa, tipo de proveedor y moneda, con total y %."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Tramo o indicador",
+      "Botón",
+      "61-90",
+      "Compras con esos días de mora."
+     ],
+     [
+      "Saldo de la compra",
+      "Texto",
+      "Documento − retenciones − notas − pagos",
+      "Explica cómo se llegó al saldo, documento por documento. Si hay una diferencia sin respaldo, lo indica."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -12943,7 +13968,8 @@
    "Revisa los indicadores del proveedor: Productos en su lista, Con otros proveedores, Es el más barato en, Sobreprecio promedio, Ahorro posible y Proveedores comparados.",
    "En la lista revisa por producto: último precio y fecha, promedio, variación en el periodo, mejor precio y mejor proveedor, posición («2 de 3 · +4.4%») y ahorro posible; las filas donde no es el más barato se resaltan.",
    "Abajo revisa el «Resumen comparativo con otros proveedores»: productos en común, en cuántos gana cada uno, diferencia promedio y fecha del último precio del otro.",
-   "Presiona «Gráficas» para ver los productos donde es más caro, el comparativo y el ahorro por producto (en el ranking: proveedores con más compras y sobreprecio promedio).",
+   "Haz clic en un indicador, un producto o un proveedor para comprobarlo: verás las compras del periodo, el precio de cada proveedor y cómo se calcula el «Ahorro posible».",
+   "Presiona «Gráficas» para ver los productos donde es más caro, el comparativo y el ahorro por producto (en el ranking: proveedores con más compras y sobreprecio promedio). Elige «Barras», «Círculo» o «Pay».",
    "Imprime con «PDF» o descarga con «Excel».",
    "Usa el resultado para negociar con el proveedor o comprar al de mejor precio."
   ],
@@ -13182,6 +14208,41 @@
       "Columnas del ranking."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Producto",
+      "Botón",
+      "{producto}",
+      "{producto}"
+     ],
+     [
+      "Ahorro posible",
+      "Texto",
+      "Q 1,000.00",
+      "Lo comprado menos las mismas unidades al mejor precio."
+     ],
+     [
+      "Proveedor",
+      "Botón",
+      "{proveedor}",
+      "Sus productos con último precio, mejor precio y ahorro."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -13359,5 +14420,463 @@
    ],
    "nota": "Posición: 82.50 ÷ 79.00 = +4.4 %; 84.00 ÷ 79.00 = +6.3 %. Ahorro posible con {proveedor}: 400 × (81.75 − 79.00) = Q 1,100.00. Úsalo para negociar el precio o comprar al mejor proveedor."
   }
+ },
+ "analisis-compras": {
+  "puntos": [
+   "Muestra qué se compra, a quién, a qué precio y en qué se gasta, comparado con el año anterior o con el presupuesto.",
+   "Avisa lo que conviene revisar: productos que subieron de precio, proveedores más baratos, saldos vencidos, compras que podrían estar repetidas y productos por reponer.",
+   "Puedes ver el total, solo los proveedores locales o solo los del exterior.",
+   "Es de consulta y trabaja sin IVA. Lo único que se guarda es el presupuesto anual, y requiere permiso de edición."
+  ],
+  "pasos": [
+   "Entra a Compras › Análisis de Compras y elige {empresa}.",
+   "Escribe «Desde» y «Al»; limita por proveedor, producto o concepto, «Tipo de compra» y «Clase» si lo necesitas.",
+   "Elige «Total», «Locales» o «Del exterior» para separar por origen del proveedor.",
+   "En «Resumen» mira los indicadores y «Lo que dicen las compras»; presiona un hallazgo para ir a su detalle.",
+   "En «Productos» y «Por mes» localiza en qué se concentra la compra y cuándo.",
+   "En «Proveedores» compara lo comprado con el año anterior, el saldo y los días de pago.",
+   "En «Precios» presiona un producto para ver el costo con cada proveedor; «Mejor costo» marca el más conveniente.",
+   "En «En qué se gasta» revisa la compra por cuenta contable, y en «Pagos» cuánto se debe y cuándo vence.",
+   "En «Presupuesto» pulsa «Definir presupuesto», escribe la compra prevista del año por clase y guarda.",
+   "En «Reposición» elige para cuántos días quieres tener existencia y revisa la cantidad sugerida y las órdenes de compra abiertas.",
+   "En «Inteligencia» revisa por qué cambió la compra, las posibles repetidas y prueba el simulador; exporta con «PDF» o «Excel»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Desde",
+      "Fecha",
+      "01/01/{anio}",
+      "Inicio del período."
+     ],
+     [
+      "Al",
+      "Fecha",
+      "{hoy}",
+      "Fin del período."
+     ],
+     [
+      "Proveedor",
+      "Campo",
+      "{proveedor}",
+      "Solo sus compras."
+     ],
+     [
+      "Producto o concepto",
+      "Campo",
+      "{producto}",
+      "Solo ese producto o gasto."
+     ],
+     [
+      "Tipo de compra",
+      "Lista",
+      "Todos",
+      "Compras locales o importaciones."
+     ],
+     [
+      "Clase",
+      "Lista",
+      "Todas",
+      "Bienes, Servicios, Importaciones, Combustibles, Pequeño contribuyente u Otras."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Compra sin IVA",
+      "Indicador",
+      "Q 10,000.00",
+      "Total del período y cambio contra el año anterior."
+     ],
+     [
+      "Compras registradas",
+      "Indicador",
+      "20",
+      "Cuántas y su promedio."
+     ],
+     [
+      "Proveedores",
+      "Indicador",
+      "6",
+      "Cuántos y cuántos son nuevos."
+     ],
+     [
+      "Notas y descuentos",
+      "Indicador",
+      "Q 200.00",
+      "Lo que rebajaron los proveedores."
+     ],
+     [
+      "Efecto del precio",
+      "Indicador",
+      "+Q 500.00",
+      "Cuánto se pagó de más o de menos por cambios de precio."
+     ],
+     [
+      "Por pagar hoy",
+      "Indicador",
+      "Q 4,000.00",
+      "Saldo pendiente y lo vencido."
+     ]
+    ]
+   },
+   {
+    "grupo": "Pestañas",
+    "filas": [
+     [
+      "Resumen",
+      "Pestaña",
+      "",
+      "Gráficas, principales proveedores y hallazgos."
+     ],
+     [
+      "Precios",
+      "Pestaña",
+      "",
+      "Costo menor, promedio y mayor de cada producto."
+     ],
+     [
+      "En qué se gasta",
+      "Pestaña",
+      "",
+      "Compra por cuenta contable y por clase."
+     ],
+     [
+      "Pagos",
+      "Pestaña",
+      "",
+      "Saldos por antigüedad al día de hoy."
+     ],
+     [
+      "Presupuesto",
+      "Pestaña",
+      "",
+      "Compra real contra lo previsto, por clase y trimestre."
+     ],
+     [
+      "Reposición",
+      "Pestaña",
+      "",
+      "Qué conviene pedir según el consumo."
+     ],
+     [
+      "Inteligencia",
+      "Pestaña",
+      "",
+      "Precio y cantidad, ABC, segmentos, repetidas, indicadores y simulador."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Definir presupuesto",
+      "Botón",
+      "",
+      "Compra sin IVA prevista para el año, por clase."
+     ],
+     [
+      "Volver a cero",
+      "Botón",
+      "",
+      "Reinicia el simulador."
+     ],
+     [
+      "PDF y Excel",
+      "Botón",
+      "",
+      "Exporta todas las hojas del análisis."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Origen del proveedor",
+    "Total · Locales · Del exterior",
+    "Total",
+    "Separa según el dato «Nacional» de la ficha del proveedor."
+   ],
+   [
+    "Tipo de compra",
+    "Todos · Compras locales · Importaciones",
+    "Todos",
+    "Filtra todas las tablas y gráficas."
+   ],
+   [
+    "Presupuesto anual",
+    "Monto por clase",
+    "Compra del año anterior",
+    "Se reparte por días en el período elegido."
+   ],
+   [
+    "Días de reposición",
+    "30 · 60 · 90 días",
+    "30 días",
+    "Existencia que se quiere tener disponible."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Compras por proveedor (datos ficticios)",
+   "puntos": [
+    "El saldo y lo vencido son los de hoy, no los del período.",
+    "Las compras posiblemente repetidas son del mismo proveedor y valor, con 3 días o menos de diferencia: revísalas antes de pagar."
+   ],
+   "columnas": [
+    "Proveedor",
+    "Compra sin IVA Q",
+    "% de la compra",
+    "Año anterior Q",
+    "Cambio"
+   ],
+   "filas": [
+    [
+     "Comercial Ejemplo",
+     "6,000.00",
+     "60 %",
+     "5,000.00",
+     "+20 %"
+    ],
+    [
+     "Servicios Muestra",
+     "3,000.00",
+     "30 %",
+     "3,000.00",
+     "0 %"
+    ],
+    [
+     "Distribuidora Demo",
+     "1,000.00",
+     "10 %",
+     "2,000.00",
+     "−50 %"
+    ],
+    [
+     "Total",
+     "10,000.00",
+     "100 %",
+     "10,000.00",
+     "0 %"
+    ]
+   ]
+  },
+  "voz": "Se compraron diez mil quetzales sin IVA, igual que el año anterior; Comercial Ejemplo concentra el sesenta por ciento.",
+  "nota": "La reposición se calcula con el consumo de los últimos 12 meses, con más peso en los últimos 3. Es una sugerencia: no crea la orden de compra."
+ },
+ "reportes-gerenciales": {
+  "puntos": [
+   "Genera de una sola vez los reportes de Compras que elijas, en el orden que indiques y por la salida que prefieras: PDF, Excel, voz, WhatsApp o correo.",
+   "Trae los reportes del módulo y, en segmentos aparte, los del Análisis de Compras, que vienen apagados hasta que los marques.",
+   "La configuración se guarda por empresa. Puede ser manual, con «Generar ahora», o automática con su frecuencia.",
+   "La generación automática ocurre en la sesión abierta de cada usuario marcado: si nadie tiene el sistema abierto, se genera al entrar."
+  ],
+  "pasos": [
+   "Entra a Compras › Reportes Gerenciales y elige la organización y la localidad.",
+   "En «Reportes» elige el segmento y marca, en cada reporte, las salidas que necesitas.",
+   "Ordena con «Prioridad»: el número 1 se genera primero.",
+   "Elige el «Período», el «Contenido» (Resumido o Detallado), si lleva gráficas y su tipo. La nota indica las fechas exactas que tendría hoy.",
+   "En «Usuarios» marca a quiénes se aplica. Solo aparecen los usuarios con acceso al módulo en esa localidad.",
+   "En «Destinos» revisa los teléfonos de WhatsApp y los correos: se llenan con los usuarios marcados y puedes agregar otros separados por coma.",
+   "En «Horario» deja «Manual» o elige «Automática» con su frecuencia, hora y día.",
+   "Pulsa «Guardar». Si es automática, el aviso muestra la fecha de la próxima generación.",
+   "Pulsa «Generar ahora» para obtener los reportes en ese momento.",
+   "Si prefieres hablar, pulsa «Asistente por voz»: te pregunta qué reporte deseas y con qué parámetros."
+  ],
+  "elementos": [
+   {
+    "grupo": "Secciones",
+    "filas": [
+     [
+      "Reportes",
+      "Pestaña",
+      "12",
+      "Lista de reportes con su prioridad y salidas."
+     ],
+     [
+      "Usuarios",
+      "Pestaña",
+      "2/5",
+      "A quién se aplica la generación."
+     ],
+     [
+      "Destinos",
+      "Pestaña",
+      "",
+      "Teléfonos y correos de envío."
+     ],
+     [
+      "Horario",
+      "Pestaña",
+      "Auto",
+      "Generación manual o automática."
+     ]
+    ]
+   },
+   {
+    "grupo": "Reportes",
+    "filas": [
+     [
+      "Prioridad",
+      "Lista",
+      "1",
+      "Orden de generación."
+     ],
+     [
+      "PDF",
+      "Casilla",
+      "Marcada",
+      "Documento para imprimir o guardar."
+     ],
+     [
+      "Excel",
+      "Casilla",
+      "",
+      "Archivo con los datos."
+     ],
+     [
+      "Voz",
+      "Casilla",
+      "",
+      "Lee el resumen en voz alta."
+     ],
+     [
+      "WhatsApp y Correo",
+      "Casilla",
+      "",
+      "Prepara el envío a los destinos."
+     ],
+     [
+      "Todo",
+      "Casilla",
+      "",
+      "Marca todas las salidas del reporte o de la lista."
+     ]
+    ]
+   },
+   {
+    "grupo": "Parámetros",
+    "filas": [
+     [
+      "Período",
+      "Lista",
+      "Mes en curso",
+      "Hoy, Ayer, Últimos 7 días, Mes en curso, Mes anterior o Año a la fecha."
+     ],
+     [
+      "Contenido",
+      "Lista",
+      "Resumido",
+      "Totales o detalle completo."
+     ],
+     [
+      "Con gráficas",
+      "Casilla",
+      "Marcada",
+      "Agrega las gráficas al reporte."
+     ],
+     [
+      "Tipo de gráfica",
+      "Lista",
+      "Barras",
+      "Forma de las gráficas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Asistente por voz",
+      "Botón",
+      "",
+      "Pide los reportes hablando."
+     ],
+     [
+      "Guardar",
+      "Botón",
+      "",
+      "Conserva la configuración de la empresa."
+     ],
+     [
+      "Generar ahora",
+      "Botón",
+      "",
+      "Guarda los cambios y genera los reportes."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Generación",
+    "Manual · Automática",
+    "Manual",
+    "Automática pide al menos un usuario marcado."
+   ],
+   [
+    "Frecuencia",
+    "Cada hora · Diaria · Semanal · Quincenal · Mensual",
+    "Diaria",
+    "Cuándo se vuelve a generar. La quincenal es los días 1 y 16."
+   ],
+   [
+    "Hora",
+    "Hora del día",
+    "07:00",
+    "A qué hora se genera; en «Cada hora» es el minuto."
+   ],
+   [
+    "Período",
+    "Seis períodos",
+    "Mes en curso",
+    "Fechas que cubre cada reporte."
+   ],
+   [
+    "Contenido",
+    "Resumido · Detallado",
+    "Resumido",
+    "Cuánto detalle lleva."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo de configuración de Compras",
+   "puntos": [
+    "Los saldos y existencias se calculan al último día del período.",
+    "Los reportes sin ninguna salida marcada no se generan."
+   ],
+   "columnas": [
+    "Prioridad",
+    "Reporte",
+    "Salidas",
+    "Período"
+   ],
+   "filas": [
+    [
+     "1",
+     "Análisis de compras por proveedor",
+     "PDF, Correo",
+     "Mes en curso"
+    ],
+    [
+     "2",
+     "Saldo por pagar por antigüedad",
+     "PDF, WhatsApp",
+     "Mes en curso"
+    ],
+    [
+     "3",
+     "Productos comprados",
+     "Excel",
+     "Mes en curso"
+    ]
+   ]
+  },
+  "voz": "Se generaron tres reportes de Compras del mes en curso.",
+  "nota": "Revisa los destinos antes de generar: los reportes llevan información financiera y solo deben llegar a personas autorizadas."
  }
 }

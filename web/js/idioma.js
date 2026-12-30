@@ -5,7 +5,7 @@
 // y se quedan como se escribieron. Los textos con partes variables usan plantillas con {*}
 // («{*} usuarios», «Se envió a {*} el enlace…»).
 // El inicio de sesión siempre está en español y no tiene selector: el idioma se cambia dentro del sistema
-// (barra superior) y dura solo esa sesión de la pestaña (sessionStorage). Al volver a la pantalla de inicio de
+// (barra superior; también en Canalización Clientes) y dura solo esa sesión de la pestaña (sessionStorage). Al volver a la pantalla de inicio de
 // sesión (salir, sesión vencida o nueva conexión) regresa a español.
 (function () {
   const CLAVE = 'fin-idioma';
@@ -128,10 +128,26 @@
     }
     return null;
   }
+  // La misma palabra según el módulo: «Créditos» es «Loans» en Créditos y «Credits» en contabilidad. El módulo es el del
+  // menú donde está el texto o, si no, el de la pantalla abierta.
+  const POR_MODULO = {
+    creditos: { 'Créditos': ['Loans', 'Kredite'], 'Certificados': ['Certificates', 'Zertifikate'], 'Recibos de pago': ['Payment receipts', 'Zahlungsquittungen'] },
+    crm: { Subir: ['Upload', 'Hochladen'], Marcar: ['Dial', 'Wählen'], Nosotros: ['We did', 'Wir'], Equipo: ['Team', 'Team'], Ventas: ['Sales', 'Vertrieb'], Ajustes: ['Settings', 'Einstellungen'], 'Etapas, permisos y API': ['Stages, permissions and API', 'Phasen, Berechtigungen und API'] },
+    hospital: { Ingreso: ['Admission', 'Aufnahme'], Ingresos: ['Admissions', 'Aufnahmen'] },
+    lotificaciones: { Lote: ['Lot', 'Grundstück'], Lotes: ['Lots', 'Grundstücke'], LOTE: ['LOT', 'GRUNDSTÜCK'], LOTES: ['LOTS', 'GRUNDSTÜCKE'], CANCELADO: ['PAID OFF', 'ABBEZAHLT'] },
+    distribucion: { TARDE: ['LATE', 'ZU SPÄT'], Tarde: ['Late', 'Zu spät'] }
+  };
+  let nodoActual = null, moduloMemo = '';
+  const CRM = /\/(canalizacion)/.test(location.pathname);
+  const moduloDe = () => CRM ? 'crm' : nodoActual?.closest?.('[data-modulo]')?.dataset.modulo || (location.hash.match(/^#\/([\w-]+)/) || [])[1] || '';
   const memo = new Map();
   function traducir(texto) {
     const k = norm(String(texto ?? ''));
     if (!k || !/[A-Za-zÁÉÍÓÚáéíóúÑñ]{2}/.test(k)) return null;
+    const mod = moduloDe();
+    if (mod !== moduloMemo) { memo.clear(); moduloMemo = mod; }
+    const solo = k.replace(/:$/, ''), propio = POR_MODULO[mod]?.[solo] || (solo === 'Consultas' && !['clinicas', 'hospital'].includes(mod) ? ['Queries', 'Abfragen'] : null);
+    if (propio) return propio[aleman ? 1 : 0] + (k.endsWith(':') ? ':' : '');
     if (memo.has(k)) return memo.get(k);
     const r = buscar(k);
     if (memo.size > 20000) memo.clear();
@@ -206,7 +222,9 @@
     if (puesto.get(n) === n.nodeValue) return;
     const k = (veces.get(n) || 0) + 1;
     if (k > MAX_VECES) return;
+    nodoActual = n.parentElement;
     const t = traducir(n.nodeValue);
+    nodoActual = null;
     if (t != null && t !== norm(n.nodeValue)) {
       veces.set(n, k);
       // Una opción sin «value» vale lo que dice su texto: se fija el valor en español para que se guarde y se filtre igual.
@@ -273,7 +291,9 @@
   // Botones de idioma: solo en la barra superior del sistema, a la par de la fecha.
   function ponerSelectores() {
     const f = document.getElementById('fecha');
-    if (f && !f.parentElement.querySelector('.idiomas')) f.insertAdjacentHTML('afterend', selector());
+    const propios = document.querySelectorAll('.idiomas-aqui'); // Canalización Clientes y páginas de marcaje
+    propios.forEach((x) => { x.outerHTML = selector(); });
+    if (f && !propios.length && !f.parentElement.querySelector('.idiomas')) f.insertAdjacentHTML('afterend', selector());
     document.addEventListener('click', (e) => { const b = e.target.closest('[data-idioma]'); if (b) cambiar(b.dataset.idioma); });
   }
   // Cuando aparece el formulario de inicio de sesión (salir, sesión vencida, nueva conexión) el idioma vuelve a

@@ -13,19 +13,94 @@
   {
    "tipo": "portada",
    "titulo": "Módulo de Clínicas médicas",
-   "subtitulo": "De la cita al cobro y a la contabilidad"
+   "subtitulo": "De la cita al cobro y a la contabilidad",
+   "nota": "CONSISAV Financiero · manual de operación"
   },
   {
    "tipo": "concepto",
-   "titulo": "El flujo del paciente",
-   "subtitulo": "Cita › Recepción › Consulta › Cobro › Contabilidad",
+   "titulo": "El recorrido del paciente",
+   "subtitulo": "Cita › Recepción › Consulta › Cobro",
    "pasos": [
-    "Agenda: la cita se da en un espacio libre del horario del médico (sin traslapes); un día antes se confirma y se usa la lista de espera.",
-    "Recepción: se marca la llegada, se toman los signos vitales y el paciente pasa al médico.",
-    "Consulta: historia, examen, diagnósticos CIE-10, receta y órdenes; al cerrarla la cita queda atendida.",
-    "Documentos y programas: constancias, incapacidades y referencias numeradas; vacunación y controles de embarazo, niño sano y crónicos.",
-    "Cobro: particular, con aseguradora (copago o coaseguro) o con una sesión de paquete; los insumos salen de inventario.",
-    "Procesos: cierre de caja diario y su depósito, liquidación de honorarios, reclamos a aseguradoras y la partida contable del día."
+    "Cita: se agenda en un espacio libre del horario del médico.",
+    "Recepción: se marca la llegada y se toman los signos vitales.",
+    "Consulta: el médico anota, diagnostica, receta y ordena.",
+    "Cobro: el paciente paga y se imprime su recibo.",
+    "Seguimiento: controles, vacunas y próxima cita quedan en su expediente."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Preparar el módulo",
+   "subtitulo": "Clínicas Médicas › Catálogos",
+   "pasos": [
+    "Registra médicos, especialidades y horarios de atención.",
+    "Agrega los consultorios.",
+    "Define servicios, precios y si llevan honorario.",
+    "Completa aseguradoras con su tarifa, copago o coaseguro.",
+    "Revisa diagnósticos, vademécum, plantillas y vacunas.",
+    "Asigna las cuentas contables en la pestaña «Contabilidad automática»."
+   ],
+   "nota": "Sin horario registrado, el médico no muestra espacios libres."
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Agendar y recibir",
+   "subtitulo": "Agenda › Confirmación › Recepción",
+   "pasos": [
+    "Elige médico, fecha y un espacio libre, y guarda la cita.",
+    "Un día antes confirma las citas.",
+    "Llena los espacios cancelados con la lista de espera.",
+    "Al llegar el paciente, marca su llegada y toma sus signos vitales.",
+    "El tiempo de espera se mide desde esa hora."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Atender la consulta",
+   "subtitulo": "Historia › Diagnóstico › Receta › Órdenes",
+   "pasos": [
+    "Abre la consulta desde la cita, o usa «Consulta sin cita».",
+    "Escribe la historia, el examen y el plan.",
+    "Agrega los diagnósticos; el primero es el principal.",
+    "Receta y ordena laboratorio, imagen o procedimientos.",
+    "Imprime la receta y las órdenes, y cierra la consulta.",
+    "Si necesita internarse, trasládalo al hospital desde aquí mismo."
+   ],
+   "nota": "Una consulta cerrada ya no se modifica."
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Cobrar",
+   "subtitulo": "Atendido › Cobertura › Forma de pago › Recibo",
+   "pasos": [
+    "Elige al paciente en «Atendidos sin cobrar».",
+    "Revisa si paga como particular, con aseguradora o con una sesión de paquete.",
+    "Ajusta los servicios y elige la forma de pago.",
+    "Presiona «Cobrar»: el recibo se imprime solo.",
+    "Los insumos usados salen de la bodega que elijas."
+   ],
+   "nota": "Un cobro se anula con su motivo, antes de cerrar la caja."
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Cerrar y recuperar el dinero",
+   "subtitulo": "Caja › Depósito › Reclamos › Honorarios",
+   "pasos": [
+    "Cada cajero cuenta su efectivo y cierra su caja.",
+    "El efectivo y los cheques se depositan con su boleta.",
+    "La parte de las aseguradoras se reclama y se sigue hasta su pago.",
+    "Los honorarios se liquidan a cada médico con su retención."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "El dinero en la contabilidad",
+   "subtitulo": "Operación › Partida › Revisión",
+   "pasos": [
+    "Cada cobro, pago de aseguradora, honorario y depósito genera su partida al guardarse.",
+    "En las pantallas que manejan dinero, la pestaña «Contabilidad automática» muestra esa partida y las que faltan.",
+    "La venta de un paquete se reconoce como ingreso conforme se usan sus sesiones.",
+    "Lo pendiente indica su motivo; corrígelo y presiona «Contabilizar pendientes»."
    ]
   },
   {
@@ -37,7 +112,7 @@
     "Cierra cada consulta el mismo día con su diagnóstico principal.",
     "Emite las incapacidades y constancias desde Constancias y referencias: quedan numeradas y se reimprimen.",
     "Cierra la caja de cada cajero con el arqueo del efectivo.",
-    "Genera la partida de ingresos del día y revisa los auxiliares contra la contabilidad."
+    "Revisa cada semana las partidas pendientes y los auxiliares contra la contabilidad."
    ]
   },
   {
@@ -146,7 +221,7 @@
   {
    "tema": "Consulta",
    "p": "¿Cómo envío a un paciente de la consulta al hospital?",
-   "r": "Con el traslado a hospitalización de la consulta: crea en el hospital una admisión tipo HOSPITALIZACIÓN con médico, diagnósticos y aseguradora. La cama se asigna en Admisión del hospital; la consulta no se cierra sola.",
+   "r": "Con «Trasladar a hospitalización» en la consulta: crea en el hospital una admisión tipo HOSPITALIZACIÓN con médico, diagnósticos y aseguradora. La cama se asigna en Ingreso de pacientes; la consulta no se cierra sola.",
    "pantalla": "cli-consulta"
   },
   {
@@ -224,13 +299,13 @@
   {
    "tema": "Caja y contabilidad",
    "p": "¿Cómo deposito el cierre de caja?",
-   "r": "En Depósito de cierres de caja marca los cierres pendientes, elige la cuenta bancaria ({cuentaBancaria}), la fecha y la boleta: se crea el depósito en Caja y Bancos, donde se procesa su partida y se concilia. Tarjetas y transferencias entran directo al banco.",
+   "r": "En Depósito de cierres de caja marca los cierres pendientes, elige la cuenta bancaria ({cuentaBancaria}), la fecha y la boleta: se crea el depósito en Caja y Bancos con su partida contable. Tarjetas y transferencias entran directo al banco.",
    "pantalla": "med-depositos"
   },
   {
    "tema": "Caja y contabilidad",
    "p": "¿Cómo se genera la partida contable de la clínica?",
-   "r": "En Integración contable genera la partida diaria (tipo PI, origen CLÍNICA, ya aprobada): debe a caja, bancos y cuentas por cobrar a aseguradoras; haber a ingresos netos de IVA por consultas, procedimientos, laboratorio e imagen, otros e ingreso diferido, más el IVA débito. Las cuentas se configuran en Contabilidad › Cuentas de integración; si falta alguna, no se genera.",
+   "r": "Cada cobro genera su partida al guardarse; la ves en la pestaña «Contabilidad automática». Si la generación al guardar está apagada, usa «Contabilizar pendientes» o «Generar partida del día», que toma solo los cobros sin partida.",
    "pantalla": "cli-contabilidad"
   },
   {
@@ -267,6 +342,36 @@
    "tema": "Permisos",
    "p": "¿Por qué no veo «Nueva cita», el formulario de cobro o «Cerrar mi caja»?",
    "r": "Tu rol solo tiene permiso de consulta en esa pantalla: puedes ver y exportar, pero no aparecen los botones de acción. El administrador asigna crear, modificar, anular e imprimir por pantalla en Administración › Catálogos › Módulos › Roles módulos."
+  },
+  {
+   "tema": "Caja y contabilidad",
+   "p": "¿Qué significa el número de la pestaña «Contabilidad automática»?",
+   "r": "Son las operaciones de este mes que todavía no tienen partida. Abre la pestaña, revisa el motivo y presiona «Contabilizar pendientes».",
+   "pantalla": "cli-cobro"
+  },
+  {
+   "tema": "Caja y contabilidad",
+   "p": "Si anulo un cobro ya contabilizado, ¿qué pasa con su partida?",
+   "r": "La partida automática se anula junto con el cobro. Si el mes ya está cerrado, la original se conserva y se genera la partida contraria en el mes actual. Un cobro incluido en un cierre de caja ya no se anula.",
+   "pantalla": "cli-cobro"
+  },
+  {
+   "tema": "Caja y contabilidad",
+   "p": "¿Quién puede cambiar las cuentas de la contabilidad automática?",
+   "r": "Quien tiene permiso de edición: en la sección «Cuentas» aparece el lápiz para elegir la cuenta. Son las mismas de Contabilidad › Cuentas de integración.",
+   "pantalla": "cli-contabilidad"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Cómo cambio la forma de las gráficas?",
+   "r": "Con la casilla «Gráficas» marcada, abre la pestaña «Gráficas» y elige «Barras», «Círculo» o «Pay». El PDF y el Excel usan la misma forma.",
+   "pantalla": "cli-rep-ingresos"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Puedo ver qué cobros forman un indicador?",
+   "r": "Sí: haz clic en el indicador o en la fila. Se abre el detalle y, si hay otro nivel, «Volver» te regresa al anterior.",
+   "pantalla": "cli-cobro"
   }
  ]
 }

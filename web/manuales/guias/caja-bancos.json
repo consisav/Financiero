@@ -2074,6 +2074,7 @@
    "En «Facturas de proveedor» agrega las facturas del proveedor que se pagan con la nota (número, nombre, valor y abono).",
    "Presiona «Registrar» y luego «Generar partida».",
    "Las transferencias masivas a proveedores se generan solas en Cheques › Generación transferencias.",
+   "Si la nota nació de una boleta de pago del banco, muestra la marca «Boleta lote …»: haz clic para ver la boleta con sus proveedores y sus facturas.",
    "Corrige con «Modificar» o deja sin efecto con «Anular» (con motivo)."
   ],
   "nota": "Comisiones e impuestos del banco (IVA, timbres) se registran como nota de débito con su transacción de gastos bancarios. Con el mes cerrado en Caja y Bancos › Procesos › Cierre mensual no se registran, modifican, anulan ni eliminan documentos con fecha de ese mes (conciliarlos, imprimirlos y generar su partida sí); el sistema avisa «El mes … de bancos está cerrado».",
@@ -2175,6 +2176,12 @@
       "Indicador",
       "Activo · Partida 11-0245 · Conciliado",
       "Estado, modificación, partida y conciliación."
+     ],
+     [
+      "Boleta lote …",
+      "Enlace",
+      "Boleta lote 1024",
+      "Aparece en las notas creadas con una boleta de pago; abre la boleta completa."
      ]
     ]
    },
@@ -3102,25 +3109,28 @@
   "puntos": [
    "Compara cada mes el saldo de una cuenta con el estado de cuenta del banco y marca los documentos que el banco ya pagó o acreditó.",
    "Ecuación: saldo según banco + ingresos en circulación − egresos en circulación = saldo ajustado, que debe igualar al saldo contable; la diferencia debe quedar en cero.",
-   "Pestañas: Movimientos, Resumen, Diferencias y, en meses migrados, Sistema anterior; arriba, las tarjetas de las cuentas con el estado de su conciliación.",
-   "Si el mes ya está cerrado en Procesos › Cierre mensual, la conciliación no se reabre ni cambia: primero hay que reabrir el mes con su motivo."
+   "A la izquierda, el panel «Cuentas» lista todas las cuentas del mes con el estado de su conciliación; a la derecha está la conciliación de la cuenta elegida con las pestañas Movimientos, Resumen, Diferencias y, en meses migrados, Sistema anterior.",
+   "Si el mes ya está cerrado en Procesos › Cierre mensual, la conciliación no se reabre ni cambia: primero hay que reabrir el mes con su motivo.",
+   "Todo monto se puede comprobar: un clic en un movimiento, en la ecuación o en el resumen muestra los documentos que lo integran y su detalle contable."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Bancos › Conciliación bancaria.",
    "Elige la «Empresa» ({empresa}), el «Año» y el «Mes» a conciliar.",
-   "En «Cuentas · mes año» haz clic en la tarjeta de la cuenta (ej. {cuentaBancaria}); cada tarjeta dice si está Sin generar, Abierta o Cerrada.",
+   "En el panel «Cuentas» de la izquierda haz clic en la cuenta (ej. {cuentaBancaria}). Cada renglón muestra el número, el banco y su estado: Sin generar, Abierta o Cerrada; arriba ves cuántas hay de cada uno. La pantalla abre en la primera cuenta que ya tiene conciliación.",
    "Atajo: si cargaste el estado de cuenta del mes en Procesos › Carga Estado de Cuenta Bancario y presionaste «Aplicar a la conciliación», la conciliación ya tiene el «Saldo según banco» y los documentos del banco marcados como conciliados; solo revisa los que quedaron en circulación.",
    "Escribe el «Saldo según banco» del estado de cuenta (la primera vez se propone el saldo del sistema a fin de mes), la «Fecha» y las «Observaciones», y presiona «Generar conciliación». Después adjunta en «Control» la imagen o el PDF del estado de cuenta.",
-   "En la pestaña «Movimientos» marca la casilla «Conciliado» de cada depósito, nota o cheque que aparece en el estado de cuenta: cada marca se guarda de inmediato en el documento. Con la conciliación ya generada, primero presiona «Modificar» para habilitar las casillas. Usa los chips (En circulación, Del mes, Conciliados, Todos), la lista «Conciliar», la búsqueda y «Ver N más» para encontrarlos.",
+   "En la pestaña «Movimientos» marca la casilla «Conciliado» de cada depósito, nota o cheque que aparece en el estado de cuenta: cada marca se guarda de inmediato en el documento. Con la conciliación ya generada, primero presiona «Modificar» para habilitar las casillas. Usa los chips (En circulación, Del mes, Conciliados, Todos), la lista «Conciliar», la búsqueda y «Ver más» para encontrarlos.",
    "Lo que no marques queda en circulación (por ejemplo cheques entregados que el proveedor aún no cobra).",
+   "Haz clic en un movimiento, fuera de la casilla, para desplegar «Documentos que lo integran» (la compra, la caja chica, el recibo o el documento que respalda el movimiento) y su «Detalle contable».",
    "Revisa la ecuación: saldo según banco + ingresos en circulación − egresos en circulación = saldo ajustado, que debe igualar al «Contable Q»; el resultado dice «Cuadra» o la «Diferencia».",
+   "Para saber de dónde sale una cifra, haz clic en ella. «Ingresos en circulación» y «Egresos en circulación» muestran sus documentos; «Saldo ajustado», cómo se integra; «Contable Q», el saldo de los meses anteriores más cada partida del mes con Debe, Haber y Saldo. Los renglones de la pestaña «Resumen» funcionan igual.",
    "Si hay diferencia, anótala en la pestaña «Diferencias» con «Agregar»: descripción, valor real y valor contable; registra lo que falte (por ejemplo una nota de débito por comisión).",
    "Presiona «Guardar cambios» para guardar el saldo según banco, la fecha, las observaciones y las diferencias.",
    "Cuando cuadre presiona «Cerrar conciliación»: el mes queda bloqueado.",
    "Para corregir un mes cerrado usa «Reversar cierre», luego «Modificar», corrige y vuelve a cerrar.",
-   "Imprime con «Imprimir en PDF» o descarga «Generar Excel» con la conciliación y sus movimientos."
+   "Presiona «PDF» o «Excel» para sacar la conciliación con sus movimientos."
   ],
-  "nota": "Concilia en orden: un mes no debe cerrarse si el anterior de la misma cuenta está abierto. Los documentos sin conciliar de meses anteriores aparecen marcados «anterior» porque siguen en circulación. Todas las conciliaciones del mes deben estar cerradas para poder hacer el Cierre mensual de bancos.",
+  "nota": "Concilia en orden: un mes no debe cerrarse si el anterior de la misma cuenta está abierto. Los documentos sin conciliar de meses anteriores aparecen marcados «anterior» porque siguen en circulación. Todas las conciliaciones del mes deben estar cerradas para poder hacer el Cierre mensual de bancos. Si la cuenta bancaria no tiene cuenta contable, el saldo contable no se puede integrar y la pantalla avisa «La cuenta bancaria no tiene cuenta contable asignada: asígnala en Bancos · Cuentas bancarias.».",
   "campos": [
    [
     "Año / Mes",
@@ -3223,31 +3233,43 @@
     ]
    },
    {
-    "grupo": "Cuentas del mes",
+    "grupo": "Panel Cuentas",
     "filas": [
+     [
+      "Cuentas n",
+      "Texto",
+      "Cuentas 6 · Noviembre {anio}",
+      "Cantidad de cuentas de la empresa y mes que se concilia."
+     ],
      [
       "Resumen",
       "Indicador",
-      "2 cerradas · 1 abiertas · 1 sin generar",
-      "Estado de las conciliaciones del mes."
+      "2 sin generar · 1 abiertas · 3 cerradas",
+      "Avance de la conciliación de todas las cuentas del mes."
      ],
      [
-      "Tarjeta de cuenta",
+      "Renglón de cuenta",
       "Botón",
-      "0990012345 · BI · Sin generar",
-      "Elige la cuenta; muestra moneda y si viene del sistema anterior."
+      "{cuentaBancaria}",
+      "Abre la conciliación de la cuenta; muestra su banco y su estado (Sin generar, Abierta o Cerrada)."
      ],
      [
-      "Imprimir en PDF",
-      "Botón",
-      "",
-      "Reporte de la conciliación."
+      "Sistema anterior",
+      "Indicador",
+      "Sistema anterior",
+      "Señala las conciliaciones que vienen del sistema anterior."
      ],
      [
-      "Generar Excel",
+      "PDF",
       "Botón",
-      "",
-      "Conciliación y movimientos en .xlsx."
+      "PDF",
+      "Conciliación de la cuenta elegida, con sus movimientos, lista para firmar o archivar."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "Excel",
+      "La misma información en una hoja de cálculo."
      ]
     ]
    },
@@ -3473,10 +3495,45 @@
       "En quetzales."
      ],
      [
-      "Ver N más",
-      "Enlace",
-      "",
-      "Muestra más movimientos."
+      "Ver más",
+      "Botón",
+      "300 movimientos",
+      "Agrega más movimientos a la lista cuando la cuenta tiene muchos."
+     ],
+     [
+      "Renglón del movimiento",
+      "Botón",
+      "Clic fuera de la casilla",
+      "Despliega sus documentos y su detalle contable; otro clic lo cierra."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle del movimiento y de los saldos",
+    "filas": [
+     [
+      "Documentos que lo integran",
+      "Texto",
+      "Compra · Factura A-4521 · {proveedor}",
+      "Compra, caja chica, recibo o documento que respalda el movimiento, con su valor."
+     ],
+     [
+      "Detalle contable",
+      "Texto",
+      "Cuenta · Debe · Haber",
+      "Partida del movimiento."
+     ],
+     [
+      "Integración del saldo ajustado",
+      "Texto",
+      "Banco + ingresos − egresos",
+      "Se abre desde «Saldo ajustado» y muestra cada componente con sus documentos."
+     ],
+     [
+      "Integración del saldo contable",
+      "Texto",
+      "Meses anteriores + partidas del mes",
+      "Se abre desde «Contable Q»: Debe, Haber y Saldo de cada partida, que también se despliega."
      ]
     ]
    },
@@ -3617,7 +3674,8 @@
   "puntos": [
    "Genera la disponibilidad de las cuentas de {empresa} a una fecha de corte: saldo inicial, ingresos, egresos, saldo en libros, estimado en banco (saldo + en circulación), mínimo y disponible.",
    "Cada generación se guarda en el histórico con su correlativo (SIGLAS-AÑO-MES-NÚMERO), el usuario y la fecha y hora.",
-   "Muestra un tablero con indicadores, las cuentas agrupadas por banco con subtotales, el resumen por empresa y el consolidado de la organización."
+   "Muestra un tablero con indicadores, las cuentas agrupadas por banco con subtotales, el resumen por empresa y el consolidado de la organización.",
+   "Toda cifra se puede abrir: del consolidado se llega a la empresa, al banco, a la cuenta y a cada documento."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Bancos › Disponibilidad bancaria.",
@@ -3627,7 +3685,9 @@
    "Presiona «Generar disponibilidad»: el sistema calcula y guarda la generación con su correlativo.",
    "Revisa los indicadores: disponible, en circulación, estimado en bancos y cuentas bajo su mínimo (de la empresa y de la organización).",
    "En «Cuentas de la empresa» revisa por cada cuenta saldo inicial, ingresos, egresos, saldo en libros, en circulación, estimado en banco, mínimo y disponible Q.",
-   "En «Integración» ve cómo se forma el saldo por tipo de documento; en «Síntesis de la organización», «Por banco» y «Consolidado general», el total del grupo.",
+   "En la pestaña «Integración» ve cómo se forma el saldo por tipo de documento. Haz clic en un concepto (Depósitos, Notas de crédito, Cheques o Notas de débito) o en «(=) Saldo en libros» para abrir sus documentos.",
+   "En esa ventana elige «Todos», «Conciliados» o «En circulación», busca por número, nombre, descripción o valor y descarga la lista con «Excel».",
+   "En «Síntesis de la organización», «Por banco» y «Consolidado general» revisa el total del grupo; un clic en un indicador, una barra o un renglón abre las cuentas que lo forman.",
    "Las cuentas bajo el mínimo salen resaltadas: programa depósitos o traslados.",
    "Presiona «Imprimir en PDF» o «Generar Excel» y elige el nivel (Resumida, Detallada o Total); la generación queda en Consulta de Disponibilidad."
   ],
@@ -3693,7 +3753,7 @@
      [
       "Cuenta bancaria",
       "Lista",
-      "Todas las cuentas",
+      "{cuentaBancaria}",
       "Cuentas del banco elegido."
      ],
      [
@@ -4042,6 +4102,53 @@
       "Saldo de la cuenta en quetzales; al pie, el total de la empresa."
      ]
     ]
+   },
+   {
+    "grupo": "Integración y detalle de los saldos",
+    "filas": [
+     [
+      "Indicador",
+      "Botón",
+      "Disponible Q",
+      "Muestra las cuentas que forman la cifra, de la empresa o de la organización."
+     ],
+     [
+      "Cuenta, banco o empresa",
+      "Botón",
+      "{cuentaBancaria}",
+      "Baja de nivel: de la empresa a sus bancos, de estos a sus cuentas y de la cuenta a sus movimientos."
+     ],
+     [
+      "Todos / Conciliados / En circulación",
+      "Botón",
+      "En circulación",
+      "Filtran los documentos del concepto elegido."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "Número, nombre, descripción o valor…",
+      "Encuentra un documento dentro del detalle."
+     ],
+     [
+      "Columnas del detalle",
+      "Columna",
+      "Fecha · Documento · Cliente/proveedor/beneficiario · Descripción · Estado · Valor",
+      "En «(=) Saldo en libros» las columnas de valor son Ingreso, Egreso y Saldo acumulado."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "Excel",
+      "Descarga los documentos del concepto con el filtro aplicado."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "Cerrar",
+      "Regresa al tablero."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -4189,15 +4296,16 @@
  "consulta-de-disponibilidad": {
   "puntos": [
    "Histórico de las disponibilidades generadas de {empresa}: correlativo, fecha de generación, fecha de corte, banco y cuenta, y quién la generó.",
-   "Al elegir una generación se ve el mismo tablero tal como quedó ese día (no se recalcula)."
+   "Al elegir una generación, la paleta «Detalle» muestra el mismo tablero tal como quedó ese día (no se recalcula)."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Bancos › Consulta de Disponibilidad.",
    "Elige la «Empresa» ({empresa}).",
    "En «Generadas desde» y «Hasta» elige el rango (por omisión desde la primera generación de la empresa hasta hoy; si no hay generaciones, desde el 1 de enero).",
    "Filtra por «Banco» o por quién la «Generó»; usa la búsqueda por correlativo, usuario, banco o cuenta.",
-   "En la lista «Generaciones» haz clic en un correlativo.",
+   "En la paleta «Registros» haz clic en un correlativo: se abre la paleta «Detalle» con esa generación.",
    "Revisa el tablero guardado: indicadores, cuentas por banco, integración y síntesis de la organización (no se recalcula).",
+   "Haz clic en un indicador, una cuenta, un banco o un concepto de «Integración» para ver las cuentas y los documentos que lo forman.",
    "Presiona «Imprimir en PDF» o «Generar Excel» de esa generación y elige el nivel.",
    "«Generar Excel» de los filtros descarga el listado del histórico."
   ],
@@ -4250,7 +4358,7 @@
      [
       "Generó",
       "Lista",
-      "Todos los usuarios",
+      "{usuario}",
       "Usuario que generó."
      ],
      [
@@ -4270,6 +4378,23 @@
       "Botón",
       "",
       "Listado del histórico en Excel."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Registros",
+      "Pestaña",
+      "Registros",
+      "Lista de las disponibilidades generadas."
+     ],
+     [
+      "Detalle",
+      "Pestaña",
+      "Detalle",
+      "Tablero de la generación elegida."
      ]
     ]
    },
@@ -4693,6 +4818,53 @@
       "Saldo de la cuenta en quetzales; al pie, el total de la empresa."
      ]
     ]
+   },
+   {
+    "grupo": "Integración y detalle de los saldos",
+    "filas": [
+     [
+      "Indicador",
+      "Botón",
+      "Disponible Q",
+      "Muestra las cuentas que forman la cifra, de la empresa o de la organización."
+     ],
+     [
+      "Cuenta, banco o empresa",
+      "Botón",
+      "{cuentaBancaria}",
+      "Baja de nivel: de la empresa a sus bancos, de estos a sus cuentas y de la cuenta a sus movimientos."
+     ],
+     [
+      "Todos / Conciliados / En circulación",
+      "Botón",
+      "En circulación",
+      "Filtran los documentos del concepto elegido."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "Número, nombre, descripción o valor…",
+      "Encuentra un documento dentro del detalle."
+     ],
+     [
+      "Columnas del detalle",
+      "Columna",
+      "Fecha · Documento · Cliente/proveedor/beneficiario · Descripción · Estado · Valor",
+      "En «(=) Saldo en libros» las columnas de valor son Ingreso, Egreso y Saldo acumulado."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "Excel",
+      "Descarga los documentos del concepto con el filtro aplicado."
+     ],
+     [
+      "Cerrar",
+      "Botón",
+      "Cerrar",
+      "Regresa al tablero."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -4843,6 +5015,7 @@
    "Pestaña «Por localidad»: barras con el saldo de cada empresa; haz clic en una para ver la integración del saldo de sus cuentas. Las cuentas sin banco registrado se agrupan en «Sin banco registrado».",
    "En la integración haz clic en una cuenta: abajo aparecen sus operaciones (fecha, tipo DP, NC, CH o ND, número, cliente o proveedor, ingreso, egreso, saldo acumulado y si está conciliada). La «X» cierra el detalle.",
    "Si una cuenta muestra «≠» junto al saldo, el saldo calculado con sus operaciones no coincide con el del sistema: revisa su saldo inicial y su fecha en Cuentas bancarias.",
+   "Para ver qué forma una cifra, haz clic en ella: indicadores, monedas, cuentas bajo su mínimo, renglones y totales abren su detalle, de la localidad al banco, a la cuenta y a la operación. Cada operación abre su depósito, nota o cheque.",
    "Elige en la lista del encabezado «Resumen» o «Detalle» y presiona «Imprimir PDF» (con gráficas; el detalle sale horizontal) o «Generar Excel». Después de imprimir, «Atrás» del navegador regresa a esta pantalla."
   ],
   "nota": "El saldo de cada cuenta es saldo inicial + depósitos y notas de crédito − cheques y notas de débito vigentes hasta la fecha de corte, sin importar si están conciliados; para el saldo del banco usa la Conciliación bancaria.",
@@ -5165,6 +5338,41 @@
       "Columna",
       "✓",
       "En el PDF con detalle, cada cuenta trae la tabla de sus operaciones (Fecha, Tipo, Número, Cliente, proveedor o descripción, Ingreso, Egreso, Saldo y «Conc.»); «Conc.» lleva ✓ si el movimiento ya está conciliado con el banco."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Integración del saldo",
+      "Texto",
+      "Saldo inicial + Depósitos + Notas de crédito − Cheques − Notas de débito",
+      "Forma el saldo de la cuenta a la fecha de corte; cada concepto abre sus documentos."
+     ],
+     [
+      "Cambios posteriores en los movimientos",
+      "Texto",
+      "Solo si existe diferencia",
+      "Renglón que explica la diferencia cuando un movimiento se modificó después del cálculo."
+     ],
+     [
+      "Boleta lote …",
+      "Enlace",
+      "Boleta lote 1024",
+      "En las operaciones pagadas con boleta de pago del banco, abre la boleta con sus proveedores y facturas."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
      ]
     ]
    }
@@ -7373,7 +7581,7 @@
  },
  "generacion-transferencias": {
   "puntos": [
-   "Paga las compras pendientes por transferencia: crea notas de débito con la referencia del lote y la cuenta destino de cada proveedor.",
+   "Paga las compras pendientes por transferencia: crea notas de débito con la referencia del lote y la cuenta destino de cada proveedor. La paleta «Registros» tiene las compras y «Generación», la compra elegida y el panel para generar.",
    "Descarga el lote (CSV) para subirlo a la banca en línea del banco."
   ],
   "pasos": [
@@ -7684,7 +7892,7 @@
       "Se agrega antes de «PAGO FACTURA …»."
      ],
      [
-      "Un transferencia por proveedor",
+      "Una transferencia por proveedor",
       "Casilla",
       "✓",
       "Agrupa las facturas de cada proveedor en una transferencia; desmarcada, una por factura."
@@ -7759,7 +7967,7 @@
     "Filtra por fecha de ingreso."
    ],
    [
-    "Un transferencia por proveedor",
+    "Una transferencia por proveedor",
     "Marcado / desmarcado",
     "Marcado",
     "Marcado agrupa por proveedor; desmarcado, una transferencia por factura."
@@ -8998,7 +9206,8 @@
    "Opera cada caja chica: se elige la caja en «Selección de caja a operar» y con «Ir a detalle» se administra.",
    "Cada mes la caja tiene una subcaja con su valor, tasa, póliza y estado; en ella se registran los documentos (facturas y recibos) con su desglose fiscal (IVA, IDP, INGUAT, timbre, exentos, no deducibles y retención) y cuenta de gasto.",
    "Con los documentos se reconstruye el detalle contable y se liquida la subcaja con su póliza.",
-   "Antes de liquidar, el sistema revisa si la subcaja ya tiene documentos de liquidación del sistema anterior y avisa para no duplicar el pago."
+   "Antes de liquidar, el sistema revisa si la subcaja ya tiene documentos de liquidación del sistema anterior y avisa para no duplicar el pago.",
+   "La paleta «Gráficas» resume los gastos de todas las cajas de la empresa en los últimos 12 meses con movimiento."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Cajas › Cajas chicas, elige la «Empresa» ({empresa}) y en «Cajas» Activas o Todas.",
@@ -9012,7 +9221,9 @@
    "Presiona «Reconstruir detalle contable» y revisa las líneas con «Ver contable».",
    "En la pestaña «Liquidación» escribe el «Valor del fondo», la «Tasa de cambio» y, para Anticipo, Adelanto y Liquidación, la cuenta bancaria, el cheque o la nota y el valor; presiona «Guardar liquidación».",
    "Revisa el «Resumen liquidación» (total liquidado, total gastos, pendiente de liquidar y de reembolso) y presiona «Cerrar caja». Todos los documentos contables deben tener «Cuenta de gasto» («Falta la cuenta de gasto en n documento(s)»). Si la subcaja ya tiene documentos de liquidación (nota de débito, nota de crédito, cheque, depósito o póliza del sistema anterior), la confirmación empieza con «ATENCIÓN: esta subcaja ya tiene documentos de liquidación y el pago se puede duplicar» y los lista con su monto: léelos antes de aceptar. Al confirmar, la subcaja queda LIQUIDADA con su póliza. «Reabrir caja» permite corregir.",
-   "En «Reportes» elige PDF o Excel y los documentos (todos, con o sin detalle contable) y genera «Resumen contable», «Detalle contable», «Movimientos» o «Documentos» (con Documento, Proveedor, «Cuenta gasto», Total, Exento, IDP, INGUAT, Timbre, «No ded.», Base, IVA y Retención)."
+   "Haz clic en cualquier cifra (Fondos entregados, Total gastos, Disponible o por reembolsar, pendiente de liquidar y de reembolso) para ver los documentos que la forman; un documento abre su desglose fiscal.",
+   "En «Reportes» elige PDF o Excel y los documentos (todos, con o sin detalle contable) y genera «Resumen contable», «Detalle contable», «Movimientos» o «Documentos» (con Documento, Proveedor, «Cuenta gasto», Total, Exento, IDP, INGUAT, Timbre, «No ded.», Base, IVA y Retención).",
+   "Abre la paleta «Gráficas» para comparar el gasto por mes, por cuenta contable, por caja y por proveedor. Elige «Barras», «Círculo» o «Pay» según cómo prefieras verlas."
   ],
   "campos": [
    [
@@ -9724,6 +9935,82 @@
       "Genera el reporte."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Total gastos",
+      "Monto",
+      "Q 1,850.00",
+      "Documentos de la subcaja con su proveedor y valor."
+     ],
+     [
+      "Fondos entregados",
+      "Monto",
+      "Q 2,000.00",
+      "Entregas de fondo de la caja."
+     ],
+     [
+      "Pendiente de liquidar / de reembolso",
+      "Monto",
+      "Q 1,850.00",
+      "Cómo se llega a la cantidad pendiente."
+     ],
+     [
+      "Desglose del documento",
+      "Texto",
+      "Base · IVA · Exento · IDP",
+      "Cómo se divide el total de cada documento."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paleta Gráficas",
+    "filas": [
+     [
+      "Gastos de caja chica por mes (Q)",
+      "Gráfica",
+      "12 meses",
+      "Evolución del gasto de todas las cajas."
+     ],
+     [
+      "Gastos por cuenta contable (Q)",
+      "Gráfica",
+      "{cuenta}",
+      "En qué se gasta."
+     ],
+     [
+      "Gastos por caja (Q)",
+      "Gráfica",
+      "{caja}",
+      "Comparación entre las cajas de la empresa."
+     ],
+     [
+      "Proveedores con mayor gasto (Q)",
+      "Gráfica",
+      "{proveedor}",
+      "A quién se le compra más con caja chica."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma en que se dibujan las gráficas."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -9787,16 +10074,19 @@
  "liquidacion-cajas-chicas": {
   "puntos": [
    "Liquida varias subcajas a la vez: muestra las subcajas de una caja (o de todas) con su mes, total de gastos, anticipo, adelanto y lo que falta por liquidar.",
-   "Las marcadas se liquidan con una nota o un cheque (cuenta bancaria, número, fecha y total) y cada subcaja queda con su póliza."
+   "Las marcadas se liquidan con una nota o un cheque (cuenta bancaria, número, fecha y total) y cada subcaja queda con su póliza.",
+   "La paleta «Gráficas» resume los gastos de todas las cajas de la empresa en los últimos 12 meses con movimiento."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Cajas › Liquidación de Cajas Chicas y elige la «Empresa» ({empresa}).",
    "Elige la «Caja» (o «Todas las cajas») y en «Subcajas» elige Por liquidar, Liquidadas o Todas; presiona «Consultar».",
    "Revisa los totales (por liquidar, en gastos, por reembolsar, marcadas) y cada subcaja: mes, total gastos, anticipo y adelanto con su cuenta, y «Por liquidar».",
+   "Antes de marcar, haz clic en un total o en los montos de una subcaja para ver los documentos que los forman.",
    "Marca la casilla «Liquidar» de las subcajas (o la del encabezado para todas); al elegir una ves la «Caja elegida».",
    "En «Ejecutar la liquidación de las subcajas marcadas» elige «Nota de liquidación» o «Cheque de liquidación», la «Cuenta bancaria», la «Nota física» o el «No. cheque» y la «Fecha»; revisa el total de gastos y el total a liquidar.",
    "Escribe la «Nota física» o el «No. cheque» (obligatorio) y presiona «Liquidar N subcajas y generar pólizas»; confirma el mensaje: cada subcaja queda LIQUIDADA con su póliza y sus documentos ya no se pueden modificar. El aviso indica las subcajas, el total y las pólizas generadas.",
-   "Imprime el listado con «Imprimir en PDF» o «Generar Excel»."
+   "Imprime el listado con «Imprimir en PDF» o «Generar Excel».",
+   "Abre la paleta «Gráficas» para analizar el gasto por mes, por cuenta contable, por caja y por proveedor."
   ],
   "resultado": {
    "titulo": "Resultado del proceso · Subcajas liquidadas",
@@ -10073,6 +10363,70 @@
       "Caja, subcaja, mes, documentos, total gastos, anticipo, cheque o nota, adelanto, por liquidar y estado."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Por liquidar / En gastos / Por reembolsar",
+      "Monto",
+      "Q 3,600.00",
+      "Subcajas y documentos que suman el total."
+     ],
+     [
+      "Renglón de la subcaja",
+      "Botón",
+      "{caja} · Noviembre {anio}",
+      "Documentos de la subcaja con proveedor y valor."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paleta Gráficas",
+    "filas": [
+     [
+      "Gastos de caja chica por mes (Q)",
+      "Gráfica",
+      "12 meses",
+      "Evolución del gasto de todas las cajas."
+     ],
+     [
+      "Gastos por cuenta contable (Q)",
+      "Gráfica",
+      "{cuenta}",
+      "En qué se gasta."
+     ],
+     [
+      "Gastos por caja (Q)",
+      "Gráfica",
+      "{caja}",
+      "Comparación entre las cajas de la empresa."
+     ],
+     [
+      "Proveedores con mayor gasto (Q)",
+      "Gráfica",
+      "{proveedor}",
+      "A quién se le compra más con caja chica."
+     ],
+     [
+      "Barras / Círculo / Pay",
+      "Botón",
+      "Barras",
+      "Forma en que se dibujan las gráficas."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -10207,13 +10561,15 @@
   ],
   "pasos": [
    "Entra a Caja y Bancos › Procesos › Carga Estado de Cuenta Bancario.",
-   "Elige la «Empresa» ({empresa}), la «Cuenta bancaria» (ej. {cuentaBancaria} · GTQ), el «Año» y el «Mes» (por omisión el mes anterior).",
+   "Elige la «Empresa» ({empresa}), el «Año» y el «Mes» (por omisión el mes anterior) y la «Cuenta bancaria» (ej. {cuentaBancaria}). La pantalla abre en una cuenta que ya tenga su estado de cuenta del mes; en la lista esas cuentas dicen «Con estado de cuenta».",
+   "Si la cuenta elegida todavía no tiene archivo, el bloque «Estados de cuenta cargados en esta empresa» lista los que sí existen: haz clic en uno para abrirlo.",
    "Descarga de la banca en línea el estado de cuenta de ese mes en Excel o CSV. Si tu banco no trae las columnas reconocidas, presiona «Plantilla» y copia los movimientos en ese formato (Fecha, Documento, Descripción, Débito, Crédito, Saldo).",
    "Elige el «Formato» (Banco Industrial, Banrural, G&T Continental, BAM, Otro banco o Formato genérico) y presiona «Cargar archivo» para elegir el archivo.",
    "Si el archivo es de otro mes, el sistema pregunta si lo carga en el mes del archivo; si ya había uno cargado, pregunta si lo reemplaza.",
    "Al terminar, el aviso dice cuántas líneas se cargaron, cuántas se conciliaron solas y cuántas quedan por revisar; la vista se abre en «Por revisar» si hay pendientes.",
    "Revisa la franja de saldos: «Saldo inicial» − «Débitos» + «Créditos» = «Saldo final banco». Debe decir «El archivo cuadra»; si dice «Diferencia», corrige el «Saldo final banco» (lápiz) con el saldo impreso en el estado de cuenta. Si el archivo no trae saldo, escríbelo tú.",
    "En la barra «Conciliación» ves cuántas líneas de cuántas ya están enlazadas.",
+   "Haz clic en «Débitos», «Créditos» o en el monto de una línea para ver las líneas y los documentos que lo integran.",
    "Usa las pestañas «Todas», «Conciliadas», «Por revisar», «Ignoradas» y «Solo en el sistema» y el buscador (documento, descripción o valor) para revisar.",
    "En cada línea «Por revisar» elige en la columna «Tipo» si es de un «Proveedor» o de un «Cliente» (por omisión, un débito es de proveedor y un crédito de cliente) y busca en «Proveedor / Cliente» por nombre, código o NIT: la lista muestra Nombre, código y NIT.",
    "Presiona «Liquidar» en la línea: se abre «Liquidar pago a proveedores» (o «Liquidar cobro a clientes»). Arriba ves la «Línea del banco», lo «Aplicado» y la diferencia, con una barra de avance. A la izquierda agrega proveedores (o clientes) en «Agregar proveedor: nombre, código o NIT» o con los «Sugeridos» (los que aparecen en la descripción de la línea) y quita los que no van con la X.",
@@ -10224,12 +10580,12 @@
    "Si el documento ya existe con otra fecha o número, o es un cargo o abono del banco que no es de una factura, en una línea que solo está en el banco presiona «Resolver»: elige el documento en «Enlazar con un documento del sistema» (solo salen los del mismo valor y sentido, sin conciliar).",
    "Si es un cargo o abono del banco, en «Registrar como nota de débito/crédito» escribe la cuenta contable (ej. 6.1.4.02 Comisiones bancarias o 7.1.1.01 Intereses ganados), revisa la «Descripción» (y el «Tipo de cambio» en cuentas en dólares) y presiona «Registrar»: se crea la nota con su detalle contable y su partida, ya enlazada.",
    "Si una línea no corresponde a nada (por ejemplo un movimiento que el banco reversó el mismo día), presiona el ojo para «Ignorar la línea»; con el mismo botón vuelve a revisarse. El botón de cadena rota quita un enlace equivocado.",
-   "Si registraste documentos después de cargar el archivo, presiona «Cruzar» para volver a buscarlos.",
+   "Si registraste documentos después de cargar el archivo, presiona «Cruzar» para volver a buscarlos. También enlaza los débitos con las boletas de pago registradas: esas líneas muestran «Boleta lote …» con sus proveedores y facturas, y un clic abre la boleta para contabilizarla y cuadrar la línea.",
    "En «Solo en el sistema» quedan los documentos del mes que el banco aún no refleja (cheques en circulación, depósitos en tránsito): son los que quedarán en circulación en la conciliación.",
    "Cuando no queden líneas «Por revisar», presiona «Aplicar a la conciliación» y confirma: los documentos enlazados quedan conciliados y el saldo del banco pasa a la Conciliación bancaria del mes (si no existía, se crea). La marca cambia a «Aplicado a la conciliación». Si quedan líneas por revisar, el botón avisa cuántas.",
    "Abre Bancos › Conciliación bancaria, revisa que cuadre y ciérrala. Para corregir algo después de aplicar usa «Revertir aplicación» (si la conciliación no está cerrada)."
   ],
-  "nota": "En el menú de tres puntos (con un estado ya cargado) están «Formato del archivo», «Plantilla del formato genérico» y «Quitar el estado de cuenta» (las notas registradas desde él no se borran). Un estado de cuenta aplicado, o de un mes cerrado, ya no se modifica. Si falta el script 460 en Supabase, la pantalla lo avisa. Las líneas por revisar de un proveedor o cliente se resuelven con «Liquidar» (facturas) o «Resolver» (enlace o nota); el aviso al crear el documento indica el folio y la partida.",
+  "nota": "En el menú de tres puntos (con un estado ya cargado) están «Formato del archivo», «Plantilla del formato genérico» y «Quitar el estado de cuenta» (las notas registradas desde él no se borran). Un estado de cuenta aplicado, o de un mes cerrado, ya no se modifica. Las líneas por revisar de un proveedor o cliente se resuelven con «Liquidar» (facturas) o «Resolver» (enlace o nota); el aviso al crear el documento indica el folio y la partida.",
   "campos": [
    [
     "Cuenta bancaria",
@@ -10465,6 +10821,12 @@
       "Lista",
       "Noviembre",
       "Por omisión el mes anterior."
+     ],
+     [
+      "Estados de cuenta cargados en esta empresa",
+      "Enlace",
+      "{cuentaBancaria} · Octubre {anio}",
+      "Aparece cuando la cuenta y el mes no tienen archivo; abre uno de los ya cargados."
      ]
     ]
    },
@@ -10647,6 +11009,12 @@
       "Botón",
       "",
       "Cambia el estado de la línea."
+     ],
+     [
+      "Boleta lote …",
+      "Enlace",
+      "Boleta lote 1024",
+      "El débito corresponde a una boleta de pago: muestra sus proveedores y facturas y abre la boleta."
      ]
     ]
    },
@@ -10843,13 +11211,14 @@
    "Elige la «Empresa» ({empresa}) y el «Año»; en la fila de meses (Ene … Dic) haz clic en el mes a cerrar. El candado cerrado marca los meses ya cerrados; por omisión se abre el mes anterior.",
    "Lee el encabezado «Cierre mensual de bancos · Noviembre {anio}» con su marca «Abierto» o «Cerrado».",
    "Revisa cada cuenta en la tabla: «Movimientos» del mes, «Sin partida» (resaltado si hay documentos sin póliza), «Estado de cuenta» (Cargado o Aplicado), «Saldo en libros», «Saldo según banco», «Saldo contable» y «Conciliación».",
+   "Haz clic en «Movimientos», en «Sin partida» o en «Saldo en libros» de una cuenta para ver los documentos que los forman; desde ahí abre el documento que falta contabilizar.",
    "Si el saldo contable no coincide con el de libros, al pasar el cursor ves la diferencia: revisa las partidas de la cuenta antes de cerrar.",
    "Las cuentas que no están listas dicen «Falta conciliar» o «Cerrar la conciliación»: haz clic en el aviso para ir a Conciliación bancaria, concilia y cierra esa conciliación.",
    "Vuelve al Cierre mensual: el pie debe decir «Las N cuentas están conciliadas: el mes se puede cerrar».",
    "Presiona «Cerrar noviembre» (el nombre del mes elegido) y confirma. El aviso dice «Noviembre {anio} cerrado en Bancos» y el encabezado muestra quién lo cerró y cuándo.",
    "Para corregir un mes cerrado presiona «Reabrir mes» y escribe el motivo; queda registrado quién lo reabrió, cuándo y por qué. Corrige, vuelve a cerrar la conciliación y cierra el mes otra vez."
   ],
-  "nota": "Cierra el mes de bancos antes del cierre contable del mes. Si falta el script 460 en Supabase, la pantalla lo avisa.",
+  "nota": "Cierra el mes de bancos antes del cierre contable del mes.",
   "resultado": {
    "titulo": "Resultado del proceso · Revisión de noviembre",
    "puntos": [
@@ -11032,6 +11401,41 @@
       "O cuántas cuentas faltan."
      ]
     ]
+   },
+   {
+    "grupo": "Detalle de los valores",
+    "filas": [
+     [
+      "Movimientos",
+      "Número",
+      "38",
+      "Depósitos, notas y cheques del mes de la cuenta."
+     ],
+     [
+      "Sin partida",
+      "Número",
+      "2",
+      "Documentos del mes que todavía no tienen partida contable."
+     ],
+     [
+      "Saldo en libros",
+      "Monto",
+      "Q 125,000.00",
+      "Integración del saldo: saldo inicial, ingresos y egresos con sus documentos."
+     ],
+     [
+      "Volver / Cerrar",
+      "Botón",
+      "Flecha · X",
+      "La flecha regresa al detalle anterior; la «X» o la tecla Esc cierra la ventana."
+     ],
+     [
+      "Ver más",
+      "Botón",
+      "300 renglones",
+      "Agrega renglones cuando la lista es larga; el total siempre incluye todos."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -11072,5 +11476,693 @@
     "Los demás usuarios solo consultan."
    ]
   ]
+ },
+ "boletas-pago-proveedores": {
+  "puntos": [
+   "Registra las boletas de pago que emite el banco (pagos a proveedores, impuestos, planillas del IGSS y comisiones): se arrastra el PDF o la fotografía, el sistema lee la cuenta, el lote, los beneficiarios y las facturas, y tú solo revisas.",
+   "Cada boleta avanza por seis pasos que quedan con usuario, fecha y hora: 1 Cargada, 2 Registrada, 3 Verificada, 4 Cuentas por pagar, 5 Contabilizada y 6 Cerrada. Al contabilizarla se crea la nota de débito y su partida y se liquidan las facturas; al aplicarla en banco queda conciliada y se cierra sola.",
+   "Un documento ya ingresado no se procesa otra vez: el sistema lo reconoce aunque el archivo tenga otro nombre y muestra la boleta existente. Todo se puede deshacer: reversar, reabrir, anular, eliminar con justificación y restaurar desde la bitácora.",
+   "Antes deben existir la cuenta bancaria con su cuenta contable, los proveedores, las compras por pagar y las reglas de contabilización de {empresa}. Solo los usuarios con permiso de edición registran, contabilizan o eliminan; los demás consultan."
+  ],
+  "pasos": [
+   "Entra a Caja y Bancos › Procesos › Boletas de Pago a Proveedores y elige {empresa}. La pantalla abre en la pestaña «Boletas»: a la izquierda la lista y a la derecha la boleta elegida.",
+   "La primera vez abre la pestaña «Contabilización automática» › «Reglas de la empresa»: elige cuándo se contabiliza, asigna las cuentas contables y pulsa «Guardar reglas».",
+   "Arrastra una o varias boletas a «Arrastra aquí las boletas» o pulsa «Elegir archivos» (PDF, JPG, PNG o WebP de hasta 10 MB). Cada documento queda guardado como «Cargada» y aparece en «Por registrar», aunque cierres la pantalla.",
+   "Revisa el encabezado: banco y cuenta debitada, «No. de lote y fecha», moneda, tipo de cambio si la cuenta está en dólares y «Monto total». Corrige los campos marcados y compara con «Ver documento».",
+   "En «Pagos y facturas» confirma el proveedor de cada pago y el valor de cada factura. Usa «Pendientes» para marcar sus facturas por pagar, «Factura» para agregar una y «Cuenta» cuando el pago sea un impuesto, un anticipo o un gasto. Cada línea debe terminar en «Cuadra».",
+   "Si aparece el aviso de que ya hay una nota de débito por el mismo valor, responde «Sí, enlazar» cuando sea el mismo pago (no se duplica) o «Es otro pago» para crear una nueva.",
+   "Mira «Aplicación a cuentas por pagar» y «Asiento contable» para ver cómo quedarán los saldos y la partida; el asiento debe decir «Cuadrado».",
+   "Marca las boletas listas en la lista y pulsa «Registrar». Según la regla elegida, se contabilizan en ese momento o quedan «Por contabilizar».",
+   "Abre la boleta registrada, compárala con el documento y pulsa «Verificar». Si no se contabilizó sola, pulsa «Contabilizar»: verás el número de la nota de débito y de la partida.",
+   "Si dice «por liquidar», registra en Compras las facturas que faltan: se liquidan solas al volver a entrar, o de inmediato con «Liquidar».",
+   "Pulsa «Aplicar en banco», confirma la «Fecha en que el banco lo debitó» y pulsa «Aplicar en banco y cerrar». La nota queda conciliada y los seis pasos aparecen con su marca verde.",
+   "Para corregir una boleta contabilizada pulsa «Reversar», escribe el motivo y elige «Reversar todo»; después usa «Modificar», «Guardar» y «Volver a aplicar». El documento de reversión queda en «Reversiones»."
+  ],
+  "campos": [
+   [
+    "Cuenta debitada *",
+    "{cuentaBancaria}",
+    "La cuenta de donde salió el dinero. Se identifica por el número o por sus últimos dígitos; elígela si el documento no la dice."
+   ],
+   [
+    "No. de lote *",
+    "000123456",
+    "Número de lote, autorización o referencia del banco. No se puede repetir en la misma cuenta."
+   ],
+   [
+    "Fecha de aplicación *",
+    "{hoy}",
+    "Día en que el banco operó el pago; es la fecha de la nota de débito."
+   ],
+   [
+    "Tipo de cambio",
+    "7.75000",
+    "Solo en cuentas de otra moneda. Se propone el del documento o el usado en bancos ese día."
+   ],
+   [
+    "Monto total *",
+    "10,000.00",
+    "Total de la boleta. Debe ser igual a la suma del detalle."
+   ],
+   [
+    "Proveedor",
+    "{proveedor}",
+    "Nombre o código del catálogo. Se reconoce por sus facturas, por la cuenta de destino o por el nombre."
+   ],
+   [
+    "Cuenta contable",
+    "{cuenta}",
+    "Para lo que no es de facturas: impuestos, anticipos, gastos y comisiones. El sistema recuerda la que usaste antes."
+   ],
+   [
+    "No. de factura y valor pagado",
+    "1001 · 6,000.00",
+    "La factura que paga y cuánto se abona. No puede pasar de su saldo."
+   ],
+   [
+    "Observaciones",
+    "Pago semanal",
+    "Nota libre, en «Datos del documento»."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Pestañas",
+    "filas": [
+     [
+      "Boletas",
+      "Pestaña",
+      "12",
+      "Carga, revisión y seguimiento de cada boleta."
+     ],
+     [
+      "Contabilización automática",
+      "Pestaña",
+      "3 por contabilizar",
+      "Boletas con su nota y partida, y las reglas de la empresa."
+     ],
+     [
+      "Reporte de boletas",
+      "Pestaña",
+      "",
+      "El mismo reporte de Reportes › Reporte de Boletas de Pago."
+     ],
+     [
+      "Bitácora de eliminaciones",
+      "Pestaña",
+      "",
+      "Lo eliminado con su justificación, su documento y el botón para restaurarlo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Año",
+      "Número",
+      "{anio}",
+      "Año de aplicación de las boletas."
+     ],
+     [
+      "Mes",
+      "Lista",
+      "Todos",
+      "Limita la lista a un mes."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "Por contabilizar",
+      "Cargada, Registrada, Verificada, Contabilizada, Cerrada, Anulada, Por contabilizar o Con facturas por liquidar."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "000123456",
+      "Lote, nota o valor."
+     ]
+    ]
+   },
+   {
+    "grupo": "Lista de boletas",
+    "filas": [
+     [
+      "Elegir archivos",
+      "Botón",
+      "boleta.pdf",
+      "Selecciona los documentos si no quieres arrastrarlos."
+     ],
+     [
+      "Por registrar",
+      "Indicador",
+      "2",
+      "Documentos cargados que falta revisar: «Lista para registrar», «Facturas por registrar», «Revisar pagos», «Por completar» o «Se enlaza con su nota»."
+     ],
+     [
+      "Registrar",
+      "Botón",
+      "Registrar 2 boleta(s)",
+      "Registra las boletas marcadas que están completas."
+     ],
+     [
+      "Eliminar todos",
+      "Botón",
+      "",
+      "Elimina los documentos cargados sin registrar, con justificación."
+     ],
+     [
+      "Quitar de la revisión",
+      "Botón",
+      "",
+      "La «x» de cada documento: lo elimina con justificación."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones de la boleta",
+    "filas": [
+     [
+      "Ver documento",
+      "Botón",
+      "",
+      "Abre el PDF o la fotografía del banco."
+     ],
+     [
+      "Verificar",
+      "Botón",
+      "",
+      "Deja constancia de que alguien la comparó con el documento."
+     ],
+     [
+      "Contabilizar",
+      "Botón",
+      "",
+      "Crea la nota de débito y la partida y liquida las facturas. Tras una reversión se llama «Volver a aplicar»."
+     ],
+     [
+      "Liquidar",
+      "Botón",
+      "",
+      "Aplica las facturas que se registraron en compras después de la boleta."
+     ],
+     [
+      "Aplicar en banco",
+      "Botón",
+      "",
+      "Abre la aplicación en banco para conciliar y cerrar."
+     ],
+     [
+      "Cerrar / Reabrir",
+      "Botón",
+      "",
+      "Cierra a mano una boleta ya aplicada, o la reabre con un motivo."
+     ],
+     [
+      "Reversar",
+      "Botón",
+      "",
+      "Deshace todo lo que registró la boleta; vuelve al paso «Registrada»."
+     ],
+     [
+      "Modificar / Anular",
+      "Botón",
+      "",
+      "Solo mientras no esté contabilizada. Anular pide el motivo y conserva la boleta."
+     ],
+     [
+      "Eliminar",
+      "Botón",
+      "",
+      "La saca del proceso y del reporte; queda en la bitácora."
+     ],
+     [
+      "Es planilla del IGSS",
+      "Botón",
+      "",
+      "Cambia al formato de planilla: patrono, recibo, vencimiento, cuotas y recargos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Partes de la boleta",
+    "filas": [
+     [
+      "Pagos y facturas",
+      "Pestaña",
+      "4",
+      "Beneficiario, proveedor o cuenta, facturas que paga, monto y revisión."
+     ],
+     [
+      "Aplicación a cuentas por pagar",
+      "Pestaña",
+      "",
+      "Saldo antes, este pago y saldo después de cada factura y proveedor."
+     ],
+     [
+      "Asiento contable",
+      "Pestaña",
+      "Cuadrado",
+      "Partida propuesta o registrada, con sus documentos ligados."
+     ],
+     [
+      "Aplicación en banco",
+      "Pestaña",
+      "",
+      "Nota de débito, estado de cuenta, conciliación, diferencia y cierre."
+     ],
+     [
+      "Datos del documento",
+      "Pestaña",
+      "",
+      "Lo que dice la boleta y quién la cargó y registró."
+     ],
+     [
+      "Reversiones",
+      "Pestaña",
+      "1",
+      "Documentos de reversión, con «Imprimir o PDF»."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones de cada pago",
+    "filas": [
+     [
+      "Factura",
+      "Botón",
+      "",
+      "Agrega un renglón de factura al pago."
+     ],
+     [
+      "Pendientes",
+      "Botón",
+      "",
+      "Muestra las facturas por pagar del proveedor para marcarlas."
+     ],
+     [
+      "Saldo",
+      "Botón",
+      "",
+      "Estado de cuenta del proveedor antes y después del pago."
+     ],
+     [
+      "Cuenta",
+      "Botón",
+      "",
+      "Asigna una cuenta contable a lo que no es de una factura."
+     ],
+     [
+      "Agregar pago",
+      "Botón",
+      "",
+      "Agrega una línea cuando la boleta se completa a mano."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Cuándo se contabiliza",
+    "Al registrar la boleta · Al cuadrar con el estado de cuenta · Solo cuando lo pida",
+    "Al registrar la boleta",
+    "Define si la nota y la partida se crean al registrar, cuando el débito aparece en el banco o con el botón."
+   ],
+   [
+    "Aunque falten facturas en compras",
+    "Sí · No",
+    "Sí",
+    "Si está marcada, se contabiliza y las facturas se liquidan cuando se registren en compras."
+   ],
+   [
+    "Cuentas por pagar de bienes / de servicios",
+    "Cuenta de movimiento",
+    "Sin asignar",
+    "Se cargan al pagar facturas; si la compra tiene su propia cuenta por pagar, se usa esa."
+   ],
+   [
+    "Valores sin factura registrada",
+    "Cuenta de movimiento",
+    "La que se usa con cada proveedor",
+    "Recibe lo pagado de facturas que aún no están en compras."
+   ],
+   [
+    "Comisiones bancarias",
+    "Cuenta de movimiento",
+    "Sin asignar",
+    "Gasto por las comisiones que trae la boleta."
+   ],
+   [
+    "Diferencial cambiario a favor / en contra",
+    "Cuenta de movimiento",
+    "Sin asignar",
+    "Diferencia al pagar desde dólares una factura en quetzales."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Boleta del lote 000123456 por Q 10,000.00 (datos ficticios)",
+   "columnas": [
+    "Beneficiario",
+    "Proveedor o cuenta",
+    "Factura",
+    "Saldo antes",
+    "Este pago",
+    "Saldo después"
+   ],
+   "filas": [
+    [
+     "Comercial Ejemplo",
+     "Comercial Ejemplo — 101",
+     "A-1001",
+     "6,000.00",
+     "6,000.00",
+     "0.00"
+    ],
+    [
+     "Servicios Muestra",
+     "Servicios Muestra — 102",
+     "B-2002",
+     "5,000.00",
+     "3,000.00",
+     "2,000.00"
+    ],
+    [
+     "Impuesto",
+     "Impuestos por pagar",
+     "Sin factura",
+     "",
+     "1,000.00",
+     ""
+    ],
+    [
+     "Total",
+     "",
+     "",
+     "11,000.00",
+     "10,000.00",
+     "2,000.00"
+    ]
+   ],
+   "nota": "La factura A-1001 queda «Liquidada», la B-2002 queda con «Abono parcial» y el impuesto va directo a su cuenta contable."
+  },
+  "resultado": {
+   "titulo": "Qué queda registrado al contabilizar y aplicar en banco",
+   "puntos": [
+    "Una nota de débito por el valor de la boleta en la cuenta bancaria y su partida contable cuadrada.",
+    "Las facturas con su abono: el saldo del proveedor baja en Cuentas por pagar.",
+    "La línea del estado de cuenta enlazada, la nota conciliada y la boleta cerrada.",
+    "Una reversión anula la nota y la partida, y devuelve su saldo a las facturas. Si la nota ya existía en bancos, solo se separa de la boleta."
+   ],
+   "columnas": [
+    "Cuenta",
+    "Concepto",
+    "Debe Q",
+    "Haber Q"
+   ],
+   "filas": [
+    [
+     "Cuentas por pagar",
+     "Factura A-1001",
+     "6,000.00",
+     ""
+    ],
+    [
+     "Cuentas por pagar",
+     "Factura B-2002",
+     "3,000.00",
+     ""
+    ],
+    [
+     "Impuestos por pagar",
+     "Impuesto",
+     "1,000.00",
+     ""
+    ],
+    [
+     "Bancos",
+     "Lote 000123456",
+     "",
+     "10,000.00"
+    ],
+    [
+     "Total",
+     "",
+     "10,000.00",
+     "10,000.00"
+    ]
+   ]
+  },
+  "nota": "Anular, reversar y eliminar no son lo mismo. «Anular» es para una boleta sin contabilizar y la deja visible como anulada; «Reversar» deshace la contabilización para corregirla y volver a aplicarla; «Eliminar» la saca del proceso, reversando antes lo registrado, y solo queda en la bitácora, desde donde se restaura. Si la conciliación del mes está cerrada, o el estado de cuenta ya se aplicó, primero reversa ese cierre o esa aplicación."
+ },
+ "reporte-boletas-pago": {
+  "puntos": [
+   "Muestra todas las boletas de pago cargadas en {empresa}, incluso las que no se han registrado, con el paso en que va cada una y quién lo hizo, con fecha y hora.",
+   "Tiene cinco vistas: resumen y pasos, detalle de los pagos, aplicación a cuentas por pagar, aplicación en banco y bitácora de eliminaciones.",
+   "Es de consulta. Solo desde la bitácora se puede restaurar algo eliminado, y únicamente con permiso de edición.",
+   "Las boletas se cargan en Procesos › Boletas de Pago a Proveedores."
+  ],
+  "pasos": [
+   "Entra a Caja y Bancos › Reportes › Reporte de Boletas de Pago y elige {empresa}.",
+   "En «Fecha de» elige «Carga» (cuándo se subió el documento) o «Aplicación en el banco», y escribe «Desde» y «Hasta».",
+   "Limita por «Banco», «Cuenta bancaria» y «Estado», o escribe un lote, proveedor o nota en «Buscar».",
+   "Deja marcada «Dividir por banco» para ver un subtotal por banco; las monedas distintas se totalizan por separado.",
+   "Pulsa una tarjeta de estado (Cargada, Registrada, Verificada, Contabilizada, Cerrada o Anulada) para ver solo esas boletas.",
+   "Cambia de vista con las pestañas: «Resumen y pasos», «Detalle de las boletas», «Aplicación a cuentas por pagar», «Aplicación en banco» o «Bitácora de eliminaciones».",
+   "Pulsa un renglón para abrir la boleta completa con su documento.",
+   "En «Bitácora de eliminaciones» pulsa un registro para ver su constancia; escribe el motivo y pulsa «Restaurar» si se eliminó por error.",
+   "Imprime con «Resumido» (una línea por boleta) o «Detallado» (pagos, contabilización, banco y cuentas por pagar), o descarga «Excel» con todas las partes en hojas separadas."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Fecha de",
+      "Lista",
+      "Carga",
+      "Fecha que se usa para el período: «Carga» o «Aplicación en el banco»."
+     ],
+     [
+      "Desde",
+      "Fecha",
+      "01/01/{anio}",
+      "Inicio del período."
+     ],
+     [
+      "Hasta",
+      "Fecha",
+      "{hoy}",
+      "Fin del período."
+     ],
+     [
+      "Banco",
+      "Lista",
+      "Todos los bancos",
+      "Un banco o todos."
+     ],
+     [
+      "Cuenta bancaria",
+      "Lista",
+      "{cuentaBancaria}",
+      "Una cuenta o todas."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "Con facturas por liquidar",
+      "Paso de la boleta o las que tienen facturas pendientes de registrar."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "{proveedor}",
+      "Lote, proveedor, nota, archivo, valor o quien la cargó."
+     ],
+     [
+      "Dividir por banco",
+      "Casilla",
+      "Marcada",
+      "Agrupa por banco con su subtotal."
+     ]
+    ]
+   },
+   {
+    "grupo": "Vistas",
+    "filas": [
+     [
+      "Resumen y pasos",
+      "Pestaña",
+      "",
+      "Una línea por boleta con los seis pasos."
+     ],
+     [
+      "Detalle de las boletas",
+      "Pestaña",
+      "",
+      "Cada pago con su beneficiario, proveedor, facturas y situación."
+     ],
+     [
+      "Aplicación a cuentas por pagar",
+      "Pestaña",
+      "",
+      "Saldo antes, aplicado y saldo después de cada factura. No incluye planillas del IGSS."
+     ],
+     [
+      "Aplicación en banco",
+      "Pestaña",
+      "",
+      "Nota de débito, línea del banco, diferencia, conciliación y cierre."
+     ],
+     [
+      "Bitácora de eliminaciones",
+      "Pestaña",
+      "",
+      "Constancia, justificación y restauración de lo eliminado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas del resumen",
+    "filas": [
+     [
+      "Lote",
+      "Columna",
+      "000123456",
+      "Referencia del banco y número interno de la boleta."
+     ],
+     [
+      "Valor",
+      "Columna",
+      "10,000.00",
+      "Total de la boleta en su moneda."
+     ],
+     [
+      "Proveedores",
+      "Columna",
+      "{proveedor}",
+      "A quién se pagó."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "Contabilizada · 1 por liquidar",
+      "Paso actual y facturas pendientes de registrar."
+     ],
+     [
+      "1 Cargada … 6 Cerrada",
+      "Columna",
+      "{hoy} 09:15 · {usuario}",
+      "Fecha, hora y usuario de cada paso."
+     ]
+    ]
+   },
+   {
+    "grupo": "Salidas",
+    "filas": [
+     [
+      "Resumido",
+      "Botón",
+      "",
+      "Imprime o guarda en PDF una línea por boleta."
+     ],
+     [
+      "Detallado",
+      "Botón",
+      "",
+      "Imprime o guarda en PDF cada boleta completa."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Hojas de resumen, detalle, contabilización, cuentas por pagar, banco y eliminaciones."
+     ],
+     [
+      "Boletas de pago",
+      "Enlace",
+      "",
+      "Abre la pantalla donde se cargan y procesan."
+     ],
+     [
+      "Restaurar",
+      "Botón",
+      "",
+      "Devuelve al proceso una boleta eliminada, con su motivo."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Fecha de",
+    "Carga · Aplicación en el banco",
+    "Carga",
+    "Cambia qué boletas entran en el período."
+   ],
+   [
+    "Dividir por banco",
+    "Sí · No",
+    "Sí",
+    "Agrupa y subtotaliza por banco y moneda."
+   ],
+   [
+    "Estado",
+    "Todos, cada paso, Anulada o Con facturas por liquidar",
+    "Todos",
+    "Filtra lo que se ve, se imprime y se exporta."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Resumen de boletas (datos ficticios)",
+   "puntos": [
+    "El total no incluye las boletas anuladas.",
+    "«por liquidar» indica facturas pagadas que aún no se registran en Compras.",
+    "Una boleta detenida en «Contabilizada» casi siempre espera su aplicación en banco."
+   ],
+   "columnas": [
+    "Lote",
+    "Cuenta",
+    "Valor Q",
+    "Proveedores",
+    "Estado",
+    "Pendiente"
+   ],
+   "filas": [
+    [
+     "000123456",
+     "Banco Ejemplo 001",
+     "10,000.00",
+     "Comercial Ejemplo, Servicios Muestra",
+     "Cerrada",
+     "Nada"
+    ],
+    [
+     "000123457",
+     "Banco Ejemplo 001",
+     "4,000.00",
+     "Comercial Ejemplo",
+     "Contabilizada",
+     "1 factura por liquidar"
+    ],
+    [
+     "000123458",
+     "Banco Muestra 002",
+     "6,000.00",
+     "Servicios Muestra",
+     "Registrada",
+     "Verificar y contabilizar"
+    ],
+    [
+     "Total",
+     "3 boletas",
+     "20,000.00",
+     "",
+     "",
+     ""
+    ]
+   ]
+  },
+  "voz": "Hay tres boletas por veinte mil quetzales: una cerrada, una con una factura por liquidar y una pendiente de contabilizar.",
+  "nota": "Revísalo cada semana con el estado «Con facturas por liquidar»: son pagos ya hechos cuya factura falta registrar en Compras."
  }
 }

@@ -3,17 +3,19 @@
   "puntos": [
    "Territorio de distribución de {empresa} dividido por departamento, municipio y zonas o colonias, cada una con su color en el mapa.",
    "Las rutas y los puntos de entrega se agrupan por zona; el filtro «Todas las zonas» del Diseño de rutas usa este catálogo.",
-   "«Generar zonas de Guatemala» crea de una vez 22 zonas: 6 sectores de la capital (las 22 zonas de la ciudad) y 16 municipios del área metropolitana."
+   "«Generar zonas de Guatemala» crea de una vez 22 zonas: 6 sectores de la capital (las 22 zonas de la ciudad) y 16 municipios del área metropolitana.",
+   "En el teléfono la pantalla se divide en dos botones, «Lista» y «Ficha». Si tocas otra zona con cambios sin guardar, el sistema pregunta antes de descartarlos."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Catálogos › Distribución › Zonas y sectores y elige la «Empresa» ({empresa}).",
-   "Si el catálogo está vacío, la ficha se abre sola con la zona sugerida «Ciudad de Guatemala» (departamento y municipio Guatemala).",
+   "Las zonas aparecen en tarjetas, con su código, su ubicación y su color; debajo está la ficha de la zona elegida. Si no caben todas, pasa de página con las flechas.",
+   "Si el catálogo está vacío, la ficha aparece ya llena con la zona sugerida «Ciudad de Guatemala» (departamento y municipio Guatemala).",
    "Para crear todo el departamento presiona «Generar zonas de Guatemala», revisa el mensaje (cuántas se crean y cuáles ya existían) y confirma.",
    "Para una zona propia presiona «Nuevo»: el «Código» se propone (Z01, Z02…); escribe el «Nombre».",
    "Elige el «Departamento» y luego el «Municipio» (la lista de municipios cambia con el departamento).",
    "Escribe las «Zonas / colonias» que abarca (por ejemplo «1, 4, 7 · Col. El Naranjo») y elige el «Color en el mapa».",
-   "Agrega «Observaciones» si hace falta, deja marcada «Activa» y presiona «Guardar».",
-   "Para dejar de usar una zona desmarca «Activa»; con «Mostrar» INACTIVOS o TODOS la vuelves a ver.",
+   "Agrega «Observaciones» si hace falta, deja marcada «Activa» y presiona «Guardar»: aparece el aviso «Guardado» y la zona queda en su tarjeta.",
+   "Para dejar de usar una zona, tócala, desmarca «Activa» y guarda; con «Mostrar» en INACTIVOS o TODOS la vuelves a ver.",
    "Presiona «PDF» o «Excel» para sacar el listado."
   ],
   "nota": "Las zonas generadas no se duplican: si ya existe el código (GC01…, AM-OCC1…) se deja como está. Si un municipio no está en el catálogo de Geografía, el aviso lo indica.",
@@ -60,31 +62,25 @@
     ]
    },
    {
-    "grupo": "Columnas de la lista",
+    "grupo": "Tarjetas",
     "filas": [
      [
-      "Código",
-      "Columna",
-      "GC02",
-      "Código de la zona."
-     ],
-     [
-      "Zona",
-      "Columna",
-      "CAPITAL · CENTRO SUR Y FINANCIERO",
-      "Nombre con el punto de su color."
-     ],
-     [
-      "Departamento / Municipio",
-      "Columna",
-      "GUATEMALA · GUATEMALA",
-      "Ubicación geográfica."
-     ],
-     [
       "Zonas",
-      "Columna",
-      "ZONAS 4, 9, 10, 13, 14",
-      "Zonas o colonias que abarca."
+      "Botón",
+      "22",
+      "Cuántas zonas hay con el filtro elegido."
+     ],
+     [
+      "Tarjeta de la zona",
+      "Botón",
+      "GC02 · CAPITAL · CENTRO SUR Y FINANCIERO",
+      "Muestra el código con su color, el nombre, el departamento, el municipio y las zonas. Tócala para abrir su ficha."
+     ],
+     [
+      "Página anterior / Página siguiente",
+      "Botón",
+      "1–12 de 22",
+      "Aparecen cuando las tarjetas no caben en la pantalla."
      ]
     ]
    },
@@ -267,14 +263,308 @@
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Catálogos › Distribución › Geocercas, peajes y restricciones viales y elige la «Empresa» ({empresa}).",
-   "Presiona «Nuevo», escribe el «Nombre» y elige el «Tipo»; el color cambia según el tipo.",
-   "Si es un peaje, escribe la «Tarifa del peaje (Q)».",
-   "Si solo aplica a ciertas horas, días o vehículos, indícalo; vacío significa siempre y para todos.",
-   "Elige la «Forma». CÍRCULO: haz clic en el mapa para el centro y escribe el radio. POLÍGONO: haz clic en cada esquina.",
+   "Revisa las tarjetas de la izquierda; con los botones «Rojas», «Urbanas y rurales», «Peajes», «Restricciones» y «Otras» ves solo un tipo.",
+   "Presiona «Nuevo»: se propone el código (G01, G02…). Escribe el «Nombre» y elige el «Tipo»; el color cambia según el tipo.",
+   "Si es un peaje, escribe la «Tarifa del peaje (Q)». Si corresponde a un sector, elige la «Zona de distribución».",
+   "En «Cuándo y a quién aplica» indica las horas, los días y los vehículos. Si lo dejas vacío, aplica siempre y a todos.",
+   "En «Ubicación en el mapa» elige la «Forma». CÍRCULO: haz clic en el mapa para el centro y escribe el «Radio (metros)». POLÍGONO: haz clic en cada esquina, tres o más.",
    "Si te equivocas, usa «Quitar último punto» o «Borrar figura».",
-   "Presiona «Guardar»."
+   "Presiona «Guardar»: aparece el aviso «Guardado» y la geocerca queda dibujada junto a las demás.",
+   "Para dejar de usarla sin perderla, desmarca «Activa» y guarda. Con «PDF» o «Excel» sacas el listado."
   ],
-  "nota": "Al diseñar la ruta, el cálculo procura no pasar por zonas rojas ni restricciones y suma los peajes. Las urbanas y rurales son solo de consulta. Los cruces se estiman en línea recta entre paradas."
+  "nota": "Al diseñar la ruta, el cálculo procura no pasar por zonas rojas ni restricciones y suma los peajes. Las urbanas y rurales son solo de consulta. Los cruces se estiman en línea recta entre paradas.",
+  "campos": [
+   [
+    "Código *",
+    "G01",
+    "Hasta 12 caracteres; no se repite en la empresa."
+   ],
+   [
+    "Nombre *",
+    "PEAJE AUTOPISTA SUR",
+    "Cómo se reconoce en los avisos de la ruta."
+   ],
+   [
+    "Tipo",
+    "PEAJE",
+    "Zona roja, urbana o rural, peaje, restricción vial u otra."
+   ],
+   [
+    "Tarifa del peaje (Q)",
+    "25.00",
+    "Solo para peajes; se suma al costo estimado de la ruta."
+   ],
+   [
+    "Aplica desde / hasta",
+    "06:00 / 09:00",
+    "Las dos horas o ninguna."
+   ],
+   [
+    "Forma y ubicación",
+    "CÍRCULO · 300 m",
+    "Un clic en el mapa marca el centro."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Barra superior",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa dueña del catálogo."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "PEAJE",
+      "Filtra por código, nombre o tipo mientras escribes."
+     ],
+     [
+      "Mostrar",
+      "Lista",
+      "ACTIVOS",
+      "ACTIVOS, INACTIVOS o TODOS."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Abre la ficha en blanco con el código siguiente."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Listado con código, nombre, tipo, horario y tarifa."
+     ]
+    ]
+   },
+   {
+    "grupo": "Tarjetas",
+    "filas": [
+     [
+      "Todas / Rojas / Urbanas y rurales / Peajes / Restricciones / Otras",
+      "Botón",
+      "Peajes · 3",
+      "Filtra por tipo y dice cuántas hay."
+     ],
+     [
+      "Tarjeta",
+      "Botón",
+      "G03 · PEAJE · Siempre · Q 25.00",
+      "Código, nombre, cuándo aplica y tarifa. Tócala para abrir su ficha."
+     ]
+    ]
+   },
+   {
+    "grupo": "Identificación",
+    "filas": [
+     [
+      "Código * / Nombre *",
+      "Campo",
+      "G03 · PEAJE AUTOPISTA SUR",
+      "Obligatorios."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "PEAJE",
+      "Define el color y cómo se usa al calcular la ruta."
+     ],
+     [
+      "Tarifa del peaje (Q)",
+      "Monto",
+      "25.00",
+      "No puede ser negativa."
+     ],
+     [
+      "Zona de distribución",
+      "Lista",
+      "GC02 · CAPITAL · CENTRO SUR Y FINANCIERO",
+      "Opcional; del catálogo de Zonas y sectores."
+     ],
+     [
+      "Color en el mapa",
+      "Color",
+      "Morado",
+      "Se puede cambiar."
+     ],
+     [
+      "Activa",
+      "Casilla",
+      "Sí",
+      "Solo las activas se toman en cuenta."
+     ]
+    ]
+   },
+   {
+    "grupo": "Cuándo y a quién aplica",
+    "filas": [
+     [
+      "Aplica desde / Aplica hasta",
+      "Hora",
+      "06:00 / 09:00",
+      "Vacío: todo el día."
+     ],
+     [
+      "Días en que aplica (ninguno: todos)",
+      "Casilla",
+      "Lun, Mar, Mié",
+      "Sin marcar, aplica todos los días."
+     ],
+     [
+      "Vehículos a los que aplica (ninguno: todos)",
+      "Casilla",
+      "CAMIÓN",
+      "Sin marcar, aplica a todos los vehículos."
+     ],
+     [
+      "Observaciones",
+      "Campo",
+      "SOLO CARRIL DERECHO",
+      "Hasta 300 caracteres."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ubicación en el mapa",
+    "filas": [
+     [
+      "Forma",
+      "Lista",
+      "CÍRCULO",
+      "CÍRCULO o POLÍGONO."
+     ],
+     [
+      "Radio (metros)",
+      "Número",
+      "300",
+      "De 10 a 100,000; solo para el círculo."
+     ],
+     [
+      "Latitud / Longitud",
+      "Número",
+      "14.6011230 / -90.5098760",
+      "Se llenan con el clic en el mapa."
+     ],
+     [
+      "Quitar último punto",
+      "Botón",
+      "",
+      "Quita la última esquina del polígono o el centro del círculo."
+     ],
+     [
+      "Borrar figura",
+      "Botón",
+      "",
+      "Empieza el dibujo de nuevo."
+     ],
+     [
+      "Esquinas marcadas",
+      "Indicador",
+      "4",
+      "Cuántas esquinas lleva el polígono."
+     ],
+     [
+      "Mapa",
+      "Botón",
+      "",
+      "Las demás geocercas activas se ven en línea punteada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones de la ficha",
+    "filas": [
+     [
+      "Eliminar",
+      "Botón",
+      "",
+      "Borra la geocerca tras confirmar; no se puede deshacer."
+     ],
+     [
+      "Cancelar",
+      "Botón",
+      "",
+      "Descarta la geocerca nueva."
+     ],
+     [
+      "Guardar",
+      "Botón",
+      "",
+      "Avisa si el código se repite o si falta marcar el lugar en el mapa."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Tipo",
+    "ZONA ROJA, ZONA URBANA, ZONA RURAL, PEAJE, RESTRICCIÓN VIAL, OTRA",
+    "ZONA ROJA",
+    "Las rojas y las restricciones se evitan al ordenar la ruta; los peajes suman su tarifa."
+   ],
+   [
+    "Horario",
+    "Dos horas o vacío",
+    "Vacío",
+    "Vacío aplica todo el día."
+   ],
+   [
+    "Días y vehículos",
+    "Uno, varios o ninguno",
+    "Ninguno",
+    "Ninguno significa todos."
+   ],
+   [
+    "Radio (metros)",
+    "10 a 100,000",
+    "300",
+    "Tamaño del círculo."
+   ],
+   [
+    "Permiso",
+    "Administrador (edición de catálogos)",
+    "—",
+    "Los demás usuarios solo consultan."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · geocercas de {empresa}",
+   "columnas": [
+    "Código",
+    "Nombre",
+    "Tipo",
+    "Horario",
+    "Tarifa Q"
+   ],
+   "filas": [
+    [
+     "G01",
+     "SECTOR DE RIESGO NORTE",
+     "ZONA ROJA",
+     "18:00 a 06:00",
+     ""
+    ],
+    [
+     "G02",
+     "PEAJE AUTOPISTA SUR",
+     "PEAJE",
+     "Siempre",
+     "25.00"
+    ],
+    [
+     "G03",
+     "CALZADA SIN CAMIONES",
+     "RESTRICCIÓN VIAL",
+     "06:00 a 09:00 · Lun, Mar, Mié",
+     ""
+    ]
+   ],
+   "nota": "Lugares ficticios."
+  }
  },
  "dr-vehiculos": {
   "puntos": [
@@ -293,7 +583,7 @@
    "Si tiene restricciones de circulación, llena «Circula desde», «Circula hasta» y «Otras restricciones» (placa, zonas, peso máximo).",
    "Escribe el «Kilometraje actual» y el «Próximo servicio (km)»: el indicador «Faltan para el servicio» muestra cuántos kilómetros quedan (4,790 km con 45,210 y 50,000).",
    "Deja vacía la «Bodega móvil» para que se cree sola, o elige una bodega existente.",
-   "Llena «Aseguradora», «Póliza», «Seguro vence», «Tarjeta de circulación vence» y el «Dispositivo GPS / celular».",
+   "Llena «Aseguradora», «Póliza», «Seguro vence», «Tarjeta circulación vence» y el «Dispositivo GPS / celular».",
    "Deja el «Estado» en ACTIVO (o TALLER mientras está en reparación) y presiona «Guardar»."
   ],
   "nota": "El cierre de cada viaje actualiza el «Kilometraje actual» con el km final (si es mayor). Un vehículo INACTIVO ya no se ofrece en rutas ni viajes.",
@@ -368,8 +658,8 @@
      [
       "Código / Placa / Tipo",
       "Columna",
-      "V01 · C-482BKL · CAMIÓN",
-      "Identificación."
+      "V01 · C-482BKL · CAMIÓN · SECA",
+      "Identificación, tipo y tipo de carga."
      ],
      [
       "Marca / modelo",
@@ -390,7 +680,7 @@
       "Kilometraje actual."
      ],
      [
-      "Seguro / Circulación",
+      "Seguro / Tarjeta",
       "Columna",
       "15/01/{anio}",
       "Vencimientos (ámbar < 30 días, rojo vencido)."
@@ -400,6 +690,35 @@
       "Columna",
       "ACTIVO",
       "ACTIVO, TALLER o INACTIVO."
+     ],
+     [
+      "Servicio en (km)",
+      "Columna",
+      "4,790",
+      "Kilómetros que faltan para el servicio; ámbar si faltan menos de 1,000 y rojo si ya pasó."
+     ]
+    ]
+   },
+   {
+    "grupo": "Franja del vehículo",
+    "filas": [
+     [
+      "Próximo servicio",
+      "Indicador",
+      "4,790 km",
+      "Kilómetros que faltan o «Vencido»."
+     ],
+     [
+      "Seguro vence / Tarjeta vence",
+      "Indicador",
+      "15/01/{anio}",
+      "Fechas de los documentos."
+     ],
+     [
+      "Estado",
+      "Indicador",
+      "ACTIVO",
+      "Con su color."
      ]
     ]
    },
@@ -467,7 +786,7 @@
       "Datos del seguro."
      ],
      [
-      "Tarjeta de circulación vence",
+      "Tarjeta circulación vence",
       "Fecha",
       "31/12/{anio}",
       "Vencimiento de la circulación."
@@ -575,7 +894,7 @@
     "Permiso",
     "Administrador o superadministrador (edición de catálogos)",
     "—",
-    "Sin ese permiso la ficha se ve pero no se cambia; el estado TALLER es informativo (solo INACTIVO deja de ofrecerse en rutas y viajes)."
+    "Sin ese permiso la ficha se ve pero no se cambia; el estado TALLER es informativo (solo INACTIVO deja de ofrecerse en rutas y viajes); «Optimización de rutas» no usa los que están en taller."
    ]
   ],
   "campos": [
@@ -652,7 +971,7 @@
    "Personal de los vehículos: pilotos, ayudantes, vendedores y supervisores, con su licencia, teléfono, vehículo asignado y comisión.",
    "Cada rutero se liga a su «Usuario del sistema»: al entrar desde el celular a «Entregas (celular)» ve solo los viajes donde es piloto o ayudante.",
    "Puede ligarse al «Empleado (Nóminas)»; si el DPI está vacío se toma del empleado. La licencia en ámbar vence en menos de 30 días.",
-   "La tabla está arriba y la ficha del elegido debajo, en bloques. La franja muestra su vehículo, turno y vencimiento de licencia, con «Eliminar» y «Guardar»."
+   "La tabla está arriba y la ficha del elegido debajo, en bloques. La franja muestra su vehículo, turno y vencimiento de licencia, con «Eliminar» y «Guardar»; arriba, los indicadores avisan de licencias por vencer y de personal sin usuario."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Catálogos › Distribución › Ruteros y pilotos y elige la «Empresa» ({empresa}).",
@@ -703,6 +1022,29 @@
     ]
    },
    {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Personal / Activos",
+      "Indicador",
+      "8 / 7",
+      "Total del catálogo y cuántos están activos."
+     ],
+     [
+      "Licencias por vencer",
+      "Indicador",
+      "1",
+      "Vencen en menos de 30 días o ya vencieron."
+     ],
+     [
+      "Sin usuario",
+      "Indicador",
+      "2",
+      "Activos sin «Usuario del sistema»: no ven sus viajes en «Entregas (celular)»."
+     ]
+    ]
+   },
+   {
     "grupo": "Columnas de la lista",
     "filas": [
      [
@@ -734,6 +1076,12 @@
       "Columna",
       "CMENDEZ",
       "Usuario ligado; «—» si no tiene."
+     ],
+     [
+      "Turno",
+      "Columna",
+      "06:00 a 15:00",
+      "Horario de trabajo."
      ]
     ]
    },
@@ -957,7 +1305,7 @@
    "Escribe «Dirección», «Referencia» (por ejemplo «Frente al parque, portón verde»), el «Departamento», el «Municipio» y la «Zona».",
    "Elige la «Zona de distribución» del catálogo de Zonas y sectores.",
    "En el lugar, presiona «Tomar ubicación aquí»: se llenan «Latitud» y «Longitud» con la precisión en metros (si el punto ya existe, se guarda de una vez).",
-   "O haz clic en el mapa donde está el negocio: aparece el marcador y el aviso «Ubicación marcada en el mapa: pulsa Guardar».",
+   "O haz clic en el mapa donde está el negocio: aparece el marcador y el aviso «Ubicación marcada en el mapa: pulsa Guardar.».",
    "Escribe «Contacto», «Teléfono», «Recibe desde», «Recibe hasta» y los «Minutos de descarga» (por omisión 10). Si cierra al mediodía, usa también «También desde» y «También hasta».",
    "Elige el «Tipo de acceso» (MUELLE, CALLE ESTRECHA…) y la «Prioridad»: el rutero los ve en su celular al abrir la parada.",
    "Presiona «Guardar»."
@@ -1038,22 +1386,28 @@
       "Nombre del punto."
      ],
      [
-      "Dirección",
-      "Columna",
-      "12 CALLE 3-45",
-      "Dirección."
-     ],
-     [
-      "Municipio / Zona",
-      "Columna",
-      "GUATEMALA · CAPITAL · CENTRO SUR",
-      "Ubicación."
-     ],
-     [
       "GPS",
       "Columna",
       "±8 m",
       "Precisión de la ubicación o «falta»."
+     ],
+     [
+      "Recibe",
+      "Columna",
+      "08:00 a 17:00",
+      "Horario de recepción."
+     ],
+     [
+      "Prioridad",
+      "Columna",
+      "ALTA",
+      "En rojo cuando es ALTA."
+     ],
+     [
+      "Dirección / Municipio / Zona / Referencia",
+      "Columna",
+      "12 CALLE 3-45 · GUATEMALA · CAPITAL · CENTRO SUR",
+      "Cómo llegar."
      ]
     ]
    },
@@ -1285,26 +1639,426 @@
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Catálogos › Distribución › Incidencias y motivos y elige la «Empresa» ({empresa}).",
-   "Presiona «Cargar sugeridos» para agregar los motivos comunes que falten.",
+   "Los motivos aparecen en cuatro columnas: «Entrega fallida», «Devolución», «Retraso» y «Desvío». Toca el nombre de un tipo, arriba, para ver solo ese.",
+   "Presiona «Cargar sugeridos» para agregar los motivos comunes que falten: el aviso dice cuántos se agregaron.",
    "Para uno propio presiona «Nuevo» y escribe el «Código», el «Tipo», el «Motivo» y el «Responsable».",
-   "Presiona «Guardar».",
-   "Para dejar de ofrecer un motivo, desmarca «Activo»."
+   "Si ayuda a elegirlo bien, agrega una «Descripción».",
+   "Presiona «Guardar»: el motivo aparece en la columna de su tipo.",
+   "Para dejar de ofrecer un motivo, tócalo, desmarca «Activo» y guarda.",
+   "Presiona «PDF» o «Excel» para sacar el listado."
   ],
-  "nota": "Las entregas ya registradas conservan el motivo con el que se guardaron, aunque después cambies el catálogo."
+  "nota": "Las entregas ya registradas conservan el motivo con el que se guardaron, aunque después cambies el catálogo.",
+  "campos": [
+   [
+    "Código *",
+    "EF10",
+    "Hasta 12 caracteres; no se repite."
+   ],
+   [
+    "Tipo",
+    "ENTREGA FALLIDA",
+    "Define en qué pantalla se ofrece."
+   ],
+   [
+    "Motivo *",
+    "CLIENTE CERRADO",
+    "Lo que verá el piloto al elegirlo."
+   ],
+   [
+    "Responsable",
+    "CLIENTE",
+    "A quién le toca corregirlo."
+   ],
+   [
+    "Descripción",
+    "EL NEGOCIO NO ABRIÓ EN EL HORARIO ACORDADO",
+    "Aclaración opcional."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Barra superior",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa dueña del catálogo."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "CERRADO",
+      "Filtra por código, motivo, tipo o responsable."
+     ],
+     [
+      "Mostrar",
+      "Lista",
+      "ACTIVOS",
+      "ACTIVOS, INACTIVOS o TODOS."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Abre la ficha en blanco."
+     ],
+     [
+      "Cargar sugeridos",
+      "Botón",
+      "",
+      "Agrega los motivos comunes que aún no tengas; no duplica los que ya están."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Listado con código, motivo, tipo, responsable y descripción."
+     ]
+    ]
+   },
+   {
+    "grupo": "Tarjetas",
+    "filas": [
+     [
+      "Todos / Entrega fallida / Devolución / Retraso / Desvío",
+      "Botón",
+      "Retraso · 6",
+      "Filtra por tipo y dice cuántos hay."
+     ],
+     [
+      "Tarjeta",
+      "Botón",
+      "EF01 · CLIENTE CERRADO",
+      "Muestra el responsable y la descripción. Tócala para abrir su ficha."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ficha",
+    "filas": [
+     [
+      "Código *",
+      "Campo",
+      "EF10",
+      "Identifica el motivo."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "ENTREGA FALLIDA",
+      "ENTREGA FALLIDA, DEVOLUCIÓN, RETRASO o DESVÍO."
+     ],
+     [
+      "Motivo *",
+      "Campo",
+      "CLIENTE CERRADO",
+      "Hasta 60 caracteres."
+     ],
+     [
+      "Responsable",
+      "Lista",
+      "CLIENTE",
+      "CLIENTE, EMPRESA o EXTERNO; se usa en «Devoluciones y causa raíz»."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Sí",
+      "Solo los activos se ofrecen al registrar."
+     ],
+     [
+      "Descripción",
+      "Texto",
+      "NEGOCIO CERRADO A LA HORA DE ENTREGA",
+      "Hasta 300 caracteres."
+     ],
+     [
+      "Eliminar / Cancelar / Guardar",
+      "Botón",
+      "",
+      "Borran, descartan o guardan el motivo."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Tipo",
+    "ENTREGA FALLIDA o DEVOLUCIÓN",
+    "ENTREGA FALLIDA",
+    "Se eligen en «Motivo» de Entregas (celular)."
+   ],
+   [
+    "Tipo",
+    "RETRASO o DESVÍO",
+    "—",
+    "Se sugieren al agregar un incidente en Tiempos de recorrido."
+   ],
+   [
+    "Responsable",
+    "CLIENTE, EMPRESA, EXTERNO",
+    "EXTERNO",
+    "Dice a quién le toca corregir la causa en los reportes."
+   ],
+   [
+    "Permiso",
+    "Administrador (edición de catálogos)",
+    "—",
+    "Los demás usuarios solo consultan."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · motivos de {empresa}",
+   "columnas": [
+    "Código",
+    "Motivo",
+    "Tipo",
+    "Responsable"
+   ],
+   "filas": [
+    [
+     "EF01",
+     "CLIENTE CERRADO",
+     "ENTREGA FALLIDA",
+     "CLIENTE"
+    ],
+    [
+     "DV01",
+     "PRODUCTO DAÑADO",
+     "DEVOLUCIÓN",
+     "EMPRESA"
+    ],
+    [
+     "RT01",
+     "TRÁFICO PESADO",
+     "RETRASO",
+     "EXTERNO"
+    ],
+    [
+     "DS01",
+     "CALLE BLOQUEADA",
+     "DESVÍO",
+     "EXTERNO"
+    ]
+   ]
+  }
  },
  "dr-clientes": {
   "puntos": [
    "Muestra los clientes de {empresa} que tienen marcado «Aplica Ruta». Es la misma ficha de Facturación y ventas › Catálogos › Clientes: lo que cambies aquí cambia también allá.",
-   "Los clientes sin «Aplica Ruta» no salen aquí ni se ofrecen al armar rutas y viajes."
+   "Los clientes sin «Aplica Ruta» no salen aquí ni se ofrecen al armar rutas y viajes.",
+   "La ficha guarda los datos del cliente; su ubicación exacta en el mapa se lleva en «Puntos de entrega y georreferencia» o en «Geolocalización de clientes»."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Catálogos › Distribución › Clientes y elige la «Empresa» ({empresa}).",
    "Busca el cliente por nombre, NIT, código o correo, o filtra por «Estado» y «Tipo de cliente».",
    "Revisa su dirección, municipio, contacto y teléfono, que se copian al crear su punto de entrega, y presiona «Guardar».",
+   "Para uno nuevo presiona «Nuevo cliente», escribe el «Documento *» y el «Nombre del cliente *» y presiona «Crear cliente». «Aplica Ruta» ya viene marcada.",
    "Para que un cliente deje de ofrecerse en las rutas, desmarca «Aplica Ruta» y presiona «Guardar»: sale de esta lista.",
    "Para volver a incluirlo, márcalo en Facturación y ventas › Catálogos › Clientes.",
    "Presiona «Imprimir» para sacar el listado en el «Formato» elegido (PDF o EXCEL)."
-  ]
+  ],
+  "nota": "Un cambio de crédito pide el motivo y queda en su historial. Al quitar «Aplica Ruta» el cliente deja de ofrecerse, pero sigue en las rutas donde ya estaba, con el aviso «No aplica ruta».",
+  "campos": [
+   [
+    "Documento *",
+    "1234567-8",
+    "Número según el tipo de documento; se avisa si no es válido."
+   ],
+   [
+    "Nombre del cliente *",
+    "{cliente}",
+    "Nombre que sale en la factura."
+   ],
+   [
+    "Dirección",
+    "5A AVENIDA 10-20, ZONA 1",
+    "Se copia al punto de entrega."
+   ],
+   [
+    "Contacto / Teléfono",
+    "ENCARGADA DE COMPRAS · 2222-3333",
+    "El piloto llama a este número desde su celular."
+   ],
+   [
+    "Aplica Ruta",
+    "Marcada",
+    "Lo mantiene en esta lista y en las rutas."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa cuyos clientes se muestran."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "ACTIVO",
+      "ACTIVO, INACTIVO, BLOQUEADO o todos."
+     ],
+     [
+      "Tipo de cliente",
+      "Lista",
+      "LOCAL",
+      "Limita la lista a un tipo."
+     ],
+     [
+      "Formato",
+      "Lista",
+      "PDF",
+      "PDF o EXCEL del listado."
+     ],
+     [
+      "Imprimir",
+      "Botón",
+      "",
+      "Saca los clientes que aplican ruta con el filtro elegido."
+     ],
+     [
+      "Nuevo cliente",
+      "Botón",
+      "",
+      "Abre la ficha en blanco (quien puede editar catálogos)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Lista",
+    "filas": [
+     [
+      "Buscar",
+      "Campo",
+      "{cliente}",
+      "Nombre, NIT, código, contacto o correo."
+     ],
+     [
+      "Cliente",
+      "Botón",
+      "{cliente}",
+      "Tócalo para abrir su ficha."
+     ]
+    ]
+   },
+   {
+    "grupo": "Datos que usa la ruta",
+    "filas": [
+     [
+      "Dirección, Departamento y Municipio",
+      "Campo",
+      "GUATEMALA · MIXCO",
+      "Se copian al crear su punto de entrega."
+     ],
+     [
+      "Contacto / Teléfono",
+      "Campo",
+      "2222-3333",
+      "Se copian al crear su punto de entrega."
+     ],
+     [
+      "Vendedor",
+      "Lista",
+      "{vendedor}",
+      "Vendedor asignado."
+     ],
+     [
+      "Modo de entrega",
+      "Lista",
+      "RUTA",
+      "OFICINA, RUTA, MENSAJERÍA u otro."
+     ],
+     [
+      "Aplica Ruta",
+      "Casilla",
+      "Sí",
+      "Al desmarcarla, el cliente sale de esta lista."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones de la ficha",
+    "filas": [
+     [
+      "Duplicar",
+      "Botón",
+      "",
+      "Crea otro cliente con los mismos datos."
+     ],
+     [
+      "Modificar crédito",
+      "Botón",
+      "",
+      "Cambia forma de pago, días y monto máximo, con su motivo."
+     ],
+     [
+      "Crear cliente / Guardar",
+      "Botón",
+      "",
+      "Guarda la ficha."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Aplica Ruta",
+    "Sí / No",
+    "Sí",
+    "Con No, el cliente no sale aquí ni se ofrece en rutas y viajes."
+   ],
+   [
+    "Estado",
+    "ACTIVO, INACTIVO, BLOQUEADO",
+    "ACTIVO",
+    "Los inactivos no se incluyen al crear puntos «Desde clientes»."
+   ],
+   [
+    "Tipo de cliente",
+    "LOCAL, EXPORTACIÓN, GOBIERNO, RELACIONADO, EMPLEADO",
+    "LOCAL",
+    "Clasifica y filtra la lista."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · clientes que aplican ruta",
+   "columnas": [
+    "Código",
+    "Documento",
+    "Nombre",
+    "Teléfono",
+    "Aplica Ruta"
+   ],
+   "filas": [
+    [
+     "101",
+     "NIT 1234567-8",
+     "TIENDA LA BENDICIÓN",
+     "2222-3333",
+     "Sí"
+    ],
+    [
+     "102",
+     "NIT 1234567-8",
+     "ABARROTERÍA EL SEMBRADOR",
+     "2222-3334",
+     "Sí"
+    ],
+    [
+     "103",
+     "CF",
+     "MINISÚPER LA ESQUINA",
+     "2222-3335",
+     "Sí"
+    ]
+   ],
+   "nota": "Negocios y números ficticios."
+  }
  },
  "dr-geo-clientes": {
   "puntos": [
@@ -1670,25 +2424,26 @@
  "dr-planificacion": {
   "puntos": [
    "Viajes del día: uno por cada ruta activa que sale ese día de la semana, o viajes sin ruta. Cada viaje tiene número correlativo por empresa.",
-   "A cada parada se le agregan las facturas o los productos que se entregan, el documento o pedido, la forma de pago y lo que se debe cobrar.",
-   "«Calcular carga» suma por producto lo de todas las paradas y lo deja como «Pedido» en Carga y despacho.",
-   "Cada viaje muestra la hora de llegada a cada parada, el regreso, el costo estimado y sus avisos con el vehículo, el piloto y el ayudante elegidos; al cambiarlos se revisan otra vez."
+   "A cada parada se le agregan las facturas o los productos que se entregan, el documento o pedido, la forma de pago y lo que se debe cobrar. «Calcular carga» suma por producto lo de todas las paradas y lo deja como «Pedido» en Carga y despacho.",
+   "Cada viaje muestra la hora de llegada a cada parada, el regreso, el costo estimado y sus avisos con el vehículo, el piloto y el ayudante elegidos; al cambiarlos se revisan otra vez.",
+   "Todo se ve sin desplazar la pantalla: los viajes a la izquierda; al centro, los datos del viaje, sus indicadores y las pestañas «Paradas» y «Avisos»; a la derecha, la parada elegida. En el teléfono son cinco botones: «Viajes», «Datos», «Resumen», «Paradas» y «Parada»."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Registros › Operación › Planificación del día y elige la «Empresa» ({empresa}) y la «Fecha».",
-   "Lee la guía: dice cuántas rutas están programadas ese día y cuáles no tienen viaje.",
+   "Lee la línea sobre los viajes: dice cuántas rutas hay programadas ese día y cuántas están sin viaje.",
    "Presiona «Generar viajes del día»: crea un viaje por cada ruta faltante con su vehículo, bodega, piloto, ayudante, km inicial y las paradas en el orden de la ruta.",
    "Si necesitas un viaje extra, presiona «Viaje sin ruta» y agrégale paradas.",
-   "Toca el viaje en la tabla y revisa «Vehículo *», «Bodega de salida *», «Piloto», «Ayudante» y «Observaciones».",
+   "Toca el viaje en la lista y revisa «Vehículo *», «Bodega de salida *», «Piloto», «Ayudante» y «Observaciones».",
    "Con «Optimizar el día» el sistema reparte los pedidos y paradas de la fecha entre los vehículos y ordena cada recorrido.",
-   "Con «Traer pedidos» agregas a cada parada los pedidos pendientes de su cliente. Arriba se ve el peso y el volumen de la carga contra la capacidad del vehículo, y los avisos de hora comprometida, temperatura, piloto ausente o vehículo en taller.",
-   "Presiona «Traer facturas de los clientes»: agrega a cada parada las facturas de su cliente de los últimos 7 días que no van en otro viaje.",
-   "O en cada parada escribe el «No. de factura» (o serie-número) y Enter, o agrega productos sueltos en «Agregar producto (código o nombre)» y Enter (cada Enter suma 1).",
+   "Con «Traer pedidos» agregas a cada parada los pedidos pendientes de su cliente comprometidos hasta esa fecha. Los indicadores muestran el peso y el volumen de la carga contra la capacidad del vehículo.",
+   "Presiona «Traer facturas»: agrega a cada parada las facturas de su cliente de los últimos 7 días que no van en otro viaje.",
+   "O toca una parada y escribe el número de factura (o serie-número) en «No. de factura + Enter» y pulsa Enter, o agrega productos sueltos en «Agregar producto (código o nombre) + Enter» y pulsa Enter (cada Enter suma 1).",
    "Ajusta las cantidades, el «Documento / pedido», la forma de pago y «Cobrar Q» de cada parada.",
-   "Agrega paradas con «Agregar parada: cliente o punto de entrega» y Enter, o quítalas con la X.",
-   "Presiona «Guardar» y luego «Calcular carga»; sigue en «Carga y despacho»."
+   "Abre la pestaña «Avisos»: ahí están las llegadas fuera de horario, el exceso de peso, la temperatura, el piloto ausente o el vehículo en taller. Los avisos no impiden guardar.",
+   "Agrega paradas en «Agregar parada: cliente o punto de entrega + Enter», o quita la elegida con el botón «Quitar parada».",
+   "Presiona «Guardar» («Viaje guardado») y luego «Calcular carga»: el aviso dice cuántos productos y unidades suben. Sigue en «Carga y despacho»."
   ],
-  "nota": "Una factura de contado deja la parada en EFECTIVO con el total a cobrar; una al crédito la deja en CRÉDITO con 0. El viaje solo se edita en estado Planificado o Cargando; «Anular viaje» pide el motivo.",
+  "nota": "Una factura de contado deja la parada en EFECTIVO con el total a cobrar; una al crédito la deja en CRÉDITO con 0. El viaje solo se edita en estado Planificado o Cargando; «Anular» pide el motivo. Si abres otro viaje sin guardar, el sistema pregunta antes de descartar los cambios.",
   "elementos": [
    {
     "grupo": "Barra superior",
@@ -1720,31 +2475,31 @@
     ]
    },
    {
-    "grupo": "Tabla de viajes",
+    "grupo": "Viajes del día",
     "filas": [
      [
-      "No.",
-      "Columna",
-      "125",
-      "Número correlativo del viaje."
-     ],
-     [
-      "Ruta / Vehículo / Piloto / Ayudante",
-      "Columna",
-      "ZONA 10-14 MAÑANA · C-482BKL",
-      "Datos del viaje."
+      "Viaje",
+      "Botón",
+      "125 · ZONA 10-14 MAÑANA",
+      "Número, ruta, placa y piloto. Tócalo para abrirlo."
      ],
      [
       "Paradas",
-      "Columna",
-      "5",
-      "Del viaje abierto."
+      "Indicador",
+      "5 paradas",
+      "Cuántas lleva cada viaje."
      ],
      [
       "Estado",
-      "Columna",
+      "Indicador",
       "Planificado",
       "Planificado, Cargando, En ruta, Cerrado o Anulado."
+     ],
+     [
+      "Sin viaje",
+      "Indicador",
+      "2 sin viaje",
+      "Rutas de ese día que aún no tienen viaje; pasa el cursor para ver cuáles."
      ]
     ]
    },
@@ -1770,13 +2525,13 @@
       "Hasta 200 caracteres."
      ],
      [
-      "Anular viaje",
+      "Anular",
       "Botón",
       "",
       "Pide el motivo y deja el viaje ANULADO."
      ],
      [
-      "Traer facturas de los clientes",
+      "Traer facturas",
       "Botón",
       "",
       "Facturas de los últimos 7 días de los clientes de las paradas."
@@ -1792,6 +2547,59 @@
       "Botón",
       "",
       "Guarda el viaje, las paradas y las cantidades."
+     ],
+     [
+      "Traer pedidos",
+      "Botón",
+      "",
+      "Pedidos pendientes de los clientes del viaje, comprometidos hasta la fecha."
+     ],
+     [
+      "Optimizar el día",
+      "Botón",
+      "",
+      "Abre «Optimización de rutas» en la misma fecha."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores del viaje",
+    "filas": [
+     [
+      "Salida / Regreso a la bodega",
+      "Indicador",
+      "07:00 / 10:35",
+      "Hora de salida de la ruta y regreso estimado."
+     ],
+     [
+      "Distancia estimada / Tiempo estimado",
+      "Indicador",
+      "18.40 km / 1 h 34 min",
+      "Del recorrido completo."
+     ],
+     [
+      "Costo estimado",
+      "Indicador",
+      "Q 145.00",
+      "Combustible, costo por kilómetro y peajes; pasa el cursor para ver el detalle."
+     ],
+     [
+      "Peso de la carga / Volumen de la carga",
+      "Indicador",
+      "820 de 4,500 kg",
+      "Contra la capacidad del vehículo; se resalta si se pasa."
+     ],
+     [
+      "Avisos",
+      "Pestaña",
+      "Avisos (2)",
+      "Lo que conviene revisar antes de salir."
+     ],
+     [
+      "Paradas",
+      "Pestaña",
+      "Paradas (5)",
+      "En orden, con su hora de llegada, lo que se cobra y cuántos productos lleva."
      ]
     ]
    },
@@ -1823,28 +2631,28 @@
       "Marca «factura» si vienen de una factura."
      ],
      [
-      "Agregar producto (código o nombre)",
+      "Agregar producto (código o nombre) + Enter",
       "Campo",
       "ACE-001",
       "Enter agrega 1 o suma 1 al producto suelto."
      ],
      [
-      "No. de factura",
+      "No. de factura + Enter",
       "Campo",
       "A-1520",
-      "Enter trae las líneas de la factura con inventario."
+      "Trae las líneas de la factura que mueven inventario."
      ],
      [
-      "Quitar parada / producto",
+      "Quitar parada",
       "Botón",
       "",
-      "La X de cada parada (pide confirmar) o de cada producto."
+      "Pide confirmar. Cada producto se quita con su X."
      ],
      [
-      "Agregar parada",
+      "Agregar parada: cliente o punto de entrega + Enter",
       "Campo",
       "MINISÚPER LA ESQUINA",
-      "Punto de entrega de la lista + Enter."
+      "Elige un punto de la lista y pulsa Enter."
      ]
     ]
    }
@@ -1982,13 +2790,14 @@
   "puntos": [
    "Carga del vehículo con el lector de código de barras: cada lectura suma 1 a «Cargado» y se compara con lo «Pedido» y con la existencia de la bodega de salida.",
    "«Despachar» crea y opera en Inventarios el traslado de la bodega de salida a la bodega móvil del vehículo con lo cargado; el viaje pasa a «En ruta».",
-   "«Manifiesto de carga» imprime lo pedido y cargado con su costo y firmas de bodega, piloto y supervisor."
+   "«Manifiesto de carga» imprime lo pedido y cargado con su costo y firmas de bodega, piloto y supervisor.",
+   "Toca un indicador (Productos, Pedido, Cargado o Faltan por cargar) para ver los productos que lo integran."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Registros › Operación › Carga y despacho y elige la «Empresa» ({empresa}) y la «Fecha».",
    "Elige el «Viaje»: aparece el primero sin cerrar del día.",
    "Revisa el encabezado (ruta, vehículo, bodega, piloto) y los indicadores Productos, Pedido, Cargado y Faltan por cargar.",
-   "Con el cursor en la barra «Escanee cada producto que sube al vehículo», escanea cada unidad: suena un tono y aparece «cargado X de Y».",
+   "Con el cursor en la barra «Escanee cada producto que sube al vehículo», escanea cada unidad: suena un tono y el mensaje dice cuánto llevas cargado de lo pedido.",
    "Si un producto no estaba pedido se agrega con la marca «no pedido»; si cargas más de lo pedido o más de la existencia, el mensaje lo advierte.",
    "Corrige a mano «Cargado» o escribe el «Lote» en la fila; o presiona «Cargar todo lo pedido» si se cargó completo.",
    "Escribe el «Km de salida» del odómetro.",
@@ -2261,8 +3070,9 @@
  "dr-entregas": {
   "puntos": [
    "Pantalla para el celular del rutero: sus viajes en ruta con las paradas en orden, navegación con Google Maps o Waze, llamada al cliente, entrega escaneando, cobro, foto y firma.",
-   "Al confirmar se guarda la posición GPS de la entrega y a qué distancia quedó del punto registrado; mientras la pantalla está abierta se guarda la posición del vehículo cada minuto o al moverse más de 150 m.",
-   "El rutero ve solo los viajes donde su usuario es piloto o ayudante; quien tiene permiso de edición de catálogos ve todos y elige el viaje."
+   "Al confirmar se guarda la posición GPS de la entrega y a qué distancia quedó del punto registrado; mientras la pantalla está abierta y encendida se guarda la posición del vehículo: cada 15 segundos si avanza y cada minuto si está detenido.",
+   "El rutero ve solo los viajes donde su usuario es piloto o ayudante; quien tiene permiso de edición de catálogos ve todos y elige el viaje.",
+   "En computadora se ven tres paletas: las paradas, los productos y el «Resultado y cobro». En el teléfono son cuatro pasos: «Paradas», «Cliente», «Productos» y «Entrega», y se avanza con «Siguiente»."
   ],
   "pasos": [
    "En el celular entra a Distribución y Rutas › Registros › Operación › Entregas (celular) y permite el acceso a la ubicación.",
@@ -2271,17 +3081,17 @@
    "Si el cliente no tiene ubicación, en el lugar presiona «Guardar ubicación del cliente».",
    "Al llegar con el cliente presiona «Llegué»: se guarda la hora exacta de llegada. La de salida se guarda al confirmar.",
    "Escanea en «Escanee lo que entrega» cada unidad entregada, o ajusta «Entrega» con − y + (por omisión se propone lo pedido).",
-   "Elige el «Resultado»: Entregada completa, Entrega parcial o Rechazada / no recibió; para parcial o rechazo elige el «Motivo».",
-   "Revisa la «Forma de pago» y escribe «Cobrado Q».",
-   "Escribe «Recibió (nombre)» y «Observaciones», toma la «Foto» y pide la firma del cliente en el recuadro.",
+   "Toca el resultado: «Completa», «Parcial» o «Rechazada». Si no fue completa, elige el «Motivo (no completa)».",
+   "Revisa la «Forma de pago» y escribe lo «Cobrado Q».",
+   "Escribe «Recibió (nombre)» y «Observaciones», presiona «Foto» para tomarla con la cámara o elegir una guardada, y pide la firma del cliente en el recuadro.",
    "Si hay un problema en el camino, abre «Reportar incidencia», elige qué pasó, descríbelo y presiona «Enviar a la oficina».",
    "Si la oficina cambia tu ruta, la pantalla se actualiza sola y te avisa; si estás llenando una entrega, espera a que la termines.",
    "Presiona «Confirmar entrega»: la parada cambia de color y se abre la siguiente."
   ],
-  "nota": "Si entregas menos de lo pedido marcando «Entregada completa», queda como parcial y pide el motivo. Una rechazada no lleva productos entregados y su cobro queda en 0. Si la entrega queda a más de 300 m del punto, el aviso lo indica. Registra como «Rechazada / no recibió» (con su motivo) las paradas que no pudiste atender; si quedan pendientes, al cerrar pasan a «No visitada». En ambos casos su cobro no cuenta en el efectivo esperado.",
+  "nota": "Si entregas menos de lo pedido marcando «Completa», queda como parcial y pide el motivo. Una rechazada no lleva productos entregados y su cobro queda en 0. Si la entrega queda a más de 300 m del punto, el aviso lo indica. Registra como «Rechazada» (con su motivo) las paradas que no pudiste atender; si quedan pendientes, al cerrar pasan a «No visitada». En ambos casos su cobro no cuenta en el efectivo esperado. Si cambias de parada con datos sin confirmar, el sistema pregunta antes de descartarlos.",
   "elementos": [
    {
-    "grupo": "Encabezado",
+    "grupo": "Paradas del viaje",
     "filas": [
      [
       "Viaje",
@@ -2306,6 +3116,18 @@
       "Indicador",
       "Q 1,978.00",
       "Efectivo de las paradas hechas."
+     ],
+     [
+      "Parada",
+      "Botón",
+      "3 · SUPERTIENDA DOÑA MARY",
+      "En orden, con el color de su estado. Tócala para abrirla."
+     ],
+     [
+      "Reportar incidencia",
+      "Botón",
+      "FALLA MECÁNICA",
+      "Pide «Qué pasó» y «Descripción»; «Enviar a la oficina» la deja en la Bitácora de incidencias con el lugar donde estás."
      ]
     ]
    },
@@ -2349,16 +3171,16 @@
       "Con botones − y +."
      ],
      [
-      "Resultado",
-      "Lista",
-      "Entrega parcial",
-      "Entregada completa, Entrega parcial o Rechazada / no recibió."
+      "Completa / Parcial / Rechazada",
+      "Botón",
+      "Parcial",
+      "Resultado de la visita."
      ],
      [
-      "Motivo (parcial o rechazo)",
+      "Motivo (no completa)",
       "Lista",
       "PRODUCTO DAÑADO",
-      "Se elige cuando el resultado es parcial o rechazo; puede quedar vacío si se entregó completo. Las opciones son los motivos de entrega fallida y devolución del catálogo «Incidencias y motivos»."
+      "Obligatorio si fue parcial o rechazada. Sale del catálogo «Incidencias y motivos»."
      ],
      [
       "Forma de pago",
@@ -2375,7 +3197,7 @@
      [
       "Recibió (nombre) / Observaciones",
       "Campo",
-      "MARÍA LÓPEZ · 6 BOLSAS ROTAS",
+      "MARÍA EJEMPLO · 6 BOLSAS ROTAS",
       "Quién recibió."
      ],
      [
@@ -2395,6 +3217,30 @@
       "Botón",
       "",
       "Guarda resultado, cantidades, cobro, GPS, foto y firma."
+     ],
+     [
+      "Llegué",
+      "Botón",
+      "14:32",
+      "Guarda la hora de llegada; después se lee «Llegaste a las»."
+     ],
+     [
+      "Recibe / Acceso / Prioridad alta",
+      "Texto",
+      "08:00 a 17:00 · MUELLE",
+      "Datos del punto de entrega para llegar preparado."
+     ],
+     [
+      "Total",
+      "Indicador",
+      "42 · 36",
+      "Unidades pedidas y entregadas; en rojo si entregas menos."
+     ],
+     [
+      "Siguiente",
+      "Botón",
+      "",
+      "En el teléfono, pasa al paso que sigue."
      ]
     ]
    }
@@ -2405,12 +3251,6 @@
     "EN RUTA donde el usuario es piloto o ayudante",
     "—",
     "El viaje aparece cuando bodega lo despacha."
-   ],
-   [
-    "Rastreo del vehículo",
-    "Cada 60 s o > 150 m",
-    "—",
-    "Solo mientras la pantalla está abierta."
    ],
    [
     "Distancia al punto",
@@ -2428,7 +3268,7 @@
     "Evidencia",
     "Foto JPEG y firma PNG",
     "—",
-    "Se guardan en el almacenamiento privado «distribucion» (hasta 5 MB por archivo) y se ven desde el Cierre diario."
+    "Se guardan de forma privada y se ven en «Pruebas de entrega» y en el Cierre diario."
    ],
    [
     "Permiso",
@@ -2447,6 +3287,12 @@
     "Internet necesario",
     "—",
     "Cada confirmación se guarda en el momento; sin conexión el botón muestra el error y la parada sigue abierta."
+   ],
+   [
+    "Rastreo del vehículo",
+    "Cada 15 s si avanza más de 50 m; cada minuto si está detenido",
+    "—",
+    "Solo con la pantalla abierta; el celular la mantiene encendida mientras hay un viaje en ruta."
    ]
   ],
   "campos": [
@@ -2753,43 +3599,322 @@
  },
  "dr-gastos": {
   "puntos": [
-   "Reúne los gastos de las rutas de {empresa} en cinco paletas: «Manuales», «Logísticos», «Depreciaciones», «Contabilización» y «Cuentas». Al elegir un registro, abajo se ve la transacción que lo respalda y su asiento contable.",
+   "Reúne los gastos de las rutas de {empresa} en seis paletas: «Manuales», «Logísticos», «Depreciaciones», «Gráficas», «Contabilización» y «Cuentas». Cada una muestra cuántos registros tiene.",
+   "Al elegir un gasto se ve abajo, en «Detalle contable», la transacción que lo respalda y su asiento.",
    "Los logísticos se registran solos al cerrar cada viaje: combustible y viáticos del cierre y peajes según el GPS, menos lo que ya se registró a mano para ese viaje.",
    "Cada gasto aprobado genera su póliza; si se modifica, la póliza se actualiza, y si se anula, se anula."
   ],
   "pasos": [
-   "Entra a Distribución y Rutas › Registros › Datos operativos › Reporte de Gastos y elige las fechas.",
-   "La primera vez, revisa en «Cuentas» la cuenta de cada gasto y de cada forma de pago: el sistema propone las que encuentra en el catálogo.",
-   "Presiona «Nuevo gasto», elige el tipo de gasto y el viaje (el vehículo y el piloto se llenan solos) y escribe el documento y el total; el IVA de la factura se calcula solo.",
-   "Presiona «Adjuntar» y elige «Tomar fotografía» (con la cámara del celular, la tableta o la laptop) o «Elegir archivo» para subir la factura, el recibo o la boleta; luego «Guardar».",
-   "En «Depreciaciones» enlaza cada activo fijo con su vehículo de ruta para ver su placa."
+   "Entra a Distribución y Rutas › Registros › Datos operativos › Reporte de Gastos, elige la «Empresa» ({empresa}) y las fechas «Desde» y «Hasta».",
+   "La primera vez abre «Cuentas» y revisa la cuenta de cada gasto y de cada forma de pago: el sistema propone las que encuentra en el catálogo.",
+   "Presiona «Nuevo gasto» y elige el «Tipo de gasto», la «Fecha» y el «Viaje»: el vehículo y el piloto se llenan solos.",
+   "Elige el «Documento» y escribe el «Número», el «NIT» y el «Proveedor». La factura exige número y proveedor.",
+   "Escribe el «Total Q». Si es combustible, agrega los «Galones» y el «IDP Q». El «IVA Q» de la factura se calcula solo.",
+   "Elige con qué «Se pagó con»: caja chica, anticipo, dinero del piloto o al crédito.",
+   "Presiona «Adjuntar» y toma la fotografía o elige el archivo (hasta 10 MB).",
+   "Presiona «Guardar». Si lo registra la oficina queda «Aprobado» y con su póliza; si lo registra un piloto queda «Por revisar».",
+   "Para aprobar los de los pilotos, toca el indicador «Por revisar», abre cada gasto, compáralo con su documento y presiona «Aprobar».",
+   "Si falta un gasto de viajes ya cerrados, abre «Logísticos» y presiona «Traer de los viajes cerrados».",
+   "En «Contabilización» busca los que dicen «Pendiente», corrige la cuenta o el mes y presiona «Contabilizar pendientes».",
+   "Abre «Gráficas» para ver los gastos por concepto, por fecha, por vehículo y por piloto, y saca la paleta abierta con «PDF» o «Excel»."
   ],
-  "nota": "Los gastos que registra un piloto quedan «Por revisar» hasta que la oficina los aprueba. La depreciación se calcula y se contabiliza en Activos Fijos. Una factura que ya está en Compras no se contabiliza otra vez.",
+  "campos": [
+   [
+    "Tipo de gasto",
+    "Combustible",
+    "Combustible, Peaje, Parqueo, Viáticos y otros conceptos. En «Otros» la descripción es obligatoria."
+   ],
+   [
+    "Fecha",
+    "{hoy}",
+    "No puede ser futura."
+   ],
+   [
+    "Viaje",
+    "125",
+    "Opcional; llena el vehículo y el piloto."
+   ],
+   [
+    "Documento",
+    "Factura",
+    "Factura, Factura pequeño contribuyente, Recibo, Boleta de pago o Sin documento."
+   ],
+   [
+    "Total Q",
+    "320.00",
+    "Lo pagado, con impuestos."
+   ],
+   [
+    "Se pagó con",
+    "Caja chica",
+    "Define la cuenta que se abona."
+   ]
+  ],
   "elementos": [
    {
-    "grupo": "Gasto manual",
+    "grupo": "Filtros e indicadores",
     "filas": [
+     [
+      "Desde / Hasta",
+      "Fecha",
+      "01/12/{anio} a {hoy}",
+      "Por omisión, del día 1 del mes a hoy."
+     ],
+     [
+      "Buscar",
+      "Campo",
+      "PEAJE",
+      "Filtra la paleta abierta."
+     ],
+     [
+      "Total de gastos",
+      "Indicador",
+      "Q 1,250.00",
+      "Suma del período."
+     ],
+     [
+      "Por revisar",
+      "Indicador",
+      "2",
+      "Gastos de pilotos sin aprobar."
+     ],
+     [
+      "Sin contabilizar",
+      "Indicador",
+      "1",
+      "Aprobados sin póliza."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Manuales",
+      "Pestaña",
+      "",
+      "Gastos registrados por la oficina o por los pilotos."
+     ],
+     [
+      "Logísticos",
+      "Pestaña",
+      "",
+      "Combustible, viáticos y peajes de los viajes cerrados. «Cómo se obtuvo» dice de dónde salió el dato."
+     ],
+     [
+      "Depreciaciones",
+      "Pestaña",
+      "",
+      "Depreciación del mes de cada activo, con su vehículo de ruta. Aquí solo se consulta."
+     ],
+     [
+      "Gráficas",
+      "Pestaña",
+      "",
+      "Gastos por concepto, por mes o por día, por vehículo y por piloto."
+     ],
+     [
+      "Contabilización",
+      "Pestaña",
+      "",
+      "Cada gasto con su debe, su haber y su póliza."
+     ],
+     [
+      "Cuentas",
+      "Pestaña",
+      "",
+      "Cuenta de cada gasto y de cada forma de pago."
+     ]
+    ]
+   },
+   {
+    "grupo": "Datos del gasto",
+    "filas": [
+     [
+      "Tipo de gasto / Fecha / Viaje",
+      "Lista",
+      "Combustible · {hoy} · 125",
+      "Qué se gastó, cuándo y en qué viaje."
+     ],
+     [
+      "Vehículo / Piloto",
+      "Lista",
+      "V01 · PEDRO EJEMPLO",
+      "Se llenan con el viaje."
+     ],
+     [
+      "Documento / Serie / Número",
+      "Campo",
+      "Factura · A · 1520",
+      "Datos del comprobante."
+     ],
+     [
+      "NIT / Proveedor",
+      "Campo",
+      "1234567-8 · GASOLINERA EJEMPLO",
+      "Quién lo emitió."
+     ],
+     [
+      "Total Q / Galones / IDP Q",
+      "Monto",
+      "320.00 · 10 · 40.00",
+      "El IDP es el impuesto a los combustibles y no lleva IVA."
+     ],
+     [
+      "IVA Q",
+      "Monto",
+      "30.00",
+      "Solo en factura: 12/112 del total menos el IDP."
+     ],
      [
       "Se pagó con",
       "Lista",
-      "CAJA CHICA",
-      "Define la cuenta que se abona: caja chica, anticipo del piloto, reembolso o proveedor por pagar."
+      "Caja chica",
+      "Caja chica, Anticipo entregado al piloto, Lo pagó el piloto (por reembolsar) o Al crédito (por pagar)."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones",
+    "filas": [
+     [
+      "Nuevo gasto",
+      "Botón",
+      "",
+      "Abre la ficha en blanco."
      ],
      [
-      "IDP Q",
-      "Número",
-      "20.00",
-      "Impuesto a los combustibles que trae la factura; se suma al gasto y no lleva IVA."
+      "Adjuntar",
+      "Archivo",
+      "",
+      "Fotografía, imagen o PDF del comprobante."
      ],
      [
-      "Póliza",
-      "Dato",
+      "Guardar",
+      "Botón",
+      "",
+      "Pregunta si no adjuntaste el documento."
+     ],
+     [
+      "Aprobar",
+      "Botón",
+      "",
+      "Acepta el gasto del piloto y genera su póliza (administrador)."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Pide el motivo y anula también su póliza."
+     ],
+     [
+      "Traer de los viajes cerrados",
+      "Botón",
+      "",
+      "Registra los gastos logísticos que falten."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las pólizas que no se pudieron hacer."
+     ]
+    ]
+   },
+   {
+    "grupo": "Detalle contable",
+    "filas": [
+     [
+      "Transacción que lo respalda",
+      "Texto",
+      "Viaje 125 · Factura A-1520",
+      "El origen del gasto."
+     ],
+     [
+      "Asiento contable",
+      "Texto",
+      "Debe 320.00 · Haber 320.00",
+      "Dice si cuadra."
+     ],
+     [
+      "Ver póliza",
+      "Botón",
       "12-45",
-      "Mes y número de la póliza; tócala para verla. «Pendiente» indica que falta una cuenta o que el mes está cerrado."
+      "Mes y número; abre la póliza."
+     ],
+     [
+      "Pendiente",
+      "Texto",
+      "Pendiente",
+      "Falta una cuenta o el mes está cerrado."
+     ],
+     [
+      "En Compras",
+      "Texto",
+      "En Compras",
+      "La factura ya está registrada en Compras: no se contabiliza otra vez."
      ]
     ]
    }
-  ]
+  ],
+  "parametros": [
+   [
+    "Se pagó con",
+    "Caja chica, Anticipo entregado al piloto, Lo pagó el piloto (por reembolsar), Al crédito (por pagar)",
+    "Caja chica",
+    "Cada opción abona la cuenta indicada en «Cuentas»."
+   ],
+   [
+    "Quién registra",
+    "Piloto o administrador",
+    "—",
+    "El del piloto espera revisión; el del administrador se aprueba al guardar."
+   ],
+   [
+    "Cambio de una cuenta",
+    "Solo cuentas que aceptan movimientos",
+    "—",
+    "Vale para las pólizas que se generen después."
+   ],
+   [
+    "Visualización",
+    "Barras, Círculo, Pay",
+    "Barras",
+    "Tipo de gráfica en pantalla, PDF y Excel."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · asiento de una factura de combustible",
+   "columnas": [
+    "Cuenta",
+    "Debe Q",
+    "Haber Q"
+   ],
+   "filas": [
+    [
+     "Combustible (incluye IDP)",
+     "290.00",
+     ""
+    ],
+    [
+     "IVA por cobrar",
+     "30.00",
+     ""
+    ],
+    [
+     "Caja chica",
+     "",
+     "320.00"
+    ],
+    [
+     "Total",
+     "320.00",
+     "320.00"
+    ]
+   ],
+   "nota": "Total Q 320.00 con IDP de Q 40.00: (320.00 − 40.00) × 12 ÷ 112 = Q 30.00 de IVA."
+  },
+  "nota": "La depreciación se calcula y se contabiliza en Activos Fijos. Un gasto anulado no se recupera: regístralo otra vez."
  },
  "dr-geocodificar": {
   "puntos": [
@@ -2983,21 +4108,170 @@
   "puntos": [
    "Muestra en un mapa dónde está ahora cada vehículo asignado a las rutas de hoy de {empresa}.",
    "La posición sale del GPS del celular del rutero mientras tiene abierta la pantalla «Entregas (celular)» con su viaje en ruta, o su enlace personal con «Compartir mi ubicación» activado. También cuentan sus marcajes de Entrada y Salida.",
-   "Los datos se leen cada 10 segundos. El celular manda su posición cada 15 segundos si avanza y cada minuto si está detenido."
+   "Los datos se leen cada 10 segundos. El celular manda su posición cada 15 segundos si avanza y cada minuto si está detenido.",
+   "Si tocas un indicador se abre la lista de los vehículos que lo forman."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Procesos › Seguimiento › Vehículos en tiempo real y elige la «Empresa» ({empresa}).",
-   "Revisa arriba cuántos vehículos van en movimiento, detenidos, sin señal, sin salir o ya terminaron.",
+   "Revisa arriba los indicadores: «Vehículos del día», «En movimiento», «Detenidos», «Sin señal», «Sin salir» y «Terminaron».",
+   "Comprueba que el reloj diga «En vivo» con la hora. Si dice «Sin conexión, reintentando…», revisa el internet de tu computadora: se recupera solo.",
    "Toca un vehículo de la lista para seguirlo: el mapa se acerca y muestra su recorrido y sus paradas numeradas.",
+   "En su tarjeta lee cuántas paradas lleva, hace cuánto llegó su señal, su velocidad y la siguiente parada con su hora.",
+   "En el mapa, las paradas en verde ya se entregaron, las grises están pendientes y las rojas tuvieron otro resultado.",
    "Presiona «Ver todos» para volver a ver todos los vehículos a la vez."
   ],
-  "nota": "Un vehículo sale «Sin señal» si pasan más de 10 minutos sin recibir su posición: el celular no tiene internet, tiene el GPS apagado o se cerró la pantalla de Entregas. En el mapa queda gris, en su último lugar conocido."
+  "nota": "Un vehículo sale «Sin señal» si pasan más de 10 minutos sin recibir su posición: el celular no tiene internet, tiene el GPS apagado o se cerró la pantalla de Entregas. En el mapa queda gris, en su último lugar conocido. Si la lista dice que no hay vehículos asignados hoy, genera los viajes en «Planificación del día».",
+  "elementos": [
+   {
+    "grupo": "Barra superior",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa cuyos vehículos se siguen."
+     ],
+     [
+      "En vivo",
+      "Indicador",
+      "En vivo · 10:42:15",
+      "Hora de la última lectura."
+     ],
+     [
+      "Ver todos",
+      "Botón",
+      "",
+      "Encuadra todos los vehículos en el mapa."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Vehículos del día",
+      "Indicador",
+      "6",
+      "Vehículos con viaje asignado hoy."
+     ],
+     [
+      "En movimiento / Detenidos",
+      "Indicador",
+      "3 / 1",
+      "Con señal reciente; en movimiento desde 5 km/h."
+     ],
+     [
+      "Sin señal",
+      "Indicador",
+      "1",
+      "Más de 10 minutos sin recibir su posición."
+     ],
+     [
+      "Sin salir / Terminaron",
+      "Indicador",
+      "1 / 0",
+      "Viajes por despachar y viajes ya cerrados o de regreso."
+     ]
+    ]
+   },
+   {
+    "grupo": "Tarjeta del vehículo",
+    "filas": [
+     [
+      "Placa y estado",
+      "Botón",
+      "C-000AAA · En movimiento",
+      "Con el color de su ruta. Tócala para seguirlo."
+     ],
+     [
+      "Piloto y ruta",
+      "Texto",
+      "PEDRO EJEMPLO · ZONA 10-14 MAÑANA",
+      "Quién maneja y qué ruta lleva."
+     ],
+     [
+      "Paradas",
+      "Indicador",
+      "3 de 5 paradas",
+      "Avance del viaje."
+     ],
+     [
+      "Señal",
+      "Indicador",
+      "hace 12 s · 38 km/h",
+      "Cuándo se recibió y a qué velocidad va; «Sin GPS todavía» si no ha enviado posición."
+     ],
+     [
+      "Siguiente",
+      "Texto",
+      "MINISÚPER LA ESQUINA · 11:10",
+      "Próxima parada y su hora prevista."
+     ]
+    ]
+   },
+   {
+    "grupo": "Mapa",
+    "filas": [
+     [
+      "Camión con placa",
+      "Botón",
+      "C-000AAA",
+      "Posición actual; en gris si no hay señal."
+     ],
+     [
+      "Línea de color",
+      "Gráfica",
+      "",
+      "Recorrido del día."
+     ],
+     [
+      "Bodega (B)",
+      "Texto",
+      "B",
+      "Punto de salida."
+     ],
+     [
+      "Paradas numeradas",
+      "Texto",
+      "1, 2, 3…",
+      "Solo del vehículo elegido."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Lectura de posiciones",
+    "Automática",
+    "Cada 10 segundos",
+    "Mueve los vehículos en el mapa sin recargar."
+   ],
+   [
+    "Viajes, paradas y llegadas",
+    "Automática",
+    "Cada 30 segundos",
+    "Actualiza el avance de cada viaje."
+   ],
+   [
+    "Sin señal",
+    "Automático",
+    "Más de 10 minutos",
+    "El vehículo queda gris en su último lugar."
+   ],
+   [
+    "Día",
+    "Solo hoy",
+    "Hoy",
+    "Para días anteriores usa «Mapa en vivo» o «Recorrido GPS por rutero»."
+   ]
+  ]
  },
  "dr-cierre": {
   "puntos": [
    "Cierre de cada viaje despachado: lo entregado, parcial, rechazado y no visitado; el efectivo cobrado contra el recibido en caja; kilometraje, combustible y viáticos.",
    "Al cerrar, las paradas pendientes quedan «No visitada», lo no entregado y lo entregado con factura regresan a la bodega de salida (traslado) y lo entregado sin factura sale del vehículo (ajuste «ENTREGA EN RUTA»).",
-   "El lector permite contar lo que regresa del vehículo para verificar la devolución antes de cerrar."
+   "El lector permite contar lo que regresa del vehículo para verificar la devolución antes de cerrar.",
+   "Toca un indicador, un producto, un renglón de la liquidación o una parada para ver los registros que lo respaldan."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Procesos › Cierre › Cierre diario de rutas, elige la «Empresa» ({empresa}) y la «Fecha».",
@@ -3006,7 +4280,7 @@
    "Escanea en «Escanee lo que regresa del vehículo» cada unidad devuelta: la columna «Contado» se pone verde si cuadra con «Debe regresar» y roja si no.",
    "Revisa la tabla de paradas con hora, distancia al punto, pago, cobrado y la foto o firma (íconos).",
    "En «Liquidación del rutero» escribe el «Efectivo recibido en caja *» (0 si no entregó efectivo): la «Diferencia» muestra faltante o sobrante.",
-   "Escribe el «Km final», «Combustible (galones)», «Combustible (Q)», «Viáticos (Q)» y «Observaciones».",
+   "Escribe el «Km final», «Combustible (galones)», «Combustible (Q)», «Viáticos (Q)» y «Observaciones». Al cerrar, el combustible, los viáticos y los peajes pasan solos a la paleta «Logísticos» del «Reporte de Gastos».",
    "Deja marcada la casilla de dar salida a lo entregado sin factura (desmárcala solo si eso se facturará después).",
    "Presiona «Cerrar ruta», lee el resumen (paradas no visitadas, efectivo, diferencia) y confirma.",
    "Elige el formato y presiona «Liquidación» para imprimir el acta con firmas del piloto, caja y bodega.",
@@ -3323,7 +4597,224 @@
    "Si quieres otro precio para el costo proyectado, escríbelo en «Precio por galón (Q)». Vacío usa el promedio pagado en el período.",
    "Presiona «PDF» o «Excel» para sacar la pestaña que estás viendo."
   ],
-  "nota": "El total de la comparativa solo suma los viajes que tienen los dos datos. Para tenerlos, anota en el cierre el kilometraje final y el combustible, y registra el rendimiento (km/galón) en la ficha del vehículo."
+  "nota": "El total de la comparativa solo suma los viajes que tienen los dos datos. Para tenerlos, anota en el cierre el kilometraje final y el combustible, y registra el rendimiento (km/galón) en la ficha del vehículo.",
+  "elementos": [
+   {
+    "grupo": "Filtros",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa de los viajes."
+     ],
+     [
+      "Desde / Hasta",
+      "Fecha",
+      "01/12/{anio} a {hoy}",
+      "Período que se compara."
+     ],
+     [
+      "Precio por galón (Q)",
+      "Monto",
+      "30.00",
+      "Vacío usa el promedio pagado en el período."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Sacan la pestaña que estás viendo, con sus gráficas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Rutas por fecha",
+    "filas": [
+     [
+      "Rutas programadas / Rutas realizadas",
+      "Indicador",
+      "24 / 22",
+      "Según los días de salida de cada ruta."
+     ],
+     [
+      "Cumplimiento / No realizadas",
+      "Indicador",
+      "91.7 % / 2",
+      "Realizadas entre programadas."
+     ],
+     [
+      "Salida plan / Salida real",
+      "Columna",
+      "07:00 / 07:12",
+      "Hora de la ruta y hora del despacho."
+     ],
+     [
+      "Paradas plan / Visitadas / Entregadas",
+      "Columna",
+      "5 / 5 / 4",
+      "Avance de cada viaje."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "Ejecutada",
+      "Ejecutada, En ruta, Por salir, No salió, Programada o No realizada."
+     ]
+    ]
+   },
+   {
+    "grupo": "Productos entregados",
+    "filas": [
+     [
+      "Planificado / Cargado / Entregado",
+      "Columna",
+      "120 / 120 / 114",
+      "Unidades de cada producto."
+     ],
+     [
+      "Diferencia / % entregado",
+      "Columna",
+      "-6 / 95.0 %",
+      "Entregado contra planificado."
+     ],
+     [
+      "Valor plan Q / Valor entregado Q",
+      "Columna",
+      "600.00 / 570.00",
+      "Las unidades en dinero."
+     ],
+     [
+      "Productos con faltante",
+      "Indicador",
+      "3",
+      "Productos que se entregaron de menos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Kilómetros, tiempos y costos",
+    "filas": [
+     [
+      "Km plan / Km real / Dif. km",
+      "Columna",
+      "42.0 / 45.0 / 3.0",
+      "En rojo si se pasó del plan."
+     ],
+     [
+      "Tiempo plan / Tiempo real / Dif. tiempo",
+      "Columna",
+      "3 h 10 min / 3 h 35 min / 25 min",
+      "Desde el despacho hasta el regreso."
+     ],
+     [
+      "Costo plan Q / Costo real Q / Dif. costo Q",
+      "Columna",
+      "42.00 / 46.00 / 4.00",
+      "Combustible y costo por kilómetro."
+     ],
+     [
+      "Viáticos Q",
+      "Columna",
+      "50.00",
+      "Aparte: no entran en el costo."
+     ],
+     [
+      "Fuente del dato real",
+      "Columna",
+      "Odómetro",
+      "De dónde salieron los kilómetros y el tiempo."
+     ],
+     [
+      "Total comparable",
+      "Texto",
+      "2 viajes",
+      "Suma solo los viajes con los dos datos."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Precio por galón (Q)",
+    "Vacío o un precio",
+    "Vacío: promedio pagado",
+    "Cambia el costo proyectado; el real no se toca."
+   ],
+   [
+    "Pestaña",
+    "Rutas por fecha, Productos entregados, Kilómetros, tiempos y costos",
+    "Rutas por fecha",
+    "Define la tabla, las gráficas y lo que se imprime."
+   ],
+   [
+    "Kilómetros reales",
+    "Odómetro o GPS",
+    "Odómetro",
+    "Usa el GPS si no se anotó el kilometraje."
+   ],
+   [
+    "Visualización",
+    "Barras, Círculo, Pay",
+    "Barras",
+    "Cambia el tipo de gráfica en pantalla, PDF y Excel."
+   ]
+  ],
+  "reporte": {
+   "titulo": "Ejemplo · kilómetros, tiempos y costos",
+   "columnas": [
+    "Viaje",
+    "Ruta",
+    "Km plan",
+    "Km real",
+    "Dif. km",
+    "Tiempo plan",
+    "Tiempo real",
+    "Costo plan Q",
+    "Costo real Q",
+    "Dif. costo Q"
+   ],
+   "filas": [
+    [
+     "125",
+     "ZONA 10-14 MAÑANA",
+     "42.0",
+     "45.0",
+     "3.0",
+     "3 h 10 min",
+     "3 h 35 min",
+     "42.00",
+     "46.00",
+     "4.00"
+    ],
+    [
+     "126",
+     "MIXCO - VILLA NUEVA",
+     "60.0",
+     "58.0",
+     "-2.0",
+     "4 h 00 min",
+     "3 h 50 min",
+     "60.00",
+     "57.00",
+     "-3.00"
+    ]
+   ],
+   "totales": [
+    "Total comparable",
+    "",
+    "102.0",
+    "103.0",
+    "1.0",
+    "7 h 10 min",
+    "7 h 25 min",
+    "102.00",
+    "103.00",
+    "1.00"
+   ],
+   "nota": "Con 30 km por galón y Q 30.00 por galón, cada kilómetro planificado cuesta Q 1.00."
+  },
+  "voz": "En el período las rutas recorrieron ciento tres kilómetros contra ciento dos planificados, y costaron un quetzal más de lo previsto."
  },
  "dr-geo": {
   "puntos": [
@@ -3706,7 +5197,8 @@
   "puntos": [
    "Avance del día por viaje con indicadores de viajes, entregas, efectividad, kilómetros y efectivo cobrado.",
    "Para los viajes en ruta de hoy compara el avance real con el esperado según la hora de salida y el tiempo estimado de la ruta: más de 20 minutos de diferencia se marca «Atraso».",
-   "Gráficas de los últimos 7 días: efectividad de entrega por ruta y motivos de no entrega."
+   "Gráficas de los últimos 7 días: efectividad de entrega por ruta y motivos de no entrega.",
+   "La tabla está en «Registros» y las gráficas en «Gráficas», donde eliges Barras, Círculo o Pay. Toca un indicador o un viaje para ver lo que lo integra."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Reportes y gráficas › Seguimiento › Tablero de distribución y elige la «Empresa» ({empresa}).",
@@ -3851,7 +5343,7 @@
      "127",
      "CARRETERA A EL SALVADOR",
      "C-733HJK",
-     "EDGAR PÉREZ",
+     "EDGAR EJEMPLO",
      "4 / 4",
      "Cerrado"
     ]
@@ -4012,7 +5504,7 @@
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Hoja de ruta y elige la «Empresa» ({empresa}).",
-   "Elige la «Fecha» (hoy por omisión): se cargan los viajes no anulados de ese día.",
+   "Elige la «Fecha»: al abrir es hoy o, si hoy no hay viajes, el último día que los tuvo. Se cargan los viajes no anulados de ese día.",
    "Elige el «Viaje».",
    "Revisa los indicadores Paradas y A cobrar en efectivo y la tabla.",
    "Presiona «PDF» (con firmas Piloto, Despachó y Recibió liquidación) o «Excel»."
@@ -4203,14 +5695,15 @@
  "dr-rep-carga": {
   "puntos": [
    "Suma por producto de todos los viajes del período: pedido, cargado, entregado y devuelto, con el porcentaje de devolución y el valor cargado al costo.",
-   "Gráficas de los productos más cargados y de los que más se devuelven (15 de cada uno)."
+   "Gráficas de los productos más cargados y de los que más se devuelven (15 de cada uno).",
+   "Toca un indicador o una fila para ver los viajes o entregas que lo integran. En «Gráficas» eliges Barras, Círculo o Pay, y así sale también en el PDF y en el Excel."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Manifiesto de carga del período y elige la «Empresa» ({empresa}).",
    "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
    "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
    "La tabla se ordena del producto más cargado al menos cargado.",
-   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la paleta «Registros» y las gráficas en «Gráficas».",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la pestaña «Datos» y las gráficas en «Gráficas».",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
   "nota": "Entregado y devuelto se llenan al cerrar cada viaje; los viajes aún en ruta muestran 0 en esas columnas.",
@@ -4334,6 +5827,12 @@
     "Automático",
     "—",
     "La vista previa se recalcula sola; no hay botón Consultar."
+   ],
+   [
+    "Visualización",
+    "Barras, Círculo, Pay",
+    "Barras",
+    "Tipo de gráfica en pantalla, PDF y Excel."
    ]
   ],
   "reporte": {
@@ -4443,14 +5942,15 @@
  "dr-rep-entregas": {
   "puntos": [
    "Visitas del período agrupadas por cliente, ruta o fecha: entregadas, parciales, rechazadas, no visitadas, efectividad y lo cobrado.",
-   "La gráfica muestra la efectividad de entrega de los 20 primeros grupos."
+   "La gráfica muestra la efectividad de entrega de todos los grupos; si son muchos, se pasa de página.",
+   "Toca un indicador o una fila para ver los viajes o entregas que lo integran. En «Gráficas» eliges Barras, Círculo o Pay, y así sale también en el PDF y en el Excel."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Entregas por cliente y ruta y elige la «Empresa» ({empresa}).",
    "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
    "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
    "En «Agrupar por» elige Cliente, Ruta o Fecha.",
-   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la paleta «Registros» y las gráficas en «Gráficas».",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la pestaña «Clientes» (o «Rutas» o «Fechas», según lo que agrupes) y las gráficas en «Gráficas».",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
   "nota": "Efectividad = (entregadas + parciales) ÷ visitas. Cobrado suma las paradas entregadas o parciales en cualquier forma de pago.",
@@ -4580,6 +6080,12 @@
     "Por visitas (descendente)",
     "—",
     "Agrupado por fecha conserva el orden de las fechas."
+   ],
+   [
+    "Visualización",
+    "Barras, Círculo, Pay",
+    "Barras",
+    "Tipo de gráfica en pantalla, PDF y Excel."
    ]
   ],
   "reporte": {
@@ -4810,14 +6316,15 @@
  "dr-rep-vehiculos": {
   "puntos": [
    "Por vehículo: viajes, kilómetros recorridos, galones, rendimiento real contra el de la ficha, gasto de combustible, costo por kilómetro y viáticos.",
-   "Gráficas de kilómetros por vehículo y de costo de combustible por km."
+   "Gráficas de kilómetros por vehículo y de costo de combustible por km.",
+   "Toca un indicador o una fila para ver los viajes o entregas que lo integran. En «Gráficas» eliges Barras, Círculo o Pay, y así sale también en el PDF y en el Excel."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Kilómetros y combustible por vehículo y elige la «Empresa» ({empresa}).",
    "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
    "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
    "Compara «Km/galón real» con «Km/galón ficha»: un rendimiento muy bajo indica fallas mecánicas o consumos que revisar.",
-   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la paleta «Registros» y las gráficas en «Gráficas».",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la pestaña «Datos» y las gráficas en «Gráficas».",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
   "nota": "Los km salen de km final − km inicial de cada viaje (los que no tienen ambos cuentan 0); galones, combustible y viáticos se escriben en el cierre.",
@@ -4941,6 +6448,12 @@
     "Automático",
     "—",
     "La vista previa se recalcula sola; no hay botón Consultar."
+   ],
+   [
+    "Visualización",
+    "Barras, Círculo, Pay",
+    "Barras",
+    "Tipo de gráfica en pantalla, PDF y Excel."
    ]
   ],
   "reporte": {
@@ -5027,14 +6540,15 @@
  "dr-rep-ruteros": {
   "puntos": [
    "Por rutero (piloto o ayudante): viajes, visitas, entregas, efectividad, entregas por viaje, efectivo cobrado, diferencias de caja y comisión.",
-   "Gráfica de entregas por rutero con su efectividad."
+   "Gráfica de entregas por rutero con su efectividad.",
+   "Toca un indicador o una fila para ver los viajes o entregas que lo integran. En «Gráficas» eliges Barras, Círculo o Pay, y así sale también en el PDF y en el Excel."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Productividad por rutero y elige la «Empresa» ({empresa}).",
    "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
    "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
    "La tabla se ordena del rutero con más entregas al de menos; las diferencias de caja solo se cargan al piloto de viajes cerrados.",
-   "Revisa la vista previa: indicadores arriba (si los hay), la tabla en la paleta «Registros» y las gráficas en «Gráficas» (este reporte no lleva renglón «Total»).",
+   "Revisa la vista previa: indicadores arriba (si los hay), la tabla en la pestaña «Datos» y las gráficas en «Gráficas» (este reporte no lleva renglón «Total»).",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
   "nota": "Comisión = efectivo cobrado × «Comisión (%)» de la ficha del rutero ÷ 100. Las entregas cuentan entregadas y parciales.",
@@ -5164,6 +6678,12 @@
     "Ficha del rutero",
     "0",
     "Base: efectivo cobrado."
+   ],
+   [
+    "Visualización",
+    "Barras, Círculo, Pay",
+    "Barras",
+    "Tipo de gráfica en pantalla, PDF y Excel."
    ]
   ],
   "reporte": {
@@ -5262,14 +6782,15 @@
  "dr-rep-gps": {
   "puntos": [
    "Por cada viaje despachado: la persona, la ruta, la hora del despacho, la última señal, cuántos puntos GPS envió, los kilómetros del GPS contra el odómetro y la velocidad máxima.",
-   "Gráficas de kilómetros y de velocidad máxima por rutero."
+   "Gráficas de kilómetros y de velocidad máxima por rutero.",
+   "Toca un indicador o una fila para ver los viajes o entregas que lo integran. En «Gráficas» eliges Barras, Círculo o Pay, y así sale también en el PDF y en el Excel."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Recorrido GPS por rutero y elige la «Empresa» ({empresa}).",
    "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
    "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
    "Compara «Km GPS» con «Km odómetro»: una diferencia grande indica desvíos o que el celular se quedó sin señal. «A más de 300 m» cuenta las entregas confirmadas lejos del cliente.",
-   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la paleta «Registros» y las gráficas en «Gráficas».",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la pestaña «Datos» y las gráficas en «Gráficas».",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
   "nota": "El recorrido se registra mientras el rutero tiene abierta «Entregas (celular)». Para verlo en el mapa usa «Mapa en vivo» con la fecha del viaje, o «Recorrido GPS» en el cierre.",
@@ -5387,6 +6908,12 @@
     "Automático",
     "—",
     "La vista previa se recalcula sola; no hay botón Consultar."
+   ],
+   [
+    "Visualización",
+    "Barras, Círculo, Pay",
+    "Barras",
+    "Tipo de gráfica en pantalla, PDF y Excel."
    ]
   ],
   "reporte": {
@@ -5405,7 +6932,7 @@
     [
      "19/12/{anio}",
      "1",
-     "CARLOS PÉREZ",
+     "CARLOS EJEMPLO",
      "07:04",
      "08:52",
      "52",
@@ -5415,7 +6942,7 @@
     [
      "20/12/{anio}",
      "5",
-     "LUIS HERNÁNDEZ",
+     "LUIS EJEMPLO",
      "07:08",
      "09:17",
      "67",
@@ -5442,11 +6969,11 @@
    "unidad": "km",
    "series": [
     [
-     "LUIS HERNÁNDEZ",
+     "LUIS EJEMPLO",
      32.1
     ],
     [
-     "CARLOS PÉREZ",
+     "CARLOS EJEMPLO",
      23.4
     ]
    ],
@@ -5460,14 +6987,15 @@
   "puntos": [
    "Por cada viaje cerrado del período: efectivo esperado (cobros en efectivo), efectivo recibido en caja y la diferencia, con quién cerró.",
    "Los viajes con faltante se resaltan; el indicador «Sin cerrar» avisa de viajes aún en ruta.",
-   "Gráfica de efectivo esperado contra recibido por día."
+   "Gráfica de efectivo esperado contra recibido por día.",
+   "Toca un indicador o una fila para ver los viajes o entregas que lo integran. En «Gráficas» eliges Barras, Círculo o Pay, y así sale también en el PDF y en el Excel."
   ],
   "pasos": [
    "Entra a Distribución y Rutas › Reportes y gráficas › Reportes › Liquidación diaria y elige la «Empresa» ({empresa}).",
    "Elige el período con «Desde» y «Hasta» (por omisión del día 1 del mes a hoy).",
    "Si quieres, limita a una «Ruta», un «Vehículo» o un «Rutero» (piloto o ayudante).",
    "Revisa los faltantes (en rojo) y el indicador «Sin cerrar».",
-   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la paleta «Registros» y las gráficas en «Gráficas».",
+   "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la pestaña «Datos» y las gráficas en «Gráficas».",
    "Presiona «PDF» para imprimir o «Excel» para descargar el reporte con los mismos parámetros y las gráficas."
   ],
   "nota": "Solo entran los viajes CERRADOS; una diferencia negativa es faltante del rutero y una positiva sobrante. El esperado es el que se calculó al cerrar (cobros en EFECTIVO de las paradas entregadas o parciales); si un viaje se reabre y se vuelve a cerrar, se recalcula.",
@@ -5591,6 +7119,12 @@
     "Automático",
     "—",
     "La vista previa se recalcula sola; no hay botón Consultar."
+   ],
+   [
+    "Visualización",
+    "Barras, Círculo, Pay",
+    "Barras",
+    "Tipo de gráfica en pantalla, PDF y Excel."
    ]
   ],
   "reporte": {
@@ -5691,5 +7225,525 @@
    ],
    "nota": "En el reporte la gráfica es «Efectivo esperado contra recibido por día»."
   }
+ },
+ "dr-mensajes": {
+  "puntos": [
+   "La oficina escribe o dicta un mensaje y le aparece en la pantalla al piloto o ayudante, para que lo lea, lo escuche y lo confirme.",
+   "Hay dos prioridades: «Emergencia», con pantalla roja y sonido hasta que lo lea, y «Aviso», que suena una vez.",
+   "La tabla dice cuándo le llegó, cuándo lo leyó y si pide que lo llamen. Se actualiza sola cada pocos segundos.",
+   "Solo un administrador puede enviar, repetir y anular mensajes."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Registros › Datos operativos › Mensajes a pilotos y elige la «Empresa» ({empresa}).",
+   "Elige la prioridad: «Emergencia» para lo que no puede esperar o «Aviso» para lo demás.",
+   "En «Para» marca a quién le escribes: primero salen los que van en ruta, con su placa y su viaje. Para todos ellos, usa «Elegir los n en ruta».",
+   "Lee la línea debajo de cada nombre: dice si está conectado o si el mensaje no le va a llegar.",
+   "Escribe el «Mensaje» o toca una frase lista, como «Detente» o «Regresa». También puedes presionar «Dictar», hablar y luego «Terminar»; revisa el texto antes de enviarlo.",
+   "Presiona «Enviar mensaje»: aparece en la tabla de la derecha.",
+   "Sigue el «Estado»: pasa de «Enviado, no ha llegado» a «En su celular, sin leer» y luego a «Leído».",
+   "Si dice «Pide que lo llamen», presiona «Llamar» o escríbele por «WhatsApp».",
+   "Si no lo lee, presiona «Avisar de nuevo». Si te equivocaste, presiona «Anular»: desaparece de su celular.",
+   "Con «Desde», «Hasta» y «PDF» o «Excel» sacas el historial de mensajes."
+  ],
+  "campos": [
+   [
+    "Prioridad",
+    "Emergencia",
+    "Pantalla roja y sonido hasta que lo lea; «Aviso» suena una vez."
+   ],
+   [
+    "Para",
+    "PEDRO EJEMPLO",
+    "Uno, varios o todos los que van en ruta."
+   ],
+   [
+    "Mensaje",
+    "REGRESA A LA BODEGA AL TERMINAR LA PARADA 3",
+    "Hasta 300 caracteres."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros e indicadores",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa de los pilotos."
+     ],
+     [
+      "Desde / Hasta",
+      "Fecha",
+      "{hoy}",
+      "Mensajes de esas fechas."
+     ],
+     [
+      "Enviados / Leídos",
+      "Indicador",
+      "8 / 6",
+      "Mensajes del período y cuántos se leyeron."
+     ],
+     [
+      "Sin leer",
+      "Indicador",
+      "2",
+      "Los que falta confirmar."
+     ],
+     [
+      "Piden llamada",
+      "Indicador",
+      "1",
+      "Pilotos que respondieron que los llamen."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Historial con quién lo envió y a qué hora llegó y se leyó."
+     ]
+    ]
+   },
+   {
+    "grupo": "Escribir el mensaje",
+    "filas": [
+     [
+      "Emergencia / Aviso",
+      "Botón",
+      "Emergencia",
+      "Cómo suena y se ve en el celular."
+     ],
+     [
+      "Para",
+      "Casilla",
+      "PEDRO EJEMPLO · C-000AAA · viaje 125",
+      "Pilotos y ayudantes activos."
+     ],
+     [
+      "Elegir los n en ruta",
+      "Enlace",
+      "Elegir los 4 en ruta",
+      "Marca o quita a todos los que van en ruta."
+     ],
+     [
+      "Mensaje",
+      "Texto",
+      "LLÁMANOS CUANDO PUEDAS",
+      "El contador dice cuántos caracteres llevas de 300."
+     ],
+     [
+      "Dictar / Terminar",
+      "Botón",
+      "",
+      "Convierte tu voz en texto."
+     ],
+     [
+      "Frases listas",
+      "Botón",
+      "Vía cerrada",
+      "Detente, Espera, Regresa, Vía cerrada, Zona insegura y Llámanos."
+     ],
+     [
+      "Enviar mensaje",
+      "Botón",
+      "",
+      "Lo manda a las personas marcadas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Conexión de cada persona",
+    "filas": [
+     [
+      "Conectado",
+      "Texto",
+      "Conectado: lo verá en segundos",
+      "Tiene abierta su página."
+     ],
+     [
+      "Celular bloqueado",
+      "Texto",
+      "Le llega aunque tenga el celular bloqueado",
+      "Aceptó recibir avisos en su celular."
+     ],
+     [
+      "Sin conexión",
+      "Texto",
+      "Sin conexión desde 09:15",
+      "Lo verá cuando vuelva a abrir su página."
+     ],
+     [
+      "Sin enlace",
+      "Texto",
+      "Sin enlace ni usuario: no le llegará",
+      "Dale su enlace personal o liga su usuario en «Ruteros y conductores»."
+     ]
+    ]
+   },
+   {
+    "grupo": "Mensajes enviados",
+    "filas": [
+     [
+      "Enviado / Para / Mensaje",
+      "Columna",
+      "10:05 · PEDRO EJEMPLO",
+      "Qué se mandó, a quién y a qué hora."
+     ],
+     [
+      "Llegó / Leyó",
+      "Columna",
+      "10:05 / 10:07",
+      "Horas de entrega y de lectura."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "Leído",
+      "También: Enviado, no ha llegado; Aviso enviado al celular; En su celular, sin leer; Pide que lo llamen; Anulado."
+     ],
+     [
+      "Llamar / WhatsApp",
+      "Botón",
+      "",
+      "Usan el teléfono de su ficha."
+     ],
+     [
+      "Avisar de nuevo",
+      "Botón",
+      "",
+      "Repite el aviso."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Lo quita del celular; queda en el historial como anulado."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Prioridad",
+    "Emergencia / Aviso",
+    "Emergencia",
+    "Emergencia insiste hasta que se lee; Aviso suena una vez."
+   ],
+   [
+    "Actualización",
+    "Automática",
+    "Cada 5 segundos",
+    "Avisa en pantalla cuando alguien lee o pide una llamada."
+   ],
+   [
+    "Longitud",
+    "Hasta 300 caracteres",
+    "—",
+    "Mensajes cortos, fáciles de leer en el celular."
+   ],
+   [
+    "Permiso",
+    "Administrador",
+    "—",
+    "Los demás usuarios solo consultan."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · mensajes del día",
+   "columnas": [
+    "Enviado",
+    "Para",
+    "Mensaje",
+    "Llegó",
+    "Leyó",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "10:05",
+     "PEDRO EJEMPLO",
+     "VÍA CERRADA: TOMA LA CALLE ALTERNA",
+     "10:05",
+     "10:07",
+     "Leído"
+    ],
+    [
+     "10:20",
+     "ANA EJEMPLO",
+     "LLÁMANOS CUANDO PUEDAS",
+     "10:21",
+     "10:22",
+     "Pide que lo llamen"
+    ],
+    [
+     "11:00",
+     "LUIS EJEMPLO",
+     "REGRESA A LA BODEGA",
+     "",
+     "",
+     "Enviado, no ha llegado"
+    ]
+   ],
+   "nota": "Personas ficticias."
+  },
+  "nota": "Si «Dictar» no funciona, usa Edge o Chrome. El piloto recibe el mensaje en «Entregas (celular)» o en su enlace personal. Para no distraerlo mientras maneja, reserva «Emergencia» para lo urgente."
+ },
+ "dr-mensajes-pilotos": {
+  "puntos": [
+   "El piloto escribe, dicta o graba su voz para la oficina, avisa a todos los pilotos o prepara un WhatsApp para un cliente.",
+   "A la oficina le aparece un aviso con sonido en cualquier pantalla del sistema, con el botón «Ver mensajes».",
+   "El piloto también puede escribir desde su enlace personal, sin usuario.",
+   "Un mensaje se modifica o se anula solo mientras nadie lo haya leído o atendido, y solo quien lo escribió."
+  ],
+  "pasos": [
+   "Entra a Distribución y Rutas › Registros › Datos operativos › Mensajes de Pilotos y elige la «Empresa» ({empresa}).",
+   "Si eres piloto, verás «Escribes como» con tu nombre. Si estás en la oficina, elige al «Piloto que envía».",
+   "En «¿A quién le escribes?» toca «Oficina administrativa», «Todos los pilotos» o «Un cliente en específico».",
+   "Si es un cliente, búscalo: primero salen los de tu viaje. Los que no tienen teléfono no se pueden elegir.",
+   "Escribe el «Mensaje» (hasta 300 caracteres) o presiona «Dictar». Para la oficina también puedes usar «Grabar voz», de hasta un minuto.",
+   "Marca «Es urgente» si necesita respuesta inmediata.",
+   "Presiona «Enviar a la oficina». Para un cliente, presiona «Preparar WhatsApp» y luego «Abrir WhatsApp y enviarlo».",
+   "Para corregirlo, busca en «Mis últimos mensajes», presiona «Modificar» o «Anular» y guarda los cambios.",
+   "En la oficina, revisa en la tabla los que dicen «Sin atender»: lee el texto o presiona «Escuchar».",
+   "Presiona «Responder» para contestarle por «Mensajes a pilotos», «Llamar», o «Atendido» si no hace falta contestar: el mensaje queda atendido con la hora.",
+   "Con «Desde», «Hasta», «Para» y «PDF» o «Excel» sacas el historial."
+  ],
+  "campos": [
+   [
+    "Piloto que envía",
+    "PEDRO EJEMPLO",
+    "Solo lo elige la oficina."
+   ],
+   [
+    "¿A quién le escribes?",
+    "Oficina administrativa",
+    "Oficina, todos los pilotos o un cliente."
+   ],
+   [
+    "Mensaje",
+    "EL CLIENTE PIDE CAMBIAR LA HORA DE ENTREGA",
+    "Texto o voz."
+   ],
+   [
+    "Es urgente",
+    "Marcada",
+    "Lo resalta y mantiene el aviso en la oficina."
+   ]
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros e indicadores",
+    "filas": [
+     [
+      "Desde / Hasta",
+      "Fecha",
+      "{hoy}",
+      "Mensajes de esas fechas."
+     ],
+     [
+      "Para",
+      "Lista",
+      "Todos",
+      "Todos, Oficina, Todos los pilotos o Clientes."
+     ],
+     [
+      "A la oficina / Sin atender",
+      "Indicador",
+      "5 / 1",
+      "Mensajes recibidos y los que falta atender."
+     ],
+     [
+      "Urgentes",
+      "Indicador",
+      "1",
+      "Marcados como urgentes."
+     ],
+     [
+      "A pilotos y clientes",
+      "Indicador",
+      "3",
+      "Los demás mensajes."
+     ],
+     [
+      "PDF / Excel",
+      "Botón",
+      "",
+      "Historial con quién atendió cada mensaje."
+     ]
+    ]
+   },
+   {
+    "grupo": "Escribir",
+    "filas": [
+     [
+      "Piloto que envía",
+      "Lista",
+      "PEDRO EJEMPLO",
+      "Lo elige la oficina; el piloto ve su propio nombre."
+     ],
+     [
+      "Oficina administrativa",
+      "Botón",
+      "",
+      "Le llega a la oficina dentro del sistema."
+     ],
+     [
+      "Todos los pilotos",
+      "Botón",
+      "",
+      "Aparece en el celular de cada piloto y ayudante."
+     ],
+     [
+      "Un cliente en específico",
+      "Botón",
+      "",
+      "Prepara un WhatsApp desde el celular de quien escribe."
+     ],
+     [
+      "Mensaje",
+      "Texto",
+      "LLEGO 20 MINUTOS TARDE",
+      "Hasta 300 caracteres."
+     ],
+     [
+      "Dictar / Grabar voz",
+      "Botón",
+      "",
+      "Texto a partir de tu voz, o un audio de hasta un minuto para la oficina."
+     ],
+     [
+      "Es urgente",
+      "Casilla",
+      "Sí",
+      "Pide atención inmediata."
+     ]
+    ]
+   },
+   {
+    "grupo": "Mis últimos mensajes",
+    "filas": [
+     [
+      "Modificar",
+      "Botón",
+      "",
+      "Abre el texto para corregirlo; termina con «Guardar cambios»."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Lo retira. No aplica a los WhatsApp de clientes."
+     ],
+     [
+      "Cancelar los cambios",
+      "Botón",
+      "",
+      "Deja el mensaje como estaba."
+     ]
+    ]
+   },
+   {
+    "grupo": "Tabla de mensajes",
+    "filas": [
+     [
+      "Enviado / Piloto / Para / Mensaje",
+      "Columna",
+      "10:40 · PEDRO EJEMPLO · Oficina",
+      "Datos del mensaje; «Modificado» si se corrigió."
+     ],
+     [
+      "Escuchar",
+      "Botón",
+      "Escuchar · 12 s",
+      "Reproduce la nota de voz."
+     ],
+     [
+      "Estado",
+      "Columna",
+      "Sin atender",
+      "Sin atender, Atendido, Leído por x de y, Por WhatsApp del piloto o Anulado."
+     ],
+     [
+      "Responder",
+      "Botón",
+      "",
+      "Lo marca atendido y abre «Mensajes a pilotos» con esa persona elegida."
+     ],
+     [
+      "Atendido",
+      "Botón",
+      "",
+      "Lo marca atendido sin contestar."
+     ],
+     [
+      "Llamar",
+      "Botón",
+      "",
+      "Llama al teléfono del piloto."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "¿A quién le escribes?",
+    "Oficina administrativa, Todos los pilotos, Un cliente en específico",
+    "Oficina administrativa",
+    "Define por dónde llega el mensaje."
+   ],
+   [
+    "Aviso en la oficina",
+    "Automático",
+    "—",
+    "Los no urgentes se quitan al minuto; los urgentes esperan respuesta."
+   ],
+   [
+    "Nota de voz",
+    "Hasta 1 minuto",
+    "—",
+    "Solo para la oficina."
+   ],
+   [
+    "Modificar o anular",
+    "Quien lo escribió",
+    "—",
+    "Solo si la oficina no lo ha atendido y ningún piloto lo ha leído."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Ejemplo · mensajes de pilotos",
+   "columnas": [
+    "Enviado",
+    "Piloto",
+    "Para",
+    "Mensaje",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "10:40",
+     "PEDRO EJEMPLO",
+     "Oficina",
+     "EL CLIENTE PIDE OTRA HORA DE ENTREGA",
+     "Atendido 10:43"
+    ],
+    [
+     "11:05",
+     "LUIS EJEMPLO",
+     "Todos los pilotos",
+     "CALZADA CERRADA POR TRABAJOS",
+     "Leído por 3 de 4"
+    ],
+    [
+     "11:20",
+     "ANA EJEMPLO",
+     "MINISÚPER LA ESQUINA",
+     "LLEGO EN 20 MINUTOS",
+     "Por WhatsApp del piloto"
+    ]
+   ],
+   "nota": "Personas y negocios ficticios."
+  },
+  "nota": "Si aparece que tu usuario no está ligado a un piloto, pide que te asignen en «Usuario del sistema» de «Ruteros y conductores». Los WhatsApp a clientes salen del celular del piloto: el sistema no sabe si el cliente los leyó."
  }
 }

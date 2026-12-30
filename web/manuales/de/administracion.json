@@ -1496,5 +1496,14 @@
  "¿Qué incluye el backup total?": "Was umfasst die vollständige Sicherung?",
  "¿Qué significa «Acceso total» en un rol?": "Was bedeutet «Vollzugriff» bei einer Rolle?",
  "Área.": "Vorwahl.",
- "✓ (fija)": "✓ (fest)"
+ "✓ (fija)": "✓ (fest)",
+ "¿Puedo cambiar la forma de las gráficas de tickets?": "Kann ich die Form der Ticket-Diagramme ändern?",
+ "Sí. En Visualización General presiona «Barras», «Círculo» o «Pay» junto a las gráficas. El cambio se aplica a las dos y también al PDF.": "Ja. Drücken Sie in der Gesamtübersicht neben den Diagrammen auf «Balken», «Ring» oder «Kreis». Die Änderung gilt für beide und auch für das PDF.",
+ "JUAN PÉREZ": "JUAN PÉREZ",
+ "emision-de-cheques": "emision-de-cheques",
+ "María López": "María López",
+ "Con «Barras», «Círculo» o «Pay» cambia la forma de las dos gráficas; el PDF sale con la que elijas.": "Mit «Balken», «Ring» oder «Kreis» ändern Sie die Form beider Diagramme; das PDF wird mit der gewählten Form ausgegeben.",
+ "Barras · Círculo · Pay": "Balken · Ring · Kreis",
+ "Cambia la forma de las dos gráficas en la pantalla y en el PDF.": "Ändert die Form beider Diagramme am Bildschirm und im PDF.",
+ "Consultas": "Abfragen"
 }
