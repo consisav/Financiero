@@ -1140,6 +1140,9 @@ window.MODULOS = [
       procesos: [
         { subgrupo: 'Contabilidad', icono: 'ti-book', pantallas: [
           { id: 'cul-contabilizar', nombre: 'Contabilización', icono: 'ti-book-upload', descripcion: 'Póliza de cada gasto, pago, inversión, ingreso, exportación y cierre de lote.' }
+        ] },
+        { subgrupo: 'Costos', icono: 'ti-calculator', pantallas: [
+          { id: 'cul-calculo', nombre: 'Cálculo de costos', icono: 'ti-calculator', destacado: true, descripcion: 'Costo por tipo de cultivo, lote, invernadero, fase, insumos, fertilizantes, nóminas, otros gastos, plantas dañadas y lo contabilizado.' }
         ] }
       ],
       consultas: [

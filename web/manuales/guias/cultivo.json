@@ -4638,6 +4638,91 @@
    ]
   }
  },
+ "cul-calculo": {
+  "puntos": [
+   "Reparte lo gastado en el cultivo para saber cuánto cuesta cada planta, cada lote, cada invernadero y cada fase.",
+   "Cada costo se cuenta una sola vez. Por eso las pestañas de «Dónde se gastó» suman lo mismo, y lo mismo suman juntas las de «En qué se gastó».",
+   "Solo cuenta lo ya usado en los lotes. Lo que sigue en bodega no es costo todavía.",
+   "El costo de las plantas dañadas ya está dentro del costo del lote: no se suma otra vez."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Procesos › Costos › Cálculo de costos y elige la «Empresa».",
+   "Revisa «Desde» y «Hasta». Si quieres, limita por invernadero, tipo de cultivo, lote o fase.",
+   "Elige una de las diez fichas.",
+   "Elige «Resumido» para ver un renglón por grupo, «Detallado» para ver cada registro o «Gráficas» para compararlos.",
+   "En «Resumido», haz clic en un renglón para abrir sus registros.",
+   "En «Detallado», haz clic en el número de póliza para ver sus cuentas.",
+   "Pulsa «PDF» o «Excel» para sacar lo que ves."
+  ],
+  "elementos": [
+   {
+    "grupo": "Fichas",
+    "filas": [
+     [
+      "Plantas o tipo de cultivo",
+      "Botón",
+      "",
+      "Costo por variedad, con su costo por planta y por kilo."
+     ],
+     [
+      "Lote de producción",
+      "Botón",
+      "T26-01",
+      "Costo de cada lote y la fase en que va."
+     ],
+     [
+      "Invernadero",
+      "Botón",
+      "",
+      "Costo de lo que pasó en cada invernadero. Si un lote estaba en dos, se reparte por plantas."
+     ],
+     [
+      "Fase de producción",
+      "Botón",
+      "",
+      "Costo de cada fase, de la bandeja a la poscosecha."
+     ],
+     [
+      "Insumos",
+      "Botón",
+      "",
+      "Cada producto usado, con su cantidad y su costo unitario."
+     ],
+     [
+      "Fertilizantes",
+      "Botón",
+      "",
+      "Cada fertilizante aplicado, con su cantidad y su costo."
+     ],
+     [
+      "Nóminas",
+      "Botón",
+      "",
+      "Nómina repartida, horas de labores y cuadrillas de cada lote."
+     ],
+     [
+      "Otros gastos",
+      "Botón",
+      "",
+      "Riego y energía, transporte, depreciación, exportación y lo demás."
+     ],
+     [
+      "Plantas dañadas",
+      "Botón",
+      "",
+      "Plantas perdidas, su causa y lo que ya se había gastado en ellas."
+     ],
+     [
+      "Contabilización",
+      "Botón",
+      "",
+      "Cuánto del costo ya tiene póliza y cuánto falta."
+     ]
+    ]
+   }
+  ],
+  "nota": "Costo de una planta dañada = lo gastado en el lote hasta ese día ÷ las plantas que quedaban."
+ },
  "cul-finanzas": {
   "puntos": [
    "Resume el dinero del cultivo por etapa, por lote y por mes.",

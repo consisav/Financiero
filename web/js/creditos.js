@@ -85,7 +85,7 @@
   function exportar(ctx, formato, { titulo, parametros = [], cols, filas, total = true, grupos, graficas, firmas, hoja, hojas }) {
     const f = (x) => ({ valores: cols.map(([, , v]) => v(x) ?? '') }), tot = totales(cols, filas);
     const xs = grupos ? grupos.flatMap((g) => [{ tipo: 'grupo', valores: [g.titulo, ...cols.slice(1).map(() => '')] }, ...g.filas.map(f), ...(total ? [{ tipo: 'subtotal', valores: totales(cols, g.filas) }] : [])]) : filas.map(f);
-    return salida(formato === 'excel' ? 'EXCEL' : 'PDF', { titulo, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: hoja || titulo.slice(0, 30), hojas, archivo: titulo.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '_'), parametros: [`Empresa: ${empresaDe(ctx)}`, ...parametros], firmas,
+    return salida(formato === 'excel' ? 'EXCEL' : 'PDF', { titulo, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: hoja || titulo.slice(0, 30), hojas, archivo: titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_'), parametros: [`Empresa: ${empresaDe(ctx)}`, ...parametros], firmas,
       columnas: cols.map(([t, k]) => col(t, k || 'texto', k === 'monto' ? 15 : k === 'texto' ? 24 : 12)), filas: filas.length && total ? [...xs, { tipo: 'total', valores: tot }] : xs }, graficas);
   }
 
