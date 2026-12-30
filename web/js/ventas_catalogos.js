@@ -426,7 +426,7 @@
     const K = window.KARDEX_COSTOS;
     const prov = (id) => proveedores.find((p) => p.id === id);
     const provTxt = (p) => `${p.codigo} · ${p.nombre_comercial}`;
-    const provDe = (t0) => { const t = String(t0 || '').trim().toUpperCase(); return t ? proveedores.find((p) => provTxt(p).toUpperCase() === t) || proveedores.find((p) => String(p.codigo) === t || p.nit === t || p.nombre_comercial === t) || null : null; };
+    const provDe = (t0) => window.PROV.hallar(proveedores, t0);
     const clas = (id) => clasificaciones.find((x) => x.id === id);
     // La bodega principal: la general activa sin bodega mayor (o la que se llama «principal»).
     const principal = () => { const act = bodegas.filter((b) => b.estado === 'ACTIVO'); return (act.find((b) => /PRINCIPAL/i.test(b.nombre)) || act.find((b) => b.tipo !== 'SUB-BODEGA' && !b.bodega_mayor_id) || act[0])?.id || null; };
@@ -451,8 +451,8 @@
       const loc = ctx.sel.loc || 0;
       const q = (t, cols = '*') => sb.from(t).select(cols).eq('localidad_id', loc).order('codigo');
       const cs0 = K.deEmpresa(sb, loc), r = await Promise.all([q('clasificaciones_producto'), q('tipos_producto'), q('tipos_medida'), q('presentaciones_producto'), q('tipos_precio'),
-        window.UI.todo(sb.from('proveedores').select('id, codigo, nit, nombre_comercial, estado').eq('localidad_id', loc).order('nombre_comercial').order('id')), q('bodegas', 'id, codigo, nombre, estado, tipo, bodega_mayor_id')]), cs = await cs0;
-      [clasificaciones, tipos, medidas, presentaciones, precios, proveedores, bodegas] = r.map((x) => x.data || []);
+        window.UI.todo(sb.from('proveedores').select('id, codigo, nit, nombre_comercial, nombre_fiscal, estado').eq('localidad_id', loc).order('nombre_comercial').order('id')), q('bodegas', 'id, codigo, nombre, estado, tipo, bodega_mayor_id')]), cs = await cs0;
+      [clasificaciones, tipos, medidas, presentaciones, precios, proveedores, bodegas] = r.map((x) => x.data || []); proveedores = proveedores.map(window.PROV.completo);
       costos = cs.mapa;
       if (f.clasificacion && !clas(Number(f.clasificacion))) f.clasificacion = '';
       pintarFiltros();

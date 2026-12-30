@@ -213,12 +213,12 @@
       porIds('af_ubicaciones', 'id, nombre', activos.map((a) => a.ubicacion_id)),
       porIds('af_responsables', 'id, nombre', activos.map((a) => a.responsable_id)),
       porIds('existencias', 'producto_id, existencia', articulos.map((a) => a.producto_id), 'producto_id', 60).catch(() => null)
-    ]); proveedores = await porIds('proveedores', 'id, nombre_comercial, razon_social', leido[0].map((p) => p.proveedor_id)).catch(() => []); } catch (err) { return window.FIN.aviso(window.UI.traducirError(err)); }
+    ]); proveedores = await porIds('proveedores', 'id, nombre_comercial, nombre_fiscal', leido[0].map((p) => p.proveedor_id)).catch(() => []); } catch (err) { return window.FIN.aviso(window.UI.traducirError(err)); }
     const [ps, pr, ub, re, exs] = leido, precios = new Map(); pr.forEach((x) => { if (x.estado !== 'INACTIVO' && Number(x.precio) > 0) precios.set(x.producto_id, [...(precios.get(x.producto_id) || []), x]); });
     const prod = new Map(ps.map((p) => [p.id, p])), nom = (xs, id) => xs.find((x) => x.id === id)?.nombre || '';
     const precioDe = (id) => { const xs = precios.get(id) || []; return Number((P.tipo_precio_id ? xs.find((x) => x.tipo_precio_id === P.tipo_precio_id) : xs.sort((a, b) => a.tipo_precio_id - b.tipo_precio_id)[0])?.precio) || 0; };
     // En una compra es el proveedor de la compra; en lo demás, el que tiene asignado el producto o el activo.
-    const pv = new Map(proveedores.map((x) => [x.id, x.nombre_comercial || x.razon_social || ''])), provDe = (p) => proveedor || pv.get(p.proveedor_id) || '';
+    const pv = new Map(proveedores.map((x) => [x.id, x.nombre_fiscal || x.nombre_comercial || ''])), provDe = (p) => proveedor || pv.get(p.proveedor_id) || '';
     const hayInv = articulos.some((a) => !a.omitir), hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guatemala' });
     const F = {
       ART: articulos.filter((a) => prod.has(a.producto_id)).map((a) => { const p = a.barras ? Object.assign(prod.get(a.producto_id), { codigo_barras: a.barras }) : prod.get(a.producto_id), u = Math.min(MAX, Math.max(1, Math.ceil(Number(a.cantidad) || 1))); return { p, a, u, si: !hayInv || !a.omitir, n: 1, caja: u, dato: p.dato_etiqueta || '' }; }),

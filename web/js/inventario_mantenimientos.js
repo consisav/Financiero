@@ -36,12 +36,12 @@
   // Proveedores y clasificaciones de la localidad (datalist «nombre — código»).
   async function catalogos(sb, loc) {
     const [p, c] = await Promise.all([
-      leerTodo(() => sb.from('proveedores').select('id, codigo, nombre_comercial, nit').eq('localidad_id', loc).order('nombre_comercial').order('id')),
+      leerTodo(() => sb.from('proveedores').select('id, codigo, nombre_comercial, nombre_fiscal, nit').eq('localidad_id', loc).order('nombre_comercial').order('id')).then((xs) => xs.map(window.PROV.completo)),
       sb.from('clasificaciones_producto').select('id, nombre').eq('localidad_id', loc).order('nombre')
     ]);
     return { proveedores: p, clasificaciones: c.error ? [] : c.data || [] };
   }
-  const provDe = (lista, t0) => { const t = String(t0 || '').trim().toUpperCase(); if (!t) return null; const cod = t.includes(' — ') ? t.slice(t.lastIndexOf(' — ') + 3) : t; return lista.find((p) => String(p.codigo) === cod || (p.nit && p.nit.toUpperCase() === cod) || p.nombre_comercial.toUpperCase() === t) || null; };
+  const provDe = (lista, t0) => window.PROV.hallar(lista, t0);
 
   // ===================== Análisis costo importación =====================
   window.PANTALLAS['analisis-costo-importacion'] = function (cont) {

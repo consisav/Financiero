@@ -62,8 +62,8 @@
       if (!loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-clipboard-check'); return; }
       const [b, p, pv] = await Promise.all([sb.from('bodegas').select('id, codigo, nombre, estado').eq('localidad_id', loc).order('codigo'),
         leerTodo(() => sb.from('productos').select('id, codigo, codigo_producto, codigo_barras, nombre, precio_costo, estado, proveedor_id').eq('localidad_id', loc).order('id')),
-        leerTodo(() => sb.from('proveedores').select('id, codigo, nombre_comercial').eq('localidad_id', loc).order('id'))]);
-      bodegas = b.data || []; productos = new Map(p.map((x) => [x.id, x])); proveedores = new Map(pv.map((x) => [x.id, x])); deCompra = new Map();
+        leerTodo(() => sb.from('proveedores').select('id, codigo, nombre_comercial, nombre_fiscal').eq('localidad_id', loc).order('id'))]);
+      bodegas = b.data || []; productos = new Map(p.map((x) => [x.id, x])); proveedores = new Map(pv.map((x) => [x.id, window.PROV.completo(x)])); deCompra = new Map();
       const volver = regreso; regreso = null;
       await consultar(volver?.id);
       if (volver?.y) { const caja = ctx.pDet.querySelector('.pr-lineas'); if (caja) caja.scrollTop = volver.y; }

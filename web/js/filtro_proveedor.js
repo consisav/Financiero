@@ -9,12 +9,23 @@
   const { esc } = window.UI;
   const nit = (t) => String(t || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
   const pla = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+  // Para comparar nombres escritos de otra forma: sin puntos, comas, comillas ni «(PTY)», y con «SOCIEDAD ANONIMA» igual que «S.A.».
+  const liso = (t) => pla(t).replace(/\bSOCIEDAD ANONIMA\b/g, 'SA').replace(/\([^)]*\)/g, '').replace(/[^A-Z0-9]/g, '');
+  // Nombre completo: el fiscal; si no lo tiene, el comercial. «otro» conserva el comercial para buscarlo también.
+  const completo = (p) => ({ ...p, otro: p.nombre_comercial || '', nombre_comercial: String(p.nombre_fiscal || '').trim() || p.nombre_comercial || '' });
+  // El proveedor que se escribió: por código, NIT, nombre exacto o, si solo uno coincide, el mismo nombre con otra puntuación.
+  function hallar(lista, texto) {
+    const t = pla(texto), l = liso(texto); if (!t) return null;
+    const x = lista.find((p) => pla(`${p.codigo} · ${p.nombre_comercial}`) === t || pla(`${p.nombre_comercial} — ${p.codigo}`) === t) || lista.find((p) => String(p.codigo) === t || (p.nit && nit(p.nit) === nit(t))); if (x) return x;
+    const n = (f) => lista.filter((p) => [p.nombre_comercial, p.nombre_fiscal, p.otro].some((y) => y && f(y))), e = n((y) => pla(y) === t); if (e.length) return e[0];
+    const s = l.length > 3 ? n((y) => liso(y) === l) : []; return s.length === 1 ? s[0] : null;
+  }
   const cats = new Map(); let serie = 0;
   // Catálogo de proveedores de una o varias empresas; se vuelve a leer a los 5 minutos.
   function catalogo(sb, locs) {
     const k = locs.join(','), x = cats.get(k); if (x && Date.now() - x.h < 3e5) return x.p;
     const p = window.UI.todo(sb.from('proveedores').select('id, codigo, nit, nombre_comercial, nombre_fiscal').in('localidad_id', locs).order('nombre_comercial').order('id'))
-      .then((r) => { if (r.error) throw r.error; return (r.data || []).map((y) => ({ ...y, txt: `${y.codigo} · ${y.nombre_comercial || y.nombre_fiscal || ''}`, n: nit(y.nit), ns: [pla(y.nombre_comercial), pla(y.nombre_fiscal)].filter(Boolean) })); });
+      .then((r) => { if (r.error) throw r.error; return (r.data || []).map((y) => ({ ...y, txt: `${y.codigo} · ${y.nombre_fiscal || y.nombre_comercial || ''}`, n: nit(y.nit), ns: [pla(y.nombre_comercial), pla(y.nombre_fiscal)].filter(Boolean) })); });
     cats.set(k, { h: Date.now(), p }); p.catch(() => cats.delete(k)); return p;
   }
   function usar(ctx, cont, recargar, op = {}) {
@@ -25,6 +36,7 @@
       const txt = String(texto || '').trim(), t = pla(txt); if (!t) return null;
       let xs = cat.filter((p) => pla(p.txt) === t); const exacto = xs.length;
       if (!xs.length) xs = cat.filter((p) => String(p.codigo) === txt || (p.n && p.n === nit(txt)) || p.ns.includes(t));
+      if (!xs.length && liso(t).length > 3) xs = cat.filter((p) => p.ns.some((n) => liso(n) === liso(t)));
       const libre = !xs.length; if (libre) xs = cat.filter((p) => p.ns.some((n) => n.includes(t)) || (p.n && nit(txt).length > 3 && p.n.includes(nit(txt))));
       return { txt: !exacto && xs.length === 1 ? xs[0].txt : txt, k: llave(), ids: new Set(xs.map((p) => p.id)), nits: new Set(xs.map((p) => p.n).filter((n) => n && n !== 'CF')), noms: new Set(xs.flatMap((p) => p.ns)), libre: libre ? t : '' };
     }
@@ -65,5 +77,5 @@
   }
   // Pantallas con sus propios campos: los proveedores que aparecen en los documentos, en orden alfabético.
   const opciones = (docs) => [...new Set((docs || []).map((d) => String(d.proveedor || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
-  window.PROV = { usar, opciones };
+  window.PROV = { usar, opciones, completo, hallar };
 })();
