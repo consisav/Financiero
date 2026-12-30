@@ -105,6 +105,7 @@
         ${t || !f.tercero ? '' : `<small class="cx-aviso pc-rojo">${C.tercero} no encontrado</small>`}`,
         `<button type="button" class="boton primario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button>
          <button type="button" class="boton primario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>
+         ${window.ETIQUETAS.boton()}
          <button type="button" class="boton secundario-sm" data-accion="regresar"><i class="ti ti-arrow-left" aria-hidden="true"></i> Regresar</button>`);
     }
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargarLocalidad(); }
@@ -248,6 +249,7 @@
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'limpiar-prod') { f.productos = []; pintarFiltros(); return pintar(); }
       if (a === 'pdf') return exportar('PDF');
+      if (a === 'etiquetas') return window.ETIQUETAS.deLista(ctx.sel.loc, C.titulo, aplicadas().sort((x, y) => x.nombre.localeCompare(y.nombre)).map((x) => x.producto_id));
       if (a === 'excel') return exportar('EXCEL');
       if (a === 'regresar') return history.length > 1 ? history.back() : (location.hash = '#/inventarios');
     });

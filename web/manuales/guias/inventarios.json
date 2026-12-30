@@ -1513,6 +1513,12 @@
       "Botón",
       "",
       "La misma lista en Excel."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos de la lista: salen tantas etiquetas como existencia tiene cada uno. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -2916,6 +2922,12 @@
       "Botón",
       "",
       "Vuelve a la pantalla anterior."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos de la lista: salen tantas etiquetas como existencia tiene cada uno. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -3394,6 +3406,12 @@
       "Botón",
       "",
       "Vuelve a la pantalla anterior."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos de la lista: salen tantas etiquetas como existencia tiene cada uno. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -3832,6 +3850,12 @@
       "Botón",
       "",
       "Vuelve a la pantalla anterior."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los lotes de la lista: salen tantas etiquetas como existencia tiene cada lote, con su número de lote y su vencimiento. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -4334,6 +4358,12 @@
       "Lista",
       "PDF",
       "PDF o EXCEL para «Imprimir»."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del documento: sale una etiqueta por unidad. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -4681,6 +4711,12 @@
       "Lista",
       "PDF",
       "PDF o EXCEL para «Imprimir»."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del documento: sale una etiqueta por unidad. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -5061,6 +5097,12 @@
       "Lista",
       "PDF",
       "PDF o EXCEL para «Imprimir»."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del documento: sale una etiqueta por unidad. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -5464,6 +5506,12 @@
       "Lista",
       "PDF",
       "PDF o EXCEL para «Imprimir»."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del documento: sale una etiqueta por unidad. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -7524,6 +7572,12 @@
       "Botón",
       "",
       "Reporte de puntos mínimos y máximos."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos de la lista: salen tantas etiquetas como existencia tiene cada uno. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -8346,6 +8400,12 @@
       "Botón",
       "",
       "Imprime el documento elegido."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con lo contado de cada producto. En un conteo ciego solo entran los productos ya contados. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -9132,6 +9192,12 @@
       "Botón",
       "",
       "El mismo reporte en Excel con las gráficas como imagen."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos de la lista: salen tantas etiquetas como existencia tiene cada uno. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -9743,6 +9809,12 @@
       "Botón",
       "",
       "El mismo reporte en Excel con las gráficas como imagen."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos de la lista: salen tantas etiquetas como existencia tiene cada uno. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -10890,6 +10962,12 @@
       "Botón",
       "",
       "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del cultivo que se ven en la lista: salen tantas etiquetas como existencia tiene cada uno, con su código como código de barras. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -11039,6 +11117,12 @@
       "Botón",
       "",
       "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del cultivo que se ven en la lista: salen tantas etiquetas como existencia tiene cada uno, con su código como código de barras. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },

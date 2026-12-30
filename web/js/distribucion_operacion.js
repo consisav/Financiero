@@ -410,7 +410,7 @@
           <div class="pr-datos"><span><small>Ruta</small>${esc(rutas.find((r) => r.id === v.ruta_id)?.nombre || 'Sin ruta')}</span><span><small>Vehículo</small>${esc(ve ? `${ve.codigo} · ${ve.placa}` : '')}</span>
             <span><small>Bodega de salida</small>${esc(nomBodega(B, v.bodega_id))}</span><span><small>Piloto</small>${esc(nomRutero(B, v.piloto_id) || '—')}</span>
             ${v.despachado_en ? `<span><small>Despachó</small>${esc(`${v.despachado_por || ''} · ${horaGt(v.despachado_en)}`)}</span>` : ''}</div>
-          <div class="pr-acc">${ed() ? `<label class="campo dr-km"><span>Km de salida</span><input type="number" name="km_inicial" value="${v.km_inicial ?? ve?.km_actual ?? ''}" step="0.1"></label>
+          <div class="pr-acc">${window.ETIQUETAS.boton(carga.length)}${ed() ? `<label class="campo dr-km"><span>Km de salida</span><input type="number" name="km_inicial" value="${v.km_inicial ?? ve?.km_actual ?? ''}" step="0.1"></label>
             <button type="button" class="boton secundario-sm" data-accion="todo" title="Marca como cargado todo lo pedido"><i class="ti ti-checks" aria-hidden="true"></i> Cargar todo lo pedido</button>
             <button type="button" class="boton primario-sm" data-accion="despachar"><i class="ti ti-truck-delivery" aria-hidden="true"></i> Despachar</button>` : ''}
             ${ctx.admin && v.estado === 'EN RUTA' ? '<button type="button" class="boton secundario-sm" data-accion="revertir"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Revertir despacho</button>' : ''}</div></section>
@@ -500,6 +500,7 @@
       if (q) { const r = await sb.from('dr_viaje_productos').delete().eq('id', Number(q.dataset.quitar)); if (r.error) return aviso(err(r.error)); return abrir(actual); }
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return;
       if (a === 'manifiesto') return manifiesto();
+      if (a === 'etiquetas') return window.ETIQUETAS.deDocumento(ctx.sel.loc, `Viaje ${actual.numero}`, carga.map((x) => ({ producto_id: x.producto_id, cantidad: num(x.cargado) || num(x.pedido), lote: x.lote })));
       if (a === 'despachar') return despachar();
       if (a === 'todo') { for (const x of carga) if (num(x.cargado) < num(x.pedido)) await sb.from('dr_viaje_productos').update({ cargado: x.pedido }).eq('id', x.id); await marcarCargando(); return abrir(actual); }
       if (a === 'revertir') {

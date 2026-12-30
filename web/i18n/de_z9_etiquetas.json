@@ -54,5 +54,14 @@
  "Ese producto no tiene existencia: quita «Solo con existencia mayor a cero» para imprimirlo": "Dieses Produkt hat keinen Bestand: «Nur mit Bestand über null» abwählen, um es zu drucken",
  "Casilla": "Kontrollkästchen",
  "Marcada": "Markiert",
- "Deja en la lista e imprime solo los artículos que tienen existencia. Se combina con «Todos» o con el rango, y con cualquier cantidad de etiquetas.": "Zeigt und druckt nur Artikel mit Bestand. Kombinierbar mit «Alle» oder dem Bereich und mit jeder Etikettenzahl."
+ "Deja en la lista e imprime solo los artículos que tienen existencia. Se combina con «Todos» o con el rango, y con cualquier cantidad de etiquetas.": "Zeigt und druckt nur Artikel mit Bestand. Kombinierbar mit «Alle» oder dem Bereich und mit jeder Etikettenzahl.",
+ "Etiquetas con código de barras de estos productos": "Barcode-Etiketten für diese Produkte",
+ "El documento no tiene productos del catálogo con cantidad para etiquetar": "Der Beleg enthält keine Katalogprodukte mit Menge zum Etikettieren",
+ "No hay productos en la lista para etiquetar": "Die Liste enthält keine Produkte zum Etikettieren",
+ "Orden {*}": "Bestellung {*}",
+ "Traslado {*}": "Umlagerung {*}",
+ "Ajuste {*}": "Korrektur {*}",
+ "Toma física {*}": "Inventur {*}",
+ "Productos y materiales del cultivo": "Produkte und Materialien der Kultur",
+ "Insumos del cultivo": "Betriebsmittel der Kultur"
 }

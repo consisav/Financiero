@@ -320,6 +320,7 @@
           <h3 class="ta-col-titulo"><i class="ti ti-file-certificate" aria-hidden="true"></i> Nota</h3>
           <button type="button" class="boton secundario-sm" data-accion="certificar" ${n && n.estado === 'EMITIDA' ? '' : 'disabled'}><i class="ti ti-certificate" aria-hidden="true"></i> Certificar nota</button>
           <button type="button" class="boton secundario-sm" data-accion="pdf" ${nf}><i class="ti ti-printer" aria-hidden="true"></i> Imprimir nota</button>
+          ${window.ETIQUETAS.boton(!!n && lineas.some((l) => l.producto_id))}
           <a class="boton secundario-sm rp-peligro ${puede ? '' : 'deshabilitado'}" ${puede ? `href="#/facturacion/anulacion-de-documentos-dte/nota-${n.id}"` : 'aria-disabled="true"'}><i class="ti ti-ban" aria-hidden="true"></i> Anular nota</a>
           <button type="button" class="boton secundario-sm" data-accion="validar" ${nf}><i class="ti ti-checklist" aria-hidden="true"></i> Validar nota</button>
           ${window.FEL_COFIDI.botonesXml(!!n, !!n?.autorizacion)}
@@ -562,6 +563,7 @@
       if (a === 'copiar-productos') return copiarProductos();
       if (a === 'validar') return validar();
       if (a === 'pdf') return pdf();
+      if (a === 'etiquetas') return window.ETIQUETAS.deDocumento(ctx.sel.loc, `Nota ${[actual.serie, actual.numero_dte].filter(Boolean).join('-') || actual.numero}`, lineas);
       if (a === 'certificar') return certificar();
       if (a === 'xml-fel') return actual && window.FEL_COFIDI.descargarXml(sb, { origen: 'NOTA', id: actual.id, cual: e.target.closest('[data-xml]').dataset.xml });
       if (a === 'lista-consultar') { listaTexto = ctx.pDet.querySelector('[name=lista_texto]')?.value || ''; listado = null; pintar(); await cargarListado(); return pintar(); }

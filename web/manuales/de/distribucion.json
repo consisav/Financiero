@@ -1946,5 +1946,7 @@
  "La gráfica muestra la efectividad de entrega de todos los grupos; si son muchos, se pasa de página.": "Das Diagramm zeigt die Lieferquote aller Gruppen; bei vielen wird geblättert.",
  "Revisa la vista previa: indicadores arriba, la tabla con su renglón «Total» en la pestaña «Clientes» (o «Rutas» o «Fechas», según lo que agrupes) y las gráficas en «Gráficas».": "Prüfen Sie die Vorschau: oben die Kennzahlen, die Tabelle mit der Zeile «Gesamt» auf der Registerkarte «Kunden» (oder «Touren» bzw. «Daten», je nach Gruppierung) und die Diagramme unter «Diagramme».",
  "Revisa la vista previa: indicadores arriba (si los hay), la tabla en la pestaña «Datos» y las gráficas en «Gráficas» (este reporte no lleva renglón «Total»).": "Prüfen Sie die Vorschau: oben die Kennzahlen (falls vorhanden), die Tabelle auf der Registerkarte «Daten» und die Diagramme unter «Diagramme» (dieser Bericht hat keine Zeile «Gesamt»).",
- "Consultas": "Abfragen"
+ "Consultas": "Abfragen",
+ "Abre la ventana de etiquetas con los productos de la carga: una por unidad cargada (o pedida, si aún no se ha cargado). En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad.": "Öffnet das Etikettenfenster mit den Produkten der Ladung: eines pro geladener Einheit (oder bestellter, falls noch nicht geladen). Im Fenster lassen sich auch ein Produktbereich, nur Produkte mit Bestand oder eine andere Menge wählen.",
+ "Etiquetas": "Etiketten"
 }

@@ -39,6 +39,7 @@
 
     function pintarFiltros() {
       ctx.filtros('', `<button type="button" class="boton primario-sm" data-accion="lista-pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> Lista de precios PDF</button>
+        ${window.ETIQUETAS.boton()}
         <button type="button" class="boton primario-sm" data-accion="lista-excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>`);
     }
     async function iniciar() { if (!(await ctx.cargarBase())) return; pintarFiltros(); await cargarLocalidad(); }
@@ -196,6 +197,7 @@
       if (a === 'guardar') return guardar();
       if (a === 'sugeridos') { ctx.pDet.querySelectorAll('tr[data-f]').forEach((tr) => { const r = filas[Number(tr.dataset.f)]; const i = tr.querySelector('[data-p=precio]'); const s = sugerido(r.t, Number(prod(sel)?.precio_costo) || 0); if (i.value === '' && s) { i.value = s; margen(tr); } }); return; }
       if (a === 'lista-pdf') return lista('PDF');
+      if (a === 'etiquetas') return window.ETIQUETAS.deLista(ctx.sel.loc, 'Precios de venta', visibles().map((p) => p.id));
       if (a === 'lista-excel') return lista('EXCEL');
     });
     cont.addEventListener('keydown', (e) => {

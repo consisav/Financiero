@@ -194,7 +194,7 @@
               <label class="campo oq-c2"><span>Bodega *</span><select name="bodega_id" ${dis || (o ? 'disabled' : '')}>${cat.bodegas.filter((b) => b.estado === 'ACTIVO' || b.id === v.bodega_id).map((b) => `<option value="${b.id}" ${b.id === v.bodega_id ? 'selected' : ''}>${b.codigo} · ${esc(b.nombre)}</option>`).join('')}</select></label>
               <div class="oq-acciones oq-c2">
                 ${ed ? '<button type="button" class="boton secundario-sm" data-accion="cargar" title="Trae los productos del proveedor con la cantidad sugerida por su punto mínimo"><i class="ti ti-download" aria-hidden="true"></i> Cargar</button><button type="button" class="boton secundario-sm" data-accion="reversar" title="Quita los productos de la última carga"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar carga</button>' : ''}
-                ${o ? '<button type="button" class="boton secundario-sm" data-accion="imprimir"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button>' : ''}
+                ${o ? '<button type="button" class="boton secundario-sm" data-accion="imprimir"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button>' : ''}${o ? window.ETIQUETAS.boton(lineas.some((l) => l.producto_id)) : ''}
                 ${autz ? '<button type="button" class="boton primario-sm" data-accion="APROBAR"><i class="ti ti-circle-check" aria-hidden="true"></i> Aprobar orden</button><button type="button" class="boton secundario-sm" data-accion="DEVOLVER" title="Regresa la orden a quien la ingresó para corregirla"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Devolver</button><button type="button" class="boton secundario-sm rp-peligro" data-accion="RECHAZAR"><i class="ti ti-x" aria-hidden="true"></i> Rechazar</button>' : ''}
               </div>
               <label class="campo oq-c2"><span>Observaciones al proveedor</span><input name="observaciones_proveedor" value="${esc(v.observaciones_proveedor || '')}" maxlength="400" ${dis}></label>
@@ -455,6 +455,7 @@
       if (a === 'generar') return guardar(ctx.pDet.querySelector('#oq-form'), true);
       if (a === 'cotizacion') { leerLineas(); cotiz.push({ proveedor_nombre: '', fecha: fmt.hoy(), valor: null, dias_entrega: null, observaciones: '', elegida: false }); return repintar(); }
       if (a === 'imprimir') return imprimirOrden();
+      if (a === 'etiquetas') return window.ETIQUETAS.deDocumento(ctx.sel.loc, `Orden ${actual.numero || actual.folio}`, lineas);
       if (['APROBAR', 'RECHAZAR', 'DEVOLVER', 'ANULAR'].includes(a)) return procesar(a);
     });
     cont.addEventListener('submit', (e) => { if (e.target.matches('#oq-form')) { e.preventDefault(); guardar(e.target); } });
@@ -587,7 +588,7 @@
         <div class="cf-marcas">${i ? `<span class="pc-marca ${i.estado === 'APLICADO' ? 'definitiva' : i.estado === 'ANULADO' ? 'anulada' : 'pendiente'}">${esc(i.estado)}</span>` : ''}</div>
         <div class="cf-botones">
           ${ctx.admin && !ed ? '<button type="button" class="boton secundario-sm" data-accion="nuevo"><i class="ti ti-plus" aria-hidden="true"></i> Nuevo</button>' : ''}
-          ${ctx.admin && i && !ed && i.estado === 'VIGENTE' ? '<button type="button" class="boton primario-sm" data-accion="modificar"><i class="ti ti-pencil" aria-hidden="true"></i> Modificar</button>' : ''}
+          ${i && !ed ? window.ETIQUETAS.boton(lineas.some((l) => l.producto_id)) : ''}${ctx.admin && i && !ed && i.estado === 'VIGENTE' ? '<button type="button" class="boton primario-sm" data-accion="modificar"><i class="ti ti-pencil" aria-hidden="true"></i> Modificar</button>' : ''}
           ${ed ? `${i || ingresos.length ? '<button type="button" class="boton secundario-sm" data-accion="cancelar"><i class="ti ti-x" aria-hidden="true"></i> Cancelar</button>' : ''}<button type="submit" form="oi-form" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button>` : ''}
         </div>`;
     }
@@ -748,6 +749,7 @@
       if (a === 'modificar') { editando = true; return pintarDetalle(); }
       if (a === 'cancelar') return actual ? abrir(actual) : abrir(ingresos[0] || null);
       if (a === 'saldos') return cargarDeSaldos();
+      if (a === 'etiquetas') return window.ETIQUETAS.deDocumento(ctx.sel.loc, `Ingreso ${actual.numero}`, lineas);
       if (['APLICAR', 'REVERTIR', 'ANULAR'].includes(a)) return procesar(a);
     });
     cont.addEventListener('submit', (e) => { if (e.target.matches('#oi-form')) { e.preventDefault(); guardar(e.target); } });

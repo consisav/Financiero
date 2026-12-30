@@ -213,7 +213,8 @@
         <datalist id="mm-prov">${cat.proveedores.map((p) => `<option value="${esc(`${p.nombre_comercial} — ${p.codigo}`)}"></option>`).join('')}</datalist>`,
         `${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="guardar"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button>' : ''}
          <button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button>
-         <button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>`);
+         <button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>
+         ${window.ETIQUETAS.boton()}`);
     }
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargarLocalidad(); }
     async function cargarLocalidad() {
@@ -297,7 +298,7 @@
       f[n] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; pintar();
     });
     cont.addEventListener('input', (e) => { if (e.target.name === 'buscar') { f.buscar = e.target.value; pintar(); ctx.pFil.querySelector('[name=buscar]')?.focus(); } });
-    cont.addEventListener('click', (e) => { const a = e.target.closest('[data-accion]')?.dataset.accion; if (a === 'guardar') return guardar(); if (a === 'pdf') return exportar('PDF'); if (a === 'excel') return exportar('EXCEL'); });
+    cont.addEventListener('click', (e) => { const a = e.target.closest('[data-accion]')?.dataset.accion; if (a === 'guardar') return guardar(); if (a === 'etiquetas') return window.ETIQUETAS.deLista(ctx.sel.loc, 'Mínimos y máximos', filas().map((r) => r.p.id)); if (a === 'pdf') return exportar('PDF'); if (a === 'excel') return exportar('EXCEL'); });
     iniciar();
   };
 

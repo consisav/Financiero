@@ -134,7 +134,8 @@
         <label class="pc-check"><input type="checkbox" name="graficas" ${f.graficas ? 'checked' : ''}> Gráficas</label>
         <datalist id="rp-prods">${productos.map((x) => `<option value="${esc(etiqueta(x))}"></option>`).join('')}</datalist>`,
         `<button type="button" class="boton secundario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button>
-         <button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>`);
+         <button type="button" class="boton secundario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>
+         ${window.ETIQUETAS.boton()}`);
     }
     async function leerTodo(hacer) {
       const out = [];
@@ -226,6 +227,12 @@
       return { titulo, sub: `Del ${fmt.fechaDia(inicio())} al ${fmt.fechaDia(f.fecha)}`, nota, columnas: [c('Código'), c('Producto'), c('Clasificación'), c('Costo salidas', 'monto'), c('Inv. promedio', 'monto')],
         filas: xs.map((x) => ({ valores: [codProd(x.pid), nombreProd(x.pid), x.clase, r2(x.a.costoSal), r2(x.vp)], det: detRot(x) })), total: [`Total (${xs.length})`, '', '', r2(xs.reduce((t, x) => t + x.a.costoSal, 0)), r2(xs.reduce((t, x) => t + x.vp, 0))] }; };
 
+    // Etiquetas: el producto elegido o todos; en Existencias, solo los que muestra el reporte.
+    function etiquetar() {
+      const ids = f.producto ? [Number(f.producto)] : id === 'existencias-inventario' && !f.ceros ? [...recorrer()].filter(([, a]) => [...a.ubic.values()].some((u) => Math.abs(u.q) >= 0.00005)).map(([pid]) => pid) : productos.map((p) => p.id);
+      const orden = new Map(productos.map((p, i) => [p.id, i]));
+      return window.ETIQUETAS.deLista(ctx.sel.loc, R.titulo, ids.sort((a, b) => (orden.get(a) ?? 1e9) - (orden.get(b) ?? 1e9)));
+    }
     function construir() {
       const base = { titulo: R.titulo, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: R.titulo.slice(0, 30), archivo: `${R.archivo}_${f.fecha}` };
       if (id === 'existencias-inventario') {
@@ -373,7 +380,7 @@
         return consultar();
       }
     });
-    cont.addEventListener('click', (e) => { const a = e.target.closest('[data-accion]')?.dataset.accion; if (a === 'pdf') exportar('PDF'); if (a === 'excel') exportar('EXCEL'); });
+    cont.addEventListener('click', (e) => { const a = e.target.closest('[data-accion]')?.dataset.accion; if (a === 'pdf') exportar('PDF'); if (a === 'excel') exportar('EXCEL'); if (a === 'etiquetas') etiquetar(); });
     iniciar();
   }
   Object.keys(REPORTES).forEach((id) => { window.PANTALLAS[id] = (cont) => reporte(cont, id); });

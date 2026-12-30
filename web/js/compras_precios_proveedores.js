@@ -50,7 +50,8 @@
         <label class="campo"><span>Mostrar</span>${sl('mostrar', [['TODOS', 'TODOS LOS PRODUCTOS'], ['CARO', 'DONDE NO ES EL MÁS BARATO'], ['COMPARABLES', 'CON OTROS PROVEEDORES']], f.mostrar)}</label>`,
         `<button type="button" class="boton secundario-sm" data-accion="vista"><i class="ti ${f.vista === 'TABLA' ? 'ti-chart-bar' : 'ti-table'}" aria-hidden="true"></i> ${f.vista === 'TABLA' ? 'Gráficas' : 'Tabla'}</button>
          <button type="button" class="boton secundario-sm bca-pdf" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button>
-         <button type="button" class="boton cqc-excel" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>`);
+         <button type="button" class="boton cqc-excel" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>
+         ${window.ETIQUETAS.boton()}`);
       const inp = ctx.pFil?.querySelector('[name=proveedor]');
       if (inp && window.UI.autocompletar) window.UI.autocompletar(inp, () => provs.map((p) => ({ valor: provTxt(p), texto: provTxt(p), detalle: p.nit ? `NIT ${p.nit}` : '' })));
     }
@@ -269,6 +270,7 @@
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'vista') { f.vista = f.vista === 'TABLA' ? 'GRAFICA' : 'TABLA'; pintarFiltros(); return pintar(); }
       if (a === 'pdf') return pdf();
+      if (a === 'etiquetas') { const { P, R } = secciones(); return window.ETIQUETAS.deLista(ctx.sel.loc, tituloRep(P), P ? R.filas.map((r) => r.pid) : [...precios.keys()].filter(visibleProd)); }
       if (a === 'excel') return excel();
     });
     iniciar();

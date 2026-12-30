@@ -202,12 +202,12 @@
     await Promise.all(Array.from({ length: Math.min(n, xs.length) }, async () => { while (i < xs.length) { const k = i++; r[k] = await hacer(xs[k]); } }));
     return r;
   }
-  async function abrir({ loc, titulo = 'Etiquetas', documento = '', proveedor = '', articulos = [], activos = [], alGenerar = null, porUnidades = !!documento }) {
+  async function abrir({ loc, titulo = 'Etiquetas', documento = '', proveedor = '', articulos = [], activos = [], alGenerar = null, porUnidades = !!documento, propios = null }) {
     if (!window.PRODUCTO_BARRAS) return window.FIN.aviso('No se pudo dibujar el código de barras: recarga la página');
     if (!articulos.length && !activos.length) return window.FIN.aviso('No hay artículos ni activos para etiquetar');
     if (articulos.length + activos.length > 1000) window.FIN.aviso(`Preparando ${cant(articulos.length + activos.length)} artículos…`);
     const P = await parametros(loc), empresa = P.empresa?.nombre_comercial || ''; let leido, proveedores = [];
-    try { leido = await Promise.all([
+    try { leido = propios ? [propios, [], [], [], []] : await Promise.all([
       porIds('productos', '*', articulos.map((a) => a.producto_id)),
       porIds('producto_precios', 'producto_id, tipo_precio_id, precio, estado', articulos.map((a) => a.producto_id), 'producto_id', 60),
       porIds('af_ubicaciones', 'id, nombre', activos.map((a) => a.ubicacion_id)),
@@ -227,7 +227,7 @@
     // Existencia de cada producto en todas las bodegas. Si viene en varios renglones (lotes), se reparte entre ellos.
     const queda = new Map(); (exs || []).forEach((x) => queda.set(x.producto_id, (queda.get(x.producto_id) || 0) + Number(x.existencia || 0)));
     const todo = new Map(queda), fin = new Map(F.ART.map((r, i) => [r.p.id, i]));
-    F.ART.forEach((r, i) => { const hay = Math.max(0, Math.ceil(queda.get(r.p.id) || 0)), ultimo = fin.get(r.p.id) === i; r.hay = porUnidades && !ultimo ? Math.min(hay, r.u) : hay; queda.set(r.p.id, hay - r.hay); r.e = Math.min(MAX, r.hay); if (!porUnidades && exs) { r.u = r.e; r.caja = Math.max(1, r.e); } });
+    F.ART.forEach((r, i) => { const hay = Math.max(0, Math.ceil(queda.get(r.p.id) || 0)), ultimo = fin.get(r.p.id) === i; r.hay = porUnidades && !ultimo ? Math.min(hay, r.u) : hay; queda.set(r.p.id, hay - r.hay); if (r.a.existencia != null) r.hay = Math.max(0, Math.ceil(Number(r.a.existencia) || 0)); r.tot = r.a.existencia ?? todo.get(r.p.id) ?? 0; r.e = Math.min(MAX, r.hay); if (!porUnidades && exs) { r.u = r.e; r.caja = Math.max(1, r.e); } });
     const sinCatalogo = articulos.length - F.ART.length;
     let tipo = F.ART.length ? 'PRODUCTO' : 'ACTIVO', sel = 0, desde = 1, pag = 0, busca = '', base = 1, rango = null, conHay = false; // conHay: solo artículos con existencia mayor a cero
     // modo: E = según existencias, D = unidades del documento, F = la misma cantidad (base). Los que llevan otra cantidad se marcan con «fija».
@@ -235,7 +235,7 @@
     const suya = (r) => (tipo === 'ACTIVO' || modo === 'F' ? base : modo === 'E' ? r.e : r.u), reponer = () => filas().forEach((r) => { r.n = suya(r); r.fija = false; });
     // rango: null = todos; { a, b } = del renglón a al b
     [F.ART, F.ACT].forEach((xs) => xs.forEach((r, i) => { r.k = i; }));
-    const tiene = (r) => (todo.get(r.p?.id) || 0) > 0, filtraHay = () => conHay && tipo !== 'ACTIVO';
+    const tiene = (r) => Number(r.tot) > 0, filtraHay = () => conHay && tipo !== 'ACTIVO';
     const dentro = (r) => (!rango || (r.k >= rango.a && r.k <= rango.b)) && (!filtraHay() || tiene(r));
     const filas = () => (tipo === 'ACTIVO' ? F.ACT : F.ART), formato = () => P.formatos[tipo];
     const codigo = (r) => String(tipo === 'ACTIVO' ? r.x.codigo_barras || r.x.codigo : r.p.codigo_barras || '').trim();
@@ -276,8 +276,8 @@
             <span class="etq-uno"><label>${art ? 'Cambiar solo el producto' : 'Cambiar solo el activo'} <input data-uno list="etq-op" autocomplete="off" placeholder="Código o nombre" aria-label="${art ? 'Producto que lleva otra cantidad' : 'Activo que lleva otra cantidad'}"></label><label>a <input type="number" min="0" max="${MAX}" step="1" data-uno-n placeholder="4" aria-label="Etiquetas de ese producto"></label><button type="button" class="boton primario-sm" data-uno-ok><i class="ti ti-plus" aria-hidden="true"></i> Aplicar</button></span></div><div class="etq-cambios"></div></section>`}
           <div class="etq-barra">
             ${xs.length > PAGINA ? `<label class="etq-busca"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-busca value="${esc(busca)}" placeholder="Nombre, código o código de barras" aria-label="Buscar en la lista"></label>` : ''}
-            ${sin && window.FIN.puedeEditarCatalogos() ? `<button type="button" class="boton secundario-sm" data-generar title="Asigna el código interno de la empresa a los artículos que no tienen"><i class="ti ti-barcode" aria-hidden="true"></i> Generar códigos faltantes (${sin})</button>` : ''}
-            ${sin ? `<span class="etq-ojo">${sin} sin código de barras: no se imprimen</span>` : ''}${art && exs && !porUnidades && xs.some((r) => !(todo.get(r.p.id) > 0)) ? `<span class="etq-ojo">${cant(xs.filter((r) => !(todo.get(r.p.id) > 0)).length)} sin existencia</span>` : ''}${art && sinCatalogo ? `<span class="etq-ojo">${sinCatalogo} línea(s) sin producto del catálogo quedan fuera</span>` : ''}</div>
+            ${sin && !propios && window.FIN.puedeEditarCatalogos() ? `<button type="button" class="boton secundario-sm" data-generar title="Asigna el código interno de la empresa a los artículos que no tienen"><i class="ti ti-barcode" aria-hidden="true"></i> Generar códigos faltantes (${sin})</button>` : ''}
+            ${sin ? `<span class="etq-ojo">${sin} sin código de barras: no se imprimen</span>` : ''}${art && exs && !porUnidades && xs.some((r) => !tiene(r)) ? `<span class="etq-ojo">${cant(xs.filter((r) => !tiene(r)).length)} sin existencia</span>` : ''}${art && sinCatalogo ? `<span class="etq-ojo">${sinCatalogo} línea(s) sin producto del catálogo quedan fuera</span>` : ''}</div>
           <div class="etq-tabla"></div><div class="etq-pag"></div></div>
           <aside><b>Vista previa</b><div class="etq-lienzo"><div data-muestra></div></div><p class="etq-ojo" data-estrecha></p>
             <dl><dt>Medida (mm)</dt><dd>${f.ancho} × ${f.alto}</dd><dt>Papel</dt><dd>${f.papel === 'CARTA' ? 'Hoja carta' : `Rollo térmico${f.columnas > 1 ? ` · ${f.columnas} por fila` : ''}`}</dd></dl>
@@ -305,7 +305,7 @@
       pag = Math.min(ps - 1, Math.max(0, pag));
       fondo.querySelector('.etq-tabla').innerHTML = `<table><thead><tr><th><input type="checkbox" data-todas ${vs.length && vs.every(([r]) => r.si) ? 'checked' : ''} aria-label="Marcar todas"></th>${art ? `<th>Artículo</th><th>Código de barras</th><th>Lote o serie</th><th>Vence</th>${dato ? '<th>Dato del artículo</th>' : ''}${porUnidades ? '<th class="num">Cantidad</th>' : ''}${exs ? '<th class="num">Existencia</th>' : ''}${caja ? '<th class="num">Unidades por caja</th>' : ''}` : '<th>Activo</th><th>Código de barras</th><th>Serie</th><th>Ubicación</th>'}<th class="num">Etiquetas</th></tr></thead><tbody>
             ${vs.slice(pag * PAGINA, (pag + 1) * PAGINA).map(([r, i]) => { const c = codigo(r); return `<tr data-f="${i}" class="${i === sel ? 'actual' : ''} ${c ? '' : 'sin'}"><td><input type="checkbox" data-si ${r.si && c ? 'checked' : ''} ${c ? '' : 'disabled'} aria-label="Incluir"></td>
-              ${art ? `<td title="${esc(r.p.nombre)}"><small class="etq-cod">${esc(String(r.p.codigo ?? ''))}</small> ${esc(r.p.nombre)}</td><td>${c ? `${esc(c)}${/^\d{13}$/.test(c) && !window.PRODUCTO_BARRAS.valido(c) ? ' <span class="etq-mal" title="El dígito verificador no corresponde: el lector puede no leerlo">Dígito incorrecto</span>' : ''}` : '<span class="etq-ojo">Sin código</span>'}</td><td>${esc(r.a.lote || '')}</td><td>${dia(r.a.vence)} ${venceMarca(r.a.vence)}</td>${dato ? `<td><input data-dato value="${esc(r.dato)}" maxlength="40" placeholder="${esc(GIROS[P.giro]?.dato || '')}" aria-label="Dato del artículo"></td>` : ''}${porUnidades ? `<td class="num">${cant(r.a.cantidad)}</td>` : ''}${exs ? `<td class="num">${cant(todo.get(r.p.id) || 0)}</td>` : ''}${caja ? `<td class="num"><input type="number" min="1" step="1" data-caja value="${r.caja}" aria-label="Unidades por caja"></td>` : ''}`
+              ${art ? `<td title="${esc(r.p.nombre)}"><small class="etq-cod">${esc(String(r.p.codigo ?? ''))}</small> ${esc(r.p.nombre)}</td><td>${c ? `${esc(c)}${/^\d{13}$/.test(c) && !window.PRODUCTO_BARRAS.valido(c) ? ' <span class="etq-mal" title="El dígito verificador no corresponde: el lector puede no leerlo">Dígito incorrecto</span>' : ''}` : '<span class="etq-ojo">Sin código</span>'}</td><td>${esc(r.a.lote || '')}</td><td>${dia(r.a.vence)} ${venceMarca(r.a.vence)}</td>${dato ? `<td><input data-dato value="${esc(r.dato)}" maxlength="40" placeholder="${esc(GIROS[P.giro]?.dato || '')}" aria-label="Dato del artículo"></td>` : ''}${porUnidades ? `<td class="num">${cant(r.a.cantidad)}</td>` : ''}${exs ? `<td class="num">${cant(r.tot)}</td>` : ''}${caja ? `<td class="num"><input type="number" min="1" step="1" data-caja value="${r.caja}" aria-label="Unidades por caja"></td>` : ''}`
                 : `<td title="${esc(r.x.descripcion || '')}">${esc(r.x.codigo)} · ${esc(r.x.descripcion || '')}</td><td>${esc(c)}</td><td>${esc(r.x.serie || '')}</td><td>${esc(nom(ub, r.x.ubicacion_id))}</td>`}
               <td class="num">${caja ? `<b data-nc>${cuantas(r)}</b>` : `<input type="number" min="0" max="${MAX}" step="1" data-n class="${r.fija ? 'cambiada' : ''}" value="${r.n}" ${c ? '' : 'disabled'} aria-label="Etiquetas">`}</td></tr>`; }).join('')}</tbody></table>`;
       fondo.querySelector('.etq-pag').innerHTML = filas().length <= PAGINA ? '' : `<span>${vs.length ? `${cant(pag * PAGINA + 1)}–${cant(Math.min(vs.length, (pag + 1) * PAGINA))} de ${cant(vs.length)}` : 'Nada coincide'}</span><button type="button" class="icono-boton" data-pag="-1" ${pag ? '' : 'disabled'} aria-label="Página anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><button type="button" class="icono-boton" data-pag="1" ${pag < ps - 1 ? '' : 'disabled'} aria-label="Página siguiente"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>`;
@@ -417,5 +417,24 @@
     pintar(); fondo.querySelector('[data-imprimir]').focus();
   }
 
-  window.ETIQUETAS = { TIPOS, DATOS, MEDIDAS, GIROS, propuesta, completar, parametros, dibujar, muestra, ejemplo, cabida, enHoja, imprimir, abrir };
+  // Para cualquier pantalla con productos. deDocumento: sus líneas (compra, venta, traslado…), empieza con las unidades del documento.
+  // deLista: productos de un catálogo o reporte, empieza con sus existencias.
+  function deDocumento(loc, titulo, lineas, otros = {}) {
+    const xs = (lineas || []).filter((l) => l.producto_id).map((l) => ({ producto_id: l.producto_id, cantidad: Math.abs(Number(l.cantidad ?? (Number(l.cantidad_aprobada) || l.cantidad_solicitada)) || 0), lote: l.lote || l.serie || '', fabricacion: l.fecha_fabricacion || '', vence: l.fecha_vencimiento || '' })).filter((l) => l.cantidad > 0);
+    return xs.length ? abrir({ loc, titulo, documento: titulo, porUnidades: true, articulos: xs, ...otros }) : window.FIN.aviso('El documento no tiene productos del catálogo con cantidad para etiquetar');
+  }
+  function deLista(loc, titulo, ids) {
+    const xs = [...new Set((ids || []).filter(Boolean))];
+    return xs.length ? abrir({ loc, titulo, articulos: xs.map((id) => ({ producto_id: id, cantidad: 1 })) }) : window.FIN.aviso('No hay productos en la lista para etiquetar');
+  }
+  // dePropios: productos que no están en el catálogo general (insumos del cultivo). Cada uno: { id, codigo, nombre, marca, existencia }; su código es el código de barras.
+  function dePropios(loc, titulo, xs) {
+    return xs.length ? abrir({ loc, titulo, propios: xs.map((x) => ({ id: x.id, codigo: x.codigo, codigo_producto: x.codigo, codigo_barras: x.codigo, nombre: x.nombre, marca: x.marca || '' })), articulos: xs.map((x) => ({ producto_id: x.id, cantidad: 1, existencia: x.existencia })) }) : window.FIN.aviso('No hay productos en la lista para etiquetar');
+  }
+  // deLotes: un renglón por lote con su propia existencia y vencimiento.
+  function deLotes(loc, titulo, xs) {
+    return xs.length ? abrir({ loc, titulo, articulos: xs.map((x) => ({ producto_id: x.producto_id, cantidad: 1, existencia: x.existencia, lote: x.lote || '', vence: x.vence || '', fabricacion: x.fabricacion || '' })) }) : window.FIN.aviso('No hay productos en la lista para etiquetar');
+  }
+  const boton = (si = true) => `<button type="button" class="boton secundario-sm" data-accion="etiquetas" title="Etiquetas con código de barras de estos productos" ${si ? '' : 'disabled'}><i class="ti ti-barcode" aria-hidden="true"></i> Etiquetas</button>`;
+  window.ETIQUETAS = { deDocumento, deLista, dePropios, deLotes, boton, TIPOS, DATOS, MEDIDAS, GIROS, propuesta, completar, parametros, dibujar, muestra, ejemplo, cabida, enHoja, imprimir, abrir };
 })();

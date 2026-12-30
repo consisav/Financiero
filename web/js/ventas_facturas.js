@@ -613,6 +613,7 @@
           <h3 class="ta-col-titulo"><i class="ti ti-file-invoice" aria-hidden="true"></i> Factura</h3>
           <button type="button" class="boton secundario-sm" data-accion="certificar" ${des(motivoCert)}><i class="ti ti-certificate" aria-hidden="true"></i> Certificar factura</button>
           <button type="button" class="boton secundario-sm" data-accion="pdf" ${nf}><i class="ti ti-printer" aria-hidden="true"></i> Imprimir factura</button>
+          ${window.ETIQUETAS.boton(!!f && lineas.some((l) => l.producto_id))}
           <button type="button" class="boton secundario-sm rp-peligro" data-accion="anular" ${puede ? '' : des(motivoAnul || 'No se puede anular')}><i class="ti ti-ban" aria-hidden="true"></i> Anular factura</button>
           <button type="button" class="boton secundario-sm" data-accion="validar" ${nf}><i class="ti ti-checklist" aria-hidden="true"></i> Validar factura</button>
           ${window.FEL_COFIDI.botonesXml(!!f, certificada())}
@@ -1021,6 +1022,7 @@
       if (a === 'certificar') return certificar();
       if (a === 'xml-fel') return actual && window.FEL_COFIDI.descargarXml(sb, { origen: 'FACTURA', id: actual.id, cual: e.target.closest('[data-xml]').dataset.xml });
       if (a === 'pdf') return pdf();
+      if (a === 'etiquetas') return window.ETIQUETAS.deDocumento(ctx.sel.loc, `Factura ${[actual.serie, actual.numero_dte].filter(Boolean).join('-') || actual.numero}`, lineas);
       if (a === 'validar') return validar();
       if (a === 'rep-salida') return repSalida();
       if (a === 'rep-envio') return repEnvio();

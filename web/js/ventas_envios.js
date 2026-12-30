@@ -82,6 +82,7 @@
               ${op.volver ? '<button type="button" class="boton secundario-sm" data-accion="volver"><i class="ti ti-arrow-left" aria-hidden="true"></i> Listado</button>' : ''}
               <button type="button" class="boton secundario-sm" data-accion="imp-factura" ${e ? '' : 'disabled'}><i class="ti ti-file-invoice" aria-hidden="true"></i> Imprimir tipo factura</button>
               <button type="button" class="boton secundario-sm" data-accion="imp-envio" ${e ? '' : 'disabled'}><i class="ti ti-truck" aria-hidden="true"></i> Imprimir tipo envío</button>
+              ${window.ETIQUETAS.boton(!!e && lineas.some((l) => l.producto_id))}
               ${e && estadoEnvio(e) === 'VIGENTE' && ctx.admin && !modificando ? '<button type="button" class="boton secundario-sm" data-accion="facturar"><i class="ti ti-file-invoice" aria-hidden="true"></i> Generar factura</button>' : ''}
               ${e && e.factura_id ? '<button type="button" class="boton secundario-sm" data-accion="ver-factura"><i class="ti ti-external-link" aria-hidden="true"></i> Ver factura</button>' : ''}
               ${ctx.admin && !modificando ? `<button type="button" class="boton ${ed ? 'secundario-sm' : 'primario-sm'}" data-accion="nuevo"><i class="ti ti-plus" aria-hidden="true"></i> Nuevo</button>` : ''}
@@ -247,6 +248,7 @@
       if (a === 'linea') { leer(); lineas.push(nuevaLinea()); lineaSel = lineas.length - 1; return repintar(); }
       if (a === 'imp-factura') return imprimirDoc('FACTURA');
       if (a === 'imp-envio') return imprimirDoc('ENVIO');
+      if (a === 'etiquetas') return window.ETIQUETAS.deDocumento(ctx.sel.loc, `Envío ${actual.numero}`, lineas);
       if (a === 'volver') return op.volver();
       if (a === 'ver-factura') { location.hash = `#/facturacion/facturas-ventas/${actual.factura_id}`; return; }
       if (a === 'facturar') {

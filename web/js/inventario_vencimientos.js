@@ -52,6 +52,7 @@
         <label class="pc-check iv-ceros"><input type="checkbox" name="ceros" ${f.ceros ? 'checked' : ''}> Incluir lotes sin existencia</label>`,
         `<button type="button" class="boton primario-sm" data-accion="pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button>
          <button type="button" class="boton primario-sm" data-accion="excel"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>
+         ${window.ETIQUETAS.boton()}
          <button type="button" class="boton secundario-sm" data-accion="regresar"><i class="ti ti-arrow-left" aria-hidden="true"></i> Regresar</button>`);
     }
     async function iniciar() { if (!(await ctx.cargarBase())) return; ctx.filtros(''); await cargarLocalidad(); }
@@ -149,6 +150,7 @@
       if (t) { f.pestana = t.dataset.pestana; pintarFiltros(); return pintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'pdf') return exportar('PDF');
+      if (a === 'etiquetas') return window.ETIQUETAS.deLotes(ctx.sel.loc, PESTANAS.find((x) => x[0] === f.pestana)[1], enPestana(base(), f.pestana).map((x) => ({ producto_id: x.producto_id, existencia: x.ex, lote: x.lote, vence: x.vence, fabricacion: x.fab })));
       if (a === 'excel') return exportar('EXCEL');
       if (a === 'regresar') return history.length > 1 ? history.back() : (location.hash = '#/inventarios');
     });

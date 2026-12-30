@@ -2886,6 +2886,12 @@
       "Indicador",
       "4,500 kg",
       "Del vehículo."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos de la carga: una por unidad cargada (o pedida, si aún no se ha cargado). En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },

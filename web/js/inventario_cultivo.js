@@ -180,7 +180,7 @@
       filtros: (ctx, f) => {
         const ins = f.pal === 'ins', mov = f.pal === 'mov', nav = C.fSel('inv', 'Invernadero', [...D.invernaderos.map((v) => [v.id, v.nombre]), ...(f.pal === 'reg' ? APARTE.map(([k, t]) => [k, t]) : [])], { todos: 'Todos' }), bod = C.fSel('bod', 'Bodega', D.bodegas.filter((b) => b.activo).map((b) => [b.id, `${b.codigo} · ${cap(b.nombre)}`]), { todos: 'Todas' });
         return [`${mov ? C.fSel('clase', 'Movimientos de', [['PROCESO', 'Plantas y fruta'], ['INSUMOS', 'Insumos y materiales']], { todos: 'Todos' }) : ''}${mov || f.pal === 'reg' ? nav : ''}${ins || mov ? bod : ''}${ins ? C.fSel('ver', 'Mostrar', [['con', 'Con existencia'], ['min', 'Bajo el mínimo'], ['ven', 'Por vencer']], { todos: 'Todos los productos' }) : ''}${C.fSel('fase', 'Fase', D.etapas.map((e) => [e.numero, `${e.numero}. ${cap(e.nombre)}`]), { todos: 'Todas las fases' })}${ins ? '' : `${C.fSel('finca', 'Finca', unicos('finca').map((x) => [x, lugar(x)]), { todos: 'Todas' })}${C.fSel('variedad', 'Variedad', unicos('variedad').map((x) => [x, cap(x)]), { todos: 'Todas' })}`}${C.fBuscar(ins ? 'Producto, tipo o ingrediente' : 'Lote, tarima o situación')}`,
-          `${D.editar && f.pal === 'reg' && D.invernaderos.length ? C.boton('ubicar', 'Ubicar plantas', 'ti-map-pin-plus', { p: 1 }) : ''}${D.editar && (ins || mov) ? I.MOVS.map(([k, t, i], n) => C.boton(k, t, i, n ? '' : { p: 1 })).join('') : ''}${C.boton('leer', 'Actualizar', 'ti-refresh')}${C.EXP}`];
+          `${D.editar && f.pal === 'reg' && D.invernaderos.length ? C.boton('ubicar', 'Ubicar plantas', 'ti-map-pin-plus', { p: 1 }) : ''}${D.editar && (ins || mov) ? I.MOVS.map(([k, t, i], n) => C.boton(k, t, i, n ? '' : { p: 1 })).join('') : ''}${ins ? C.boton('etiquetas', 'Etiquetas', 'ti-barcode') : ''}${C.boton('leer', 'Actualizar', 'ti-refresh')}${C.EXP}`];
       },
       pintar: (ctx, f) => {
         const xs = filtra(f), todos = filtra(f, false), pl = (a, b) => suma(todos.filter((x) => x.fase >= a && x.fase <= b), (x) => x.cantidad);
@@ -194,6 +194,7 @@
         if (f.pal === 'ins') I.fotos(ctx, ctx.pDet).catch(() => {});
       },
       accion: async (a, el, ctx, f) => {
+        if (a === 'etiquetas') { const b = f.bod ? Number(f.bod) : 0; return window.ETIQUETAS.dePropios(ctx.sel.loc, 'Insumos del cultivo', insumos(f).map((x) => ({ id: x.id, codigo: x.codigo, nombre: cap(x.nombre), marca: x.marca, existencia: b ? I.enB(x, b) : x.exist }))); }
         if (a === 'pal') { f.pal = el.dataset.k; if (f.pal !== 'reg' && APARTE.some(([k]) => k === f.inv)) f.inv = ''; ctx.filtrosPintar(); return ctx.pintar(); }
         if (a === 'fase') { f.fase = f.fase === el.dataset.k ? '' : el.dataset.k; ctx.filtrosPintar(); return ctx.pintar(); }
         if (a === 'bod') { f.bod = String(f.bod) === el.dataset.k ? '' : el.dataset.k; ctx.filtrosPintar(); return ctx.pintar(); }

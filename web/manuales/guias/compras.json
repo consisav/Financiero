@@ -3432,6 +3432,12 @@
       "Botón",
       "",
       "Imprime la orden."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del documento: sale una etiqueta por unidad. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -3835,6 +3841,12 @@
       "Botón",
       "",
       "Rechaza la orden (pide motivo)."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del documento: sale una etiqueta por unidad. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -4610,6 +4622,12 @@
       "Botón",
       "",
       "Revierte un ingreso APLICADO."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del documento: sale una etiqueta por unidad. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -7591,6 +7609,12 @@
       "Botón",
       "",
       "Imprime la nota con su detalle y contabilidad."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del documento: sale una etiqueta por unidad. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -8138,6 +8162,12 @@
       "Lista",
       "PDF",
       "PDF o EXCEL."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del documento: sale una etiqueta por unidad. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -14060,6 +14090,12 @@
       "Botón",
       "",
       "Descarga las secciones."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos de la lista: salen tantas etiquetas como existencia tiene cada uno. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },

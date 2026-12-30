@@ -162,7 +162,7 @@
               ${boton('DESCARGAR', '<i class="ti ti-download" aria-hidden="true"></i> Descargar', consulta && ctx.admin && n.estado === 'VIGENTE')}
               ${boton('REVERSAR', '<i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar', consulta && ctx.admin && n.estado === 'OPERADA')}
               ${boton('ANULAR', '<i class="ti ti-ban" aria-hidden="true"></i> Anular nota', consulta && ctx.admin && n.estado === 'VIGENTE')}
-              ${boton('imprimir', '<i class="ti ti-printer" aria-hidden="true"></i> Imprimir nota', !!n)}
+              ${boton('imprimir', '<i class="ti ti-printer" aria-hidden="true"></i> Imprimir nota', !!n)}${window.ETIQUETAS.boton(!!n && lineas.some((l) => l.producto_id))}
             </div>
             <div class="nq-aud">
               <div class="campo"><span>Usr ingresa</span><b class="nq-txt">${esc(n?.usuario || '')}</b></div><div class="campo"><span>Fecha ingresa</span><b class="nq-txt">${esc(fmt.fechaDia(n?.creado_en))}</b></div>
@@ -428,6 +428,7 @@
       if (a === 'contabilizar') return contabilizar();
       if (a === 'linea-contable') { leerFilas(); contable.push({ codigo: '', concepto: '', debe: 0, haber: 0 }); return repintar(); }
       if (a === 'imprimir') return imprimirNota();
+      if (a === 'etiquetas') return window.ETIQUETAS.deDocumento(ctx.sel.loc, `Nota ${actual.numero}`, lineas);
       if (['DESCARGAR', 'REVERSAR', 'ANULAR'].includes(a)) return procesar(a);
     });
     cont.addEventListener('submit', (e) => { if (e.target.matches('.nq-form')) { e.preventDefault(); guardar(e.target); } });
@@ -552,7 +553,7 @@
               ${boton('CARGAR', 'ti-package-import', devol ? 'Descargar del inventario' : 'Cargar al inventario', consulta && ctx.admin && k.estado === 'VIGENTE', 'primario-sm')}
               ${boton('REVERTIR', 'ti-arrow-back-up', 'Revertir carga', consulta && ctx.admin && k.estado === 'CARGADA')}
               ${boton('ANULAR', 'ti-ban', 'Anular', consulta && ctx.admin && k.estado === 'VIGENTE')}
-              <div class="kq-imp">${boton('imprimir', 'ti-printer', 'Imprimir', !!k)}<select name="formato" aria-label="Formato"><option ${f.formato === 'PDF' ? 'selected' : ''}>PDF</option><option ${f.formato === 'EXCEL' ? 'selected' : ''}>EXCEL</option></select></div>
+              ${window.ETIQUETAS.boton(!!k && lineas.some((l) => l.producto_id))}<div class="kq-imp">${boton('imprimir', 'ti-printer', 'Imprimir', !!k)}<select name="formato" aria-label="Formato"><option ${f.formato === 'PDF' ? 'selected' : ''}>PDF</option><option ${f.formato === 'EXCEL' ? 'selected' : ''}>EXCEL</option></select></div>
               ${k?.cargado_por ? `<small class="tk-tenue">Cargó ${esc(k.cargado_por)} · ${esc(fmt.fechaHora(k.cargado_en))}</small>` : ''}
             </div>
           </section>`}
@@ -707,6 +708,7 @@
       if (a === 'cancelar') return abrir(actual || lista[0] || null);
       if (a === 'lov-proveedor') return elegirProveedor();
       if (a === 'imprimir') return imprimirParte();
+      if (a === 'etiquetas') return window.ETIQUETAS.deDocumento(ctx.sel.loc, `Consignación ${actual.numero}`, lineas);
       if (['CARGAR', 'REVERTIR', 'ANULAR'].includes(a)) return procesar(a);
     });
     cont.addEventListener('submit', (e) => { if (e.target.matches('.kq-form')) { e.preventDefault(); guardar(e.target); } });

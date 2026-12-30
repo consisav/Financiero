@@ -2683,6 +2683,12 @@
       "Botón",
       "",
       "Guarda los precios del producto elegido."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos de la lista: salen tantas etiquetas como existencia tiene cada uno. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -3106,6 +3112,12 @@
       "Botón",
       "",
       "Guarda la factura (valida cliente, productos y cuentas contables); si viene de un envío, el envío queda OPERADO."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del documento: sale una etiqueta por unidad. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -7105,6 +7117,12 @@
       "Botón",
       "",
       "Guarda la nota; el saldo de la factura se ajusta."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del documento: sale una etiqueta por unidad. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -9654,6 +9672,12 @@
       "Indicador",
       "Vigente",
       "Vigente (emitido sin factura), Operado (ya facturado), Anulado o «Sin registrar»."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del documento: sale una etiqueta por unidad. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },
@@ -10650,6 +10674,12 @@
       "Botón",
       "",
       "Etiqueta Para / Dirección / Contacto / De con factura y modo de entrega."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del documento: sale una etiqueta por unidad. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
      ]
     ]
    },

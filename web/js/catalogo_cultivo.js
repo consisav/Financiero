@@ -112,7 +112,7 @@
       empresa: (ctx, f) => { Object.assign(f, { grupo: '', tipo: '', fase: '', fruto: '', habito: '', act: '', q: '' }); },
       cargar: async (ctx) => { D = await I.leer(ctx); },
       filtros: (ctx, f) => { const p = f.pal, act = C.fSel('act', 'Situación', [['no', p === 'pro' || p === 'tip' ? 'Inactivos' : 'Inactivas']], { todos: p === 'pro' || p === 'tip' ? 'Activos' : 'Activas' });
-        return [`${p === 'pro' ? `${C.fSel('tipo', 'Tipo', tipos(f.grupo).map((t) => [t.id, vis(t.nombre)]), { todos: 'Todos los tipos' })}${C.fSel('fase', 'Se usa en', etapas(), { todos: 'Todas las fases' })}` : p === 'var' ? `${C.fSel('fruto', 'Tipo de fruto', op(FRUTOS), { todos: 'Todos' })}${C.fSel('habito', 'Hábito', op(HABITOS), { todos: 'Todos' })}` : ''}${p === 'fas' ? '' : `${act}${C.fBuscar(BUSCA[p])}`}`, `${D.editar && p !== 'fas' ? C.boton('nuevo', NUEVO[p], 'ti-plus', { p: 1 }) : ''}${C.boton('leer', 'Actualizar', 'ti-refresh')}${C.EXP}`]; },
+        return [`${p === 'pro' ? `${C.fSel('tipo', 'Tipo', tipos(f.grupo).map((t) => [t.id, vis(t.nombre)]), { todos: 'Todos los tipos' })}${C.fSel('fase', 'Se usa en', etapas(), { todos: 'Todas las fases' })}` : p === 'var' ? `${C.fSel('fruto', 'Tipo de fruto', op(FRUTOS), { todos: 'Todos' })}${C.fSel('habito', 'Hábito', op(HABITOS), { todos: 'Todos' })}` : ''}${p === 'fas' ? '' : `${act}${C.fBuscar(BUSCA[p])}`}`, `${D.editar && p !== 'fas' ? C.boton('nuevo', NUEVO[p], 'ti-plus', { p: 1 }) : ''}${p === 'pro' ? C.boton('etiquetas', 'Etiquetas', 'ti-barcode') : ''}${C.boton('leer', 'Actualizar', 'ti-refresh')}${C.EXP}`]; },
       pintar: (ctx, f) => {
         const llave = `${f.pal}|${f.grupo}`, sel = '.cca-gal, .ivc-t', y0 = ctx._cca === llave ? ctx.pDet.querySelector(sel)?.scrollTop || 0 : 0; ctx._cca = llave;
         ctx.pDet.innerHTML = `<div class="cul ivc cca"><div class="cul-acc">${U.segs('pal', PAL, f.pal)}<span class="cul-s cul-der">Catálogo propio del cultivo, aparte de los productos del inventario general.</span></div>${f.pal === 'pro' || f.pal === 'tip' ? grupos(f) : ''}${f.pal === 'pro' ? galeria(orden(busca(productos(f), f))) : f.pal === 'tip' ? vTipos(f) : f.pal === 'var' ? vVar(f) : f.pal === 'fas' ? vFas() : vBod(f)}</div>`;
@@ -124,6 +124,7 @@
         if (a === 'pal') { f.pal = el.dataset.k; f.q = ''; f.act = ''; ctx.filtrosPintar(); return ctx.pintar(); }
         if (a === 'grupo') { f.grupo = f.grupo === el.dataset.k ? '' : el.dataset.k; f.tipo = ''; ctx.filtrosPintar(); return ctx.pintar(); }
         if (a === 'leer') return ctx.recargar();
+        if (a === 'etiquetas') return window.ETIQUETAS.dePropios(ctx.sel.loc, 'Productos y materiales del cultivo', orden(busca(productos(f), f)).map((x) => ({ id: x.id, codigo: x.codigo, nombre: vis(x.nombre), marca: x.marca, existencia: x.exist })));
         if (a === 'nuevo') return { pro: () => editar(ctx, null, f), tip: () => editarTipo(ctx, null, f), var: () => editarVar(ctx), bod: () => editarBod(ctx) }[f.pal]();
         if (a === 'ver') return ficha(ctx, D.insumos.find((x) => x.id === id));
         if (a === 'var') return fichaVar(ctx, D.variedades.find((x) => x.id === id));

@@ -123,6 +123,7 @@
                   <section class="vf-pr-col">
                     <h3 class="ta-col-titulo"><i class="ti ti-printer" aria-hidden="true"></i> Despacho</h3>
                     <button type="button" class="boton secundario-sm" data-accion="imp-despacho"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir despacho</button>
+                    ${window.ETIQUETAS.boton(lineas.some((l) => l.producto_id))}
                     <div class="vf-pr-dato"><span>Usuario imprime</span><b>${esc(x.despacho_impreso_por || '') || '—'}</b></div>
                     <div class="vf-pr-dato"><span>Fecha imprime</span><b>${x.despacho_impreso_en ? esc(fmt.fechaHora(x.despacho_impreso_en)) : '—'}</b></div>
                     <button type="button" class="boton primario-sm" data-accion="entregar" ${ctx.admin && x.estado_despacho !== 'ENTREGADO' ? '' : 'disabled'}><i class="ti ti-circle-check" aria-hidden="true"></i> Aplicar entrega</button>
@@ -266,6 +267,7 @@
       }
       if (a === 'imp-salida') return repSalida();
       if (a === 'imp-envio') return repEnvio();
+      if (a === 'etiquetas') return window.ETIQUETAS.deDocumento(ctx.sel.loc, `Despacho ${sel.numero}`, lineas);
       if (a === 'imp-guia') return guia();
       if (a === 'entregar') { if (!confirm(`¿Aplicar la entrega de ${fe(sel)} a ${sel.nombre}?`)) return; return actualizar(sel.id, { ...camposForm(), estado_despacho: 'ENTREGADO', entregado_por: quien(), entregado_en: new Date().toISOString(), despachado_por: sel.despachado_por || quien(), despachado_en: sel.despachado_en || new Date().toISOString() }, 'Entrega aplicada'); }
     });

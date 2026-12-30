@@ -110,6 +110,7 @@
             <div class="pr-acc">
               ${ed ? `<button type="button" class="boton primario-sm" data-accion="cerrar"><i class="ti ti-lock-check" aria-hidden="true"></i> Cerrar y ajustar</button>
                 <button type="button" class="boton secundario-sm" data-accion="anular"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>` : ''}
+              ${window.ETIQUETAS.boton(lineas.some((l) => l.conteo != null || !t.conteo_ciego))}
               <span class="iv-imp pr-imp"><select name="doc" aria-label="Documento a imprimir">${[['HOJA', 'Hoja de conteo'], ['ACTA', 'Acta de toma física']].map(([x, tx]) => `<option value="${x}" ${(f.doc === x || (f.doc === 'AUTO' && x === (enConteo ? 'HOJA' : 'ACTA'))) ? 'selected' : ''}>${tx}</option>`).join('')}</select><select name="formato" aria-label="Formato">${['PDF', 'EXCEL'].map((x) => `<option ${f.formato === x ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="boton secundario-sm" data-accion="acta"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button></span>
             </div>
           </section>
@@ -280,6 +281,8 @@
       if (a === 'cancelar-nueva') { nueva = false; return pintar(); }
       if (a === 'agregar') return agregar();
       if (a === 'lb-agregar') { const c = e.target.closest('[data-codigo]').dataset.codigo; return enCola(() => escanear(c, true)); }
+      // En un conteo ciego solo se usan las líneas ya contadas, para no mostrar la existencia del sistema.
+      if (a === 'etiquetas') return window.ETIQUETAS.deLotes(ctx.sel.loc, `Toma física ${actual.numero}`, lineas.filter((l) => l.conteo != null || !actual.conteo_ciego).map((l) => ({ producto_id: l.producto_id, existencia: l.conteo ?? l.existencia_sistema, lote: l.lote, vence: l.fecha_vencimiento })));
       if (a === 'cerrar') return cerrar();
       if (a === 'acta') return (ctx.pDet.querySelector('[name=doc]')?.value === 'HOJA' ? hojaConteo() : acta());
       if (a === 'anular') { const m = prompt(`Motivo de la anulación de la toma ${actual.numero}:`); if (!m) return; const { error } = await sb.rpc('anular_toma_fisica', { p_id: actual.id, p_motivo: m }); if (error) return window.FIN.aviso(window.UI.traducirError(error)); return consultar(actual.id); }

@@ -54,5 +54,14 @@
  "Ese producto no tiene existencia: quita «Solo con existencia mayor a cero» para imprimirlo": "That product has no stock: clear «Only with stock above zero» to print it",
  "Casilla": "Checkbox",
  "Marcada": "Checked",
- "Deja en la lista e imprime solo los artículos que tienen existencia. Se combina con «Todos» o con el rango, y con cualquier cantidad de etiquetas.": "Keeps in the list and prints only the items that have stock. It combines with «All» or the range, and with any number of labels."
+ "Deja en la lista e imprime solo los artículos que tienen existencia. Se combina con «Todos» o con el rango, y con cualquier cantidad de etiquetas.": "Keeps in the list and prints only the items that have stock. It combines with «All» or the range, and with any number of labels.",
+ "Etiquetas con código de barras de estos productos": "Barcode labels for these products",
+ "El documento no tiene productos del catálogo con cantidad para etiquetar": "The document has no catalogue products with a quantity to label",
+ "No hay productos en la lista para etiquetar": "There are no products in the list to label",
+ "Orden {*}": "Order {*}",
+ "Traslado {*}": "Transfer {*}",
+ "Ajuste {*}": "Adjustment {*}",
+ "Toma física {*}": "Physical count {*}",
+ "Productos y materiales del cultivo": "Crop products and materials",
+ "Insumos del cultivo": "Crop supplies"
 }

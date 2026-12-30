@@ -191,7 +191,7 @@
               ${boton('OPERAR', C.operar[1], C.operar[0], consulta && ctx.admin && d.estado === 'REGISTRADO', 'primario-sm')}
               ${d.origen_anterior === 'MIGRADO' ? `<span class="tk-tenue iv-migrado" title="Documento del sistema anterior: su movimiento está en el kardex histórico"><i class="ti ti-history" aria-hidden="true"></i> Sistema anterior</span>` : boton('REVERTIR', 'ti-arrow-back-up', C.revertir, consulta && ctx.admin && d.estado === 'OPERADO')}
               ${boton('ANULAR', 'ti-ban', C.anular, consulta && ctx.admin && d.estado === 'REGISTRADO')}
-              <span class="iv-imp">${boton('imprimir', 'ti-printer', 'Imprimir', true)}<select name="formato" aria-label="Formato"><option ${f.formato === 'PDF' ? 'selected' : ''}>PDF</option><option ${f.formato === 'EXCEL' ? 'selected' : ''}>EXCEL</option></select></span>
+              ${window.ETIQUETAS.boton(lineas.some((l) => l.producto_id))}<span class="iv-imp">${boton('imprimir', 'ti-printer', 'Imprimir', true)}<select name="formato" aria-label="Formato"><option ${f.formato === 'PDF' ? 'selected' : ''}>PDF</option><option ${f.formato === 'EXCEL' ? 'selected' : ''}>EXCEL</option></select></span>
             </div>` : ''}</div>
             <div class="bm-panel" data-panel="DETALLE" ${tab === 'DETALLE' ? '' : 'hidden'}>
               <div class="pc-lineas iv-lineas"><table>
@@ -374,6 +374,7 @@
       if (a === 'cancelar') return abrir(actual || lista[0] || null);
       if (a === 'motivo-nuevo') return nuevoMotivo();
       if (a === 'imprimir') return imprimirDoc();
+      if (a === 'etiquetas') return window.ETIQUETAS.deDocumento(ctx.sel.loc, `${C.corto} ${actual.numero}`, lineas);
       if (['OPERAR', 'REVERTIR', 'ANULAR'].includes(a)) return procesar(a);
     });
     cont.addEventListener('submit', (e) => { if (e.target.matches('.iv-form')) { e.preventDefault(); guardar(e.target); } });
