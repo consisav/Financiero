@@ -1651,5 +1651,6 @@
  "Proveedor": "Lieferant",
  "Lista": "Liste",
  "Todos": "Alle",
- "Deja en la lista e imprime solo los artículos del proveedor elegido, o los que no tienen proveedor asignado. Al abrir vienen todos y se combina con el rango y con la casilla de existencia.": "Behält in der Liste und druckt nur die Artikel des gewählten Lieferanten oder die ohne zugeordneten Lieferanten. Beim Öffnen sind alle gewählt; kombinierbar mit dem Bereich und dem Bestandsfeld."
+ "Deja en la lista e imprime solo los artículos del proveedor elegido, o los que no tienen proveedor asignado. Al abrir vienen todos y se combina con el rango y con la casilla de existencia.": "Behält in der Liste und druckt nur die Artikel des gewählten Lieferanten oder die ohne zugeordneten Lieferanten. Beim Öffnen sind alle gewählt; kombinierbar mit dem Bereich und dem Bestandsfeld.",
+ "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas.": "Filter „Lieferant“: Geben Sie Code, Steuernummer oder einen Teil des Namens ein, um nur diesen Lieferanten zu sehen; leer zeigt alle. Er erscheint auch in den Parametern von Ausdruck und Export."
 }

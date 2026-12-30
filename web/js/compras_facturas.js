@@ -25,6 +25,7 @@
   window.PANTALLAS = window.PANTALLAS || {};
   window.PANTALLAS['facturas-compra'] = function (cont, m, extra) {
     const ctx = montar(cont, { titulo: 'Ingreso de compras', icono: 'ti-file-invoice', clase: 'bk-movimientos bk-compras cf-compras', grupo: 'Compras · Registros' });
+    const pv = window.PROV.usar(ctx, cont, () => consultar(0));
     const { sb, yo } = ctx;
     const [anio, mes] = fmt.hoy().split('-');
     const f = { estado: 'TODAS', desde: `${anio}-${mes}-01`, hasta: fmt.hoy() };
@@ -158,14 +159,14 @@
         if (f.estado === 'PAGADAS') q = q.eq('estado', 'ACTIVA').lte('pendiente', 0);
         if (f.estado === 'ANULADAS') q = q.eq('estado', 'ANULADA');
       }
-      const { data, error } = await q;
+      const { data, error } = await pv.q(q);
       if (error) { ctx.pMae.innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
       compras = data || [];
       rango = null;
       if (!compras.length && f.estado !== 'POR PAGAR') {
         const [a, b] = await Promise.all([
-          sb.from('compras').select('fecha_documento', { count: 'exact' }).eq('localidad_id', ctx.sel.loc).order('fecha_documento').limit(1),
-          sb.from('compras').select('fecha_documento').eq('localidad_id', ctx.sel.loc).order('fecha_documento', { ascending: false }).limit(1)
+          pv.q(sb.from('compras').select('fecha_documento', { count: 'exact' }).eq('localidad_id', ctx.sel.loc)).order('fecha_documento').limit(1),
+          pv.q(sb.from('compras').select('fecha_documento').eq('localidad_id', ctx.sel.loc)).order('fecha_documento', { ascending: false }).limit(1)
         ]);
         rango = { n: a.count || 0, desde: a.data?.[0]?.fecha_documento || null, hasta: b.data?.[0]?.fecha_documento || null };
       }

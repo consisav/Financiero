@@ -23035,7 +23035,8 @@
    "Reúne las compras y servicios de todas las empresas elegidas con su IVA crédito, por mes o documento por documento.",
    "Usa los mismos cálculos del libro de cada empresa y convierte a quetzales los documentos en otra moneda con su tipo de cambio.",
    "Cada compra se ubica en su mes de presentación, no en la fecha del documento. Solo entran compras activas.",
-   "El reporte solo consulta: no crea ni cambia partidas. Necesitas permiso de Contabilidad en todas las empresas elegidas; si falta en alguna, el programa lo avisa: quítala del alcance o pide el permiso al administrador."
+   "El reporte solo consulta: no crea ni cambia partidas. Necesitas permiso de Contabilidad en todas las empresas elegidas; si falta en alguna, el programa lo avisa: quítala del alcance o pide el permiso al administrador.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Contabilidad › Integración Corporativa › Libros fiscales › Libro de compras.",

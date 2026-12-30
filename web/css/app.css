@@ -12612,3 +12612,15 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion] { field-sizi
 @media (max-width: 1100px) { .cul-nomg { grid-template-columns: minmax(0, 1fr); } }
 .etq-rango .etq-hay { flex: 1 0 100%; }
 .etq-rango .etq-prov { display: flex; align-items: center; gap: 6px; flex: 1 1 260px; min-width: 0; } .etq-rango .etq-hay:has(+ .etq-prov) { flex: 0 1 auto; } .etq-prov select { flex: 1; min-width: 0; max-width: 420px; height: 30px; padding: 0 8px; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel, #fff); color: inherit; font: inherit; }
+
+/* Filtro por proveedor en compras (filtro_proveedor.js): la barra se acomoda sola al agregarlo. */
+#vista .bk-filtros.fp-con { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 10px; }
+#vista .bk-filtros.fp-con > * { grid-column: auto; grid-row: auto; min-width: 0; }
+#vista .bk-filtros.fp-con > .ta-titulo { flex: 0 1 auto; align-self: center; }
+#vista .bk-filtros.fp-con > .campo { flex: 0 1 142px; }
+#vista .bk-filtros.fp-con > .bk-empresa { flex: 1 1 210px; max-width: 420px; }
+#vista .bk-filtros.fp-con > .fp-prov { flex: 1 1 200px; max-width: 360px; }
+#vista .bk-filtros.fp-con > .campo:is(.cx-prov, .ancho) { flex: 1 1 190px; }
+#vista .bk-filtros.fp-con > .oc-extra { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: end; gap: 6px; margin-left: auto; }
+.fp-prov input:not(:placeholder-shown) { border-color: var(--acento); background: var(--acento-fondo); }
+@media (max-width: 700px) { #vista .bk-filtros.fp-con > .campo { flex: 1 1 130px; } #vista .bk-filtros.fp-con > :is(.ta-titulo, .bk-empresa, .fp-prov, .oc-extra) { flex: 1 1 100%; max-width: none; margin-left: 0; } #vista .bk-filtros.fp-con > .oc-extra { justify-content: flex-start; } }

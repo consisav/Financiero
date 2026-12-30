@@ -53,6 +53,7 @@
   function pantalla(cont, T) {
     const ESTADOS = estados(T), ventas = T === TIPOS.VENTAS;
     const ctx = montar(cont, { titulo: T.titulo, icono: T.icono, clase: 'bk-movimientos bm-solo sf-obtener', grupo: 'Integraciones SAT · Procesos' });
+    const pv = window.PROV.usar(ctx, cont, () => pintar(), { si: () => !ventas });
     const { sb } = ctx;
     const hoy = new Date();
     const previo = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1); // por omisión, el mes anterior (el que se declara)
@@ -361,7 +362,7 @@
       return { total: ls.length, prov: new Set(ls.map((x) => nitN(x[T.otro]))).size, nuevas: c('NUEVA').length, reg: c('REGISTRADA').length, sin: sin.length, sinQ: sumaM(sin, false, 'gran_total'), sinD: sumaM(sin, true, 'gran_total'), anu: c('ANULADA').length,
         totalQ: sumaM(vig, false, 'gran_total'), iva: sumaM(vig, false, 'iva'), totalD: sumaM(vig, true, 'gran_total'), ivaD: sumaM(vig, true, 'iva'), nD: vig.filter(enDolares).length, nQ: vig.length - vig.filter(enDolares).length };
     }
-    const visibles = () => filas.filter((x) => f.ver === 'TODAS' || (f.ver === 'SIN' ? ['NUEVA', 'CARGADA'].includes(x.est) : x.est === f.ver));
+    const visibles = () => filas.filter(pv.pasa).filter((x) => f.ver === 'TODAS' || (f.ver === 'SIN' ? ['NUEVA', 'CARGADA'].includes(x.est) : x.est === f.ver));
     const chip = (cls, ic, t) => `<span class="sf-chip ${cls}"><i class="ti ${ic}" aria-hidden="true"></i> ${esc(t)}</span>`;
     // Detalle de los totales: sus facturas, con los valores de cada moneda en su columna; las registradas abren su compra o venta.
     const DET_M = [['$Total Q', (x) => !enDolares(x)], ['$IVA Q', (x) => !enDolares(x)], ['$Total US$', enDolares], ['$IVA US$', enDolares]];
@@ -377,7 +378,7 @@
     function pintar() {
       if (detSel && !filas.some((x) => x.numero_autorizacion === detSel)) detSel = null;
       const val = validacion();
-      const R = resumen(filas), dF = (titulo, si) => { const xs = filas.filter(si); return xs.length ? lista(titulo, xs) : null; };
+      const suyas = filas.filter(pv.pasa), R = resumen(suyas), dF = (titulo, si) => { const xs = suyas.filter(si); return xs.length ? lista(titulo, xs) : null; };
       const ls = visibles();
       const fechasTxt = `${ddmm(desde())} al ${ddmm(hasta())}`;
       const paso = (n, hecho, titulo, cuerpo) => `<div class="sf-paso ${hecho ? 'hecho' : ''}"><span class="sf-n">${hecho ? '<i class="ti ti-check" aria-hidden="true"></i>' : n}</span><b>${titulo}</b>${cuerpo}</div>`;
@@ -539,7 +540,7 @@ Si después vuelves a subir el archivo, NO generes otra vez esas facturas en Car
     }
 
     const titulo = () => `${T.rep} · ${periodo()}`;
-    const parametros = () => [`Empresa: ${empresaTxt()}`, `${T.propioTxt}: ${nit || '—'}`, `Período: ${periodo()}`, archivo ? `Archivo: ${archivo.nombre} (sin guardar)` : 'Facturas guardadas'];
+    const parametros = () => [`Empresa: ${empresaTxt()}`, `${T.propioTxt}: ${nit || '—'}`, `Período: ${periodo()}`, archivo ? `Archivo: ${archivo.nombre} (sin guardar)` : 'Facturas guardadas', ...pv.par()];
     const estadoTxt = (x) => (x.est === 'REGISTRADA' && x.ref ? x.ref : ESTADOS[x.est][2]);
     function pdf() {
       const ls = visibles(); if (!ls.length) return window.FIN.aviso('No hay facturas que imprimir');

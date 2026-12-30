@@ -11,7 +11,7 @@
   const EST = [['CARGADA', 'Cargada'], ['REGISTRADA', 'Registrada'], ['VERIFICADA', 'Verificada'], ['CONTABILIZADA', 'Contabilizada'], ['CERRADA', 'Cerrada'], ['ANULADA', 'Anulada']];
 
   // cuentas: cuentas bancarias de la empresa; abrir(x): qué hacer al elegir una boleta.
-  window.BOLETAS.reporte = function (ctx, { cuentas, abrir, solo = false, restaurada }) {
+  window.BOLETAS.reporte = function (ctx, { cuentas, abrir, solo = false, restaurada, pv }) {
     const { sb } = ctx, hoy = fmt.hoy(), p = { por: 'cargada_en', desde: `${hoy.slice(0, 4)}-01-01`, hasta: hoy, banco: '', cuenta: '', dividir: true, estado: '', buscar: '', vista: solo ? 'eli' : 'res' };
     let caja = null, filas = null, error = '', turno = 0, mas = null, masP = null, elim = [];
     const VISTAS = [['res', 'ti-list-check', 'Resumen y pasos'], ['det', 'ti-list-details', 'Detalle de las boletas'], ['cxp', 'ti-file-dollar', 'Aplicación a cuentas por pagar'], ['ban', 'ti-building-bank', 'Aplicación en banco'], ['eli', 'ti-history', 'Bitácora de eliminaciones']];
@@ -21,7 +21,7 @@
     const bancos = [...new Set(cuentas.map((c) => c.banco_id))].filter(Boolean).sort((a, b) => nomB(a).localeCompare(nomB(b)));
     // Las boletas de cada banco, en orden alfabético; las que no tienen cuenta identificada quedan al final.
     const porBanco = (xs) => [...new Set(xs.map(bco))].sort((a, b) => (!a) - (!b) || nomB(a).localeCompare(nomB(b))).map((id) => ({ id, nombre: nomB(id), filas: xs.filter((x) => bco(x) === id) }));
-    const visibles = () => { const b = p.buscar.trim().toLowerCase(); return (filas || []).filter((x) => entra(x) && (!p.estado || (p.estado === 'LIQ' ? x.sin_liquidar > 0 && x.paso !== 'ANULADA' : x.paso === p.estado)) && (!b || `${x.lote || ''} ${x.numero || ''} ${x.proveedores || ''} ${x.archivo || ''} ${x.valor || ''} ${x.nota_folio || ''} ${x.cargada_por || ''}`.toLowerCase().includes(b))); };
+    const visibles = () => { const b = p.buscar.trim().toLowerCase(); return (filas || []).filter((x) => entra(x) && (!pv || pv.enTexto(x.proveedores)) && (!p.estado || (p.estado === 'LIQ' ? x.sin_liquidar > 0 && x.paso !== 'ANULADA' : x.paso === p.estado)) && (!b || `${x.lote || ''} ${x.numero || ''} ${x.proveedores || ''} ${x.archivo || ''} ${x.valor || ''} ${x.nota_folio || ''} ${x.cargada_por || ''}`.toLowerCase().includes(b))); };
     // Las boletas pueden ser de cuentas en distinta moneda: se totaliza cada una por aparte.
     const totales = (xs) => { const t = new Map(); xs.forEach((x) => t.set(sim(x), (t.get(sim(x)) || 0) + Number(x.valor || 0))); return [...t].map(([k, v]) => `${k} ${m2(v)}`).join(' · ') || '0.00'; };
     const eliminadas = () => { const b = p.buscar.trim().toLowerCase(); return elim.filter((x) => entra(x) && (!b || `${x.lote || ''} ${x.boleta_numero || ''} ${x.motivo} ${x.archivo || ''} ${x.usuario || ''} ${x.nota_folio || ''}`.toLowerCase().includes(b))); }, pasoE = (x) => EST.find((e) => e[0] === x.paso)?.[1] || x.paso;
@@ -113,7 +113,7 @@
         ['Cargada', 'texto', (x) => fu(x.cargada_en, x.cargada_por)], ['Registrada', 'texto', (x) => fu(x.registrada_en, x.registrada_por)], ['Verificada', 'texto', (x) => fu(x.verificada_en, x.verificada_por)], ['Aplicada en CxP', 'texto', (x) => (x.aplicada_en ? fmt.fechaHora(x.aplicada_en) : x0)], ['Contabilizada', 'texto', (x) => (x.contabilizada_en ? `${fmt.fechaHora(x.contabilizada_en)} · nota ${x.nota_folio || ''}${x.partida_id ? ` · partida ${x.partida_mes}-${x.partida_numero}` : ''}` : x0)], ['Cerrada', 'texto', (x) => fu(x.cerrada_en, x.cerrada_por)]];
       // Se divide por banco y, si hay más de una moneda, también por moneda: cada grupo con su subtotal.
       const mn = (x) => mon(x)?.nombre || '', ms = [...new Set(xs.map(mn))], gs = (p.dividir ? porBanco(xs) : [{ nombre: 'Todos los bancos', filas: xs }]).flatMap((g) => [...new Set(g.filas.map(mn))].map((m) => ({ titulo: [g.nombre, ms.length > 1 ? m : ''].filter(Boolean).join(' · ') || 'Sin cuenta identificada', filas: g.filas.filter((x) => mn(x) === m) }))), varias = p.dividir || ms.length > 1;
-      const parametros = [`${p.por === 'fecha' ? 'Aplicadas' : 'Cargadas'} del ${fmt.fechaDia(p.desde)} al ${fmt.fechaDia(p.hasta)}`, `Banco: ${p.banco ? nomB(Number(p.banco)) : 'Todos los bancos'}`, `Cuenta: ${c ? ctx.nombreCuentaBancaria(c) : 'Todas'}`, `Estado: ${p.estado === 'LIQ' ? 'Con facturas por liquidar' : EST.find((e) => e[0] === p.estado)?.[1] || 'Todos'}`, ...(p.buscar.trim() ? [`Búsqueda: ${p.buscar.trim()}`] : [])];
+      const parametros = [`${p.por === 'fecha' ? 'Aplicadas' : 'Cargadas'} del ${fmt.fechaDia(p.desde)} al ${fmt.fechaDia(p.hasta)}`, `Banco: ${p.banco ? nomB(Number(p.banco)) : 'Todos los bancos'}`, `Cuenta: ${c ? ctx.nombreCuentaBancaria(c) : 'Todas'}`, `Estado: ${p.estado === 'LIQ' ? 'Con facturas por liquidar' : EST.find((e) => e[0] === p.estado)?.[1] || 'Todos'}`, ...(pv ? pv.par() : []), ...(p.buscar.trim() ? [`Búsqueda: ${p.buscar.trim()}`] : [])];
       if (formato !== 'excel') return window.BOLETA_IMPRESION[formato === 'det' ? 'detallado' : 'resumido']({ org: ctx.sel.org, loc: ctx.sel.loc, EST, totales, sim, est, igs, fallas: mas?.fallas || {}, asientos: mas?.asi || new Map(), pagos: pagosDe, aplicaciones: (x) => mas.get(x.clave)?.ap || [], banco: (x) => mas.get(x.clave)?.bn, igss: (x) => mas.get(x.clave)?.ig, prov: provTxt, aCuenta: aCta, sitBanco: (x) => sitB(x)[1], sitFactura: (a) => sitA(a)[1], cuenta: (x) => cb(x.cuenta_bancaria_id)?.numero || x.cuenta_debitar || 'Sin identificar', nombreBanco: (x) => nomB(bco(x)), moneda: mn }, gs, parametros);
       return window.CRE.exportar(ctx, formato, { titulo: 'Reporte de Boletas de Pago a Proveedores', parametros, cols, filas: varias ? [] : xs, grupos: varias ? gs : undefined, hoja: 'Resumen y pasos', hojas: hojas(gs, parametros) });
     }
@@ -162,16 +162,17 @@
       el.addEventListener('change', (e) => { const t = e.target; if (!t.name || t.name === 'buscar') return; if (/desde|hasta/.test(t.name) && !t.value) { t.value = p[t.name]; return; } p[t.name] = t.type === 'checkbox' ? t.checked : t.value; if (t.name === 'banco') { if (p.cuenta && String(cb(p.cuenta)?.banco_id) !== p.banco && p.banco) p.cuenta = ''; caja.querySelector('[name="cuenta"]').innerHTML = opCuentas(); } if (/^por$|desde|hasta/.test(t.name)) { filas = null; pintar(); return leer(); } return pintar(); });
       el.addEventListener('input', (e) => { if (e.target.name === 'buscar') { p.buscar = e.target.value; pintar(); } });
     }
-    return { montar: montarEn, leer, solo };
+    return { montar: montarEn, leer, solo, pintar };
   };
 
   // Pantalla propia en Caja y Bancos · Reportes.
   window.PANTALLAS['reporte-boletas-pago'] = async function (cont) {
     const ctx = montar(cont, { titulo: 'Reporte de Boletas de Pago', icono: 'ti-report', clase: 'bk-movimientos bm-solo bbp', grupo: 'Bancos · Reportes' });
+    let rep = null; const pv = window.PROV.usar(ctx, cont, () => rep?.pintar());
     async function empresa() {
       ctx.filtros('', `<a class="boton secundario-sm" href="#/caja-bancos/boletas-pago-proveedores">${ico('ti-receipt-2')} Boletas de pago</a>`); ctx.pDet.innerHTML = '<div class="bbp-form"><div class="bbp-repc"></div></div>'; const loc = ctx.sel.loc; if (!loc) return;
       const cuentas = await ctx.cuentasBancarias(); if (loc !== ctx.sel.loc) return;
-      const rep = window.BOLETAS.reporte(ctx, { cuentas, abrir: (x) => { if (x.boleta_id) return window.BOLETAS.ventana(ctx.sb, x.boleta_id, () => rep.leer()); location.hash = '#/caja-bancos/boletas-pago-proveedores'; } });
+      rep = window.BOLETAS.reporte(ctx, { cuentas, pv, abrir: (x) => { if (x.boleta_id) return window.BOLETAS.ventana(ctx.sb, x.boleta_id, () => rep.leer()); location.hash = '#/caja-bancos/boletas-pago-proveedores'; } });
       rep.montar(ctx.pDet.querySelector('.bbp-repc'));
     }
     cont.addEventListener('change', (e) => { const c = ctx.cambioOrgLoc(e); if (c === 'org' || c === 'loc') empresa(); });

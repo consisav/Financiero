@@ -17,6 +17,7 @@
 
   window.PANTALLAS['notas-credito-compras'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Notas crédito compras', icono: 'ti-receipt-refund', clase: 'bk-movimientos nq-notas', grupo: 'Compras · Registros' });
+    const pv = window.PROV.usar(ctx, cont, () => consultar(0));
     const { sb } = ctx;
     const [y, m] = fmt.hoy().split('-');
     const f = { estado: 'TODAS', desde: `${y}-${m}-01`, hasta: fmt.hoy() };
@@ -80,7 +81,7 @@
       if (!ctx.sel.loc) { lista = []; return abrir(null); }
       let q = sb.from('notas_compra').select('*').eq('localidad_id', ctx.sel.loc).gte('fecha', f.desde).lte('fecha', f.hasta).order('numero', { ascending: false });
       if (f.estado !== 'TODAS') q = q.eq('estado', f.estado);
-      const { data, error } = await q;
+      const { data, error } = await pv.q(q);
       if (error) { ctx.pDet.innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
       lista = data || [];
       await abrir(lista.find((n) => n.id === id) || lista[0] || null);
@@ -441,6 +442,7 @@
   const marcaK = (e) => `<span class="pc-marca ${CLASE_K[e]}">${e.charAt(0) + e.slice(1).toLowerCase()}</span>`;
   window.PANTALLAS['productos-consignacion'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Productos en consignación', icono: 'ti-packages', clase: 'bk-movimientos kq-consig', grupo: 'Compras · Registros' });
+    const pv = window.PROV.usar(ctx, cont, () => consultar(0));
     const { sb } = ctx;
     const [y, m] = fmt.hoy().split('-');
     const f = { estado: 'TODAS', desde: `${y}-${m}-01`, hasta: fmt.hoy(), formato: 'PDF' };
@@ -496,7 +498,7 @@
       if (!ctx.sel.loc) { lista = []; return abrir(null); }
       let q = sb.from('consignaciones').select('*, consignacion_lineas(count)').eq('localidad_id', ctx.sel.loc).gte('fecha_documento', f.desde).lte('fecha_documento', f.hasta).order('numero', { ascending: false });
       if (f.estado !== 'TODAS') q = q.eq('estado', f.estado);
-      const { data, error } = await q;
+      const { data, error } = await pv.q(q);
       if (error) { ctx.pDet.innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
       lista = (data || []).map((k) => ({ ...k, lineas: k.consignacion_lineas?.[0]?.count || 0 }));
       await abrir(lista.find((k) => k.id === id) || lista[0] || null);

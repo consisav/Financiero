@@ -1040,7 +1040,8 @@
    "Póliza de importación (DUCA) de principio a fin: encabezado completo de la DUCA, PDF de la DUCA y sus etapas aduaneras, productos, gastos locales con su factura FEL, recibos provisionales, documentos adjuntos, costeo, precios sugeridos, liquidación, ingreso a bodega, reversa y anulación.",
    "Ciclo: Registrar › Liquidar › Ingresar a bodega, con los estados REGISTRADA › LIQUIDADA › INGRESADA (o ANULADA). Solo en REGISTRADA se cambian el encabezado y los productos.",
    "Costeo: (FOB + flete + seguro) × tipo de cambio = CIF; DAI = CIF × % de la partida; IVA de importación = (CIF + DAI) × 12 % (crédito fiscal, no es costo); costo = CIF + DAI + gastos locales sin IVA; unitario = costo ÷ cantidad.",
-   "La pantalla tiene la cabecera con las acciones, los indicadores, el panel lateral de la DUCA (PDF y etapas) y las pestañas Encabezado, Costeo, DUCA, Mercancías, Documentos, Revisión, Gastos, Adjuntos y Precios (DUCA, Mercancías, Documentos y Revisión aparecen cuando la DUCA ya está procesada)."
+   "La pantalla tiene la cabecera con las acciones, los indicadores, el panel lateral de la DUCA (PDF y etapas) y las pestañas Encabezado, Costeo, DUCA, Mercancías, Documentos, Revisión, Gastos, Adjuntos y Precios (DUCA, Mercancías, Documentos y Revisión aparecen cuando la DUCA ya está procesada).",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Import. y export. › Registros › Comercio exterior › Importaciones › Pólizas de importación y elige la «Empresa» ({empresa}).",
@@ -2081,7 +2082,8 @@
    "Pagos a proveedores de una póliza (DUCA) que todavía no envían su factura: el recibo guarda proveedor, NIT, fecha y hora, quien lo procesa, forma y referencia del pago, el comprobante (boleta de depósito o transferencia) y el detalle de los gastos.",
    "El recibo se numera desde 1 dentro de cada póliza. Su detalle «al costo» entra a la póliza como gasto PROVISIONAL; al llegar la factura, «Liquidar con factura» la adjunta (XML FEL, PDF o foto) y sustituye el costo provisional por la base de la factura sin IVA.",
    "En una póliza LIQUIDADA el costo se recalcula al registrar, modificar, liquidar o anular un recibo; si ya está INGRESADA también se actualiza el costo de sus entradas en el kardex.",
-   "Estados del recibo: PENDIENTE (de factura) › LIQUIDADO, o ANULADO."
+   "Estados del recibo: PENDIENTE (de factura) › LIQUIDADO, o ANULADO.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Import. y export. › Registros › Comercio exterior › Importaciones › Recibos de gastos y elige la «Empresa» ({empresa}). También llegas desde la pestaña Gastos de la póliza con «Registrar recibo» o «Ver recibos»: la póliza ya viene elegida.",
@@ -2407,7 +2409,8 @@
   "puntos": [
    "Pantalla «Costeo de importaciones»: la misma póliza de importación vista para revisar y cerrar su costo (CIF, DAI, IVA y gastos prorrateados por valor, peso o cantidad) y el costo unitario de cada producto.",
    "Abre con todas las pólizas del año (Estado TODAS), no tiene el botón «Nueva póliza» y en la pestaña Costeo agrega, debajo de la tabla, el «Prorrateo de la columna Gastos»: cuánto le toca a cada producto de cada factura de gastos.",
-   "Desde aquí también se liquida, se ingresa a bodega, se reversa y se anula, con las mismas pestañas de la póliza (Encabezado, Costeo, DUCA, Mercancías, Documentos, Revisión, Gastos, Adjuntos y Precios)."
+   "Desde aquí también se liquida, se ingresa a bodega, se reversa y se anula, con las mismas pestañas de la póliza (Encabezado, Costeo, DUCA, Mercancías, Documentos, Revisión, Gastos, Adjuntos y Precios).",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Import. y export. › Procesos › Importaciones › Costeo y elige la «Empresa» ({empresa}).",
@@ -2837,7 +2840,8 @@
   "puntos": [
    "Bandeja de las pólizas LIQUIDADAS e INGRESADAS del año para ingresarlas a la bodega al costo unitario liquidado (CIF + DAI + gastos).",
    "Solo entran las líneas que tienen producto del inventario: aquí se vinculan las que falten, se elige la bodega y se consulta el movimiento de kardex de cada línea ya ingresada.",
-   "Para guardar también los precios por tipo de precio, usa «Ingresar a bodega» desde la póliza (Pólizas de importación o Costeo)."
+   "Para guardar también los precios por tipo de precio, usa «Ingresar a bodega» desde la póliza (Pólizas de importación o Costeo).",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Import. y export. › Procesos › Importaciones › Integración con inventarios y elige la «Empresa» ({empresa}).",
@@ -3100,7 +3104,8 @@
  "com-imp-rentabilidad": {
   "puntos": [
    "Ventas netas del período de cada producto importado contra su costo de importación: utilidad, margen y recargo sobre el costo.",
-   "El costo unitario es el promedio de todas las pólizas INGRESADAS a bodega del producto; las ventas son las facturas no anuladas del período sin IVA (las exentas se toman completas)."
+   "El costo unitario es el promedio de todas las pólizas INGRESADAS a bodega del producto; las ventas son las facturas no anuladas del período sin IVA (las exentas se toman completas).",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Import. y export. › Procesos › Importaciones › Rentabilidad y elige la «Empresa» ({empresa}).",
@@ -3395,7 +3400,8 @@
   "puntos": [
    "Partida contable de cada póliza LIQUIDADA o INGRESADA, separada por elementos: valor FOB, flete, seguro, DAI y cada factura de gastos locales al inventario al costo; el IVA de la DUCA y el de los gastos como crédito fiscal.",
    "Al haber: el proveedor del exterior (FOB), los acreedores del flete, del seguro y de cada gasto (con su IVA) y los tributos de aduana por pagar (DAI + IVA).",
-   "Las cuentas salen de Contabilidad › Cuentas de integración (INVENTARIO, IVA_CREDITO, COM_PROVEEDORES_EXTERIOR, COM_TRIBUTOS_ADUANA y COM_ACREEDORES_COMEX; si faltan las de comercio se usa la de cuentas por pagar)."
+   "Las cuentas salen de Contabilidad › Cuentas de integración (INVENTARIO, IVA_CREDITO, COM_PROVEEDORES_EXTERIOR, COM_TRIBUTOS_ADUANA y COM_ACREEDORES_COMEX; si faltan las de comercio se usa la de cuentas por pagar).",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Import. y export. › Procesos › Importaciones › Integración contable y elige la «Empresa» ({empresa}).",
@@ -5218,7 +5224,8 @@
  },
  "com-embarques": {
   "puntos": [
-   "Seguimiento de embarques de importación y exportación con transportista, BL, contenedor, ruta, fecha de embarque, ETA, estado y bitácora de eventos."
+   "Seguimiento de embarques de importación y exportación con transportista, BL, contenedor, ruta, fecha de embarque, ETA, estado y bitácora de eventos.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Import. y export. › Registros › Comercio exterior › Embarques y elige la «Empresa» ({empresa}).",
@@ -5475,7 +5482,8 @@
  },
  "com-importaciones-periodo": {
   "puntos": [
-   "Pólizas LIQUIDADAS e INGRESADAS del período agrupadas por mes con CIF, DAI, IVA, gastos y costo, con subtotal por mes y total."
+   "Pólizas LIQUIDADAS e INGRESADAS del período agrupadas por mes con CIF, DAI, IVA, gastos y costo, con subtotal por mes y total.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Import. y export. › Reportes y gráficas › Reportes › Importaciones por período y elige la «Empresa» ({empresa}).",
@@ -5704,7 +5712,8 @@
  },
  "com-costo-poliza": {
   "puntos": [
-   "Costo de cada producto por póliza liquidada o ingresada: FOB, flete y seguro, DAI, gastos, costo, unitario y recargo sobre el FOB."
+   "Costo de cada producto por póliza liquidada o ingresada: FOB, flete y seguro, DAI, gastos, costo, unitario y recargo sobre el FOB.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Import. y export. › Reportes y gráficas › Reportes › Costo por póliza y elige la «Empresa» ({empresa}).",
@@ -6176,7 +6185,8 @@
  },
  "com-tributos-aduana": {
   "puntos": [
-   "DAI e IVA de importación por mes y aduana de las pólizas liquidadas o ingresadas; el IVA de importación es crédito fiscal del período."
+   "DAI e IVA de importación por mes y aduana de las pólizas liquidadas o ingresadas; el IVA de importación es crédito fiscal del período.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Import. y export. › Reportes y gráficas › Reportes › Tributos de aduana y elige la «Empresa» ({empresa}).",
@@ -6396,7 +6406,8 @@
    "Recibos de gastos (pagos a proveedores de una póliza que todavía no envían su factura) agrupados por póliza y DUCA, con la fecha de emisión, el proveedor y su NIT, el detalle de cada gasto, la forma y referencia del pago, el valor y los días que lleva pendiente de factura.",
    "Sirve para cobrar a los proveedores las facturas que faltan y para saber cuánto del costo de las pólizas sigue siendo PROVISIONAL: un recibo pendiente entra al costo con su monto y se sustituye por la base sin IVA de la factura al liquidarlo en Recibos de gastos.",
    "Cada póliza abre con un renglón de grupo (póliza, DUCA, proveedor del exterior, fecha, aduana y estado de la póliza), sigue con sus recibos y cierra con su total; al final va el total general.",
-   "Incluye las gráficas «Valor por proveedor (Q)» y «Antigüedad de los pendientes (Q)» en tramos de 0 a 30, 31 a 60, 61 a 90 y más de 90 días, y sale en PDF y en Excel."
+   "Incluye las gráficas «Valor por proveedor (Q)» y «Antigüedad de los pendientes (Q)» en tramos de 0 a 30, 31 a 60, 61 a 90 y más de 90 días, y sale en PDF y en Excel.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Import. y export. › Reportes y gráficas › Reportes › Recibos pendientes de factura y elige la «Empresa» ({empresa}).",

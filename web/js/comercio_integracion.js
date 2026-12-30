@@ -63,6 +63,9 @@
   function bandeja(cont, op) {
     const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep pr-rep cxi-rep', grupo: op.grupo });
     const st = { f: op.f0(), B: null, d: null, sel: null, ocupado: false };
+    // Importaciones: también por proveedor de la póliza.
+    st.pv = window.PROV.usar(ctx, cont, () => cargar(null), { si: () => !!op.prov });
+    const lista = () => { const c = op.lista(ctx, st); return { ...c, parametros: [...(c.parametros || []), ...st.pv.par()] }; };
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(sel = st.sel) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', op.icono); return; }
@@ -75,7 +78,7 @@
       pintar();
     }
     function pintar() {
-      const c = op.lista(ctx, st), det = st.sel != null ? op.detalle(ctx, st) : `<p class="ck-elige">${ico(op.icono)} ${op.vacio || 'Sin documentos con esos filtros.'}</p>`;
+      const c = lista(), det = st.sel != null ? op.detalle(ctx, st) : `<p class="ck-elige">${ico(op.icono)} ${op.vacio || 'Sin documentos con esos filtros.'}</p>`;
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico cxi ${op.clase || ''}"><div class="ec-kpis cxi-kpis">${op.kpis(ctx, st)}</div>
         ${op.guia ? `<p class="pr-guia cxi-guia">${ico('ti-info-circle')} ${op.guia}</p>` : ''}
         <div class="cxi-g ${op.soloLista ? 'cxi-uno' : ''}"><div class="cxi-lista">${X().tabla(c, op.graficas ? st.f.graficas : false)}</div>${op.soloLista ? '' : `<div class="cxi-det">${det}</div>`}</div></div>`;
@@ -88,7 +91,7 @@
     });
     cont.addEventListener('submit', async (e) => { if (!op.enviar) return; e.preventDefault(); await op.enviar(e, ctx, st, cargar, pintar); });
     cont.addEventListener('click', async (e) => {
-      const ex = e.target.closest('[data-exp]'); if (ex) return X().exportar(op.lista(ctx, st), ex.dataset.exp, op.graficas ? st.f.graficas : false);
+      const ex = e.target.closest('[data-exp]'); if (ex) return X().exportar(lista(), ex.dataset.exp, op.graficas ? st.f.graficas : false);
       const b = e.target.closest('[data-acc]');
       if (b) { if (st.ocupado) return; st.ocupado = true; b.disabled = true; try { await op.accion(b.dataset.acc, b, ctx, st, cargar, pintar); } catch (err) { window.FIN.aviso(errTxt(err)); } finally { st.ocupado = false; if (b.isConnected) b.disabled = false; } return; }
       const tr = e.target.closest('tr[data-d]'); if (tr && !op.soloLista) { st.sel = Number(tr.dataset.d); pintar(); }
@@ -140,13 +143,13 @@
 
   // ===================== IMPORTACIONES · Integración con inventarios =====================
   window.PANTALLAS['com-imp-inventario'] = (cont) => bandeja(cont, {
-    titulo: 'Integración con inventarios · Importaciones', icono: 'ti-building-warehouse', grupo: 'Import. y export. · Procesos · Importaciones', clase: 'cxi-imp',
+    prov: true, titulo: 'Integración con inventarios · Importaciones', icono: 'ti-building-warehouse', grupo: 'Import. y export. · Procesos · Importaciones', clase: 'cxi-imp',
     f0: () => ({ anio: new Date().getFullYear(), ver: 'POR INGRESAR' }),
     filtros: (f) => anioF(f) + verF(f, ['POR INGRESAR', 'INGRESADAS', 'TODAS']),
     guia: 'Las pólizas liquidadas entran a la bodega al costo unitario liquidado (CIF + DAI + gastos). Solo entran las líneas con producto: vincula las que falten.',
     async leer(ctx, st) {
       const { sb } = ctx, f = st.f;
-      const ps = (await sb.from('com_polizas').select('*').eq('localidad_id', ctx.sel.loc).in('estado', ['LIQUIDADA', 'INGRESADA']).gte('fecha', `${f.anio}-01-01`).lte('fecha', `${f.anio}-12-31`).order('numero', { ascending: false })).data || [];
+      const ps = (await st.pv.q(sb.from('com_polizas').select('*')).eq('localidad_id', ctx.sel.loc).in('estado', ['LIQUIDADA', 'INGRESADA']).gte('fecha', `${f.anio}-01-01`).lte('fecha', `${f.anio}-12-31`).order('numero', { ascending: false })).data || [];
       const ids = ps.map((p) => p.id);
       const ls = ids.length ? await porLotes(ids, (x) => sb.from('com_poliza_lineas').select('*').in('poliza_id', x).order('linea')) : [];
       const ing = ls.filter((l) => ps.find((p) => p.id === l.poliza_id)?.estado === 'INGRESADA').map((l) => l.id);
@@ -250,12 +253,12 @@
     return F.length ? () => ({ titulo, sub: `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`, columnas: [dcol('Producto'), dcol('Importado', 'numero'), dcol('Vendido', 'numero'), dcol('Ventas netas Q', 'monto'), dcol('Costo vendido Q', 'monto'), dcol('Utilidad Q', 'monto')], total: [`Total (${F.length})`, r2(sum(F.map((x) => x.cantImp))), r2(sum(F.map((x) => x.cantV))), r2(n), r2(c), r2(n - c)],
       filas: F.map((x) => ({ valores: [x.nombre, r2(x.cantImp), r2(x.cantV), r2(x.neto), r2(x.cv), r2(x.ut)], det: detProdImp(ctx, f, x) })) }) : null; };
   window.PANTALLAS['com-imp-rentabilidad'] = (cont) => bandeja(cont, {
-    titulo: 'Rentabilidad de importaciones', icono: 'ti-chart-arrows-vertical', grupo: 'Import. y export. · Procesos · Importaciones', soloLista: true, graficas: true,
+    prov: true, titulo: 'Rentabilidad de importaciones', icono: 'ti-chart-arrows-vertical', grupo: 'Import. y export. · Procesos · Importaciones', soloLista: true, graficas: true,
     f0: () => ({ desde: `${new Date().getFullYear()}-01-01`, hasta: fmt.hoy(), graficas: true }),
     filtros: (f) => periodoF(f) + graficasF(f),
     guia: 'Ventas netas (sin IVA) del período de cada producto importado contra su costo de importación promedio (pólizas ingresadas a bodega). Margen = utilidad ÷ ventas netas.',
     async leer(ctx, st) {
-      const ls = await X().leerTodo(() => ctx.sb.from('com_poliza_lineas').select('producto_id, cantidad, costo_total_q, com_polizas!inner(numero, fecha, estado, localidad_id)').eq('com_polizas.localidad_id', ctx.sel.loc).eq('com_polizas.estado', 'INGRESADA').not('producto_id', 'is', null));
+      const ls = await X().leerTodo(() => st.pv.q(ctx.sb.from('com_poliza_lineas').select('producto_id, cantidad, costo_total_q, com_polizas!inner(numero, fecha, estado, localidad_id)'), 'com_polizas.proveedor_id').eq('com_polizas.localidad_id', ctx.sel.loc).eq('com_polizas.estado', 'INGRESADA').not('producto_id', 'is', null));
       const imp = new Map();
       ls.forEach((l) => { const a = imp.get(l.producto_id) || { cant: 0, costo: 0, ult: null }; a.cant += num(l.cantidad); a.costo += num(l.costo_total_q); const p = l.com_polizas; if (!a.ult || p.fecha > a.ult.fecha) a.ult = p; imp.set(l.producto_id, a); });
       const vs = await ventasDe(ctx, st.f, [...imp.keys()]);
@@ -320,13 +323,13 @@
     return [...D, ...H].filter((l) => l.debe || l.haber);
   }
   window.PANTALLAS['com-imp-contable'] = (cont) => bandeja(cont, {
-    titulo: 'Integración contable · Importaciones', icono: 'ti-file-invoice', grupo: 'Import. y export. · Procesos · Importaciones',
+    prov: true, titulo: 'Integración contable · Importaciones', icono: 'ti-file-invoice', grupo: 'Import. y export. · Procesos · Importaciones',
     f0: () => ({ anio: new Date().getFullYear(), ver: 'PENDIENTES' }),
     filtros: (f) => anioF(f) + verF(f, ['PENDIENTES', 'CONTABILIZADAS', 'TODAS']),
     guia: 'Partida de cada póliza liquidada, separada por elementos: valor FOB, flete, seguro, DAI y cada factura de gastos locales al inventario al costo; el IVA de la DUCA y el de los gastos como crédito fiscal; contra el proveedor del exterior, los acreedores del flete, el seguro y los gastos, y los tributos de aduana.',
     async leer(ctx, st) {
       const { sb } = ctx, f = st.f;
-      const ps = (await sb.from('com_polizas').select('*').eq('localidad_id', ctx.sel.loc).in('estado', ['LIQUIDADA', 'INGRESADA']).gte('fecha', `${f.anio}-01-01`).lte('fecha', `${f.anio}-12-31`).order('numero', { ascending: false })).data || [];
+      const ps = (await st.pv.q(sb.from('com_polizas').select('*')).eq('localidad_id', ctx.sel.loc).in('estado', ['LIQUIDADA', 'INGRESADA']).gte('fecha', `${f.anio}-01-01`).lte('fecha', `${f.anio}-12-31`).order('numero', { ascending: false })).data || [];
       const ids = ps.map((p) => p.id);
       const [gs, ls, gen, C] = await Promise.all([ids.length ? porLotes(ids, (x) => sb.from('com_gastos').select('*').in('poliza_id', x)) : [], ids.length ? porLotes(ids, (x) => sb.from('com_poliza_lineas').select('*').in('poliza_id', x)) : [], partidasDe(ctx, 'IMPORTACIÓN'), contable(ctx)]);
       return { ps, gs, ls, gen, C };

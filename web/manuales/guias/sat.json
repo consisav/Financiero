@@ -3397,7 +3397,8 @@
  },
  "dte-recibidos": {
   "puntos": [
-   "Facturas recibidas según el archivo de la SAT y si ya están registradas en compras."
+   "Facturas recibidas según el archivo de la SAT y si ya están registradas en compras.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Registros › Documentos › DTE recibidos y elige la «Empresa» ({empresa}).",
@@ -3739,7 +3740,8 @@
  },
  "constancias-retencion": {
   "puntos": [
-   "Retenciones de IVA e ISR recibidas de clientes y emitidas a proveedores."
+   "Retenciones de IVA e ISR recibidas de clientes y emitidas a proveedores.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Registros › Documentos › Constancias de retención y elige la «Empresa» ({empresa}).",
@@ -5776,7 +5778,8 @@
  },
  "libro-compras": {
   "puntos": [
-   "Libro de compras y servicios por período de presentación: bienes, servicios, combustibles, exento e IVA crédito."
+   "Libro de compras y servicios por período de presentación: bienes, servicios, combustibles, exento e IVA crédito.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Reportes y gráficas › Libros › Libro de compras y elige la «Empresa» ({empresa}).",
@@ -6711,7 +6714,8 @@
    "Trae las facturas que la SAT registra como recibidas por el NIT de la empresa en un mes y muestra si cada una ya está registrada en compras.",
    "Descarga guiada desde la Agencia Virtual de la SAT: valida el NIT y las fechas, no duplica las ya cargadas y las guarda igual que la carga de facturas SAT. La descarga en línea por el certificador (COFIDI) está pendiente.",
    "Totales separados en quetzales y dólares (columnas Total Q, IVA Q, Total US$ e IVA US$). Al hacer clic en una factura se abre a la derecha su detalle: registro de la factura (emisión, estado SAT, establecimiento, certificador, gran total, IVA y base) y las pestañas «Detalle contable» y «Artículos», donde se puede adjuntar el XML FEL para traer los artículos.",
-   "«Revertir carga» quita una carga guardada con todas sus facturas (con su Excel de respaldo); si ya generó compras o caja chica se permite con aviso y esos documentos se mantienen."
+   "«Revertir carga» quita una carga guardada con todas sus facturas (con su Excel de respaldo); si ya generó compras o caja chica se permite con aviso y esos documentos se mantienen.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Procesos › Facturas SAT › Obtener Facturas Compras y elige la «Empresa» ({empresa}).",
@@ -7830,7 +7834,8 @@
    "Retenciones de IVA e ISR del mes fiscal de {empresa} en dos segmentos: «Retenciones Compras» (efectuadas a proveedores, que se enteran a la SAT) y «Retenciones Ventas» (recibidas de clientes, que se acreditan en la liquidación).",
    "Cada segmento es un maestro-detalle: a la izquierda la lista de retenciones con su estado y a la derecha la retención elegida, con su cálculo y su asiento contable. Toma las retenciones de las compras, de los recibos y de las constancias que se cargan desde la Agencia Virtual (descarga guiada en 3 pasos).",
    "Al cargar o aplicar una constancia, esta rebaja el saldo de su factura (cuenta por pagar o por cobrar). «Contabilizar» genera la partida contable de las constancias aplicadas, y cada retención muestra su número de transacción.",
-   "Indicadores con lo que vence: ISR retenido dentro de 10 días hábiles del mes siguiente y IVA retenido (RetenIVA, agentes de retención) dentro de 15 días hábiles."
+   "Indicadores con lo que vence: ISR retenido dentro de 10 días hábiles del mes siguiente y IVA retenido (RetenIVA, agentes de retención) dentro de 15 días hábiles.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Procesos › Impuestos › Retenciones del período y elige la «Empresa» ({empresa}).",

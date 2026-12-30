@@ -168,6 +168,7 @@
 
   window.PANTALLAS['contrasenas-pago'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Contraseñas de pago', icono: 'ti-key', clase: 'bk-movimientos bk-contrasenas', grupo: 'Compras · Registros' });
+    const pv = window.PROV.usar(ctx, cont, () => consultar(0));
     const { sb, yo } = ctx;
     const [anio, mes] = fmt.hoy().split('-');
     const f = { estado: 'TODAS', desde: `${anio}-${String(Number(mes) - 1 || 1).padStart(2, '0')}-01`, hasta: fmt.hoy() };
@@ -217,7 +218,7 @@
       let q = sb.from('contrasenas_pago').select('*, contrasena_documentos(valor, compra_id)').eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false });
       if (f.estado !== 'TODAS') q = q.eq('estado', f.estado);
       if (f.estado === 'TODAS' || f.estado === 'LIQUIDADA' || f.estado === 'ANULADA') q = q.gte('fecha', `${f.desde}T00:00:00-06:00`).lte('fecha', `${f.hasta}T23:59:59-06:00`);
-      const [{ data, error }] = await Promise.all([q, cargarCompras()]);
+      const [{ data, error }] = await Promise.all([pv.q(q), cargarCompras()]);
       if (error) { ctx.pMae.innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
       lista = (data || []).map((k) => ({ ...k, docs: k.contrasena_documentos.length, valor: k.contrasena_documentos.reduce((t, d) => t + Number(d.valor), 0), sinCompra: k.contrasena_documentos.filter((d) => !d.compra_id).length }));
       pintarLista();

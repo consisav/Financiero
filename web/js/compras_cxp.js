@@ -19,6 +19,7 @@
   // ===================== Regularización anticipos =====================
   window.PANTALLAS['regularizacion-anticipos'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Regularización anticipos', icono: 'ti-arrows-exchange', clase: 'bk-movimientos rg-regulariza', grupo: 'Compras · Registros' });
+    const pv = window.PROV.usar(ctx, cont, () => consultar(0));
     const { sb } = ctx;
     let lista = [], contables = [], cuentasBan = [], compras = [];
     let actual = null, editando = false;
@@ -63,6 +64,8 @@
     async function consultar(id = actual?.id) {
       const { data } = ctx.sel.loc ? await sb.from('regularizaciones_anticipo').select('*').eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false }) : { data: [] };
       lista = data || [];
+      // Con un proveedor: las regularizaciones que aplican a alguna de sus compras.
+      if (pv.activo && lista.length) { const { data: ds } = await window.UI.todo(pv.q(sb.from('regularizacion_documentos').select('id, regularizacion_id, compras!inner(proveedor_id)'), 'compras.proveedor_id').in('regularizacion_id', lista.map((r) => r.id)).order('id')), con = new Set((ds || []).map((d) => d.regularizacion_id)); lista = lista.filter((r) => con.has(r.id)); }
       await abrir(lista.find((r) => r.id === id) || lista[0] || null);
     }
     async function abrir(r) {

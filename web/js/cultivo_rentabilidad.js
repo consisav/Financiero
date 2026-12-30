@@ -53,9 +53,9 @@
   // ================= Pantalla común: fichas, Resumido, Detallado y Gráficas =================
   function calculo(cont, P) {
     let D, W, G = []; const solo = (t) => P.modos?.[t], modo = (f) => (solo(f.tab) ? (solo(f.tab).includes(f.mod) ? f.mod : solo(f.tab)[0]) : f.mod), MOD = (t) => K.MODOS.filter(([k]) => !solo(t) || solo(t).includes(k));
-    pantalla(cont, { titulo: P.titulo, icono: P.icono, f: { desde: '', hasta: hoy(), lote: '', tipo: '', tab: P.tabs[0][0], mod: 'res', g: '' }, empresa: (ctx, f) => { f.lote = f.tipo = f.g = f.desde = ''; P.empresa?.(); },
+    pantalla(cont, { titulo: P.titulo, icono: P.icono, f: { desde: '', hasta: hoy(), lote: '', tipo: '', tab: P.tabs[0][0], mod: 'res', g: '', ...(P.f || {}) }, empresa: (ctx, f) => { f.lote = f.tipo = f.g = f.desde = ''; Object.assign(f, P.f || {}); P.empresa?.(); },
       cargar: async (ctx, f) => { D = await cargar(ctx, f, P.desde); P.listo?.(D); },
-      filtros: () => [K.filtros(D.B), C.EXP],
+      filtros: () => [`${K.filtros(D.B)}${P.filtros?.(D) || ''}`, C.EXP],
       pintar: (ctx, f) => {
         if (U.bienvenida(ctx, D.B)) return;
         W = { ...filtrar(ctx, f, D), D, f, ctx }; P.prepara?.(W); const m = modo(f), t = f.tab; G = P.grupos(t, W, m); if (f.g) { if (G.some((g) => g.t === f.g)) G = G.filter((g) => g.t === f.g); else f.g = ''; } if (m === 'det') G = G.filter((g) => g.xs.length);
@@ -75,7 +75,7 @@
         if (a === 'poliza') { const o = D.op.get(el.dataset.k); return o && U.verPoliza(o, D.B.etapas); }
         if (P.accion && (await P.accion(a, el, ctx, W, f))) return null;
         if (a !== 'pdf' && a !== 'excel') return null;
-        const m = modo(f), t = P.tabs.find(([k]) => k === f.tab)[1], det = m === 'det', l = f.lote && D.B.lotes.find((x) => String(x.id) === f.lote), pr = [`Del ${dia(f.desde)} al ${dia(f.hasta)}`, det ? 'Detallado' : 'Resumido', ...(l ? [`Lote: ${l.codigo}`] : []), ...(f.tipo ? [`Tipo de cultivo: ${cap(f.tipo)}`] : [])], e = P.exporta?.(f.tab, W);
+        const m = modo(f), t = P.tabs.find(([k]) => k === f.tab)[1], det = m === 'det', l = f.lote && D.B.lotes.find((x) => String(x.id) === f.lote), pr = [`Del ${dia(f.desde)} al ${dia(f.hasta)}`, det ? 'Detallado' : 'Resumido', ...(l ? [`Lote: ${l.codigo}`] : []), ...(f.tipo ? [`Tipo de cultivo: ${cap(f.tipo)}`] : []), ...(P.par?.(f) || [])], e = P.exporta?.(f.tab, W);
         return C.exportar(ctx, a, { titulo: `${P.titulo} · ${t}`, hoja: P.titulo.slice(0, 31), parametros: pr, ...(e || (det ? { cols: P.colsD(f.tab, W), filas: G.flatMap((g) => K.orden(g.xs)), grupos: G.map((g) => ({ titulo: [g.t, g.sub].filter(Boolean).join(' · '), filas: K.orden(g.xs) })) } : { cols: P.colsR(f.tab, G, W), filas: G })) });
       } });
   }
@@ -124,7 +124,7 @@
   window.PANTALLAS['cul-compras-ventas'] = (cont) => {
     const TIPO = { COMPRA: 'Compra para bodega', GASTO: 'Gasto', 'INVERSIÓN': 'Inversión' }, REN = ['planta', 'lote', 'inv', 'mercado'];
     const comp = (xs) => suma(xs, (x) => (x.tp === 'Venta' ? 0 : x.v)), vent = (xs) => suma(xs, (x) => (x.tp === 'Venta' ? x.v : 0)), signo = (x) => (x.tp === 'Venta' ? 1 : -1);
-    calculo(cont, { titulo: 'Compras contra ventas', icono: 'ti-scale', desde: (docs) => docs[0]?.fecha, ancho: '3fr 4fr 2fr',
+    calculo(cont, { titulo: 'Compras contra ventas', icono: 'ti-scale', f: { prov: '' }, filtros: (D) => C.fSel('prov', 'Proveedor', window.PROV.opciones(D.docs).map((p) => [p, cap(p)]), { todos: 'Todos los proveedores' }), par: (f) => (f.prov ? [`Proveedor: ${cap(f.prov)}`] : []), desde: (docs) => docs[0]?.fecha, ancho: '3fr 4fr 2fr',
       tabs: [['mes', 'Compras y ventas por mes'], ['clase', 'Clase de compra'], ['prov', 'Proveedor'], ['planta', 'Plantas o tipo de cultivo'], ['lote', 'Lote de producción'], ['inv', 'Invernadero'], ['mercado', 'Mercado y destino'], ['iva', 'IVA de compras y ventas'], ['saldos', 'Por cobrar y por pagar']],
       fichas: [['Compras contra ventas', ['mes', 'clase', 'prov']], ['Rentabilidad', REN], ['Control', ['iva', 'saldos']]],
       iconos: { mes: 'ti-calendar-stats', clase: 'ti-packages', prov: 'ti-truck', planta: 'ti-seeding', lote: 'ti-plant-2', inv: 'ti-building-tunnel', mercado: 'ti-world', iva: 'ti-receipt-tax', saldos: 'ti-arrows-exchange' },
@@ -132,7 +132,7 @@
       prepara: (W) => {
         const { D, f, V } = W, en = (x) => x.fecha >= f.desde && x.fecha <= f.hasta;
         // Lo trasladado desde bodega o desde otro módulo ya se contó al comprarlo.
-        W.C = D.docs.filter((d) => TIPO[d.tipo] && d.forma !== 'TRASLADO' && en(d)).map((d) => { const pg = d.forma === 'CRÉDITO' ? suma(D.pagos.filter((p) => p.documento_id === d.id), (p) => p.valor) : num(d.total), o = D.op.get(`${d.tipo} DE CULTIVO|${d.id}`); return { ...d, tp: TIPO[d.tipo], v: num(d.base), quien: cap(d.proveedor || 'Sin proveedor'), que: cap(d.descripcion || d.rubro), saldo: Math.max(0, r2(num(d.total) - pg)), o, poliza: o?.situacion === 'CONTABILIZADA' ? o.partida : '' }; });
+        W.C = D.docs.filter((d) => TIPO[d.tipo] && d.forma !== 'TRASLADO' && en(d) && (!f.prov || d.proveedor === f.prov)).map((d) => { const pg = d.forma === 'CRÉDITO' ? suma(D.pagos.filter((p) => p.documento_id === d.id), (p) => p.valor) : num(d.total), o = D.op.get(`${d.tipo} DE CULTIVO|${d.id}`); return { ...d, tp: TIPO[d.tipo], v: num(d.base), quien: cap(d.proveedor || 'Sin proveedor'), que: cap(d.descripcion || d.rubro), saldo: Math.max(0, r2(num(d.total) - pg)), o, poliza: o?.situacion === 'CONTABILIZADA' ? o.partida : '' }; });
         W.S = V.filter((v) => !v.nula).map((v) => ({ ...v, tp: 'Venta', quien: cap(v.cliente || 'Sin cliente'), que: `Tomate · lote ${v.l.codigo}` })); W.v = suma(W.S, (x) => x.v); W.c = suma(V, (x) => x.costo); W.g = r2(W.v - W.c);
         const porId = new Map(D.insumos.map((i) => [i.id, i])), m = new Map(); D.movs.filter((x) => x.fecha <= f.hasta).forEach((x) => { const k = porId.get(x.insumo_id)?.rubro || 'INSUMOS', y = m.get(k) || { uso: 0, aj: 0, hay: 0 }; y.hay += num(x.valor); if (en(x)) { if (x.tipo === 'CONSUMO') y.uso -= num(x.valor); if (x.tipo === 'AJUSTE') y.aj += num(x.valor); } m.set(k, y); }); W.bod = m;
       },

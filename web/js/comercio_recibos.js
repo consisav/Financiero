@@ -27,6 +27,7 @@
 
   window.PANTALLAS['com-recibos'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Recibos de gastos', icono: 'ti-receipt-2', clase: 'bk-movimientos bm-solo cx-rep crc', grupo: 'Import. y export. · Importaciones' });
+    const pv = window.PROV.usar(ctx, cont, () => { pid = null; sel = null; nuevo = false; edita = null; return cargar(); });
     const { sb } = ctx, X = () => window.COM_EXT;
     const f = { anio: new Date().getFullYear(), estado: 'TODOS' };
     let B = null, polizas = [], pid = null, recibos = [], lineasRec = [], lineasPol = [], gastosPol = [], provs = [], sel = null, nuevo = false, edita = null, fac = null, ocupado = false;
@@ -42,14 +43,16 @@
       try { B = await X().baseComercio(ctx); } catch (e) { return X().faltaScript(ctx, e); }
       polizas = (await sb.from('com_polizas').select('*').eq('localidad_id', ctx.sel.loc).neq('estado', 'ANULADA')
         .gte('fecha', `${f.anio}-01-01`).lte('fecha', `${f.anio}-12-31`).order('numero', { ascending: false })).data || [];
-      if (pid && !polizas.some((p) => p.id === pid)) { const x = (await sb.from('com_polizas').select('*').eq('id', pid).maybeSingle()).data; if (x && x.localidad_id === ctx.sel.loc && x.estado !== 'ANULADA') { polizas.unshift(x); f.anio = Number(String(x.fecha).slice(0, 4)) || f.anio; } else pid = null; }
+      // Con un proveedor: las pólizas que son suyas o que tienen recibos suyos.
+      if (pv.activo && polizas.length) { const { data: rs } = await window.UI.todo(pv.q(sb.from('com_recibos').select('id, poliza_id')).eq('localidad_id', ctx.sel.loc).order('id')), con = new Set((rs || []).map((r) => r.poliza_id)); polizas = polizas.filter((p) => pv.pasa(p) || con.has(p.id)); }
+      if (pid && !pv.activo && !polizas.some((p) => p.id === pid)) { const x = (await sb.from('com_polizas').select('*').eq('id', pid).maybeSingle()).data; if (x && x.localidad_id === ctx.sel.loc && x.estado !== 'ANULADA') { polizas.unshift(x); f.anio = Number(String(x.fecha).slice(0, 4)) || f.anio; } else pid = null; }
       if (!pid) pid = polizas[0]?.id || null;
       const acc = ctx.admin && editable() ? `<button type="button" class="boton primario-sm" data-rc="nuevo">${ico('ti-plus')} Nuevo recibo</button>` : '';
       ctx.filtros(`<label class="campo cx-anio"><span>Año</span><input type="number" name="rc_anio" value="${f.anio}" min="2000" max="2999"></label>
         <label class="campo crc-pol"><span>Póliza / DUCA</span><select name="rc_pol">${polizas.length ? polizas.map((p) => `<option value="${p.id}" ${p.id === pid ? 'selected' : ''}>No. ${p.numero} · ${esc(p.duca || 'sin DUCA')} · ${esc(p.proveedor_nombre)} · ${p.estado}</option>`).join('') : '<option value="">— Sin pólizas —</option>'}</select></label>
         <label class="campo"><span>Estado</span><select name="rc_estado">${['TODOS', 'PENDIENTE', 'LIQUIDADO', 'ANULADO'].map((e) => `<option value="${e}" ${f.estado === e ? 'selected' : ''}>${e === 'TODOS' ? 'Todos' : ESTADO[e][1]}</option>`).join('')}</select></label>`, acc);
       if (!pid) { ctx.pDet.innerHTML = ctx.vacio(`No hay pólizas en ${f.anio}.`, 'ti-receipt-2'); return; }
-      const [r, l, g, pv] = await Promise.all([
+      const [r, l, g, prs] = await Promise.all([
         sb.from('com_recibos').select('*').eq('poliza_id', pid).order('numero', { ascending: false }),
         sb.from('com_poliza_lineas').select('*').eq('poliza_id', pid).order('linea'),
         sb.from('com_gastos').select('*').eq('poliza_id', pid).order('id'),
@@ -57,7 +60,7 @@
       ]);
       if (r.error) { ctx.pDet.innerHTML = `<p class="vacio">${falta521(r.error) ? 'Falta ejecutar en Supabase el script 521 (recibos de gastos).' : esc(window.UI.traducirError(r.error))}</p>`; return; }
       recibos = r.data || []; lineasPol = l.data || []; gastosPol = g.data || [];
-      provs = pv || [];
+      provs = prs || [];
       const ids = recibos.map((x) => x.id);
       lineasRec = ids.length ? ((await sb.from('com_recibo_lineas').select('*').in('recibo_id', ids).order('linea')).data || []) : [];
       if (!recibos.some((x) => x.id === sel)) sel = (recibos.find((x) => f.estado === 'TODOS' || x.estado === f.estado) || {}).id || null;
@@ -67,7 +70,7 @@
     // ---------- Vistas ----------
     function pintar() {
       const p = pol();
-      const lista = recibos.filter((r) => f.estado === 'TODOS' || r.estado === f.estado);
+      const lista = recibos.filter((r) => (f.estado === 'TODOS' || r.estado === f.estado) && (pv.pasa(p) || pv.pasa(r)));
       const vig = recibos.filter((r) => r.estado !== 'ANULADO'), pend = recibos.filter((r) => r.estado === 'PENDIENTE');
       const cab = `<div class="crc-res"><span>Póliza <b>No. ${p.numero}</b> ${X().marca(p.estado)}</span><span>${vig.length} recibo(s) · <b>${q(vig.reduce((t, r) => t + num(r.total), 0))}</b></span>${pend.length ? `<span class="crc-pe">${ico('ti-clock')} ${pend.length} pendiente(s) de factura · ${q(pend.reduce((t, r) => t + num(r.total), 0))} al costo provisional</span>` : ''}${!editable() && ctx.admin ? `<span class="crc-lock">${ico('ti-lock')} Póliza ${esc(p.estado.toLowerCase())}: solo consulta</span>` : ''}</div>`;
       const items = lista.map((r) => `<button type="button" class="crc-it ${r.id === sel && !nuevo ? 'on' : ''}" data-rc-sel="${r.id}">${marca(r.estado)}<b>Recibo ${r.numero}</b><small>${esc(r.proveedor_nombre)} · ${q(r.total)}</small><small>${fechaHora(r.fecha)}${r.factura_numero ? ` · Factura ${esc([r.factura_serie, r.factura_numero].filter(Boolean).join('-'))}` : ''}</small></button>`).join('');

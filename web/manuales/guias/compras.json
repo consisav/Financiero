@@ -1221,7 +1221,8 @@
    "Carga el archivo de facturas recibidas del portal de la SAT (.xls, .xlsx o .csv de «Consulta de DTE») de {empresa} y genera las compras o los documentos de una subcaja de caja chica.",
    "Antes de cargar se indican el «Mes y año» contable y el «Destino». Con «Caja chica» también la «Sucursal», la «Transacción» de esa sucursal, la «Caja» y la «Subcaja». Si en Parámetros de cargas (Integraciones SAT › Catálogos › Parámetros) el destino es caja chica, la carga nueva ya viene con él y con la caja elegida.",
    "El sistema propone la clasificación y la cuenta de cada factura (las de la última factura del mismo NIT) y su detalle contable, con la transacción y las cuentas de Parámetros de cargas. Con «Aplica varias cuentas contables» la tabla permite repartir la base de cada factura en varias cuentas de gasto.",
-   "Cada factura desplegada muestra su «Detalle contable»: se puede cambiar por factura; una factura con detalle que no cuadra no se genera."
+   "Cada factura desplegada muestra su «Detalle contable»: se puede cambiar por factura; una factura con detalle que no cuadra no se genera.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Compras › Procesos › Procesos › Carga Facturas SAT y elige la «Empresa» ({empresa}).",
@@ -3249,7 +3250,8 @@
  "solicitudes-de-compra": {
   "puntos": [
    "Generación de órdenes de compra: folio, número, fecha, estado, proveedor (forma de pago, días, moneda, tipo), bodega y observaciones; productos con existencia, cantidad solicitada, precio, en tránsito, mínimo y máximo.",
-   "«Cargar» trae los productos del proveedor con la cantidad sugerida por su punto mínimo; «Generar orden» la envía a autorización."
+   "«Cargar» trae los productos del proveedor con la cantidad sugerida por su punto mínimo; «Generar orden» la envía a autorización.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Compras › Registros › Compras › Órdenes de compra › Solicitudes de compra y elige la «Empresa» ({empresa}).",
@@ -3708,7 +3710,8 @@
  "autorizaciones-de-compras": {
   "puntos": [
    "Autorización de cada orden: la orden en solo lectura con la cantidad aprobada y la casilla «Aprueba» por producto; se aprueba, devuelve o rechaza.",
-   "Las órdenes llegan aquí cuando en Solicitudes de compra se presiona «Generar orden» (estado EN AUTORIZACIÓN); al aprobarlas pasan a AUTORIZADA y se avisa a los correos de «Orden autorizada» de Parámetros módulo."
+   "Las órdenes llegan aquí cuando en Solicitudes de compra se presiona «Generar orden» (estado EN AUTORIZACIÓN); al aprobarlas pasan a AUTORIZADA y se avisa a los correos de «Orden autorizada» de Parámetros módulo.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Compras › Registros › Compras › Órdenes de compra › Autorizaciones compras y elige la «Empresa» ({empresa}).",
@@ -4138,7 +4141,8 @@
  "autorizar-ordenes": {
   "puntos": [
    "Lista de las órdenes en espera de autorización, con su botón «Ver».",
-   "Es la bandeja del autorizador: solo muestra las órdenes EN AUTORIZACIÓN de la empresa, de la más reciente a la más antigua; la aprobación se hace en Autorizaciones compras."
+   "Es la bandeja del autorizador: solo muestra las órdenes EN AUTORIZACIÓN de la empresa, de la más reciente a la más antigua; la aprobación se hace en Autorizaciones compras.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Compras › Registros › Compras › Órdenes de compra › Aprobación órdenes.",
@@ -4377,7 +4381,8 @@
   "puntos": [
    "Ingresos de compras basados en órdenes: se recibe lo autorizado por lote y vencimiento; «Aplicar inventario» lo carga a la bodega y genera la factura de compra.",
    "Solo se reciben órdenes AUTORIZADAS o RECIBIDAS PARCIALES; con una recepción parcial la orden queda RECIBIDA PARCIAL y el resto se recibe con otro ingreso.",
-   "Es la opción donde hoy se hace la «Recepción de mercadería»: cantidades reales, lote, fabricación, vencimiento y costo de lo que llegó."
+   "Es la opción donde hoy se hace la «Recepción de mercadería»: cantidades reales, lote, fabricación, vencimiento y costo de lo que llegó.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Compras › Registros › Compras › Órdenes de compra › Órdenes de compra y elige la «Empresa» ({empresa}).",
@@ -5571,7 +5576,8 @@
    "En Artículos, el lector de código de barras y el buscador agregan el producto con su último costo; si ya está en la compra, cada lectura le suma 1. Un código que no existe entra como línea amarilla para crear el producto.",
    "Cada compra tiene un destino: «Mercadería para la venta» (por omisión) o «Activo fijo». En una compra de activo fijo el costo va a la cuenta de activos fijos y, al guardar, se abre la ficha del activo con los datos de la compra para darlo de alta.",
    "Una retención registrada rebaja el «Saldo» de la compra y aparece como renglón «Retención» en los abonos; la contabilización la saca de la cuenta por pagar y la lleva a la cuenta de retenciones.",
-   "La ventana de etiquetas avisa qué artículos no tienen código de barras (un administrador puede generarlos ahí mismo) y cuáles están vencidos o vencen en 90 días. La medida y los datos salen de Parámetros módulo › Etiquetas."
+   "La ventana de etiquetas avisa qué artículos no tienen código de barras (un administrador puede generarlos ahí mismo) y cuáles están vencidos o vencen en 90 días. La medida y los datos salen de Parámetros módulo › Etiquetas.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Compras › Registros › Compras › Procesar Compras › Ingreso de compras y elige la «Empresa» ({empresa}).",
@@ -6996,7 +7002,8 @@
  "regularizacion-anticipos": {
   "puntos": [
    "Liquida los anticipos a proveedores (cheques y notas de débito cargados a la cuenta de anticipo) contra las compras por pagar y genera su póliza (debe cuenta a operar, haber cuenta de anticipo).",
-   "Úsala cuando le pagaste al proveedor antes de recibir su factura (cheque o nota de débito a la cuenta de anticipos): al procesar, el anticipo deja de estar en el activo y el saldo de las compras liquidadas baja."
+   "Úsala cuando le pagaste al proveedor antes de recibir su factura (cheque o nota de débito a la cuenta de anticipos): al procesar, el anticipo deja de estar en el activo y el saldo de las compras liquidadas baja.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Compras › Registros › Compras › Procesar Compras › Regularización anticipos y elige la «Empresa» ({empresa}).",
@@ -7405,7 +7412,8 @@
  "notas-credito-compras": {
   "puntos": [
    "Notas de crédito y débito de los proveedores: autorización, serie, número, fecha, moneda, proveedor, bodega destino, factura de referencia, motivo y tipo de ajuste, productos con lote, detalle contable y listado.",
-   "«Descargar» mueve el inventario, genera la póliza y rebaja (o aumenta) la compra."
+   "«Descargar» mueve el inventario, genera la póliza y rebaja (o aumenta) la compra.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Compras › Registros › Compras › Procesar Compras › Notas crédito compras y elige la «Empresa» ({empresa}).",
@@ -7970,7 +7978,8 @@
  "productos-consignacion": {
   "puntos": [
    "Partes de depósito de los proveedores: envío o devolución de mercadería en consignación y su carga al inventario, sin ser compra.",
-   "La mercadería en consignación sigue siendo del proveedor: el parte de envío la carga a la bodega (de preferencia una bodega de tipo Consignación) sin crear una compra por pagar; lo que se vende o se queda se compra después con su factura y lo que no, se devuelve con un parte de DEVOLUCIÓN."
+   "La mercadería en consignación sigue siendo del proveedor: el parte de envío la carga a la bodega (de preferencia una bodega de tipo Consignación) sin crear una compra por pagar; lo que se vende o se queda se compra después con su factura y lo que no, se devuelve con un parte de DEVOLUCIÓN.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Compras › Registros › Compras › Procesar Compras › Productos en consignación y elige la «Empresa» ({empresa}).",
@@ -8362,7 +8371,8 @@
  "contrasenas-pago": {
   "puntos": [
    "Recepción de facturas del proveedor: número, fecha, usuario, proveedor, tipo de compra (inmediato o crédito), fecha estimada de pago, estado y documentos recibidos.",
-   "Se autoriza, se imprime la contraseña, se liquida cuando sus compras ya están pagadas y se anula."
+   "Se autoriza, se imprime la contraseña, se liquida cuando sus compras ya están pagadas y se anula.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Compras › Registros › Compras › Procesar Compras › Contraseñas de pago y elige la «Empresa» ({empresa}).",
@@ -9174,7 +9184,8 @@
    "Compras de cada producto en un rango de fechas con su costo unitario, promedio ponderado, descuentos, bonificaciones, notas de crédito y costo neto, comparados con el precio costo del catálogo.",
    "El catálogo de la izquierda marca qué productos tienen compras en el rango (cantidad de compras y costo promedio); al elegir uno se listan sus compras de la más reciente a la más antigua.",
    "Solo entran compras ACTIVAS y notas de crédito OPERADAS del periodo; los montos en otra moneda se pasan a quetzales y la bonificación de cada compra se reparte según el peso del producto en su total.",
-   "En la tabla el costo más bajo sale en verde y el más alto en rojo; la barra «Comparativo» muestra la diferencia entre compras."
+   "En la tabla el costo más bajo sale en verde y el más alto en rojo; la barra «Comparativo» muestra la diferencia entre compras.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Compras › Mantenimientos › Inventarios › Análisis de Costos y elige la «Empresa» ({empresa}).",
@@ -9541,7 +9552,8 @@
   "puntos": [
    "Compras, notas de proveedores (ajustes) y retenciones emitidas del mes, cruzadas con los DTE recibidos que trae el archivo del portal de la SAT (Carga Facturas SAT).",
    "Marca cada compra como REGISTRADA o SIN REGISTRAR en la SAT y lista los DTE de la SAT que aún no están en compras; sale en PDF o Excel con gráficas.",
-   "El cruce es por NIT del proveedor + serie + número (sin ceros a la izquierda) contra los DTE vigentes del archivo; en la columna «En la SAT» las facturas SIN REGISTRAR se resaltan. El indicador «Sin registrar» cuenta lo contrario: DTE del archivo que no tienen compra ni documento de caja chica."
+   "El cruce es por NIT del proveedor + serie + número (sin ceros a la izquierda) contra los DTE vigentes del archivo; en la columna «En la SAT» las facturas SIN REGISTRAR se resaltan. El indicador «Sin registrar» cuenta lo contrario: DTE del archivo que no tienen compra ni documento de caja chica.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Compras › Procesos › Procesos › Operaciones SAT y elige la «Empresa» ({empresa}).",
@@ -11620,7 +11632,8 @@
    "Solo entran compras ACTIVAS por su fecha de documento; los montos en otra moneda se pasan a quetzales con su tipo de cambio. Los meses sin compras salen en cero.",
    "Con un producto se leen las líneas de artículos de las compras: en lugar del IVA aparecen la cantidad y, en el detallado, el precio promedio.",
    "La vista previa muestra hasta 1,500 renglones; el PDF y el Excel llevan el reporte completo con las gráficas al final.",
-   "Separa compras locales e importaciones, y el detallado puede imprimir debajo de cada compra sus productos y servicios."
+   "Separa compras locales e importaciones, y el detallado puede imprimir debajo de cada compra sus productos y servicios.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Compras › Reportes y gráficas › Reportes de compras › Compras por período y elige la «Empresa» ({empresa}).",
@@ -12593,7 +12606,8 @@
    "Saldo por pagar a una fecha con su antigüedad (No vencido, 1 a 30, 31 a 60, 61 a 90 y Más de 90 días), por proveedor (resumido) o por documento (detallado).",
    "El saldo al corte es lo pendiente hoy más los pagos registrados después de la fecha «Saldo al»; solo entran compras ACTIVAS con fecha de documento hasta el corte.",
    "Los días de mora se cuentan desde la fecha de vencimiento de la compra o, si no tiene, desde la fecha del documento; los proveedores y documentos con más de 90 días se resaltan.",
-   "Proveedores ordenados por saldo de mayor a menor; gráficas de antigüedad y de los 10 proveedores con mayor saldo."
+   "Proveedores ordenados por saldo de mayor a menor; gráficas de antigüedad y de los 10 proveedores con mayor saldo.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Compras › Reportes y gráficas › Reportes de compras › Cuentas por pagar y elige la «Empresa» ({empresa}).",
@@ -12994,7 +13008,8 @@
    "Compras por mes, proveedores principales y productos principales del período, con su tabla de datos por mes (no tiene «Contenido»: siempre es resumida).",
    "La gráfica de productos principales usa las líneas de artículos de las compras (valor y unidades) y solo aparece con Todos los productos.",
    "Solo entran compras ACTIVAS; montos en quetzales con el tipo de cambio de cada compra. PDF y Excel llevan las gráficas al final.",
-   "Abre directamente en la paleta «Gráficas»; la tabla de datos por mes está en «Registros»."
+   "Abre directamente en la paleta «Gráficas»; la tabla de datos por mes está en «Registros».",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Compras › Reportes y gráficas › Reportes de compras › Gráfica de compras y elige la «Empresa» ({empresa}).",

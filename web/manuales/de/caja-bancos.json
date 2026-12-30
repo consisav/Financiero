@@ -2329,5 +2329,6 @@
  "Verificar y contabilizar": "Prüfen und buchen",
  "Hay tres boletas por veinte mil quetzales: una cerrada, una con una factura por liquidar y una pendiente de contabilizar.": "Es gibt drei Belege über zwanzigtausend Quetzales: einen geschlossenen, einen mit einer abzurechnenden Rechnung und einen noch zu verbuchenden.",
  "Revísalo cada semana con el estado «Con facturas por liquidar»: son pagos ya hechos cuya factura falta registrar en Compras.": "Prüfen Sie dies wöchentlich mit dem Status «Mit offenen Rechnungen»: Es sind bereits geleistete Zahlungen, deren Rechnung noch im Einkauf erfasst werden muss.",
- "Consultas": "Abfragen"
+ "Consultas": "Abfragen",
+ "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas.": "Filter „Lieferant“: Geben Sie Code, Steuernummer oder einen Teil des Namens ein, um nur diesen Lieferanten zu sehen; leer zeigt alle. Er erscheint auch in den Parametern von Ausdruck und Export."
 }

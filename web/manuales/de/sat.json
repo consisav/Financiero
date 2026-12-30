@@ -1670,5 +1670,6 @@
  "Consultas": "Abfragen",
  "Llena el «Certificador FEL», el «NIT del certificador», el «Usuario del certificador», el «Correo de notificaciones» y el «Correo que va en la factura (XML)». Las claves no se escriben aquí, sino en Conexión del certificador.": "Füllen Sie „FEL-Zertifizierer“, „NIT des Zertifizierers“, „Benutzer des Zertifizierers“, „E-Mail für Benachrichtigungen“ und „E-Mail auf der Rechnung (XML)“ aus. Zugangsdaten werden nicht hier, sondern unter Verbindung zum Zertifizierer erfasst.",
  "Correo que va en la factura (XML)": "E-Mail auf der Rechnung (XML)",
- "Un solo correo, el mismo que el certificador tiene registrado; si no coincide, rechaza la factura.": "Eine einzige E-Mail, dieselbe wie beim Zertifizierer hinterlegt; stimmt sie nicht überein, wird die Rechnung abgelehnt."
+ "Un solo correo, el mismo que el certificador tiene registrado; si no coincide, rechaza la factura.": "Eine einzige E-Mail, dieselbe wie beim Zertifizierer hinterlegt; stimmt sie nicht überein, wird die Rechnung abgelehnt.",
+ "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas.": "Filter „Lieferant“: Geben Sie Code, Steuernummer oder einen Teil des Namens ein, um nur diesen Lieferanten zu sehen; leer zeigt alle. Er erscheint auch in den Parametern von Ausdruck und Export."
 }

@@ -153,6 +153,7 @@
   // La misma pantalla está en Compras · Procesos y en Facturación/Ventas · Procesos.
   window.PANTALLAS['carga-facturas-sat'] = function (cont, m) {
     const ctx = montar(cont, { titulo: 'Carga Facturas SAT', icono: 'ti-file-import', clase: 'bk-movimientos bm-solo vf-facturas sat-sat', grupo: m && m.id === 'facturacion' ? 'Ventas · Procesos' : 'Compras · Procesos' });
+    const pv = window.PROV.usar(ctx, cont, () => pintar(), { si: () => !(m && m.id === 'facturacion') });
     const { sb } = ctx;
     // En Facturación/Ventas la pantalla trabaja con las cargas de facturas emitidas (póliza de la carga); en Compras, con las recibidas.
     const V = !!(m && m.id === 'facturacion'), TIPO = V ? 'VENTAS' : 'COMPRAS', TABLA = V ? 'carga_sat_ventas_lineas' : 'carga_sat_lineas';
@@ -302,6 +303,7 @@
         if (filtro === 'ANULADAS' && vigente(l)) return false;
         if (filtro === 'DIST' && !verDist(l)) return false;
         if (filtro === 'AVISOS' && !(l.resultado && !l.generado && vigente(l))) return false;
+        if (!pv.pasa(l)) return false;
         return !q || normal(`${l.nombre_emisor} ${l.nit_emisor} ${l.serie} ${l.numero} ${l.numero_autorizacion} ${l.observaciones || ''}`).includes(q);
       });
     }

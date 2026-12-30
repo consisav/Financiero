@@ -155,14 +155,14 @@
     const mesDe = (x) => x.fecha.slice(0, 7);
     const mesTxt = (ym) => `${MES[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
     const top = (xs, n = 10) => [...xs].sort((a, b) => b.valor - a.valor).slice(0, n);
-    const parametrosTer = () => (R.tipo === 'TERCERO' && f.ordenTer ? [`${L.tercero}: ${f.tercero ? (env.terceroTxt ? env.terceroTxt() : f.tercero) : 'Todos'}`, `Orden: ${(ORDEN_TER.find(([k]) => k === (f.ordenTer || 'codigo:asc')) || ORDEN_TER[0])[1]}`] : []);
+    const parametrosTer = () => (R.tipo !== 'TERCERO' && R.lado === 'COMPRAS' ? [`${L.tercero}: ${f.tercero ? (env.terceroTxt ? env.terceroTxt() : f.tercero) : 'Todos'}`] : R.tipo === 'TERCERO' && f.ordenTer ? [`${L.tercero}: ${f.tercero ? (env.terceroTxt ? env.terceroTxt() : f.tercero) : 'Todos'}`, `Orden: ${(ORDEN_TER.find(([k]) => k === (f.ordenTer || 'codigo:asc')) || ORDEN_TER[0])[1]}`] : []);
     // Toda la historia: se lee desde 1990 y los meses empiezan en el primer documento.
     const historia = () => f.periodo === 'HISTORIA';
     const desdeQ = () => (historia() ? '1990-01-01' : f.desde);
     const meses = () => { const out = []; let d = (historia() ? f.inicioHist || f.fecha : f.desde).slice(0, 7); const h = f.fecha.slice(0, 7); while (d <= h && out.length < 240) { out.push(d); const [y, m] = d.split('-').map(Number); d = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; } return out; };
 
     function construir(datos) {
-      const delT = delTipo(datos.regs), regs = R.tipo === 'TERCERO' && f.tercero ? delT.filter((x) => String(x.tId) === f.tercero) : delT, conProd = !!f.producto, det = f.contenido === 'DETALLADO';
+      const delT = delTipo(datos.regs), suyo = (R.tipo === 'TERCERO' || R.lado === 'COMPRAS') && f.tercero, regs = suyo ? delT.filter((x) => String(x.tId) === f.tercero) : delT, conProd = !!f.producto, det = f.contenido === 'DETALLADO';
       const base = { titulo: tipoC() ? `${R.titulo} · ${O.opcion(tipoC())}` : R.titulo, orgId: env.org(), locId: env.loc(), hoja: R.titulo.slice(0, 30), archivo: `${id}${tipoC() ? `_${tipoC().toLowerCase()}` : ''}_${f.fecha}` };
       // Columna con el tipo de cada compra; con todos los tipos, también los totales de cada uno.
       const tv = (v) => (O ? [v] : []), tcDe = (x) => O.nombre(x.tc), tcTer = (xs) => { const s = [...new Set(xs.map((x) => x.tc))]; return s.length > 1 ? 'Local e importación' : O.nombre(s[0]); }, colTc = () => tv(col('Tipo de compra', 'texto', 13));
@@ -266,7 +266,7 @@
           columnas: [col('Código', 'texto', 10), col(L.tercero, 'texto', 40), ...tv(col('Tipo de compra', 'texto', 18)), col(L.doc, 'entero', 9), ...BANDAS.map(([t]) => col(t, 'monto', 13)), col('Saldo Q', 'monto', 15)] };
       }
       // Gráfica: datos por mes y las gráficas de meses, terceros y productos.
-      const lin = delTipo(datos.lineas);
+      const idsS = suyo && new Set(regs.map((x) => x.id)), lin = delTipo(datos.lineas).filter((x) => !idsS || idsS.has(x.id));
       const porProd = [...agrupar(lin, (x) => x.producto_id || x.nomProd)].map(([, xs]) => ({ etiqueta: xs[0].nomProd, valor: suma(xs, 'valor'), cantidad: suma(xs, 'cantidad') })).sort((a, b) => b.valor - a.valor);
       const filas = ms.map((m) => { const xs = porMes.get(m) || []; const v = suma(xs, 'valor'); return { valores: [mesTxt(m), new Set(xs.map((x) => x.id)).size, ...porTipo.map((t) => r2(suma(xsTipo(xs, t), 'valor'))), r2(v), total ? v / total : 0], det: dDocs(mesTxt(m), xs) }; });
       filas.push({ valores: ['Total', nDocs, ...porTipo.map((t) => r2(suma(xsTipo(regs, t), 'valor'))), r2(total), total ? 1 : 0], tipo: 'total', det: dTodo });
@@ -305,8 +305,8 @@
         <label class="campo"><span>${conPeriodo ? 'Al' : 'Saldo al'}</span><input type="date" name="fecha" value="${f.fecha}" max="${hoy}"></label>
         <label class="campo cx-prov pr-prod"><span>Producto</span><input name="producto" list="rc-prods" value="${esc(p ? etiqueta(p) : '')}" placeholder="Todos los productos" autocomplete="off"></label>
         ${R.lado === 'COMPRAS' ? `<label class="campo rc-tc"><span>Tipo de compra</span><select name="tipoCompra" title="Todos, solo las compras locales o solo las importaciones">${window.ORIGEN_COMPRA.OPCIONES.map(([k, t]) => `<option value="${k}" ${f.tipoCompra === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
-        ${R.tipo === 'TERCERO' ? `<label class="campo cx-prov rc-ter"><span>${esc(L.tercero)}</span><select name="tercero"><option value="">Todos (${terceros().length})</option>${terceros().map((t) => `<option value="${esc(t.id)}" ${f.tercero === t.id ? 'selected' : ''}>${esc(`${t.cod ? `${t.cod} · ` : ''}${t.nom}`)}</option>`).join('')}</select></label>
-          <label class="campo"><span>Ordenar ${esc(L.terceros.toLowerCase())}</span><select name="ordenTer">${ORDEN_TER.map(([k, t]) => `<option value="${k}" ${f.ordenTer === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
+        ${R.tipo === 'TERCERO' || R.lado === 'COMPRAS' ? `<label class="campo cx-prov rc-ter"><span>${esc(L.tercero)}</span><select name="tercero"><option value="">Todos (${terceros().length})</option>${terceros().map((t) => `<option value="${esc(t.id)}" ${f.tercero === t.id ? 'selected' : ''}>${esc(`${t.cod ? `${t.cod} · ` : ''}${t.nom}`)}</option>`).join('')}</select></label>
+          ${R.tipo === 'TERCERO' ? `<label class="campo"><span>Ordenar ${esc(L.terceros.toLowerCase())}</span><select name="ordenTer">${ORDEN_TER.map(([k, t]) => `<option value="${k}" ${f.ordenTer === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}` : ''}
         ${R.tipo !== 'GRAFICA' ? `<label class="campo"><span>Contenido</span><select name="contenido">${[['RESUMIDO', 'Resumido'], ['DETALLADO', 'Detallado']].map(([x, t]) => `<option value="${x}" ${f.contenido === x ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
         <span class="rc-checks">${llevaItems && f.contenido === 'DETALLADO' && !f.producto ? `<label class="pc-check" title="Incluye los productos y servicios de cada documento en la pantalla, el PDF y el Excel"><input type="checkbox" name="items" ${f.items ? 'checked' : ''}> Productos y servicios</label>` : ''}<label class="pc-check"><input type="checkbox" name="graficas" ${f.graficas ? 'checked' : ''}> Gráficas</label></span>
         <datalist id="rc-prods">${productos.map((x) => `<option value="${esc(etiqueta(x))}"></option>`).join('')}</datalist>`,
@@ -326,7 +326,7 @@
       const clave = `${ctx.sel.loc}|${f.periodo === 'HISTORIA' ? 'HISTORIA' : f.desde}|${f.fecha}|${f.producto}`;
       if (clave !== cargado) {
         ctx.pDet.innerHTML = `<p class="vacio">Leyendo ${R.tipo === 'SALDOS' ? 'los saldos' : 'los documentos'}…</p>`;
-        try { datos = await M.leer(); cargado = clave; f.inicioHist = f.periodo === 'HISTORIA' ? (datos.regs || []).reduce((m, x) => (x.fecha && (!m || x.fecha < m) ? x.fecha : m), '') : ''; if (f.periodo === 'HISTORIA' && conPeriodo) pintarFiltros(); if (R.tipo === 'TERCERO') { if (f.tercero && !terceros().some((t) => t.id === f.tercero)) f.tercero = ''; pintarFiltros(); } }
+        try { datos = await M.leer(); cargado = clave; f.inicioHist = f.periodo === 'HISTORIA' ? (datos.regs || []).reduce((m, x) => (x.fecha && (!m || x.fecha < m) ? x.fecha : m), '') : ''; if (f.periodo === 'HISTORIA' && conPeriodo) pintarFiltros(); if (R.tipo === 'TERCERO' || R.lado === 'COMPRAS') { if (f.tercero && !terceros().some((t) => t.id === f.tercero)) f.tercero = ''; pintarFiltros(); } }
         catch (e) { ctx.pDet.innerHTML = `<p class="vacio">${esc(window.UI.traducirError(e))}</p>`; return; }
       }
       if (M.conItems() && !datos.items) {
@@ -381,7 +381,7 @@
       if (n === 'desde' || n === 'fecha') { f[n] = e.target.value || (n === 'fecha' ? hoy : f.desde); if (f.desde > f.fecha) f.desde = `${f.fecha.slice(0, 4)}-01-01`; pintarFiltros(); return consultar(); }
       if (n === 'contenido') { f.contenido = e.target.value; pintarFiltros(); return consultar(); }
       if (n === 'items') { f.items = e.target.checked; return consultar(); }
-      if (n === 'tipoCompra') { f.tipoCompra = e.target.value; if (!datos) return; if (f.tercero && !terceros().some((t) => t.id === f.tercero)) f.tercero = ''; if (R.tipo === 'TERCERO') pintarFiltros(); return consultar(); }
+      if (n === 'tipoCompra') { f.tipoCompra = e.target.value; if (!datos) return; if (f.tercero && !terceros().some((t) => t.id === f.tercero)) f.tercero = ''; if (R.tipo === 'TERCERO' || R.lado === 'COMPRAS') pintarFiltros(); return consultar(); }
       if (n === 'tercero' || n === 'ordenTer') { f[n] = e.target.value; if (n === 'ordenTer') pintarFiltros(); cfg = M.construir(datos); return pintar(); }
       if (n === 'graficas') { f.graficas = e.target.checked; return pintar(); }
       if (n === 'producto') {

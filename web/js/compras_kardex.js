@@ -380,6 +380,7 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
   window.PANTALLAS['analisis-costos'] = function (cont, m) {
     const inv = m?.id === 'inventarios';
     const ctx = montar(cont, { titulo: inv ? 'Análisis de costos local' : 'Análisis de Costos', icono: 'ti-chart-line', clase: 'bk-movimientos bm-solo kx-kardex ac-costos', grupo: inv ? 'Inventarios · Mantenimientos' : 'Compras · Mantenimientos' });
+    const pv = window.PROV.usar(ctx, cont, async () => { if (!ctx.sel.loc) return; await consultarResumen(); if (pv.activo && !resumen.has(sel)) sel = visibles()[0]?.id || null; pintar(); return consultar(); });
     const { sb } = ctx;
     const [y] = fmt.hoy().split('-');
     const f = { desde: `${y}-01-01`, hasta: fmt.hoy(), buscar: '', inactivos: false };
@@ -388,7 +389,7 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
     const aBase = (c) => (ctx.moneda(c.moneda_id)?.iso === 'GTQ' ? 1 : Number(c.tipo_cambio) || 1);
     const visibles = () => {
       const q = f.buscar.trim().toLowerCase();
-      return productos.filter((p) => (f.inactivos || p.estado === 'ACTIVO') && (!q || [p.codigo, p.codigo_producto, p.nombre, p.principio_activo].some((v) => String(v || '').toLowerCase().includes(q))));
+      return productos.filter((p) => (f.inactivos || p.estado === 'ACTIVO') && (!pv.activo || resumen.has(p.id)) && (!q || [p.codigo, p.codigo_producto, p.nombre, p.principio_activo].some((v) => String(v || '').toLowerCase().includes(q))));
     };
 
     function pintarFiltros() {
@@ -414,7 +415,7 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
     }
     // Compras por producto en el periodo (para marcar qué productos tienen compras y su promedio).
     async function consultarResumen() {
-      const { data } = await sb.from('compra_articulos').select('producto_id, cantidad, costo_total, compras!inner(estado, fecha_documento, localidad_id, moneda_id, tipo_cambio)')
+      const { data } = await pv.q(sb.from('compra_articulos').select('producto_id, cantidad, costo_total, compras!inner(estado, fecha_documento, localidad_id, moneda_id, tipo_cambio)'), 'compras.proveedor_id')
         .eq('compras.localidad_id', ctx.sel.loc).eq('compras.estado', 'ACTIVA').gte('compras.fecha_documento', f.desde).lte('compras.fecha_documento', f.hasta).limit(20000);
       resumen = new Map();
       (data || []).forEach((a) => { const r = resumen.get(a.producto_id) || { cant: 0, total: 0, n: 0 }; r.cant += Number(a.cantidad); r.total += Number(a.costo_total) * aBase(a.compras); r.n++; resumen.set(a.producto_id, r); });
@@ -423,9 +424,9 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
       compras = []; notas = 0;
       if (!sel) return pintarCompras();
       const [a, n] = await Promise.all([
-        sb.from('compra_articulos').select('id, cantidad, costo_unitario, descuento, costo_extra, costo_total, compras!inner(id, numero, serie, documento, fecha_documento, proveedor_id, proveedor_codigo, proveedor_nombre, moneda_id, tipo_cambio, valor_total, bonificaciones, estado, localidad_id)')
+        pv.q(sb.from('compra_articulos').select('id, cantidad, costo_unitario, descuento, costo_extra, costo_total, compras!inner(id, numero, serie, documento, fecha_documento, proveedor_id, proveedor_codigo, proveedor_nombre, moneda_id, tipo_cambio, valor_total, bonificaciones, estado, localidad_id)'), 'compras.proveedor_id')
           .eq('producto_id', sel).eq('compras.localidad_id', ctx.sel.loc).eq('compras.estado', 'ACTIVA').gte('compras.fecha_documento', f.desde).lte('compras.fecha_documento', f.hasta),
-        sb.from('nota_compra_lineas').select('total, notas_compra!inner(tipo, estado, fecha, moneda_id, tipo_cambio, localidad_id)').eq('producto_id', sel)
+        pv.q(sb.from('nota_compra_lineas').select('total, notas_compra!inner(tipo, estado, fecha, moneda_id, tipo_cambio, localidad_id, proveedor_id)'), 'notas_compra.proveedor_id').eq('producto_id', sel)
           .eq('notas_compra.localidad_id', ctx.sel.loc).eq('notas_compra.estado', 'OPERADA').eq('notas_compra.tipo', 'NOTA DE CRÉDITO').gte('notas_compra.fecha', f.desde).lte('notas_compra.fecha', f.hasta)
       ]);
       compras = (a.data || []).map((x) => {
@@ -480,7 +481,7 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
         filas: compras.map((x) => ({ valores: [String(x.c.numero), fmt.fechaDia(x.c.fecha_documento), x.c.proveedor_nombre || '', x.cant, r2(x.desc), r2(x.bonif), r2(x.total), r2(x.unit)], det: window.DETALLE.doc.compra(x.c.id) })),
         total: [`Total (${compras.length})`, '', '', k.cant, r2(k.desc), r2(k.bonif), r2(k.total), r2(k.prom)] }; };
     const detNotas = async () => { const c = window.DETALLE.col;
-      const { data, error } = await window.UI.todo(sb.from('nota_compra_lineas').select('id, cantidad, total, notas_compra!inner(id, numero, serie, documento, tipo, estado, fecha, proveedor_nombre, moneda_id, tipo_cambio, localidad_id)').eq('producto_id', sel)
+      const { data, error } = await window.UI.todo(pv.q(sb.from('nota_compra_lineas').select('id, cantidad, total, notas_compra!inner(id, numero, serie, documento, tipo, estado, fecha, proveedor_id, proveedor_nombre, moneda_id, tipo_cambio, localidad_id)'), 'notas_compra.proveedor_id').eq('producto_id', sel)
         .eq('notas_compra.localidad_id', ctx.sel.loc).eq('notas_compra.estado', 'OPERADA').eq('notas_compra.tipo', 'NOTA DE CRÉDITO').gte('notas_compra.fecha', f.desde).lte('notas_compra.fecha', f.hasta).order('id'));
       if (error) throw error;
       const v = (l) => Number(l.total) * aBase(l.notas_compra);
@@ -525,7 +526,7 @@ ${np ? '' : `<label class="pc-check kx-inact"><input type="checkbox" data-inacti
       const p = prod(sel);
       if (!p) return window.FIN.aviso('Elige un producto');
       const k = calculo(), e = ctx.localidad(ctx.sel.loc);
-      imprimir(`Análisis de costos ${p.nombre}`, `<h1>Análisis de costos · ${esc(p.codigo_producto || String(p.codigo))} · ${esc(p.nombre)}</h1><h2>${esc(e ? `${e.codigo} · ${e.nombre_comercial}` : '')} · compras del ${esc(fmt.fechaDia(f.desde))} al ${esc(fmt.fechaDia(f.hasta))}</h2>
+      imprimir(`Análisis de costos ${p.nombre}`, `<h1>Análisis de costos · ${esc(p.codigo_producto || String(p.codigo))} · ${esc(p.nombre)}</h1><h2>${esc(e ? `${e.codigo} · ${e.nombre_comercial}` : '')} · compras del ${esc(fmt.fechaDia(f.desde))} al ${esc(fmt.fechaDia(f.hasta))}${pv.activo ? ` · ${esc(pv.par()[0])}` : ''}</h2>
         <div class="cab"><div><b>Clasificación</b>${esc(p.clasificaciones_producto?.nombre || '')}</div><div><b>Unidad de medida</b>${esc(p.tipos_medida?.nombre || '')}</div><div><b>Principio activo / tipo</b>${esc(p.principio_activo || p.tipos_producto?.nombre || '')}</div><div><b>Precio costo catálogo</b>Q ${fmt.monto(p.precio_costo)}</div>
           <div><b>Descuentos</b>Q ${fmt.monto(k.desc)}</div><div><b>Bonificaciones</b>Q ${fmt.monto(k.bonif)}</div><div><b>Notas crédito</b>Q ${fmt.monto(notas)}</div><div><b>Costo neto promedio</b>Q ${fmt.monto(k.neto)}</div></div>
         <table><thead><tr><th>Compra</th><th>Documento</th><th>Fecha</th><th>Prov.</th><th>Proveedor</th><th class="n">Cantidad</th><th class="n">Descuento</th><th class="n">Costo unitario</th></tr></thead>

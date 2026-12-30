@@ -2349,5 +2349,6 @@
  "Impuestos": "Taxes",
  "IVA, ISR estimado e ISO de referencia de cada mes.": "VAT, estimated income tax and reference ISO tax of each month.",
  "Datos y tasas": "Data and rates",
- "Régimen y tasas con las que se calcula.": "Regime and rates used in the calculation."
+ "Régimen y tasas con las que se calcula.": "Regime and rates used in the calculation.",
+ "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas.": "“Vendor” filter: type the code, the tax ID or part of the name to see only that vendor; empty shows all of them. It also appears in the parameters of what you print or export."
 }

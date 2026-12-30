@@ -221,6 +221,8 @@
   // ===================== Pantalla =====================
   window.PANTALLAS['boletas-pago-proveedores'] = function (cont, modulo, extra) {
     const ctx = montar(cont, { titulo: 'Boletas de Pago a Proveedores', icono: 'ti-receipt-2', clase: 'bk-movimientos bm-solo bbp', grupo: 'Bancos · Procesos' });
+    let delProv = null;
+    const pv = window.PROV.usar(ctx, cont, async () => { await leerProv(); if (f.tab !== 'boletas') { f.tab = 'boletas'; filtros(); } await elegir(visibles().some((x) => x.id === sel) ? sel : visibles()[0]?.id ?? null); });
     const { sb } = ctx, aviso = (t) => window.FIN.aviso(t);
     const f = { tab: 'boletas', pal: 'pagos', con: 'lista', anio: Number(fmt.hoy().slice(0, 4)), mes: 0, sit: '', buscar: '' };
     let cuentas = [], contables = [], provs = [], aprendidas = new Map(), lista = [], sel = null, det = null, asiento = null, reglas = null, rev = [], act = -1, avance = '', ocupado = false, editando = false, pend = null, turno = 0, avisosLiq = [], cx = null, revs = [], repes = [], rep = null, abrir = Number(extra) || null;
@@ -280,7 +282,9 @@
       try { const [d, rv] = await Promise.all([leerDetalle(sb, id), V.leerRev(sb, id)]), a = await asientoDe(sb, d); if (t !== turno) return; det = d; asiento = a; revs = rv; cx = null; } catch (e) { aviso(errorDe(e)); }
       pintar();
     }
-    const visibles = () => { const b = norm(f.buscar); return lista.filter((x) => (!f.mes || Number(x.fecha.slice(5, 7)) === f.mes) && (!f.sit || (f.sit === 'PEND' ? /^POR/.test(x.situacion) : f.sit === 'LIQ' ? x.paso !== 'ANULADA' && x.sin_liquidar > 0 : x.paso === f.sit)) && (!b || norm(`${x.lote} ${x.numero} ${x.convenio} ${x.valor} ${x.nota_folio || ''} ${x.usuario_creador || ''}`).includes(b))); };
+    // Boletas con algún renglón del proveedor elegido.
+    async function leerProv() { delProv = null; if (!pv.activo) return; const { data } = await window.UI.todo(pv.q(sb.from('banco_boleta_lineas').select('id, boleta_id')).order('id')); delProv = new Set((data || []).map((x) => x.boleta_id)); }
+    const visibles = () => { const b = norm(f.buscar); return lista.filter((x) => (!pv.activo || !delProv || delProv.has(x.id)) && (!f.mes || Number(x.fecha.slice(5, 7)) === f.mes) && (!f.sit || (f.sit === 'PEND' ? /^POR/.test(x.situacion) : f.sit === 'LIQ' ? x.paso !== 'ANULADA' && x.sin_liquidar > 0 : x.paso === f.sit)) && (!b || norm(`${x.lote} ${x.numero} ${x.convenio} ${x.valor} ${x.nota_folio || ''} ${x.usuario_creador || ''}`).includes(b))); };
     function filtros() {
       ctx.filtros(`<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}"></label>
         <label class="campo"><span>Mes</span><select name="mes">${MESES.map((m, i) => `<option value="${i}" ${i === f.mes ? 'selected' : ''}>${m}</option>`).join('')}</select></label>

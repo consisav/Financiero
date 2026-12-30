@@ -1800,5 +1800,6 @@
  "Proveedor": "Supplier",
  "Lista": "List",
  "Todos": "All",
- "Deja en la lista e imprime solo los artículos del proveedor elegido, o los que no tienen proveedor asignado. Al abrir vienen todos y se combina con el rango y con la casilla de existencia.": "Keeps in the list and prints only the items of the chosen supplier, or those with no supplier assigned. It opens with all of them and works together with the range and the stock box."
+ "Deja en la lista e imprime solo los artículos del proveedor elegido, o los que no tienen proveedor asignado. Al abrir vienen todos y se combina con el rango y con la casilla de existencia.": "Keeps in the list and prints only the items of the chosen supplier, or those with no supplier assigned. It opens with all of them and works together with the range and the stock box.",
+ "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas.": "“Vendor” filter: type the code, the tax ID or part of the name to see only that vendor; empty shows all of them. It also appears in the parameters of what you print or export."
 }

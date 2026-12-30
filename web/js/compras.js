@@ -17,6 +17,7 @@
   window.PANTALLAS = window.PANTALLAS || {};
   window.PANTALLAS['facturas-de-compra'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Facturas de compra por pagar', icono: 'ti-file-invoice', clase: 'bk-movimientos bk-compras', grupo: 'Cheques' });
+    const pv = window.PROV.usar(ctx, cont, () => { if (!compras.length) actual = null; return consultar(); });
     const { sb, yo } = ctx;
     const [anio, mes] = fmt.hoy().split('-');
     const f = { estado: 'POR PAGAR', desde: `${anio}-${String(Number(mes) - 1 || 1).padStart(2, '0')}-01`, hasta: fmt.hoy() };
@@ -82,11 +83,11 @@
         if (f.estado === 'PAGADAS') q = q.eq('estado', 'ACTIVA').lte('pendiente', 0);
         if (f.estado === 'ANULADAS') q = q.eq('estado', 'ANULADA');
       }
-      const { data, error } = await q;
+      const { data, error } = await pv.q(q);
       if (error) { ctx.pMae.innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
       compras = data;
       pintarMaestro();
-      await abrir(actual ? compras.find((c) => c.id === actual.id) || null : compras[0] || null);
+      await abrir((actual && compras.find((c) => c.id === actual.id)) || (actual && !pv.activo ? null : compras[0]) || null);
     }
 
     function pintarMaestro() {

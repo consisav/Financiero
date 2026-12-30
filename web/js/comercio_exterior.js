@@ -384,6 +384,7 @@
   // ===================== Pólizas de importación (registro y liquidación) =====================
   function polizas(cont, modo) {
     const ctx = montar(cont, { titulo: modo === 'LIQ' ? 'Costeo de importaciones' : 'Pólizas de importación', icono: modo === 'LIQ' ? 'ti-calculator' : 'ti-file-import', clase: 'bk-movimientos bm-solo cx-rep pr-rep com-pol', grupo: modo === 'LIQ' ? 'Import. y export. · Procesos · Importaciones' : 'Import. y export. · Importaciones' });
+    const pv = window.PROV.usar(ctx, cont, () => { nueva = false; return cargar(0); });
     const { sb } = ctx;
     const f = { anio: new Date().getFullYear(), estado: 'TODAS' };
     let B = null, lista0 = [], actual = null, lineas = [], gastos = [], nueva = false, ingreso = null, reversa = null, recibos = null;
@@ -410,6 +411,7 @@
       try { B = await baseComercio(ctx); } catch (e) { return faltaScript(ctx, e); }
       let qy = sb.from('com_polizas').select('*').eq('localidad_id', ctx.sel.loc).gte('fecha', `${f.anio}-01-01`).lte('fecha', `${f.anio}-12-31`).order('numero', { ascending: false });
       if (f.estado !== 'TODAS') qy = qy.eq('estado', f.estado);
+      qy = pv.q(qy);
       lista0 = (await qy).data || [];
       actual = lista0.find((p) => p.id === id) || (nueva ? null : lista0[0]) || null;
       if (ingreso && actual?.id !== ingreso.poliza) ingreso = null;
@@ -811,6 +813,7 @@
   // ===================== Embarques =====================
   window.PANTALLAS['com-embarques'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Embarques', icono: 'ti-ship', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Import. y export. · Registros' });
+    const pv = window.PROV.usar(ctx, cont, () => cargar());
     const { sb } = ctx;
     const ESTADOS = ['PROGRAMADO', 'EN TRÁNSITO', 'EN PUERTO', 'EN ADUANA', 'LIBERADO', 'ENTREGADO'];
     let B = null, ems = [], pols = [], exps = [], ver = 'ACTIVOS';
@@ -818,13 +821,13 @@
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-ship'); return; }
       try { B = await baseComercio(ctx); } catch (e) { return faltaScript(ctx, e); }
-      const [e1, p1, x1] = await Promise.all([sb.from('com_embarques').select('*').eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false }), sb.from('com_polizas').select('id, numero, proveedor_nombre').eq('localidad_id', ctx.sel.loc).neq('estado', 'ANULADA').order('numero', { ascending: false }).limit(200), sb.from('com_exportaciones').select('id, numero, cliente_nombre').eq('localidad_id', ctx.sel.loc).neq('estado', 'ANULADA').order('numero', { ascending: false }).limit(200)]);
-      ems = e1.data || []; pols = p1.data || []; exps = x1.data || [];
+      const [e1, p1, x1] = await Promise.all([sb.from('com_embarques').select('*').eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false }), sb.from('com_polizas').select('id, numero, proveedor_id, proveedor_nombre').eq('localidad_id', ctx.sel.loc).neq('estado', 'ANULADA').order('numero', { ascending: false }).limit(200), sb.from('com_exportaciones').select('id, numero, cliente_nombre').eq('localidad_id', ctx.sel.loc).neq('estado', 'ANULADA').order('numero', { ascending: false }).limit(200)]);
+      pols = p1.data || []; ems = (e1.data || []).filter((x) => !pv.activo || (x.poliza_id && pv.pasa(pols.find((p) => p.id === x.poliza_id)))); exps = x1.data || [];
       ctx.filtros(`<label class="campo"><span>Mostrar</span><select name="ver">${['ACTIVOS', 'ENTREGADOS', 'TODOS'].map((x) => `<option ${ver === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`, botonesExp);
       pintar();
     }
     const cfg = () => { const ls = ems.filter((x) => ver === 'TODOS' || (ver === 'ENTREGADOS' ? x.estado === 'ENTREGADO' : x.estado !== 'ENTREGADO'));
-      return { titulo: 'Seguimiento de embarques', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Embarques', archivo: 'embarques', parametros: [`Empresa: ${empresaDe(ctx)}`, `Mostrar: ${ver}`],
+      return { titulo: 'Seguimiento de embarques', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Embarques', archivo: 'embarques', parametros: [`Empresa: ${empresaDe(ctx)}`, `Mostrar: ${ver}`, ...pv.par()],
         columnas: [col('No.', 'entero', 6), col('Tipo', 'texto', 12), col('Documento', 'texto', 20), col('Transportista', 'texto', 22), col('BL / guía', 'texto', 16), col('Contenedor', 'texto', 14), col('Origen', 'texto', 16), col('Destino', 'texto', 16), col('Embarque', 'texto', 11), col('ETA', 'texto', 11), col('Estado', 'texto', 12), col('Último evento', 'texto', 30)],
         filas: ls.map((x) => { const ult = (Array.isArray(x.bitacora) ? x.bitacora : []).slice(-1)[0]; return { valores: [x.numero, x.tipo, x.poliza_id ? `Póliza ${pols.find((p) => p.id === x.poliza_id)?.numero ?? ''}` : x.exportacion_id ? `Exportación ${exps.find((p) => p.id === x.exportacion_id)?.numero ?? ''}` : '', B.transportistas.find((t) => t.id === x.transportista_id)?.nombre || '', x.documento_transporte || '', x.contenedor || '', x.puerto_origen || '', x.puerto_destino || '', fmt.fechaDia(x.fecha_embarque), fmt.fechaDia(x.eta), `¤${x.estado}`, ult ? `${ult.fecha} · ${ult.estado}${ult.nota ? ` · ${ult.nota}` : ''}` : ''], attr: `data-e="${x.id}"` }; }) }; };
     function pintar() {
@@ -857,6 +860,7 @@
   const DEF = { 'com-importaciones-periodo': 'Importaciones por período', 'com-costo-poliza': 'Costo por póliza', 'com-exportaciones-destino': 'Exportaciones por destino', 'com-tributos-aduana': 'Tributos de aduana', 'com-recibos-pendientes': 'Recibos pendientes de factura' };
   function reporte(cont, id) {
     const ctx = montar(cont, { titulo: DEF[id], icono: 'ti-report', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Import. y export. · Reportes' });
+    const pv = window.PROV.usar(ctx, cont, () => cargar(), { si: () => id !== 'com-exportaciones-destino' });
     const { sb } = ctx;
     const REC = id === 'com-recibos-pendientes';
     const f = { desde: REC ? '' : `${new Date().getFullYear()}-01-01`, hasta: fmt.hoy(), graficas: true, estado: 'PENDIENTE' };
@@ -872,7 +876,7 @@
           let qy = sb.from('com_recibos').select('*').eq('localidad_id', ctx.sel.loc).lte('fecha', `${f.hasta}T23:59:59-06:00`).order('fecha');
           qy = f.estado === 'TODOS' ? qy.neq('estado', 'ANULADO') : qy.eq('estado', f.estado);
           if (f.desde) qy = qy.gte('fecha', `${f.desde}T00:00:00-06:00`);
-          const rq = await qy; if (rq.error) throw rq.error; const rs = rq.data || [];
+          const rq = await pv.q(qy); if (rq.error) throw rq.error; const rs = rq.data || [];
           const rid = rs.map((r) => r.id), pid = [...new Set(rs.map((r) => r.poliza_id))];
           const ls = rid.length ? await leerTodo(() => sb.from('com_recibo_lineas').select('*').in('recibo_id', rid).order('linea')) : [];
           const ps = pid.length ? (await sb.from('com_polizas').select('id, numero, duca, fecha, proveedor_nombre, estado, aduana_id').in('id', pid)).data || [] : [];
@@ -907,7 +911,7 @@
           cfg = { titulo: DEF[id], orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Exportaciones', archivo: 'exportaciones_destino', parametros: [`Empresa: ${empresaDe(ctx)}`, `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`], columnas: [col('País de destino', 'texto', 28), col('Exportaciones', 'entero', 12), col('Valor FOB (moneda)', 'monto', 16), col('Valor Q', 'monto', 16), col('%', 'porcentaje', 8)], filas, vacio: 'No hay exportaciones en el período.',
             graficas: [G().barras('Exportaciones por país (Q)', [...g.entries()].map(([p, a]) => ({ etiqueta: p, valor: sum(a.map((x) => x.valor_q)), texto: q(sum(a.map((x) => x.valor_q))) })).sort((a, b) => b.valor - a.valor))] };
         } else {
-          const ps = (await sb.from('com_polizas').select('*').eq('localidad_id', ctx.sel.loc).in('estado', ['LIQUIDADA', 'INGRESADA']).gte('fecha', f.desde).lte('fecha', f.hasta).order('fecha')).data || [];
+          const ps = (await pv.q(sb.from('com_polizas').select('*')).eq('localidad_id', ctx.sel.loc).in('estado', ['LIQUIDADA', 'INGRESADA']).gte('fecha', f.desde).lte('fecha', f.hasta).order('fecha')).data || [];
           const ad = (i) => B.aduanas.find((a) => a.id === i)?.nombre || 'SIN ADUANA';
           if (id === 'com-importaciones-periodo') {
             const porM = new Map(); ps.forEach((p) => { const k = p.fecha.slice(0, 7); const a = porM.get(k) || []; a.push(p); porM.set(k, a); });
@@ -931,6 +935,7 @@
             cfg = { titulo: DEF[id], orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Costo por poliza', archivo: 'costo_por_poliza', parametros: [`Empresa: ${empresaDe(ctx)}`, `Del ${fmt.fechaDia(f.desde)} al ${fmt.fechaDia(f.hasta)}`], columnas: [col('Producto', 'texto', 34), col('Cantidad', 'numero', 10), col('FOB Q', 'monto', 13), col('Flete y seguro Q', 'monto', 13), col('DAI Q', 'monto', 12), col('Gastos Q', 'monto', 12), col('Costo Q', 'monto', 14), col('Unitario Q', 'numero', 12), col('Recargo sobre FOB', 'porcentaje', 11)], filas, vacio: 'No hay pólizas liquidadas en el período.' };
           }
         }
+        cfg.parametros.push(...pv.par());
       } catch (e) { return faltaScript(ctx, e); }
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico"><div class="cl-banda">${esc(cfg.titulo)} · ${esc(cfg.parametros.join(' · '))}</div>${tabla(cfg, f.graficas)}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);

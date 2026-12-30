@@ -2348,5 +2348,6 @@
  "Impuestos": "Steuern",
  "IVA, ISR estimado e ISO de referencia de cada mes.": "MwSt., geschätzte Einkommensteuer und ISO-Richtwert jedes Monats.",
  "Datos y tasas": "Daten und Sätze",
- "Régimen y tasas con las que se calcula.": "Regime und Sätze, mit denen gerechnet wird."
+ "Régimen y tasas con las que se calcula.": "Regime und Sätze, mit denen gerechnet wird.",
+ "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas.": "Filter „Lieferant“: Geben Sie Code, Steuernummer oder einen Teil des Namens ein, um nur diesen Lieferanten zu sehen; leer zeigt alle. Er erscheint auch in den Parametern von Ausdruck und Export."
 }

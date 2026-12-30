@@ -270,6 +270,7 @@
   function reporte(cont, id) {
     const R = DEF[id];
     const ctx = montar(cont, { titulo: R.titulo, icono: R.icono, clase: 'bk-movimientos bm-solo cx-rep pr-rep sat-rep', grupo: `Integraciones SAT · ${R.grupo}` });
+    const pv = window.PROV.usar(ctx, cont, () => consultar(), { si: () => ['dte-recibidos', 'libro-compras', 'conciliacion-fiscal'].includes(id) || (id === 'constancias-retencion' && f.sentido === 'EMITIDAS') });
     const { sb } = ctx;
     const hoy = new Date();
     const f = { anio: hoy.getFullYear(), mes: hoy.getMonth() + 1, rango: 'MES', desde: iniMes(hoy.getFullYear(), 1), hasta: fmt.hoy(), estado: 'TODOS', tipo: 'TODAS', sentido: 'RECIBIDAS', graficas: true };
@@ -287,18 +288,19 @@
       await consultar();
     }
     async function consultar() {
-      const [a, b] = per(); const clave = `${ctx.sel.loc}|${a}|${b}`;
+      const [a, b] = per(); const clave = `${ctx.sel.loc}|${a}|${b}|${pv.clave()}`;
       if (clave !== cargado) {
         ctx.pDet.innerHTML = '<p class="vacio">Leyendo los documentos fiscales…</p>';
         try {
           D = await datosFiscales(ctx, a, b, { compras: !['dte-emitidos', 'libro-ventas'].includes(id), ventas: !['dte-recibidos', 'libro-compras'].includes(id) });
           extra = ['dte-recibidos', 'conciliacion-fiscal'].includes(id) ? await leerTodo(() => sb.from('carga_sat_lineas').select('id, fecha_emision, numero_autorizacion, tipo_dte, serie, numero, nit_emisor, nombre_emisor, gran_total, iva, anulada, estado, compra_id, caja_documento_id, generado').eq('localidad_id', ctx.sel.loc).gte('fecha_emision', ini(a)).lte('fecha_emision', fin(b)).order('fecha_emision').order('id')) : null;
+          if (pv.activo) { D = { ...D, compras: D.compras.filter(pv.pasa), retCompras: (D.retCompras || []).filter(pv.pasa), ventas: [], notas: [] }; extra = extra && extra.filter(pv.pasa); }
           cargado = clave;
         } catch (e) { return faltaScript(ctx, e); }
       }
       cfg = construir(); pintar();
     }
-    const base = () => { const [a, b] = per(); return { titulo: R.titulo, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: R.titulo.slice(0, 30), archivo: `${id}_${a}_${b}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `NIT: ${D.em?.nit || '(registra los Datos del emisor)'}`, f.rango === 'MES' ? `Período: ${MES[f.mes - 1]} ${f.anio}` : `Del ${fmt.fechaDia(a)} al ${fmt.fechaDia(b)}`] }; };
+    const base = () => { const [a, b] = per(); return { titulo: R.titulo, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: R.titulo.slice(0, 30), archivo: `${id}_${a}_${b}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `NIT: ${D.em?.nit || '(registra los Datos del emisor)'}`, f.rango === 'MES' ? `Período: ${MES[f.mes - 1]} ${f.anio}` : `Del ${fmt.fechaDia(a)} al ${fmt.fechaDia(b)}`, ...pv.par()] }; };
     function construir() {
       if (id === 'dte-emitidos' || id === 'dte-por-estado') {
         const docs = [...D.ventas, ...D.notas].sort((x, y) => x.fecha.localeCompare(y.fecha));
@@ -390,7 +392,8 @@
       if (n === 'rango') { f.rango = e.target.value; return cargar(); }
       if (['anio', 'mes'].includes(n)) { f[n] = Number(e.target.value) || f[n]; return consultar(); }
       if (['desde', 'hasta'].includes(n)) { f[n] = e.target.value || f[n]; return consultar(); }
-      if (['estado', 'tipo', 'sentido'].includes(n)) { f[n] = e.target.value; cfg = construir(); return pintar(); }
+      if (n === 'sentido') { f.sentido = e.target.value; return cargar(); }
+      if (['estado', 'tipo'].includes(n)) { f[n] = e.target.value; cfg = construir(); return pintar(); }
       if (n === 'graficas') { f.graficas = e.target.checked; return pintar(); }
     });
     cont.addEventListener('click', (e) => { const ex = e.target.closest('[data-exp]'); if (ex) exportar(cfg, ex.dataset.exp, f.graficas); });
@@ -950,6 +953,7 @@
   const PORTAL_SAT_RET = 'https://portal.sat.gob.gt/portal/';
   window.PANTALLAS['retenciones-periodo'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Retenciones del período', icono: 'ti-receipt-refund', clase: 'bk-movimientos bm-solo cx-rep pr-rep sat-liq sat-liq2 sat-ret', grupo: 'Integraciones SAT · Procesos' });
+    const pv = window.PROV.usar(ctx, cont, () => { if (D) pintar(); });
     const { sb } = ctx;
     const h = new Date(); h.setMonth(h.getMonth() - 1);
     const f = { anio: h.getFullYear(), mes: h.getMonth() + 1, tipo: 'TODAS' };
@@ -1321,7 +1325,7 @@
       const reg = D.compras.filter((c) => c.retIsr || c.retIva).flatMap((c) => [...(c.retIsr ? [{ tipo: 'ISR', monto: c.retIsr }] : []), ...(c.retIva ? [{ tipo: 'IVA', monto: c.retIva }] : [])]
         .map((x) => ({ ...x, fecha: c.fechaRet || c.fecha, constancia: c.formulario, factura: `${c.serie}-${c.documento}`, nit: c.nit, nombre: c.nombre, base: c.bienes + c.servicios, compraId: c.id })));
       const car = (D.retCompras || []).map((x) => ({ ...x, factura: docsTxt(x.detalle) || [x.serie, x.numero].filter(Boolean).join('-') }));
-      const compras = [...reg, ...car].filter((x) => ok(x.tipo)).sort((x, y) => String(x.fecha).localeCompare(String(y.fecha)));
+      const compras = [...reg, ...car].filter((x) => ok(x.tipo) && pv.pasa(x)).sort((x, y) => String(x.fecha).localeCompare(String(y.fecha)));
       const ventas = D.retenciones.filter((r) => ok(r.tipo)).sort((x, y) => String(x.fecha).localeCompare(String(y.fecha)));
       const t = (ls, tp) => sum(ls.filter((x) => x.tipo === tp).map((x) => x.monto));
       const [a2, m2] = sig(f.anio, f.mes);
@@ -1336,7 +1340,7 @@
       R.ventas.forEach((r) => filas.push({ valores: [r.fecha ? fmt.fechaDia(r.fecha) : '', r.tipo, r.constancia || '', r.documento, r.nit || '', r.nombre, r.base ? r2(r.base) : '', r2(r.monto), r.cargada ? 'Archivo' : 'Recibo', rebaja(r, 'VENTAS')?.t || '', transTxt(r, 'VENTAS'), cuentaTxt(r, 'VENTAS')] }));
       filas.push({ valores: ['Total retenido por clientes', '', '', '', '', `ISR ${fmt.monto(R.vIsr)} · IVA ${fmt.monto(R.vIva)}`, '', r2(R.vIsr + R.vIva), '', '', '', ''], tipo: 'subtotal' });
       return { titulo: `Retenciones del período · ${per}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Retenciones', archivo: `retenciones_${f.anio}_${String(f.mes).padStart(2, '0')}`,
-        parametros: [`Empresa: ${empresaDe(ctx)}`, `NIT: ${D.em?.nit || '—'}`, `Período: ${per}`, `Tipo: ${f.tipo === 'TODAS' ? 'IVA e ISR' : f.tipo}`],
+        parametros: [`Empresa: ${empresaDe(ctx)}`, `NIT: ${D.em?.nit || '—'}`, `Período: ${per}`, `Tipo: ${f.tipo === 'TODAS' ? 'IVA e ISR' : f.tipo}`, ...pv.par()],
         columnas: [col('Fecha', 'texto', 11), col('Tipo', 'texto', 6), col('Constancia', 'texto', 16), col('Documento', 'texto', 16), col('NIT', 'texto', 12), col('Proveedor / cliente', 'texto', 36), col('Base Q', 'monto', 13), col('Retenido Q', 'monto', 13), col('Origen', 'texto', 9), col('Saldo', 'texto', 11), col('Transacción', 'texto', 11), col('Cuenta de la retención', 'texto', 26)], filas,
         graficas: [G().barras('Retenciones del período (Q)', [['Compras · ISR', R.cIsr], ['Compras · IVA', R.cIva], ['Ventas · ISR', R.vIsr], ['Ventas · IVA', R.vIva]].map(([e, v]) => ({ etiqueta: e, valor: r2(v), texto: q(v) })))] };
     }
@@ -1772,6 +1776,7 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
   function operaciones(cont, lado) {
     const V = lado === 'VENTAS';
     const ctx = montar(cont, { titulo: 'Operaciones SAT · ' + (V ? 'ventas' : 'compras'), icono: 'ti-building-bank', clase: 'bk-movimientos bm-solo cx-rep pr-rep sat-rep', grupo: (V ? 'Facturación/Ventas' : 'Compras') + ' · Procesos' });
+    const pv = window.PROV.usar(ctx, cont, () => cargar(), { si: () => !V });
     const { sb } = ctx;
     const h = new Date(); const f = { anio: h.getFullYear(), mes: h.getMonth() + 1, graficas: true };
     let cfg = null, info = null;
@@ -1783,13 +1788,15 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
       try { await construir(); } catch (e) { return faltaScript(ctx, e); }
       pintar();
     }
+    const leerSat = async (q) => (await leerTodo(q)).filter(pv.pasa);
     async function construir() {
       const a = iniMes(f.anio, f.mes), b = finMes(f.anio, f.mes);
       const D = await datosFiscales(ctx, a, b, { ventas: V, compras: !V, retenciones: true });
       const [carga, ncp] = await Promise.all([
         sb.from('cargas_sat').select('numero, fecha, archivo, usuario').eq('localidad_id', ctx.sel.loc).order('fecha', { ascending: false }).limit(1),
         V ? { data: [] } : sb.from('notas_compra').select('numero, tipo, serie, documento, numero_autorizacion, fecha, proveedor_nombre, nit, valor, moneda_id, tipo_cambio, estado, motivo').eq('localidad_id', ctx.sel.loc).neq('estado', 'ANULADA').gte('fecha', a).lte('fecha', b).order('fecha')]);
-      const satL = V ? [] : await leerTodo(() => sb.from('carga_sat_lineas').select('fecha_emision, tipo_dte, serie, numero, nit_emisor, nombre_emisor, gran_total, iva, anulada, compra_id, caja_documento_id, generado').eq('localidad_id', ctx.sel.loc).gte('fecha_emision', ini(a)).lte('fecha_emision', fin(b)).order('fecha_emision'));
+      const satL = V ? [] : await leerSat(() => sb.from('carga_sat_lineas').select('fecha_emision, tipo_dte, serie, numero, nit_emisor, nombre_emisor, gran_total, iva, anulada, compra_id, caja_documento_id, generado').eq('localidad_id', ctx.sel.loc).gte('fecha_emision', ini(a)).lte('fecha_emision', fin(b)).order('fecha_emision'));
+      if (pv.activo) { D.compras = D.compras.filter(pv.pasa); D.retCompras = (D.retCompras || []).filter(pv.pasa); ncp.data = (ncp.data || []).filter(pv.pasa); }
       info = { carga: carga.data?.[0] || null, satL, D };
       const filas = [], porTipo = new Map();
       const sumar = (t, x) => { const p = porTipo.get(t) || { n: 0, gravado: 0, exento: 0, iva: 0, total: 0 }; p.n++; p.gravado += x.gravado; p.exento += x.exento; p.iva += x.iva; p.total += x.total; porTipo.set(t, p); };
@@ -1831,7 +1838,7 @@ ${fuera} se omiten (ya cargadas, repetidas o registradas).` : ''}
           kpis: [['Compras', cs.length, '', dCompras('Compras', cs)], ['Notas de proveedores', ns.length, '', dNotas], ['IVA crédito', q(sum(cs.map((c) => c.iva))), '', dCompras('IVA crédito', cs)], ['Retenciones emitidas', q(sum(cs.map((c) => c.retIsr + c.retIva))), '', dRetE], ['DTE en la SAT', satL.length || '—', '', satL.length ? dSat('DTE en la SAT', satL) : null], ['Sin registrar', satL.length ? sinReg.length : '—', sinReg.length ? 'ec-alerta' : '', satL.length ? dSat('Sin registrar', sinReg) : null]] };
       }
       cfg.orgId = ctx.sel.org; cfg.locId = ctx.sel.loc; cfg.hoja = 'Operaciones SAT'; cfg.firmas = ['Contador registrado', 'Representante legal'];
-      cfg.parametros = ['Empresa: ' + empresaDe(ctx), 'NIT: ' + (D.em?.nit || '—'), 'Período: ' + MES[f.mes - 1] + ' ' + f.anio];
+      cfg.parametros = ['Empresa: ' + empresaDe(ctx), 'NIT: ' + (D.em?.nit || '—'), 'Período: ' + MES[f.mes - 1] + ' ' + f.anio, ...pv.par()];
       cfg.graficas = [G().barras('Operaciones por tipo de documento (Q)', [...porTipo.entries()].map(([t, p]) => ({ etiqueta: t + ' (' + p.n + ')', valor: Math.abs(p.total), texto: q(p.total) })).sort((x, y) => y.valor - x.valor)),
         G().barras('IVA por tipo de documento (Q)', [...porTipo.entries()].map(([t, p]) => ({ etiqueta: t, valor: Math.abs(p.iva), texto: q(p.iva) })), G().COLORES.VERDE)];
     }

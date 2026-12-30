@@ -3744,7 +3744,8 @@
   "puntos": [
    "Reúne todos los gastos del cultivo por lote y etapa, con su pago y su póliza.",
    "Lleva las compras al crédito y sus abonos.",
-   "Las compras de productos se registran en Inventarios › Inventario de cultivo y se ven en «Compras a bodega»: son inventario hasta que se consumen."
+   "Las compras de productos se registran en Inventarios › Inventario de cultivo y se ven en «Compras a bodega»: son inventario hasta que se consumen.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Cultivo de Tomate › Cosecha y finanzas › Finanzas del cultivo › Gastos y pagos y elige la «Empresa».",
@@ -8030,7 +8031,8 @@
    "Compara lo comprado con lo vendido y saca la rentabilidad.",
    "«Ventas menos lo comprado» compara el dinero del periodo: incluye lo que sigue en bodega y la inversión.",
    "«Ganancia» solo resta el costo de la fruta que ya se vendió. Por eso las dos cifras son distintas.",
-   "Las nóminas no son compras, pero sí están en el costo de lo vendido."
+   "Las nóminas no son compras, pero sí están en el costo de lo vendido.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Cultivo de Tomate › Procesos › Costos y ganancia › Compras contra ventas y elige la «Empresa».",

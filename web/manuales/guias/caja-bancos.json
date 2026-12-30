@@ -8105,7 +8105,8 @@
  "facturas-de-compra": {
   "puntos": [
    "Facturas y recibos de compra de {empresa}: proveedor, importe, bonificaciones, notas de crédito, descuentos, forma de pago y detalle contable, con lo pagado y lo pendiente.",
-   "Cada compra muestra su estado de pago (Pendiente de pago, Pago parcial, Pagada o Anulada); se pagan en Generación cheques o Generación transferencias."
+   "Cada compra muestra su estado de pago (Pendiente de pago, Pago parcial, Pagada o Anulada); se pagan en Generación cheques o Generación transferencias.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Cheques › Facturas de compra por pagar y elige la «Empresa» ({empresa}).",
@@ -11482,7 +11483,8 @@
    "Registra las boletas de pago que emite el banco (pagos a proveedores, impuestos, planillas del IGSS y comisiones): se arrastra el PDF o la fotografía, el sistema lee la cuenta, el lote, los beneficiarios y las facturas, y tú solo revisas.",
    "Cada boleta avanza por seis pasos que quedan con usuario, fecha y hora: 1 Cargada, 2 Registrada, 3 Verificada, 4 Cuentas por pagar, 5 Contabilizada y 6 Cerrada. Al contabilizarla se crea la nota de débito y su partida y se liquidan las facturas; al aplicarla en banco queda conciliada y se cierra sola.",
    "Un documento ya ingresado no se procesa otra vez: el sistema lo reconoce aunque el archivo tenga otro nombre y muestra la boleta existente. Todo se puede deshacer: reversar, reabrir, anular, eliminar con justificación y restaurar desde la bitácora.",
-   "Antes deben existir la cuenta bancaria con su cuenta contable, los proveedores, las compras por pagar y las reglas de contabilización de {empresa}. Solo los usuarios con permiso de edición registran, contabilizan o eliminan; los demás consultan."
+   "Antes deben existir la cuenta bancaria con su cuenta contable, los proveedores, las compras por pagar y las reglas de contabilización de {empresa}. Solo los usuarios con permiso de edición registran, contabilizan o eliminan; los demás consultan.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Procesos › Boletas de Pago a Proveedores y elige {empresa}. La pantalla abre en la pestaña «Boletas»: a la izquierda la lista y a la derecha la boleta elegida.",
@@ -11919,7 +11921,8 @@
    "Muestra todas las boletas de pago cargadas en {empresa}, incluso las que no se han registrado, con el paso en que va cada una y quién lo hizo, con fecha y hora.",
    "Tiene cinco vistas: resumen y pasos, detalle de los pagos, aplicación a cuentas por pagar, aplicación en banco y bitácora de eliminaciones.",
    "Es de consulta. Solo desde la bitácora se puede restaurar algo eliminado, y únicamente con permiso de edición.",
-   "Las boletas se cargan en Procesos › Boletas de Pago a Proveedores."
+   "Las boletas se cargan en Procesos › Boletas de Pago a Proveedores.",
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Reportes › Reporte de Boletas de Pago y elige {empresa}.",

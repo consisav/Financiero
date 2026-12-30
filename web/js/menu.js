@@ -1173,6 +1173,89 @@ window.MODULOS = [
     }
   },
   {
+    id: 'avicola',
+    corto: 'Avícola',
+    color: 'ambar',
+    nombre: 'Administración Avícola',
+    icono: 'ti-egg',
+    descripcion: 'Granja de postura: alimento propio, producción por galpón, clasificación del huevo, sanidad, ambiente, ventas, costos y ganancia.',
+    grupos: [
+      window.GRUPOS[0],
+      { id: 'mantenimientos', nombre: 'Granja y aves', icono: 'ti-egg' },
+      { id: 'servicios', nombre: 'Alimento y ventas', icono: 'ti-wheat' },
+      window.GRUPOS.find((g) => g.id === 'procesos'),
+      { id: 'consultas', nombre: 'Análisis', icono: 'ti-chart-bar' },
+      window.GRUPOS.find((g) => g.id === 'reportes'),
+      window.GRUPOS.find((g) => g.id === 'ayuda')
+    ],
+    subgrupos: {
+      catalogos: [
+        { subgrupo: 'Granja', icono: 'ti-building-warehouse', pantallas: [
+          { id: 'avi-galpones', nombre: 'Galpones', icono: 'ti-building-warehouse', descripcion: 'Galpones o galeras, su área, sistema y capacidad de aves.' },
+          { id: 'avi-razas', nombre: 'Líneas de aves', icono: 'ti-feather', descripcion: 'Raza o línea y el color de su huevo.' },
+          { id: 'avi-curva', nombre: 'Curva de postura', icono: 'ti-chart-line', descripcion: 'Meta semanal de postura, alimento y peso del huevo.' },
+          { id: 'avi-equipos', nombre: 'Equipos y sensores', icono: 'ti-cpu', descripcion: 'Sensores, ventiladores y comederos, con su próximo servicio.' }
+        ] },
+        { subgrupo: 'Alimento y sanidad', icono: 'ti-wheat', pantallas: [
+          { id: 'avi-insumos', nombre: 'Materias primas e insumos', icono: 'ti-wheat', descripcion: 'Maíz fino, maíz quebrado, soya, núcleo, medicinas y empaque.' },
+          { id: 'avi-fases', nombre: 'Etapas de alimentación', icono: 'ti-stairs-up', descripcion: 'Semanas de cada etapa y lo mínimo que necesita su alimento.' },
+          { id: 'avi-plan', nombre: 'Plan sanitario', icono: 'ti-vaccine', descripcion: 'Vacunas y visitas que se programan a cada parvada.' }
+        ] },
+        { subgrupo: 'Venta y contabilidad', icono: 'ti-adjustments', pantallas: [
+          { id: 'avi-tamanos', nombre: 'Tamaños de huevo', icono: 'ti-ruler-measure', descripcion: 'Mini, pequeño, mediano, grande y jumbo según su peso, con su precio.' },
+          { id: 'avi-parametros', nombre: 'Parámetros generales', icono: 'ti-adjustments', descripcion: 'Reglas de la granja y límites que generan avisos.' },
+          { id: 'avi-cuentas', nombre: 'Cuentas contables', icono: 'ti-list-numbers', descripcion: 'Cuenta de cada concepto para generar las pólizas.' }
+        ] }
+      ],
+      mantenimientos: [
+        { subgrupo: 'Granja', icono: 'ti-egg', pantallas: [
+          { id: 'avi-tablero', nombre: 'Tablero de la granja', icono: 'ti-layout-dashboard', destacado: true, descripcion: 'Cada galpón de un vistazo, con sus avisos y lo que falta hacer hoy.' },
+          { id: 'avi-diario', nombre: 'Registro diario', icono: 'ti-clipboard-plus', destacado: true, descripcion: 'Huevos, rotos, mortalidad, alimento y agua de cada galpón.' },
+          { id: 'avi-huevos', nombre: 'Clasificación de huevo', icono: 'ti-ruler-measure', descripcion: 'Huevo por tamaño y peso, existencia y mermas.' },
+          { id: 'avi-lotes', nombre: 'Parvadas y aves', icono: 'ti-feather', descripcion: 'Aves de cada galpón, traslados, descarte y cierre.' }
+        ] },
+        { subgrupo: 'Cuidado de las aves', icono: 'ti-heartbeat', pantallas: [
+          { id: 'avi-sanidad', nombre: 'Sanidad y vacunas', icono: 'ti-vaccine', descripcion: 'Vacunas, tratamientos y visitas, con sus días de retiro.' },
+          { id: 'avi-ambiente', nombre: 'Ambiente y equipos', icono: 'ti-temperature', descripcion: 'Temperatura, humedad, amoníaco y CO₂ de cada galpón, a mano o con sensores.' }
+        ] }
+      ],
+      servicios: [
+        { subgrupo: 'Alimento', icono: 'ti-wheat', pantallas: [
+          { id: 'avi-compras', nombre: 'Compras y gastos', icono: 'ti-shopping-cart', descripcion: 'Materias primas, aves, gastos e inversión de la granja.' },
+          { id: 'avi-formulas', nombre: 'Fórmulas y mezclas', icono: 'ti-flask-2', descripcion: 'Alimento propio de cada etapa, su costo por quintal y su mezcla.' },
+          { id: 'avi-inventario', nombre: 'Existencias y Kardex', icono: 'ti-packages', descripcion: 'Lo que hay en bodega, cuántos días alcanza y su Kardex.' }
+        ] },
+        { subgrupo: 'Ventas', icono: 'ti-cash-register', pantallas: [
+          { id: 'avi-ventas', nombre: 'Ventas', icono: 'ti-cash-register', descripcion: 'Huevos por tamaño y tipo, gallinas, materias primas y gallinaza.' },
+          { id: 'avi-saldos', nombre: 'Cobros y pagos', icono: 'ti-cash', descripcion: 'Lo que deben los clientes y lo que se debe a proveedores.' }
+        ] }
+      ],
+      procesos: [
+        { subgrupo: 'Costos y ganancia', icono: 'ti-calculator', pantallas: [
+          { id: 'avi-costos', nombre: 'Costos de producción', icono: 'ti-calculator', destacado: true, descripcion: 'Costo por galpón, concepto, tamaño de huevo y mes.' },
+          { id: 'avi-ganancia', nombre: 'Ganancia neta avícola', icono: 'ti-trending-up', destacado: true, descripcion: 'De la venta a la ganancia neta: por galpón, ave, mes y escenario.' }
+        ] },
+        { subgrupo: 'Contabilidad', icono: 'ti-book', pantallas: [
+          { id: 'avi-contabilizar', nombre: 'Contabilización avícola', icono: 'ti-book-upload', descripcion: 'Póliza de compras, ventas, cobros, pagos y costos del mes.' }
+        ] }
+      ],
+      consultas: [
+        { subgrupo: 'Análisis', icono: 'ti-chart-bar', pantallas: [
+          { id: 'avi-rendimiento', nombre: 'Rendimiento por galpón', icono: 'ti-chart-bar', descripcion: 'Compara galpones y aves contra su curva y por lo que dejan.' },
+          { id: 'avi-proyeccion', nombre: 'Proyección y descarte', icono: 'ti-chart-arrows-vertical', descripcion: 'Producción esperada, materia prima por comprar y cuándo vender las gallinas.' }
+        ] }
+      ],
+      reportes: [
+        { subgrupo: 'Reportes', icono: 'ti-printer', pantallas: [
+          { id: 'avi-reportes', nombre: 'Reportes avícolas', icono: 'ti-report', descripcion: 'Producción, clasificación, alimento, sanidad, existencias, ventas y costos.' }
+        ] }
+      ]
+    },
+    opciones: {
+      ayuda: ['Manual del módulo', 'Preguntas frecuentes']
+    }
+  },
+  {
     id: 'lotificaciones',
     corto: 'Lotificaciones',
     color: 'oliva',
@@ -1779,7 +1862,7 @@ window.MODULOS = [
 // Orden del menú principal de módulos y separadores (debajo de Presupuesto y Flujo, Importaciones y exportaciones,
 // Activos Fijos y Nóminas).
 (function () {
-  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'presupuesto-flujo', 'comercio', 'inventarios', 'activos-fijos', 'nominas', 'distribucion', 'cultivo', 'creditos', 'lotificaciones', 'hospital', 'clinicas', 'odontologia'];
+  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'presupuesto-flujo', 'comercio', 'inventarios', 'activos-fijos', 'nominas', 'distribucion', 'cultivo', 'avicola', 'creditos', 'lotificaciones', 'hospital', 'clinicas', 'odontologia'];
   const pos = (m) => { const i = orden.indexOf(m.id); return i < 0 ? 999 : i; };
   window.MODULOS.sort((a, b) => pos(a) - pos(b));
   window.MODULOS.forEach((m) => { m.separador = ['presupuesto-flujo', 'comercio', 'activos-fijos', 'cultivo', 'lotificaciones'].includes(m.id); });

@@ -56,6 +56,7 @@
   function pantallaOrden(cont, modo) {
     const AUT = modo === 'AUTORIZACION';
     const ctx = montar(cont, { titulo: AUT ? 'Autorizaciones compras' : 'Solicitudes de compra', icono: AUT ? 'ti-checklist' : 'ti-file-plus', clase: 'bk-movimientos oq-ordenes', grupo: 'Compras · Órdenes de compra' });
+    const pv = window.PROV.usar(ctx, cont, () => consultar(0));
     const { sb, yo } = ctx;
     const [anio, mes] = fmt.hoy().split('-');
     const f = { estado: AUT ? 'EN AUTORIZACIÓN' : 'PENDIENTES', desde: `${anio}-${String(Number(mes) - 2 > 0 ? Number(mes) - 2 : 1).padStart(2, '0')}-01`, hasta: fmt.hoy() };
@@ -99,7 +100,7 @@
       if (f.estado === 'PENDIENTES') q = q.in('estado', ['INGRESADA', 'RECHAZADA']);
       else if (f.estado !== 'TODAS') q = q.eq('estado', f.estado);
       if (f.estado === 'TODAS') q = q.gte('fecha', f.desde).lte('fecha', f.hasta);
-      const { data, error } = await q;
+      const { data, error } = await pv.q(q);
       if (error) { ctx.pMae.innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
       ordenes = (data || []).map((o) => ({ ...o, total: o.orden_compra_lineas.reduce((t, l) => t + Number(['INGRESADA', 'EN AUTORIZACIÓN', 'RECHAZADA'].includes(o.estado) ? l.cantidad_solicitada : l.cantidad_aprobada) * Number(l.precio_unitario), 0) }));
       if (id && !ordenes.some((o) => o.id === id)) { const { data: x } = await sb.from('ordenes_compra').select('*').eq('id', id).maybeSingle(); if (x) ordenes.unshift({ ...x, total: 0 }); }
@@ -467,6 +468,7 @@
   // ===================== Aprobación órdenes =====================
   window.PANTALLAS['autorizar-ordenes'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Aprobación de órdenes de compra', icono: 'ti-list-check', clase: 'oq-aprobacion', grupo: 'Compras · Órdenes de compra' });
+    const pv = window.PROV.usar(ctx, cont, () => consultar());
     const { sb } = ctx;
     let ordenes = [], proveedores = [];
     async function iniciar() {
@@ -480,7 +482,7 @@
       const loc = ctx.sel.loc || 0;
       const [p, o] = await Promise.all([
         window.UI.todo(sb.from('proveedores').select('id, codigo, nombre_comercial').eq('localidad_id', loc).order('id')),
-        sb.from('ordenes_compra').select('*, orden_compra_lineas(cantidad_solicitada, precio_unitario)').eq('localidad_id', loc).eq('estado', 'EN AUTORIZACIÓN').order('fecha', { ascending: false })
+        pv.q(sb.from('ordenes_compra').select('*, orden_compra_lineas(cantidad_solicitada, precio_unitario)').eq('localidad_id', loc).eq('estado', 'EN AUTORIZACIÓN')).order('fecha', { ascending: false })
       ]);
       proveedores = p.data || [];
       ordenes = (o.data || []).map((x) => ({ ...x, total: x.orden_compra_lineas.reduce((t, l) => t + Number(l.cantidad_solicitada) * Number(l.precio_unitario), 0) }));
@@ -494,7 +496,7 @@
             <tbody>${ordenes.map((o) => `<tr><td class="num fuerte">${o.folio}</td><td>${esc(o.numero || '')}</td><td class="cc-nombre">${esc(proveedores.find((p) => p.id === o.proveedor_id)?.nombre_comercial || '')}</td><td>${esc(fmt.fechaDia(o.fecha))}</td>
               <td>${esc(o.usuario || '')}</td><td><b>EAU</b></td><td>${marca(o.estado)}</td><td class="num">${esc(ctx.moneda(o.moneda_id)?.simbolo || 'Q')} ${fmt.monto(o.total)}</td>
               <td><button type="button" class="boton primario-sm" data-ver="${o.id}"><i class="ti ti-eye" aria-hidden="true"></i> Ver</button></td></tr>`).join('')
-              || `<tr><td colspan="9" class="tk-vacio"><i class="ti ti-circle-check" aria-hidden="true"></i>${ctx.sel.loc ? 'No hay órdenes esperando autorización.' : 'Elige la empresa.'}</td></tr>`}</tbody></table></div>
+              || `<tr><td colspan="9" class="tk-vacio"><i class="ti ti-circle-check" aria-hidden="true"></i>${ctx.sel.loc ? (pv.activo ? 'No hay órdenes de ese proveedor esperando autorización.' : 'No hay órdenes esperando autorización.') : 'Elige la empresa.'}</td></tr>`}</tbody></table></div>
         </div>`;
       ctx.pDet.innerHTML = '';
     }
@@ -510,6 +512,7 @@
   // ===================== Órdenes de compra · ingresos basados en órdenes =====================
   window.PANTALLAS['ordenes-de-compra'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Ingresos basados en órdenes', icono: 'ti-truck-delivery', clase: 'bk-movimientos oq-ingresos', grupo: 'Compras · Órdenes de compra' });
+    const pv = window.PROV.usar(ctx, cont, () => consultar(0));
     const { sb, yo } = ctx;
     const [anio, mes] = fmt.hoy().split('-');
     const f = { estado: 'TODOS', desde: `${anio}-${String(Number(mes) - 2 > 0 ? Number(mes) - 2 : 1).padStart(2, '0')}-01`, hasta: fmt.hoy() };
@@ -544,7 +547,7 @@
       if (!ctx.sel.loc) { ingresos = []; pintarLista(); return abrir(null); }
       let q = sb.from('ingresos_compra').select('*, ingreso_lineas(cantidad, costo_unitario), ordenes_compra(numero, folio)').eq('localidad_id', ctx.sel.loc).gte('fecha_ingreso', f.desde).lte('fecha_ingreso', f.hasta).order('numero', { ascending: false });
       if (f.estado !== 'TODOS') q = q.eq('estado', f.estado);
-      const [{ data, error }, oa] = await Promise.all([q, sb.from('ordenes_compra').select('id, folio, numero, proveedor_id, bodega_id, moneda_id, tipo_cambio, forma_pago, dias_credito, estado').eq('localidad_id', ctx.sel.loc).in('estado', ['AUTORIZADA', 'RECIBIDA PARCIAL']).order('folio', { ascending: false })]);
+      const [{ data, error }, oa] = await Promise.all([pv.q(q), sb.from('ordenes_compra').select('id, folio, numero, proveedor_id, bodega_id, moneda_id, tipo_cambio, forma_pago, dias_credito, estado').eq('localidad_id', ctx.sel.loc).in('estado', ['AUTORIZADA', 'RECIBIDA PARCIAL']).order('folio', { ascending: false })]);
       if (error) { ctx.pMae.innerHTML = `<p class="vacio">${esc(error.message)}</p>`; return; }
       ordenesAbiertas = oa.data || [];
       ingresos = (data || []).map((i) => ({ ...i, total: i.ingreso_lineas.reduce((t, l) => t + Number(l.cantidad) * Number(l.costo_unitario), 0) - Number(i.valor_descuento) }));

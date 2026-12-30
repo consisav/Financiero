@@ -2357,5 +2357,6 @@
  "Verificar y contabilizar": "Verify and post",
  "Hay tres boletas por veinte mil quetzales: una cerrada, una con una factura por liquidar y una pendiente de contabilizar.": "There are three slips for twenty thousand quetzales: one closed, one with an invoice to settle and one pending posting.",
  "Revísalo cada semana con el estado «Con facturas por liquidar»: son pagos ya hechos cuya factura falta registrar en Compras.": "Check it every week with the status «With invoices to settle»: these are payments already made whose invoice still needs to be recorded in Purchases.",
- "Consultas": "Queries"
+ "Consultas": "Queries",
+ "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas.": "“Vendor” filter: type the code, the tax ID or part of the name to see only that vendor; empty shows all of them. It also appears in the parameters of what you print or export."
 }

@@ -1909,5 +1909,6 @@
  "Consultas": "Queries",
  "Llena el «Certificador FEL», el «NIT del certificador», el «Usuario del certificador», el «Correo de notificaciones» y el «Correo que va en la factura (XML)». Las claves no se escriben aquí, sino en Conexión del certificador.": "Fill in the \"FEL certifier\", the \"Certifier NIT\", the \"Certifier user\", the \"Notification email\" and the \"Email shown on the invoice (XML)\". Passwords are not entered here but in Certifier connection.",
  "Correo que va en la factura (XML)": "Email shown on the invoice (XML)",
- "Un solo correo, el mismo que el certificador tiene registrado; si no coincide, rechaza la factura.": "A single email, the same one the certifier has on record; if it does not match, the invoice is rejected."
+ "Un solo correo, el mismo que el certificador tiene registrado; si no coincide, rechaza la factura.": "A single email, the same one the certifier has on record; if it does not match, the invoice is rejected.",
+ "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas.": "“Vendor” filter: type the code, the tax ID or part of the name to see only that vendor; empty shows all of them. It also appears in the parameters of what you print or export."
 }
