@@ -63,5 +63,8 @@
  "Ajuste {*}": "Korrektur {*}",
  "Toma física {*}": "Inventur {*}",
  "Productos y materiales del cultivo": "Produkte und Materialien der Kultur",
- "Insumos del cultivo": "Betriebsmittel der Kultur"
+ "Insumos del cultivo": "Betriebsmittel der Kultur",
+ "Volver a la toma física": "Zurück zur Inventur",
+ "Ver los datos del proveedor": "Lieferantendaten anzeigen",
+ "Código, nombre, lote o proveedor…": "Code, Name, Charge oder Lieferant…"
 }

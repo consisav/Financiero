@@ -31,11 +31,17 @@
   const col = (titulo, tipo, ancho) => ({ titulo, tipo, ancho });
 
   // ===================== Toma física =====================
-  window.PANTALLAS['toma-fisica'] = function (cont) {
+  window.PANTALLAS['toma-fisica'] = function (cont, m, abrirId) {
     const ctx = montar(cont, { titulo: 'Toma física de inventario', icono: 'ti-clipboard-check', clase: 'bk-movimientos bm-solo cx-rep pr-toma', grupo: 'Inventarios · Procesos' });
     const { sb } = ctx;
     const f = { estado: 'TODAS', vista: 'TODOS', buscar: '', formato: 'PDF', doc: 'AUTO' };
-    let tomas = [], bodegas = [], productos = new Map(), actual = null, lineas = [], nueva = false;
+    let tomas = [], bodegas = [], productos = new Map(), actual = null, lineas = [], nueva = false, proveedores = new Map(), deCompra = new Map();
+    // Al volver de la ficha del proveedor: la misma toma, con el filtro, la búsqueda y la posición que tenía la lista.
+    let regreso = null;
+    try { const g = JSON.parse(sessionStorage.getItem('toma_regreso') || 'null'); sessionStorage.removeItem('toma_regreso'); if (Number(abrirId)) regreso = g?.id === Number(abrirId) ? g : { id: Number(abrirId) }; } catch { /* sin memoria del navegador */ }
+    if (regreso?.vista) Object.assign(f, { vista: regreso.vista, buscar: regreso.buscar || '' });
+    // Proveedor principal de la definición del artículo; si no tiene, el de su última compra.
+    const provDe = (pid) => proveedores.get(productos.get(pid)?.proveedor_id) || proveedores.get(deCompra.get(pid)) || null;
     const bod = (id) => bodegas.find((b) => b.id === id);
     const ESTADO = { 'EN CONTEO': ['En conteo', 'pendiente'], CERRADA: ['Cerrada', 'aprobada'], ANULADA: ['Anulada', 'anulada'] };
     const marca = (e) => `<span class="pc-marca ${ESTADO[e]?.[1] || ''}">${ESTADO[e]?.[0] || e}</span>`;
@@ -54,10 +60,13 @@
     async function cargarLocalidad() {
       const loc = ctx.sel.loc;
       if (!loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-clipboard-check'); return; }
-      const [b, p] = await Promise.all([sb.from('bodegas').select('id, codigo, nombre, estado').eq('localidad_id', loc).order('codigo'),
-        leerTodo(() => sb.from('productos').select('id, codigo, codigo_producto, codigo_barras, nombre, precio_costo, estado').eq('localidad_id', loc).order('id'))]);
-      bodegas = b.data || []; productos = new Map(p.map((x) => [x.id, x]));
-      await consultar();
+      const [b, p, pv] = await Promise.all([sb.from('bodegas').select('id, codigo, nombre, estado').eq('localidad_id', loc).order('codigo'),
+        leerTodo(() => sb.from('productos').select('id, codigo, codigo_producto, codigo_barras, nombre, precio_costo, estado, proveedor_id').eq('localidad_id', loc).order('id')),
+        leerTodo(() => sb.from('proveedores').select('id, codigo, nombre_comercial').eq('localidad_id', loc).order('id'))]);
+      bodegas = b.data || []; productos = new Map(p.map((x) => [x.id, x])); proveedores = new Map(pv.map((x) => [x.id, x])); deCompra = new Map();
+      const volver = regreso; regreso = null;
+      await consultar(volver?.id);
+      if (volver?.y) { const caja = ctx.pDet.querySelector('.pr-lineas'); if (caja) caja.scrollTop = volver.y; }
     }
     async function consultar(id = actual?.id) {
       let q = sb.from('tomas_fisicas').select('*').eq('localidad_id', ctx.sel.loc).order('numero', { ascending: false });
@@ -68,10 +77,15 @@
     async function abrir(t) {
       actual = t; nueva = false; lineas = [];
       if (t) lineas = await leerTodo(() => sb.from('toma_fisica_lineas').select('*').eq('toma_id', t.id).order('id'));
+      const sin = [...new Set(lineas.map((l) => l.producto_id))].filter((id) => !proveedores.has(productos.get(id)?.proveedor_id) && !deCompra.has(id));
+      for (let i = 0; i < sin.length; i += 200) {
+        const { data } = await sb.from('compra_articulos').select('producto_id, compras!inner(proveedor_id, fecha_documento, estado)').in('producto_id', sin.slice(i, i + 200)).eq('compras.estado', 'ACTIVA');
+        (data || []).filter((x) => x.compras?.proveedor_id).sort((x, y) => String(x.compras.fecha_documento).localeCompare(String(y.compras.fecha_documento))).forEach((x) => deCompra.set(x.producto_id, x.compras.proveedor_id));
+      }
       pintarFiltros(); pintar();
     }
     const visibles = () => { const q = f.buscar.trim().toLowerCase();
-      return lineas.filter((l) => (f.vista === 'TODOS' || (f.vista === 'PENDIENTES' ? l.conteo == null : Number(l.diferencia) !== 0)) && (!q || [productos.get(l.producto_id)?.codigo_producto, productos.get(l.producto_id)?.nombre, l.lote, productos.get(l.producto_id)?.codigo, productos.get(l.producto_id)?.codigo_barras].some((v) => String(v || '').toLowerCase().includes(q)))); };
+      return lineas.filter((l) => (f.vista === 'TODOS' || (f.vista === 'PENDIENTES' ? l.conteo == null : Number(l.diferencia) !== 0)) && (!q || [productos.get(l.producto_id)?.codigo_producto, productos.get(l.producto_id)?.nombre, l.lote, productos.get(l.producto_id)?.codigo, productos.get(l.producto_id)?.codigo_barras, provDe(l.producto_id)?.nombre_comercial].some((v) => String(v || '').toLowerCase().includes(q)))); };
     function totales() {
       const cont = lineas.filter((l) => l.conteo != null).length;
       const sob = lineas.filter((l) => Number(l.diferencia) > 0), fal = lineas.filter((l) => Number(l.diferencia) < 0);
@@ -79,13 +93,13 @@
     }
     // ---------- Detalle: los renglones de cada indicador (en el conteo ciego, sin lo que hay en el sistema) ----------
     const nomBod = (id) => (bod(id) ? `${bod(id).codigo} · ${bod(id).nombre}` : '');
-    const nomLinea = (l) => { const p = productos.get(l.producto_id); return [p?.codigo_producto || String(p?.codigo ?? ''), p?.nombre || '', l.lote || '']; };
+    const nomLinea = (l) => { const p = productos.get(l.producto_id); return [p?.codigo_producto || String(p?.codigo ?? ''), p?.nombre || '', provDe(l.producto_id)?.nombre_comercial || '', l.lote || '']; };
     const detSistema = (l) => window.INVENTARIO_REPORTES?.detExistencia({ loc: ctx.sel.loc, producto: l.producto_id, bodega: actual.bodega_id, hasta: actual.fecha_corte, filtro: (m) => (m.lote || '') === (l.lote || ''), esperado: l.existencia_sistema, nomBodega: nomBod,
       titulo: `Existencia de ${nomLinea(l)[1]}`, sub: [nomBod(actual.bodega_id), l.lote && `Lote ${l.lote}`, `Al ${fmt.fechaDia(actual.fecha_corte)}`].filter(Boolean).join(' · ') });
     const detLineas = (titulo, xs, ciego) => (xs.length ? () => { const c = window.DETALLE.col, s = (k) => xs.reduce((t, l) => t + (Number(l[k]) || 0), 0);
-      return { titulo, columnas: [c('Código'), c('Producto'), c('Lote'), ...(ciego ? [] : [c('Sistema', 'numero')]), c('Conteo físico', 'numero'), ...(ciego ? [] : [c('Diferencia', 'numero'), c('Valor diferencia', 'monto')])],
+      return { titulo, columnas: [c('Código'), c('Producto'), c('Proveedor'), c('Lote'), ...(ciego ? [] : [c('Sistema', 'numero')]), c('Conteo físico', 'numero'), ...(ciego ? [] : [c('Diferencia', 'numero'), c('Valor diferencia', 'monto')])],
         filas: xs.map((l) => ({ valores: [...nomLinea(l), ...(ciego ? [] : [Number(l.existencia_sistema)]), l.conteo == null ? '' : Number(l.conteo), ...(ciego ? [] : [l.conteo == null ? '' : Number(l.diferencia), l.conteo == null ? '' : r2(l.valor_diferencia)])], det: ciego ? null : detSistema(l) })),
-        total: [`Total (${xs.length})`, '', '', ...(ciego ? [] : [r4(s('existencia_sistema'))]), r4(s('conteo')), ...(ciego ? [] : [r4(s('diferencia')), r2(s('valor_diferencia'))])] }; } : null);
+        total: [`Total (${xs.length})`, '', '', '', ...(ciego ? [] : [r4(s('existencia_sistema'))]), r4(s('conteo')), ...(ciego ? [] : [r4(s('diferencia')), r2(s('valor_diferencia'))])] }; } : null);
     function pintar() {
       if (nueva) return pintarNueva();
       const t = actual;
@@ -119,20 +133,21 @@
           ${ed ? window.LECTOR.barra({ placeholder: 'Escanee un producto para contarlo', extra: `<span class="lb-opc"><span>Cada lectura:</span><label><input type="radio" name="lb-modo" value="1" ${modoLector === '1' ? 'checked' : ''}> suma 1</label><label><input type="radio" name="lb-modo" value="Q" ${modoLector === 'Q' ? 'checked' : ''}> pide cantidad</label></span>` }) : ''}
           <div class="pr-barra">
             <div class="iv-seg">${[['TODOS', 'Todos'], ['PENDIENTES', 'Pendientes'], ...(ciego ? [] : [['DIFERENCIAS', 'Con diferencia']])].map(([x, tx]) => `<label class="${f.vista === x ? 'activo' : ''}"><input type="radio" name="vista" value="${x}" ${f.vista === x ? 'checked' : ''}>${tx}</label>`).join('')}</div>
-            <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar value="${esc(f.buscar)}" placeholder="Código, nombre o lote…"></label>
+            <label class="tk-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" data-buscar value="${esc(f.buscar)}" placeholder="Código, nombre, lote o proveedor…"></label>
             ${ed ? `<span class="pr-agregar"><input list="pr-prods" data-agregar placeholder="Producto encontrado que no está en la lista…" autocomplete="off"><input data-agregar-lote placeholder="Lote" maxlength="40"><button type="button" class="boton secundario-sm" data-accion="agregar"><i class="ti ti-plus" aria-hidden="true"></i> Agregar</button></span>` : ''}
             <span class="pr-guardado tk-tenue" data-guardado></span>
           </div>
-          <div class="pc-lineas cx-tabla iv-tabla pr-lineas"><table>
-            <thead><tr><th class="num">#</th><th>Código</th><th>Producto</th><th>Lote</th><th>Vence</th>${ciego ? '' : '<th class="num">Sistema</th>'}<th class="num">Conteo físico</th>${ciego ? '' : '<th class="num">Diferencia</th>'}<th class="num">Costo</th>${ciego ? '' : '<th class="num">Valor diferencia</th>'}<th>Observaciones</th></tr></thead>
-            <tbody>${ls.map((l) => { const p = productos.get(l.producto_id); const d = Number(l.diferencia); return `<tr data-l="${l.id}" class="${l.conteo == null ? 'pr-pend' : ''}">
+          <div class="pc-lineas cx-tabla iv-tabla pr-lineas pr-toma"><table>
+            <thead><tr><th class="num">#</th><th>Código</th><th>Producto</th><th>Proveedor</th><th>Lote</th><th>Vence</th>${ciego ? '' : '<th class="num">Sistema</th>'}<th class="num">Conteo físico</th>${ciego ? '' : '<th class="num">Diferencia</th>'}<th class="num">Costo</th>${ciego ? '' : '<th class="num">Valor diferencia</th>'}<th>Observaciones</th></tr></thead>
+            <tbody>${ls.map((l) => { const p = productos.get(l.producto_id); const d = Number(l.diferencia), pv = provDe(l.producto_id); return `<tr data-l="${l.id}" class="${l.conteo == null ? 'pr-pend' : ''}">
               <td class="num tk-tenue">${p?.codigo ?? ''}</td><td class="fuerte">${esc(p?.codigo_producto || '')}${p?.codigo_barras ? `<small class="lb-barras">${esc(p.codigo_barras)}</small>` : ''}</td><td class="iv-nom iv-prod" title="${esc(p?.nombre || '')}"><div>${esc(p?.nombre || '')}${l.agregada ? ' <span class="pc-marca pendiente">agregado</span>' : ''}</div></td>
+              <td class="pr-prov">${pv ? `<button type="button" data-prov="${pv.id}" title="Ver los datos del proveedor">${esc(pv.nombre_comercial)}</button>` : '—'}</td>
               <td>${esc(l.lote || '—')}</td><td>${esc(fmt.fechaDia(l.fecha_vencimiento))}</td>${ciego ? '' : `<td class="num"${window.DETALLE.attr(Number(l.existencia_sistema) ? detSistema(l) : null)}>${cant(l.existencia_sistema)}</td>`}
               <td class="num"><input type="number" min="0" step="0.0001" data-c="conteo" value="${l.conteo ?? ''}" ${ed ? '' : 'disabled'} aria-label="Conteo físico"></td>
               ${ciego ? '' : `<td class="num ${d > 0 ? 'kx-ent' : d < 0 ? 'pc-rojo' : 'tk-tenue'}">${l.conteo == null ? '—' : `${d > 0 ? '+' : ''}${cant(d)}`}</td>`}
               <td class="num">${fmt.monto(l.costo_unitario)}</td>${ciego ? '' : `<td class="num ${d < 0 ? 'pc-rojo' : ''}">${l.conteo == null || !d ? '' : fmt.monto(l.valor_diferencia)}</td>`}
               <td><input data-c="observaciones" value="${esc(l.observaciones || '')}" maxlength="200" ${ed ? '' : 'disabled'} aria-label="Observaciones"></td></tr>`; }).join('')
-              || `<tr><td colspan="11" class="tk-vacio">${lineas.length ? 'Ningún producto con ese filtro.' : 'La bodega no tenía existencias a la fecha de corte: agrega lo que encuentres en el conteo.'}</td></tr>`}</tbody>
+              || `<tr><td colspan="12" class="tk-vacio">${lineas.length ? 'Ningún producto con ese filtro.' : 'La bodega no tenía existencias a la fecha de corte: agrega lo que encuentres en el conteo.'}</td></tr>`}</tbody>
           </table></div>
           <datalist id="pr-prods">${[...productos.values()].filter((p) => p.estado === 'ACTIVO').map((p) => `<option value="${esc(`${p.nombre} — ${p.codigo_producto || p.codigo}`)}"></option>`).join('')}</datalist>
         </div>`;
@@ -227,9 +242,9 @@
     function hojaConteo() {
       const t = actual, b = bod(t.bodega_id), ciego = t.conteo_ciego && t.estado === 'EN CONTEO';
       const ord = [...lineas].sort((x, y) => String(productos.get(x.producto_id)?.nombre).localeCompare(String(productos.get(y.producto_id)?.nombre)) || String(x.lote || '').localeCompare(String(y.lote || '')));
-      const columnas = [col('No.', 'entero', 6), col('Código', 'texto', 12), col('Producto', 'texto', 48), col('Lote', 'texto', 13), col('Vence', 'texto', 11), ...(ciego ? [] : [col('Sistema', 'numero', 11)]), col('Conteo físico', 'texto', 14), col('Recuento', 'texto', 12), col('Observaciones', 'texto', 30)];
-      const filas = ord.map((l, i) => { const p = productos.get(l.producto_id); return { valores: [i + 1, p?.codigo_producto || String(p?.codigo ?? ''), p?.nombre || '', l.lote || '', fmt.fechaDia(l.fecha_vencimiento), ...(ciego ? [] : [r4(l.existencia_sistema)]), l.conteo == null ? '' : String(cant(l.conteo)), '', l.observaciones || ''] }; });
-      for (let i = 0; i < 8; i++) filas.push({ valores: [ord.length + i + 1, '', '(producto encontrado que no está en la lista)', '', '', ...(ciego ? [] : ['']), '', '', ''] });
+      const columnas = [col('No.', 'entero', 6), col('Código', 'texto', 12), col('Producto', 'texto', 42), col('Proveedor', 'texto', 28), col('Lote', 'texto', 13), col('Vence', 'texto', 11), ...(ciego ? [] : [col('Sistema', 'numero', 11)]), col('Conteo físico', 'texto', 14), col('Recuento', 'texto', 12), col('Observaciones', 'texto', 26)];
+      const filas = ord.map((l, i) => { const p = productos.get(l.producto_id); return { valores: [i + 1, p?.codigo_producto || String(p?.codigo ?? ''), p?.nombre || '', provDe(l.producto_id)?.nombre_comercial || '', l.lote || '', fmt.fechaDia(l.fecha_vencimiento), ...(ciego ? [] : [r4(l.existencia_sistema)]), l.conteo == null ? '' : String(cant(l.conteo)), '', l.observaciones || ''] }; });
+      for (let i = 0; i < 8; i++) filas.push({ valores: [ord.length + i + 1, '', '(producto encontrado que no está en la lista)', '', '', '', ...(ciego ? [] : ['']), '', '', ''] });
       const cfg = { titulo: `Hoja de conteo físico · Toma No. ${t.numero}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Hoja de conteo', archivo: `hoja_conteo_toma_${t.numero}`, columnas, filas,
         parametros: [`Empresa: ${empresaDe(ctx)}`, `Bodega: ${b ? `${b.codigo} · ${b.nombre}` : ''}`, `Fecha de corte: ${fmt.fechaDia(t.fecha_corte)}`, `Responsable: ${t.responsable || '—'}`, ciego ? 'Conteo ciego' : 'Con existencia del sistema'] };
       if (f.formato === 'PDF') cfg.firmas = [`Contó${t.responsable ? `: ${t.responsable}` : ''}`, 'Verificó', 'Encargado de bodega'];
@@ -240,9 +255,9 @@
       const cerrada = t.estado === 'CERRADA';
       // Con conteo ciego en curso no se imprime lo que dice el sistema.
       if (t.conteo_ciego && t.estado === 'EN CONTEO') return window.FIN.aviso('Conteo ciego en curso: el acta con existencias y diferencias se imprime al cerrar la toma. Imprime la hoja de conteo.');
-      const columnas = [col('Código', 'texto', 12), col('Producto', 'texto', 44), col('Lote', 'texto', 13), col('Vence', 'texto', 11), col('Sistema', 'numero', 11), col('Conteo físico', 'numero', 12), col('Diferencia', 'numero', 11), col('Costo', 'monto', 12), col('Valor diferencia', 'monto', 15), col('Observaciones', 'texto', 28)];
-      const filas = lineas.map((l) => { const p = productos.get(l.producto_id); return { valores: [p?.codigo_producto || String(p?.codigo ?? ''), p?.nombre || '', l.lote || '', fmt.fechaDia(l.fecha_vencimiento), r4(l.existencia_sistema), l.conteo == null ? '' : r4(l.conteo), l.conteo == null ? '' : r4(l.diferencia), r2(l.costo_unitario), l.conteo == null ? '' : r2(l.valor_diferencia), l.observaciones || ''] }; });
-      filas.push({ valores: [`Total · ${k.n} producto(s) · sobrantes Q ${fmt.monto(k.sob)} · faltantes Q ${fmt.monto(k.fal)}`, '', '', '', '', '', '', '', r2(k.sob + k.fal), ''], tipo: 'total' });
+      const columnas = [col('Código', 'texto', 12), col('Producto', 'texto', 40), col('Proveedor', 'texto', 28), col('Lote', 'texto', 13), col('Vence', 'texto', 11), col('Sistema', 'numero', 11), col('Conteo físico', 'numero', 12), col('Diferencia', 'numero', 11), col('Costo', 'monto', 12), col('Valor diferencia', 'monto', 15), col('Observaciones', 'texto', 24)];
+      const filas = lineas.map((l) => { const p = productos.get(l.producto_id); return { valores: [p?.codigo_producto || String(p?.codigo ?? ''), p?.nombre || '', provDe(l.producto_id)?.nombre_comercial || '', l.lote || '', fmt.fechaDia(l.fecha_vencimiento), r4(l.existencia_sistema), l.conteo == null ? '' : r4(l.conteo), l.conteo == null ? '' : r4(l.diferencia), r2(l.costo_unitario), l.conteo == null ? '' : r2(l.valor_diferencia), l.observaciones || ''] }; });
+      filas.push({ valores: [`Total · ${k.n} producto(s) · sobrantes Q ${fmt.monto(k.sob)} · faltantes Q ${fmt.monto(k.fal)}`, '', '', '', '', '', '', '', '', r2(k.sob + k.fal), ''], tipo: 'total' });
       const cfg = { titulo: `Acta de toma física de inventario No. ${t.numero}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Toma fisica', archivo: `toma_fisica_${t.numero}`, columnas, filas,
         parametros: [`Empresa: ${empresaDe(ctx)}`, `Bodega: ${b ? `${b.codigo} · ${b.nombre}` : ''}`, `Fecha de corte: ${fmt.fechaDia(t.fecha_corte)}`, `Estado: ${ESTADO[t.estado]?.[0]}`, `Responsable: ${t.responsable || '—'}`, ...(cerrada ? [`Cerró: ${t.cerrado_por} · ${horaGt(t.cerrado_en)}`] : [])] };
       if (f.formato === 'PDF') {
@@ -277,6 +292,15 @@
     });
     cont.addEventListener('click', async (e) => {
       const a = e.target.closest('[data-accion]')?.dataset.accion;
+      // El proveedor abre su ficha; «Volver a la toma física» regresa a esta misma toma.
+      const pv = e.target.closest('[data-prov]')?.dataset.prov;
+      if (pv) {
+        const mod = location.hash.replace(/^#\/?/, '').split('/')[0] || 'inventarios';
+        try { sessionStorage.setItem('toma_regreso', JSON.stringify({ id: actual.id, vista: f.vista, buscar: f.buscar, y: ctx.pDet.querySelector('.pr-lineas')?.scrollTop || 0 })); } catch { /* sin memoria del navegador */ }
+        history.replaceState(null, '', `#/${mod}/toma-fisica/${actual.id}`);
+        window.KARDEX_COSTOS.desde('Volver a la toma física', pv);
+        location.hash = `#/${mod}/proveedores/${pv}`; return;
+      }
       if (a === 'nueva') { nueva = true; return pintar(); }
       if (a === 'cancelar-nueva') { nueva = false; return pintar(); }
       if (a === 'agregar') return agregar();

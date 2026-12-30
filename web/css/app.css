@@ -5694,15 +5694,20 @@ td.tk-vacio > .ti { display: block; margin: 0 auto 6px; }
 .pr-datos .pr-desc { flex: 1 1 200px; }
 .pr-acc { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .pr-barra { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.pr-barra .tk-buscar { flex: 0 1 260px; }
+.pr-barra .tk-buscar { flex: 0 1 300px; }
 .pr-agregar { display: inline-flex; gap: 4px; align-items: center; flex: 1 1 380px; }
 .pr-agregar input { height: 32px; border: 1px solid var(--borde); border-radius: 8px; padding: 0 8px; min-width: 0; }
 .pr-agregar input[data-agregar] { flex: 1 1 auto; }
 .pr-agregar input[data-agregar-lote] { width: 90px; }
 .pr-guardado { margin-left: auto; font-size: 12px; }
 .pr-lineas { flex: 1 1 0; min-height: 0; overflow: auto; }
+.pr-lineas td.pr-prov { white-space: normal; overflow-wrap: normal; min-width: 190px; max-width: 260px; }
+.pr-toma th:first-child { width: 1%; }
+.pr-toma th:last-child { width: 14%; }
+.pr-prov button { border: 0; padding: 2px 0; background: none; font: inherit; color: var(--acento, #1d5fc4); text-align: left; line-height: 1.2; cursor: pointer; }
+.pr-prov button:hover, .pr-prov button:focus-visible { text-decoration: underline; }
 .pr-lineas td input { width: 100%; min-width: 80px; height: 26px; border: 1px solid var(--borde); border-radius: 6px; padding: 0 6px; background: var(--panel); }
-.pr-lineas td input[type=number] { text-align: right; max-width: 120px; }
+.pr-lineas td input[type=number] { text-align: right; max-width: 100px; }
 .pr-lineas td input:disabled { border-color: transparent; background: transparent; color: inherit; }
 .pr-lineas tr.pr-pend td input[data-c=conteo] { border-color: color-mix(in srgb, #dc6803 55%, var(--borde)); background: color-mix(in srgb, #dc6803 6%, var(--panel)); }
 .pr-guia { margin: 0; font-size: 12.5px; color: var(--texto-suave); display: flex; gap: 6px; align-items: flex-start; line-height: 1.4; }

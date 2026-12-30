@@ -63,5 +63,8 @@
  "Ajuste {*}": "Adjustment {*}",
  "Toma física {*}": "Physical count {*}",
  "Productos y materiales del cultivo": "Crop products and materials",
- "Insumos del cultivo": "Crop supplies"
+ "Insumos del cultivo": "Crop supplies",
+ "Volver a la toma física": "Back to the physical count",
+ "Ver los datos del proveedor": "View the supplier’s details",
+ "Código, nombre, lote o proveedor…": "Code, name, lot or supplier…"
 }

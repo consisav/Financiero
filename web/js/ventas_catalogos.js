@@ -714,6 +714,7 @@
       if (cambiado && !confirm('Hay cambios sin guardar en este artículo. ¿Salir sin guardarlos?')) return;
       const base = location.hash.replace(/^#\/?/, '').split('/').slice(0, 2);
       if (articulo) history.replaceState(null, '', `#/${base.join('/')}/${articulo}`);
+      K.desde('Volver al artículo', id);
       location.hash = `#/${base[0]}/${pantalla}/${id}`;
     }
     function repintar(cambios = {}) { const form = ctx.pDet.querySelector('.cpr-form'); if (!form) return; leerOtros(); const v = { ...(actual || {}), ...leer(form), ...cambios }; delete v._prov; pintarDetalle(v); }

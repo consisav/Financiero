@@ -68,8 +68,12 @@
   const paginador = (k, r, que) => { const b = (p, ic, t, no) => `<button type="button" class="icono-boton" data-kc-ir="${k}" data-a="${p}" aria-label="${t}" title="${t}" ${no ? 'disabled' : ''}><i class="ti ti-${ic}" aria-hidden="true"></i></button>`, f = (x) => x.toLocaleString('es-GT');
     return `<span>${r.n ? `${f(r.desde)} a ${f(r.hasta)} de ${f(r.n)} ${que}` : `Sin ${que}`}</span>${r.paginas > 1 ? `<span class="kc-pg">${b(0, 'chevrons-left', 'Primera página', !r.pag)}${b(r.pag - 1, 'chevron-left', 'Página anterior', !r.pag)}<em>${f(r.pag + 1)} / ${f(r.paginas)}</em>${b(r.pag + 1, 'chevron-right', 'Página siguiente', r.pag >= r.paginas - 1)}${b(r.paginas - 1, 'chevrons-right', 'Última página', r.pag >= r.paginas - 1)}</span>` : ''}`; };
   // Botón para volver a la pantalla desde donde se abrió el Kardex o el proveedor de un artículo.
-  const volver = (abierto) => (abierto && history.length > 1 ? '<button type="button" class="boton secundario-sm" data-volver-articulo><i class="ti ti-arrow-left" aria-hidden="true"></i> Volver al artículo</button>' : '');
+  // `desde` cambia el rótulo cuando la ficha se abrió desde otra pantalla (p. ej. la toma física).
+  let origen = null;
+  const desde = (texto, id) => { origen = { texto, id: String(id) }; };
+  const rotulo = () => (origen && location.hash.split('/')[3] === origen.id ? origen.texto : 'Volver al artículo');
+  const volver = (abierto) => (abierto && history.length > 1 ? '<button type="button" class="boton secundario-sm" data-volver-articulo><i class="ti ti-arrow-left" aria-hidden="true"></i> ' + rotulo() + '</button>' : '');
   document.addEventListener('click', (e) => { if (e.target.closest?.('[data-volver-articulo]')) history.back(); });
 
-  window.KARDEX_COSTOS = { calcular, deEmpresa, tabla, paginar, paginador, volver, estado, cant, costo };
+  window.KARDEX_COSTOS = { calcular, deEmpresa, tabla, paginar, paginador, volver, desde, estado, cant, costo };
 })();

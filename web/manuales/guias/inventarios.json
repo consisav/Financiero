@@ -8215,6 +8215,7 @@
    "Presiona «Abrir toma física»: se toma la fotografía de existencias por producto y lote.",
    "Imprime la «Hoja de conteo» (PDF o EXCEL) para contar en la bodega.",
    "Escribe el «Conteo físico» y las «Observaciones» de cada línea; se guardan solas («Guardado hh:mm»).",
+   "Presiona el «Proveedor» de una línea para ver los datos de su ficha; con «Volver a la toma física» regresas a la misma toma.",
    "Con lector, elige en «Cada lectura» «suma 1» o «pide cantidad» y escanea en la barra «Escanee un producto para contarlo»: el conteo se suma en el primer lote pendiente del producto (corrígelo en la línea si es otro lote).",
    "Si el producto leído no estaba en la fotografía de la bodega sale un aviso rojo: presiona «Agregarlo a la toma y contarlo»; también puedes escribirlo en «Producto encontrado que no está en la lista…» con su lote y presionar «Agregar».",
    "Usa «Todos», «Pendientes» o «Con diferencia» y «Buscar» (código, código de barras, nombre o lote) para revisar.",
@@ -8487,6 +8488,12 @@
       "Columna",
       "1024 · {codigoProducto} · {producto}",
       "Número de artículo, código de producto con su código de barras debajo y nombre (marca «agregado» si no estaba en la fotografía)."
+     ],
+     [
+      "Proveedor",
+      "Enlace",
+      "{proveedor}",
+      "Quien provee el producto: el proveedor principal de su definición o, si no tiene, el de su última compra. Al presionarlo se abre su ficha en Proveedores; «Volver a la toma física» regresa a la misma toma, con el filtro y la búsqueda que tenía. También sale en la hoja de conteo y en el acta (PDF y Excel)."
      ],
      [
       "Lote / Vence",
