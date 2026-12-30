@@ -1226,6 +1226,7 @@ window.MODULOS = [
         ] },
         { subgrupo: 'Alimento y sanidad', icono: 'ti-grain', pantallas: [
           { id: 'avi-insumos', nombre: 'Materias primas e insumos', icono: 'ti-grain', descripcion: 'Maíz fino, maíz quebrado, soya, núcleo, medicinas y empaque.' },
+          { id: 'avi-concentrado-tipos', nombre: 'Tipos de concentrado', icono: 'ti-category', descripcion: 'Inicio, crecimiento, postura, engorde, medicado y otros.' },
           { id: 'avi-fases', nombre: 'Etapas de alimentación', icono: 'ti-stairs-up', descripcion: 'Semanas de cada etapa y lo mínimo que necesita su alimento.' },
           { id: 'avi-plan', nombre: 'Plan sanitario', icono: 'ti-vaccine', descripcion: 'Vacunas y visitas que se programan a cada parvada.' },
           { id: 'avi-enfermedades-base', nombre: 'Enfermedades de las aves', icono: 'ti-virus', descripcion: 'Guía de signos, prevención y qué hacer con cada enfermedad.' },
@@ -1264,10 +1265,11 @@ window.MODULOS = [
         { subgrupo: 'Alimento', icono: 'ti-grain', pantallas: [
           { id: 'avi-compras', nombre: 'Compras y gastos', icono: 'ti-shopping-cart', descripcion: 'Materias primas, aves, gastos e inversión de la granja.' },
           { id: 'avi-formulas', nombre: 'Fórmulas y mezclas', icono: 'ti-flask-2', descripcion: 'Alimento propio de cada etapa, su costo por quintal y su mezcla.' },
+          { id: 'avi-concentrados', nombre: 'Concentrados: venta y Kardex', icono: 'ti-grain', destacado: true, descripcion: 'Concentrados por tipo: existencias, precio, venta y Kardex con y sin costo.' },
           { id: 'avi-inventario', nombre: 'Existencias y Kardex', icono: 'ti-packages', descripcion: 'Lo que hay en bodega, cuántos días alcanza y su Kardex.' }
         ] },
         { subgrupo: 'Ventas', icono: 'ti-cash-register', pantallas: [
-          { id: 'avi-ventas', nombre: 'Ventas', icono: 'ti-cash-register', descripcion: 'Huevos por tamaño y tipo, gallinas, materias primas y gallinaza.' },
+          { id: 'avi-ventas', nombre: 'Ventas', icono: 'ti-cash-register', descripcion: 'Huevos por tamaño y tipo, gallinas, concentrados, materias primas y gallinaza.' },
           { id: 'avi-despachos', nombre: 'Empaque y despacho', icono: 'ti-truck-delivery', descripcion: 'Guía de despacho en español e inglés, con cajas, pesos, transporte y papeles.' },
           { id: 'avi-saldos', nombre: 'Cobros y pagos', icono: 'ti-cash', descripcion: 'Lo que deben los clientes y lo que se debe a proveedores.' }
         ] }

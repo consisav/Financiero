@@ -50,7 +50,7 @@ begin
       j := public.avi_ln_int(case when v.forma = 'CRÉDITO' then 'CUENTAS POR COBRAR' when v.cuenta_bancaria_id is null then 'CAJA' else 'BANCO' end, v.total, v.cliente, v.cuenta_bancaria_id);
       for x in select clase, sum(valor) s from public.avi_venta_lineas where venta_id = v.id group by 1 order by 1 loop j := j || public.avi_ln_int('VENTA DE ' || x.clase, -x.s, v_desc); end loop; j := j || public.avi_ln_int('IVA POR PAGAR', -v.iva, 'IVA · ' || v_desc);
     end if;
-    for x in select i.tipo, sum(n.costo) s from public.avi_venta_lineas n join public.avi_insumos i on i.id = n.insumo_id where n.venta_id = v.id group by 1 loop j := j || public.avi_ln_int('COSTO DE MATERIA PRIMA VENDIDA', x.s, v_desc) || public.avi_ln_int(public.avi_inv_int(x.tipo), -x.s, v_desc); end loop;
+    for x in select i.tipo, sum(n.costo) s from public.avi_venta_lineas n join public.avi_insumos i on i.id = n.insumo_id where n.venta_id = v.id group by 1 loop j := j || public.avi_ln_int(case x.tipo when 'ALIMENTO' then 'COSTO DE CONCENTRADO VENDIDO' else 'COSTO DE MATERIA PRIMA VENDIDA' end, x.s, v_desc) || public.avi_ln_int(public.avi_inv_int(x.tipo), -x.s, v_desc); end loop;
     if jsonb_array_length(j) = 0 then return null; end if;
   elsif p_origen = 'MES AVÍCOLA' then
     a := to_date(p_ref::text || '01', 'YYYYMMDD'); f := (a + interval '1 month - 1 day')::date; v_desc := 'COSTOS DE LA GRANJA AVÍCOLA · ' || to_char(a, 'MM/YYYY');
@@ -140,7 +140,7 @@ end;
 $f$;
 
 -- ---------- 3. Catálogos base ----------
-create or replace function public.avi_conceptos_int() returns text[] language sql immutable set search_path = '' as $f$ select array['CAJA', 'CUENTAS POR COBRAR', 'CUENTAS POR PAGAR', 'IVA POR COBRAR', 'IVA POR PAGAR', 'INVENTARIO DE MATERIA PRIMA', 'INVENTARIO DE ALIMENTO', 'INVENTARIO DE MEDICINA Y EMPAQUE', 'AVES EN PRODUCCIÓN', 'NAVES Y EQUIPO', 'DEPRECIACIÓN ACUMULADA', 'VENTA DE HUEVO', 'VENTA DE GALLINA', 'VENTA DE MATERIA PRIMA', 'VENTA DE GALLINAZA', 'COSTO DE ALIMENTO', 'COSTO DE SANIDAD', 'COSTO DE AVES', 'COSTO DE MATERIA PRIMA VENDIDA', 'EMPAQUE Y LIMPIEZA', 'MERMAS Y AJUSTES', 'DEPRECIACIÓN', 'MANO DE OBRA', 'GASTOS DE GRANJA'] $f$;
+create or replace function public.avi_conceptos_int() returns text[] language sql immutable set search_path = '' as $f$ select array['CAJA', 'CUENTAS POR COBRAR', 'CUENTAS POR PAGAR', 'IVA POR COBRAR', 'IVA POR PAGAR', 'INVENTARIO DE MATERIA PRIMA', 'INVENTARIO DE ALIMENTO', 'INVENTARIO DE MEDICINA Y EMPAQUE', 'AVES EN PRODUCCIÓN', 'NAVES Y EQUIPO', 'DEPRECIACIÓN ACUMULADA', 'VENTA DE HUEVO', 'VENTA DE GALLINA', 'VENTA DE MATERIA PRIMA', 'VENTA DE CONCENTRADO', 'VENTA DE GALLINAZA', 'COSTO DE ALIMENTO', 'COSTO DE SANIDAD', 'COSTO DE AVES', 'COSTO DE MATERIA PRIMA VENDIDA', 'COSTO DE CONCENTRADO VENDIDO', 'EMPAQUE Y LIMPIEZA', 'MERMAS Y AJUSTES', 'DEPRECIACIÓN', 'MANO DE OBRA', 'GASTOS DE GRANJA'] $f$;
 create or replace function public.avi_catalogos_base(p_loc bigint) returns integer language plpgsql security definer set search_path = '' as $f$
 declare v_org bigint := public.avi_loc_int(p_loc); n integer := 0; k integer;
 begin
@@ -162,6 +162,7 @@ begin
   from generate_series(1, 100) w join lateral (select * from q where s <= w order by s desc limit 1) i on true join lateral (select * from q where s >= w order by s limit 1) j on true cross join lateral (select case when j.s = i.s then 0 else (w - i.s)::numeric / (j.s - i.s) end t) z
   where not exists (select 1 from public.avi_curva where localidad_id = p_loc and raza_id is null); get diagnostics k = row_count; n := n + k;
   if to_regprocedure('public.avi_naves_base(bigint)') is not null then n := n + public.avi_naves_base(p_loc); end if;
+  if to_regprocedure('public.avi_concentrados_base(bigint)') is not null then n := n + public.avi_concentrados_base(p_loc); end if;
   return n;
 end;
 $f$;

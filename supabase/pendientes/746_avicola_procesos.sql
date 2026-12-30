@@ -319,7 +319,7 @@ $f$;
 -- ---------- 7. Ventas, cobros y pagos ----------
 -- p: { fecha, cliente, nit, documento, forma, medio, cuenta_bancaria_id, referencia, vence, con_iva, observaciones, lineas: [{ clase, tamano_id, color, insumo_id, lote_id, galpon_id, presentacion, unidades, cantidad, precio, peso_lb }] }
 create or replace function public.avi_venta_guardar(p_loc bigint, p jsonb) returns bigint language plpgsql security definer set search_path = '' as $f$
-declare v_org bigint := public.avi_loc_int(p_loc); f date := public.avi_fecha_int(p_loc, (p->>'fecha')::date); v_fo text := p->>'forma'; v_pct numeric; v_tot numeric := 0; v_n integer := 0; v_val numeric; v public.avi_ventas; x record; v_u numeric; v_ac numeric := 0; v_l numeric; v_ej boolean; v_mv bigint; l public.avi_lotes; v_d text; v_id bigint; v_k numeric; v_h date;
+declare v_org bigint := public.avi_loc_int(p_loc); f date := public.avi_fecha_int(p_loc, (p->>'fecha')::date); v_fo text := p->>'forma'; v_pct numeric; v_tot numeric := 0; v_n integer := 0; v_val numeric; v public.avi_ventas; x record; v_u numeric; v_ac numeric := 0; v_l numeric; v_ej boolean; v_mv bigint; l public.avi_lotes; v_d text; v_id bigint; v_k numeric; v_h date; v_c text;
 begin
   if public.avi_t_int(p->>'cliente') is null then raise exception 'Escribe el cliente.'; end if; if v_fo not in ('CONTADO', 'CRÉDITO', 'FACTURADA') then raise exception 'Elige la forma de pago.'; end if;
   select count(*), coalesce(sum(round((y->>'cantidad')::numeric * (y->>'precio')::numeric, 2)), 0) into v_n, v_tot from jsonb_array_elements(p->'lineas') y where (y->>'cantidad')::numeric > 0;
@@ -343,10 +343,10 @@ begin
       select max(retiro_hasta) into v_h from public.avi_sanidad where lote_id = l.id and estado = 'HECHO' and (galpon_id is null or galpon_id = x.galpon_id); if v_h >= f then raise exception 'La parvada % está en retiro de medicamento hasta el %.', l.codigo, to_char(v_h, 'DD/MM/YYYY'); end if;
       perform public.avi_ave_int(l, x.galpon_id, f, 'VENTA', -v_u::integer, 'VENTA ' || v.numero, null, v.id);
       insert into public.avi_venta_lineas (organizacion_id, localidad_id, venta_id, clase, lote_id, galpon_id, descripcion, presentacion, unidades, cantidad, precio, peso_lb, valor) values (v_org, p_loc, v.id, 'GALLINA', l.id, x.galpon_id, 'GALLINA DE DESCARTE · PARVADA ' || l.codigo, coalesce(x.presentacion, 'UNIDAD'), v_u, x.cantidad, x.precio, case when x.presentacion = 'LIBRA' then x.cantidad else x.peso_lb end, v_l);
-    elsif x.clase = 'MATERIA PRIMA' then
-      v_u := round(x.cantidad * coalesce(x.unidades, 1), 3); select nombre into v_d from public.avi_insumos where id = x.insumo_id and localidad_id = p_loc; if v_d is null then raise exception 'Elige el producto.'; end if;
+    elsif x.clase in ('MATERIA PRIMA', 'CONCENTRADO') then
+      v_u := round(x.cantidad * coalesce(x.unidades, 1), 3); select nombre, case tipo when 'ALIMENTO' then 'CONCENTRADO' else 'MATERIA PRIMA' end into v_d, v_c from public.avi_insumos where id = x.insumo_id and localidad_id = p_loc; if v_d is null then raise exception 'Elige el producto.'; end if;
       v_k := -public.avi_mov_int(p_loc, x.insumo_id, f, 'VENTA', -v_u, null, jsonb_build_object('venta', v.id));
-      insert into public.avi_venta_lineas (organizacion_id, localidad_id, venta_id, clase, insumo_id, descripcion, presentacion, unidades, cantidad, precio, valor, costo) values (v_org, p_loc, v.id, 'MATERIA PRIMA', x.insumo_id, v_d, coalesce(x.presentacion, 'UNIDAD'), v_u, x.cantidad, x.precio, v_l, v_k);
+      insert into public.avi_venta_lineas (organizacion_id, localidad_id, venta_id, clase, insumo_id, descripcion, presentacion, unidades, cantidad, precio, valor, costo) values (v_org, p_loc, v.id, v_c, x.insumo_id, v_d, coalesce(x.presentacion, 'UNIDAD'), v_u, x.cantidad, x.precio, v_l, v_k);
     elsif x.clase = 'GALLINAZA' then insert into public.avi_venta_lineas (organizacion_id, localidad_id, venta_id, clase, galpon_id, descripcion, presentacion, unidades, cantidad, precio, valor) values (v_org, p_loc, v.id, 'GALLINAZA', x.galpon_id, 'GALLINAZA', coalesce(x.presentacion, 'QUINTAL'), x.cantidad * coalesce(x.unidades, 1), x.cantidad, x.precio, v_l);
     else raise exception 'Elige qué se vende.'; end if;
   end loop;
