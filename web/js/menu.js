@@ -1041,7 +1041,7 @@ window.MODULOS = [
     color: 'verde',
     nombre: 'Cultivo de Tomate',
     icono: 'ti-plant-2',
-    descripcion: 'Lotes de tomate por etapas, del almácigo a la exportación, con alertas, sanidad, cosecha y costos.',
+    descripcion: 'Lotes de tomate por etapas, de la bandeja a la exportación, con alertas, sanidad, cosecha y costos.',
     grupos: [
       window.GRUPOS[0],
       { id: 'mantenimientos', nombre: 'Producción', icono: 'ti-plant-2' },

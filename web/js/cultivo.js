@@ -18,7 +18,7 @@
   const ibtn = (a, id, t, i, cls = '') => `<button type="button" class="icono-boton ${cls}" data-a="${a}" data-i="${id}" title="${t}" aria-label="${t}">${icono(i)}</button>`;
   const ir = (p, id) => { location.hash = `#/${MOD}/${p}${id ? `/${id}` : ''}`; };
   const deRuta = () => Number(location.hash.split('/')[3]) || null;
-  const SIS = [['CAMPO ABIERTO', 'Campo abierto'], ['MACROTÚNEL', 'Macrotúnel'], ['INVERNADERO', 'Invernadero']], RUTAS = [['SEMILLA', 'Semilla (almácigo)'], ['ESQUEJE', 'Esqueje (cutting)']];
+  const SIS = [['CAMPO ABIERTO', 'Campo abierto'], ['MACROTÚNEL', 'Macrotúnel'], ['INVERNADERO', 'Invernadero']], RUTAS = [['SEMILLA', 'Semilla (bandeja)'], ['ESQUEJE', 'Esqueje (cutting)']];
   const RUBROS = ['MANO DE OBRA', 'INSUMOS', 'MATERIAL DE SIEMBRA', 'FITOSANITARIOS', 'FERTILIZANTES', 'SANITIZACIÓN E INOCUIDAD', 'RIEGO Y ENERGÍA', 'EMPAQUE', 'TRANSPORTE', 'EXPORTACIÓN', 'OTROS'], TIPOS = [['LABOR', 'Labor'], ['RIEGO', 'Riego'], ['NUTRICIÓN', 'Nutrición'], ['REVISIÓN', 'Revisión'], ['COSECHA', 'Cosecha'], ['ENVÍO', 'Envío']];
 
   // ---------------- Datos ----------------

@@ -58,7 +58,7 @@ create or replace function public.cul_calidad_puntos_int(p text) returns jsonb l
   from (select row_number() over (order by o) n, l from regexp_split_to_table(p, E'\n') with ordinality z(l, o) where trim(l) <> '') x;
 $f$;
 create or replace function public.cul_calidad_formatos_int(p_loc bigint) returns integer language plpgsql security definer set search_path = '' as $f$
-declare v_org bigint := (select organizacion_id from public.localidades where id = p_loc); n integer; k integer; i integer; v_et text[] := array['ALMÁCIGO', 'TERRENO', 'TRASPLANTE', 'CRECIMIENTO VEGETATIVO', 'FLORACIÓN', 'FRUCTIFICACIÓN', 'COSECHA', 'POSCOSECHA'];
+declare v_org bigint := (select organizacion_id from public.localidades where id = p_loc); n integer; k integer; i integer; v_et text[] := array['BANDEJA', 'TERRENO', 'TRASPLANTE', 'CRECIMIENTO VEGETATIVO', 'FLORACIÓN', 'FRUCTIFICACIÓN', 'COSECHA', 'POSCOSECHA'];
   v_clima text := E'Días con medición en la etapa|N|DÍAS|1||med_n\nTemperatura mínima registrada|N|°C|@||tmin\nTemperatura máxima registrada|N|°C||@|tmax\nHumedad relativa promedio|N|%|@|@|hum\npH promedio del riego|N||@|@|ph\nConductividad promedio|N?|DS/M|||ce\nAgua de riego aplicada|N?|LITROS|||riego\nLluvia acumulada|N?|MM|||lluvia\nAplicaciones de fertilizante|N?||||fert_n\nFertilizante aplicado|N?|KG|||fert_kg\nNitrógeno aplicado contra la meta|N?|%|||n_pct\nPotasio aplicado contra la meta|N?|%|||k_pct\nSe corrigió lo que salió del rango|S';
   v_plaga text := E'Plantas revisadas|N|PLANTAS|1\nMonitoreos registrados en la etapa|N?||||mon_n\nPlagas o enfermedades sobre el umbral|N||0|0|mon_sobre\nPlagas encontradas|T?||||mon_txt\nTrampas revisadas y limpias|S\nPlantas enfermas retiradas del lote|S\nMalezas controladas dentro y alrededor|S';
 begin
@@ -83,12 +83,12 @@ begin
       E'Qué se encontró|T\nDónde se encontró|T\nCausa|T\nEl producto afectado quedó separado|S\nSe avisó al responsable|S'),
     (9, 0, 'RECLAMO DEL CLIENTE O RETIRO DE PRODUCTO', 'EMBARQUE', 'PRÁCTICA RECOMENDADA', null, 0, false, 'Une el reclamo con las tarimas del embarque.',
       E'Motivo|L|||||CALIDAD, TEMPERATURA, PESO, RESIDUOS, MICROBIOLOGÍA, DOCUMENTOS, OTRO\nCantidad afectada|N|KG|0\nTarimas afectadas|T\nSe ubicó todo el producto afectado|S\nSe avisó a los demás clientes del lote|S\nRespuesta enviada al cliente|S'),
-    -- 1 Almácigo
+    -- 1 Bandeja
     (101, 1, 'RECEPCIÓN DE SEMILLA O MATERIAL DE PROPAGACIÓN', 'LOTE', 'PRÁCTICA RECOMENDADA', null, 0, true, 'Adjunta la factura y la etiqueta del envase.',
       E'Variedad|T||||variedad\nRuta de propagación|T||||ruta\nProveedor|T\nLote del proveedor|T\nVencimiento de la semilla|F?\nGerminación declarada o de prueba|N?|%|85\nEnvase íntegro y etiquetado|S\nMaterial con aspecto sano, sin plagas|S'),
-    (102, 1, 'SUSTRATO, BANDEJAS Y ÁREA DEL ALMÁCIGO', 'LOTE', 'PRÁCTICA RECOMENDADA', null, 0, true, null,
+    (102, 1, 'SUSTRATO Y ÁREA DE BANDEJAS', 'LOTE', 'PRÁCTICA RECOMENDADA', null, 0, true, null,
       E'Sustrato limpio y de origen conocido|S\npH del sustrato|N||5.5|6.5\nBandejas lavadas y desinfectadas|S\nDesinfectante y dosis|T\nMalla y doble puerta del vivero en buen estado|S\nAgua de riego limpia|S'),
-    (103, 1, 'CLIMA, RIEGO Y NUTRICIÓN: ALMÁCIGO', 'LOTE', 'PRÁCTICA RECOMENDADA', 'Rangos de la etapa', 0, true, 'Se llena con lo registrado en clima y fertilización.', v_clima),
+    (103, 1, 'CLIMA, RIEGO Y NUTRICIÓN: BANDEJA', 'LOTE', 'PRÁCTICA RECOMENDADA', 'Rangos de la etapa', 0, true, 'Se llena con lo registrado en clima y fertilización.', v_clima),
     (104, 1, 'LIBERACIÓN DE PLÁNTULAS PARA TRASPLANTE', 'LOTE', 'GUÍA DEL ICTA', 'Manual de poscosecha de tomate, 2023', 0, true, 'Nadie lleva plántulas al campo sin este documento.',
       E'Edad de la plántula|N|DÍAS|25|40|edad\nAltura promedio|N|CM|10|15\nPlántulas descartadas|N|%||10\nHojas erectas, sin encrespamiento|S\nRaíz blanca que llena el pilón|S\nLibre de plagas, manchas y virus|S\nPlántulas endurecidas|S'),
     -- 2 Terreno

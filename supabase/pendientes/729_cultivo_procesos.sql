@@ -42,7 +42,7 @@ begin
   insert into public.cul_cuentas (organizacion_id, localidad_id, concepto) select v_org, p_loc, x from unnest(array['CULTIVO EN PROCESO', 'PRODUCTO COSECHADO', 'MANO DE OBRA', 'INSUMOS', 'MATERIAL DE SIEMBRA', 'FITOSANITARIOS', 'RIEGO Y ENERGÍA', 'DEPRECIACIÓN', 'EMPAQUE', 'TRANSPORTE', 'OTROS']) x on conflict (localidad_id, concepto) do nothing; get diagnostics k = row_count; n := n + k;
   insert into public.cul_etapas (organizacion_id, localidad_id, numero, nombre, corto, dia_inicio, dia_fin, temp_min, temp_max, ph_min, ph_max, hum_min, hum_max, presupuesto_m2)
   select v_org, p_loc, x.* from (values
-    (1, 'ALMÁCIGO O ENRAIZAMIENTO', 'ALMÁCIGO', -35, -15, 18, 27, 5.5, 6.5, 75, 90, 2.80), (2, 'PREPARACIÓN DEL TERRENO', 'TERRENO', -15, 0, 10, 35, 6.0, 6.5, 40, 90, 7.60),
+    (1, 'BANDEJA O ENRAIZAMIENTO', 'BANDEJA', -35, -15, 18, 27, 5.5, 6.5, 75, 90, 2.80), (2, 'PREPARACIÓN DEL TERRENO', 'TERRENO', -15, 0, 10, 35, 6.0, 6.5, 40, 90, 7.60),
     (3, 'TRASPLANTE', 'TRASPLANTE', 0, 7, 15, 27, 6.0, 6.5, 60, 80, 1.80), (4, 'CRECIMIENTO VEGETATIVO', 'VEGETATIVO', 7, 35, 13, 30, 6.0, 6.5, 60, 75, 6.40),
     (5, 'FLORACIÓN Y CUAJADO', 'FLORACIÓN', 35, 50, 10, 35, 6.0, 6.5, 60, 75, 4.80), (6, 'FRUCTIFICACIÓN Y MADURACIÓN', 'FRUCTIFICACIÓN', 50, 85, 12, 32, 6.0, 6.5, 55, 75, 5.80),
     (7, 'COSECHA', 'COSECHA', 85, 120, 12, 32, 6.0, 6.5, 50, 75, 5.20), (8, 'POSCOSECHA Y ENVÍO', 'POSCOSECHA', 120, 127, 10, 27, 6.0, 6.5, 50, 95, 3.60)) x on conflict (localidad_id, numero) do nothing; get diagnostics k = row_count; n := n + k;
@@ -97,7 +97,7 @@ begin
     values (v_org, p_loc, v_cod, (p->>'finca_id')::bigint, v.id, p->>'ruta', p->>'sistema', v_area, coalesce(nullif((p->>'plantas')::numeric, 0), round(v_area * v.densidad))::integer, v_s, v_t, coalesce(nullif(p->>'destino', ''), 'MERCADO LOCAL'), nullif(p->>'responsable', ''),
       coalesce(nullif((p->>'rendimiento_esperado')::numeric, 0), round(v_area * case p->>'sistema' when 'CAMPO ABIERTO' then v.rinde_campo when 'MACROTÚNEL' then v.rinde_macro else v.rinde_inver end, 2)), coalesce(nullif((p->>'precio_esperado')::numeric, 0), v.precio_kg),
       coalesce(nullif((p->>'presupuesto')::numeric, 0), (select round(sum(presupuesto_m2) * v_area, 2) from public.cul_etapas where localidad_id = p_loc)), nullif(p->>'observaciones', '')) returning id into v_id;
-    -- El almácigo sigue la fecha real de siembra; las demás labores siguen el trasplante.
+    -- La bandeja sigue la fecha real de siembra; las demás labores siguen el trasplante.
     insert into public.cul_labores (organizacion_id, localidad_id, lote_id, etapa, nombre, tipo, dia, fecha_plan)
     select v_org, p_loc, v_id, b.etapa, b.nombre, b.tipo, case when b.etapa = 1 then greatest(b.dia, v_s - v_t) else b.dia end, v_t + case when b.etapa = 1 then greatest(b.dia, v_s - v_t) else b.dia end
     from public.cul_labores_base b where b.localidad_id = p_loc and b.activo and b.ruta in ('AMBAS', p->>'ruta') order by b.dia, b.id;

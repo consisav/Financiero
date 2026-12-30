@@ -248,7 +248,7 @@
  },
  "cul-etapas": {
   "puntos": [
-   "Define las ocho etapas del cultivo: almácigo, preparación del terreno, trasplante, crecimiento vegetativo, floración, fructificación, cosecha y poscosecha.",
+   "Define las ocho etapas del cultivo: bandeja, preparación del terreno, trasplante, crecimiento vegetativo, floración, fructificación, cosecha y poscosecha.",
    "Sus rangos de temperatura, pH y humedad generan las alertas, y el presupuesto por m² propone el de cada lote."
   ],
   "pasos": [
@@ -1195,7 +1195,7 @@
   ],
   "pasos": [
    "Entra a Cultivo de Tomate › Catálogos › Parámetros › Parámetros generales y elige la «Empresa».",
-   "Revisa los días de almácigo con semilla y de enraizamiento del esqueje.",
+   "Revisa los días de bandeja con semilla y de enraizamiento del esqueje.",
    "Escribe el costo por hora y los kilos por caja que se proponen en labores y tarimas.",
    "Define el rango de la cadena de frío.",
    "Deja marcada «Contabilizar al guardar» para que cada operación genere su póliza.",
@@ -1223,7 +1223,7 @@
   ],
   "parametros": [
    [
-    "Días de almácigo con semilla",
+    "Días de bandeja con semilla",
     "Número",
     "35",
     "Calcula el trasplante planeado de los lotes de semilla."

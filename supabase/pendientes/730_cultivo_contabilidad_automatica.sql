@@ -85,7 +85,7 @@ begin
   insert into public.cul_cuentas (organizacion_id, localidad_id, concepto, etapa) select v_org, p_loc, x, 0 from unnest(public.cul_conceptos_int()) x on conflict (localidad_id, concepto, etapa) do nothing; get diagnostics k = row_count; n := n + k;
   insert into public.cul_etapas (organizacion_id, localidad_id, numero, nombre, corto, dia_inicio, dia_fin, temp_min, temp_max, ph_min, ph_max, hum_min, hum_max, presupuesto_m2)
   select v_org, p_loc, x.* from (values
-    (1, 'ALMÁCIGO O ENRAIZAMIENTO', 'ALMÁCIGO', -35, -15, 18, 27, 5.5, 6.5, 75, 90, 2.80), (2, 'PREPARACIÓN DEL TERRENO', 'TERRENO', -15, 0, 10, 35, 6.0, 6.5, 40, 90, 7.60),
+    (1, 'BANDEJA O ENRAIZAMIENTO', 'BANDEJA', -35, -15, 18, 27, 5.5, 6.5, 75, 90, 2.80), (2, 'PREPARACIÓN DEL TERRENO', 'TERRENO', -15, 0, 10, 35, 6.0, 6.5, 40, 90, 7.60),
     (3, 'TRASPLANTE', 'TRASPLANTE', 0, 7, 15, 27, 6.0, 6.5, 60, 80, 1.80), (4, 'CRECIMIENTO VEGETATIVO', 'VEGETATIVO', 7, 35, 13, 30, 6.0, 6.5, 60, 75, 6.40),
     (5, 'FLORACIÓN Y CUAJADO', 'FLORACIÓN', 35, 50, 10, 35, 6.0, 6.5, 60, 75, 4.80), (6, 'FRUCTIFICACIÓN Y MADURACIÓN', 'FRUCTIFICACIÓN', 50, 85, 12, 32, 6.0, 6.5, 55, 75, 5.80),
     (7, 'COSECHA', 'COSECHA', 85, 120, 12, 32, 6.0, 6.5, 50, 75, 5.20), (8, 'POSCOSECHA Y ENVÍO', 'POSCOSECHA', 120, 127, 10, 27, 6.0, 6.5, 50, 95, 3.60)) x on conflict (localidad_id, numero) do nothing; get diagnostics k = row_count; n := n + k;
