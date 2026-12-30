@@ -1,6 +1,7 @@
 // Lector de boletas de pago de la banca en línea, en quetzales y en dólares. Formatos que reconoce:
 //   · Banco Industrial: Pago Electrónico (lote con varios proveedores) y Detalle de Transferencia ACH.
 //   · G&T Continental: Transferencia al Exterior, Transferencia ACH y Reporte de Transferencias a Terceros.
+//   · Notas de crédito y de débito que emite el banco: lo recibido y lo cobrado, con su clase (traspaso, cliente, impuesto, pago…).
 //   · Impuestos pagados en declaraguate (Banrural y los demás bancos): constancia de presentación del formulario.
 //   · Los demás comprobantes (Banrural, BAC, Promerica…): por sus etiquetas (cuenta, monto, fecha, autorización, concepto).
 //   Devuelve una lista de boletas, cada una con su maestro (lote, cuenta debitada, fechas, total) y su detalle (un renglón por pago).
@@ -224,7 +225,7 @@
     const val = (k, ok = () => true) => { for (const re of LEX[k]) for (const p of partes) if (p.k === k && re.test(p.n)) { const v = p.v ?? (sinDos(derecha(xs.filter((x) => x === p.x || !etq.has(x)), p.x)) || sinDos(bajo(p.x))); if (v && ok(v)) return v; } return ''; };
     const r = NUEVA(), dig = (v) => /\d{3,}/.test(v), mt = val('monto', (v) => plata(v) > 0), todo = xs.map((x) => x.s).join(' ');
     r.banco = bancoDe(xs); r.lote = val('lote', dig).match(/[A-Z]{0,5}-?\d[\d-]*/i)?.[0] || ''; r.monto_total = plata(mt); r.moneda = monedaDe(`${val('moneda')} `) || monedaDe(mt) || monedaDe(todo.match(/(US\$|\$|\bQ\.?)\s*\d/)?.[0] || '');
-    r.cuenta_debitar = val('debito', dig).match(/[xX*\d][xX*\d-]*\d{3,}(?:-\d+)*/)?.[0] || ''; if (!r.cuenta_debitar) r.cuenta_debitar = xs.map((x) => x.s.match(/\b\d{1,3}-\d{5,8}-\d\b/)?.[0]).find(Boolean) || '';
+    r.cuenta_debitar = val('debito', dig).match(/[xX*\d][xX*\d-]*\d{3,}(?:-\d+)*/)?.[0] || ''; if (!r.cuenta_debitar) r.cuenta_debitar = xs.map((x) => x.s.match(/\b\d{1,3}\s*-\s*\d{4,8}\s*-\s*\d\b/)?.[0].replace(/\s/g, '')).find(Boolean) || '';
     r.empresa = val('nomdeb'); r.usuario_creador = val('usuario'); r.convenio = orden(xs).map((x) => x.s.trim()).find((s) => /^(transferencia|pago|comprobante|constancia)\b/i.test(s) && s.length < 60) || 'TRANSFERENCIA'; if (!r.banco && /^\d{2,3}-\d{4,8}-\d$/.test(r.cuenta_debitar)) r.banco = 'G&T'; if (/\bach\b/i.test(todo) && !/ach/i.test(r.convenio)) r.convenio += ' ACH';
     const dm = r.banco !== 'INDUSTRIAL', fe = fechaHora(val('fecha', (v) => fechaHora(v, dm)) || todo, dm); if (fe) { r.fecha = fe.fecha; r.fecha_aplicacion = fe.hora; } const tc = numero(val('cambio')); if (tc > 1) r.tipo_cambio = tc;
     const tabla = interpretar([xs], false, true).lineas.map((l) => pago(l)), com = plata(val('comision')) || 0;
@@ -234,8 +235,56 @@
     return r;
   }
 
+  // ---------- Notas de crédito y de débito del banco ----------
+  // Nombre pegado y recortado por el banco («MIEMPRESASA» = MI EMPRESA, SOCIEDAD ANONIMA): es la misma empresa.
+  const pegado = (t) => norm(t).replace(/ /g, '').replace(/(sociedadanonima|sa)$/, '');
+  function mismaEmpresa(a, b) { const x = pegado(a), y = pegado(b); return x.length >= 5 && y.length >= 5 && (y.startsWith(x) || x.startsWith(y)); }
+  // Qué es la operación según su descripción: { clase, tipo, nombre, numero, usd, tc }.
+  function clasificar(desc, empresa, credito) {
+    const t = String(desc || '').replace(/\s+/g, ' ').trim(), n = norm(t); let m;
+    if (/(compra|venta) de (dolares|divisas|us)/.test(n)) { m = t.match(/([\d,]+(?:\.\d{2})?)\s*\.?\s*T\.?\s*C\.?\s*:?\s*-?\s*([\d.]+)/i); return { clase: 'TRASPASO', tipo: 'PAGO', nombre: /venta/.test(n) ? 'Venta de dólares' : 'Compra de dólares', usd: m ? numero(m[1]) : null, tc: m ? parseFloat(m[2]) || null : null }; }
+    if (/traspaso|traslado de fondos|transferencia entre (fondos|cuentas)|cuentas? propias?/.test(n)) return { clase: 'TRASPASO', tipo: 'PAGO', nombre: 'Traspaso de fondos entre cuentas' };
+    if (/intereses/.test(n) && credito) return { clase: 'INTERESES', tipo: 'PAGO', nombre: 'Intereses del banco' };
+    if (/comision|cargo por (servicio|manejo)/.test(n)) return { clase: 'COMISION', tipo: 'COMISION', nombre: 'Comisión del banco' };
+    if (/declaraguate|tesoreria nac|\bsat\b|\bisr\b|\biva\b|impuesto/.test(n) && !credito) return { clase: 'IMPUESTO', tipo: 'IMPUESTO', nombre: /\bisr\b/.test(n) ? 'Impuesto sobre la renta (ISR)' : 'SUPERINTENDENCIA DE ADMINISTRACIÓN TRIBUTARIA' };
+    // «Transferencia de fondos» no dice a quién se le pagó: queda por identificar.
+    if (/transferencia de fondos/.test(n)) return { clase: credito ? 'OTRO' : 'PAGO', tipo: 'PAGO', nombre: '' };
+    m = t.match(/DOC\.?\s*(?:NO\.?)?\s*(\d+)\s+EMP\.?\s*:\s*(.+)$/i);
+    let quien = m ? m[2] : (t.match(/^(?:CREDITO|CRÉDITO|DEBITO|DÉBITO)\s+(?:ACH|TRANSFERENCIA|TRANSF\.?)\s*(?:(?:DE|A)\s+)?(.*)$/i) || [])[1]; const num = m ? m[1] : (t.match(/\b(?:FACT?(?:URA)?S?)\.?\s*(?:NO\.?)?\s*(\d{4,12})\b/i) || [])[1] || '';
+    if (quien) {
+      // «CLIENTE, S.A.,MI EMPRESA, SOCIEDAD ANONIMA 123»: el nombre propio y el número del final no son de la otra parte.
+      const w = norm(empresa).split(' ').find((x) => x.length > 3), k = w ? norm(quien).indexOf(w) : -1;
+      if (k > 5) { const i = quien.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').lastIndexOf(w); if (i > 5) quien = quien.slice(0, i); }
+      quien = quien.replace(/[\s,;]*\d{6,}\s*$/, '').replace(/[\s,;.-]+$/, (x) => (/^\./.test(x) ? '.' : '')).replace(/^\W+/, '').trim(); if (/^(IFT|LBTR|ACH|INTERBANCARI[OA])$/i.test(quien)) quien = '';
+      if (quien && mismaEmpresa(quien, empresa)) return { clase: 'TRASPASO', tipo: 'PAGO', nombre: 'Traspaso desde otra cuenta de la empresa' };
+    }
+    return { clase: credito ? 'CLIENTE' : 'PAGO', tipo: 'PAGO', nombre: quien || '', numero: num };
+  }
+  const CLASES = { TRASPASO: 'Traspaso entre cuentas', CLIENTE: 'Pago de cliente', INTERESES: 'Intereses', COMISION: 'Comisión', IMPUESTO: 'Impuestos', PAGO: 'Pago', OTRO: 'Por identificar' };
+  const esNota = (t) => /^nota (de )?(credito|debito)( bancari[ao])?$/m.test(t) && /\b(cargo|abono|acreditad[oa]|debitad[oa])\b|apreciable cuenta/.test(t) && !/cuenta destino|beneficiario/.test(t);
+  function notaBanco(xs) {
+    const r = NUEVA(), filas = []; orden(xs).forEach((x) => { const u = filas[filas.length - 1]; if (u && Math.abs(u.y - x.y) <= Math.max(3, x.h * 0.4)) u.xs.push(x); else filas.push({ y: x.y, xs: [x] }); }); filas.forEach((f) => { f.xs.sort((a, b) => a.x0 - b.x0); f.t = f.xs.map((x) => x.s).join(' ').replace(/\s+/g, ' ').trim(); f.n = norm(f.t); });
+    const credito = /^nota (de )?credito/m.test(filas.map((f) => f.n).join('\n')), todo = filas.map((f) => f.t).join('\n'), fila = (re) => filas.findIndex((f) => re.test(f.n)), tras = (i, re) => (i < 0 ? '' : filas[i].t.replace(re, '').trim());
+    r.banco = bancoDe(xs); r.convenio = credito ? 'NOTA DE CRÉDITO' : 'NOTA DE DÉBITO'; r.empresa = (todo.match(/Sr\.?\s*\(?\s*e?s?\s*\)?\s*:?\s*(.+)/i) || [])[1]?.trim() || '';
+    r.cuenta_debitar = ((todo.match(/cuenta\s*(?:no\.?|n[uú]mero)?\s*:?\s*\(?\s*([\dxX*][\dxX* -]{3,}\d)/i) || [])[1] || '').replace(/\s/g, ''); r.lote = (tras(fila(/^(no )?documento\b.*\d/), /^[^\d]*/).match(/^[\d-]+/) || [])[0] || '';
+    const id = fila(/^descripcion\b|^concepto\b/), im = filas.findIndex((f, i) => i > id && /^(monto|valor|total)\b.*\d/.test(f.n)), iF = filas.findIndex((f, i) => i < (id < 0 ? 99 : id) && i > fila(/^(no )?documento\b/) && /^fecha\b.*\d/.test(f.n));
+    r.monto_total = plata(tras(im, /^[^\d]*/)); r.moneda = monedaDe(im >= 0 ? filas[im].t.replace(/^\D*?:/, ' ') : '');
+    const f = fechaHora(tras(iF >= 0 ? iF : fila(/^fecha\b.*\d/), /^[^\d]*/).replace(/hora/i, ' '), true); if (f) { r.fecha = f.fecha; r.fecha_aplicacion = f.hora; }
+    const desc = id < 0 ? '' : [tras(id, /^(descripci[oó]n|concepto)\s*:?\s*/i), ...filas.slice(id + 1, im > id ? im : id + 1).map((x) => x.t)].join(' ').trim(), k = clasificar(desc, r.empresa, credito);
+    r.tipo_convenio = CLASES[k.clase]; r.datos = { formato: 'NOTA', naturaleza: credito ? 'CREDITO' : 'DEBITO', clase: k.clase, numero: k.numero || '', usd: k.usd || null, tc: k.tc || null };
+    if (r.monto_total) r.lineas.push(pago({ tipo: k.tipo, nombre: k.nombre, descripcion: desc, monto: r.monto_total, numeros: k.clase === 'PAGO' && k.numero ? [k.numero] : [] }));
+    return r;
+  }
+
   // Reconoce de qué banco y formato es cada página.
-  function boletas(paginas, ocr) {
+  function boletas(paginas, ocr, nombre = '') {
+    const rs = formatos(paginas, ocr); if (!rs.length) return rs; const arch = ` ${norm(nombre)} `;
+    // Si el documento no dice el banco, lo dice el nombre del archivo.
+    rs.forEach((r) => { if (!r.banco) r.banco = DE_ARCHIVO.find(([, re]) => re.test(arch))?.[0] || null; });
+    return rs;
+  }
+  const DE_ARCHIVO = [['G&T', / g ?(y )?t | gyt | continental/], ['BANRURAL', /banrural/], ['INDUSTRIAL', /industrial| bi /], ['BAC', / bac | credomatic/], ['PROMERICA', /promerica/], ['AGROMERCANTIL', /agromercantil| bam /], ['FICOHSA', /ficohsa/], ['INTERBANCO', /interbanco/], ['CHN', / chn /]];
+  function formatos(paginas, ocr) {
     const pg = paginas.map((p) => juntar(p, ocr)), txt = (xs) => xs.map((x) => norm(x.s)).join('\n'), todo = pg.map(txt).join('\n');
     if (/^no de lote/m.test(todo) || /^cuenta a debitar/m.test(todo)) { const r = interpretar(paginas, ocr); if (r.lote || r.lineas.length) return [{ ...r, banco: 'INDUSTRIAL' }]; }
     const out = [];
@@ -246,6 +295,7 @@
       else if (/transferencia al exterior/.test(t)) rs = [gytExterior(xs)];
       else if (/transferencias a terceros/.test(t) && xs.some((x) => /^[A-Z]{2,5}-\d+$/.test(x.s.trim()))) rs = gytTerceros(xs);
       else if (/codigo del formulario/.test(t) && /importe pagado|monto pagado|total pagado/.test(t)) rs = [impuesto(xs)];
+      else if (esNota(t)) rs = [notaBanco(xs)];
       else rs = [general(xs)];
       rs.filter((r) => r.lineas.length || (r.lote && r.monto_total)).forEach((r) => { const y = out.find((o) => o.lote && o.lote === r.lote && o.cuenta_debitar === r.cuenta_debitar); if (y && y.lineas.length && r.lineas.length && /TERCEROS/.test(r.convenio)) { y.lineas.push(...r.lineas); y.operaciones += r.operaciones; y.monto_total = Math.round((y.monto_total + r.monto_total) * 100) / 100; } else if (!y) out.push(r); });
     });
@@ -288,7 +338,9 @@
   // Lista de boletas del archivo. Una lista vacía: no se reconoció y se completa a mano.
   async function leer(file, avance = () => {}) {
     const { paginas, ocr } = await extraer(file, avance);
-    return boletas(paginas, ocr).map((r) => ({ ...r, ocr }));
+    return boletas(paginas, ocr, file.name).map((r) => ({ ...r, ocr, lector: VERSION }));
   }
-  window.BOLETA_LECTOR = { leer, extraer, juntar, boletas, interpretar, facturas, unir, fechaHora, norm };
+  // Los documentos que se cargaron con una versión anterior del lector se vuelven a leer solos.
+  const VERSION = 2;
+  window.BOLETA_LECTOR = { VERSION, mismaEmpresa, clasificar, leer, extraer, juntar, boletas, interpretar, facturas, unir, fechaHora, norm };
 })();
