@@ -134,7 +134,7 @@
     creditos: { 'Créditos': ['Loans', 'Kredite'], 'Certificados': ['Certificates', 'Zertifikate'], 'Recibos de pago': ['Payment receipts', 'Zahlungsquittungen'] },
     crm: { Subir: ['Upload', 'Hochladen'], Marcar: ['Dial', 'Wählen'], Nosotros: ['We did', 'Wir'], Equipo: ['Team', 'Team'], Ventas: ['Sales', 'Vertrieb'], Ajustes: ['Settings', 'Einstellungen'], 'Etapas, permisos y API': ['Stages, permissions and API', 'Phasen, Berechtigungen und API'] },
     hospital: { Ingreso: ['Admission', 'Aufnahme'], Ingresos: ['Admissions', 'Aufnahmen'] },
-    cultivo: { Lote: ['Batch', 'Partie'], Lotes: ['Batches', 'Partien'], Local: ['Local', 'Inland'], Color: ['Color', 'Farbe'], Corte: ['Harvest', 'Ernte'], Finca: ['Farm', 'Farm'], Etapa: ['Stage', 'Phase'], Destino: ['Destination', 'Zielland'],
+    cultivo: { Clima: ['Climate', 'Klima'], Base: ['Basis', 'Grundlage'], Retirar: ['Remove', 'Entfernen'], Generales: ['General', 'Allgemein'], Nacimiento: ['Spring', 'Quelle'], Datos: ['Details', 'Daten'], Lote: ['Batch', 'Partie'], Lotes: ['Batches', 'Partien'], Local: ['Local', 'Inland'], Color: ['Color', 'Farbe'], Corte: ['Harvest', 'Ernte'], Finca: ['Farm', 'Farm'], Etapa: ['Stage', 'Phase'], Destino: ['Destination', 'Zielland'],
       'Nuevo lote': ['New batch', 'Neue Partie'], 'Lote guardado': ['Batch saved', 'Partie gespeichert'], Cajas: ['Boxes', 'Kisten'], Forma: ['Payment terms', 'Zahlungsart'], Medio: ['Method', 'Zahlungsmittel'], 'Crédito': ['Credit', 'Auf Ziel'], Diario: ['Daily', 'Täglich'], 'Por vencer': ['Due soon', 'Bald fällig'],
       'Revisión': ['Check', 'Kontrolle'], 'Envío': ['Shipping', 'Versand'], 'Nutrición': ['Nutrition', 'Düngung'], Enfermedad: ['Disease', 'Krankheit'], 'Aplicación': ['Application', 'Ausbringung'], Controles: ['Controls', 'Kontrollen'], Concepto: ['Item', 'Posten'], Notas: ['Notes', 'Notizen'], Documento: ['Document', 'Dokument'],
       'Fecha de salida': ['Departure date', 'Versanddatum'], 'Motivo del rechazo': ['Reject reason', 'Ausschussgrund'], 'Operación': ['Operation', 'Vorgang'], 'PERSONAL': ['STAFF', 'PERSONAL'], Personal: ['Staff', 'Personal'], Placa: ['License plate', 'Kennzeichen'], Consultas: ['Queries', 'Abfragen'] },
@@ -152,6 +152,9 @@
     if (mod !== moduloMemo) { memo.clear(); moduloMemo = mod; }
     const solo = k.replace(/:$/, ''), propio = POR_MODULO[mod]?.[solo] || (solo === 'Consultas' && !['clinicas', 'hospital'].includes(mod) ? ['Queries', 'Abfragen'] : null);
     if (propio) return propio[aleman ? 1 : 0] + (k.endsWith(':') ? ':' : '');
+    // Palabra propia del módulo con su código: «Lote T26-01».
+    const cod = POR_MODULO[mod] && k.match(/^(\S+) ([A-Z0-9-]*\d[A-Z0-9-]*)$/), pal = cod && POR_MODULO[mod][cod[1]];
+    if (pal) return `${pal[aleman ? 1 : 0]} ${cod[2]}`;
     if (memo.has(k)) return memo.get(k);
     const r = buscar(k);
     if (memo.size > 20000) memo.clear();
@@ -186,7 +189,8 @@
     sep = k.match(/^([.,;:)]+) (.+)$/);
     if (sep) { const t = traducir(sep[2]); return t == null ? null : `${sep[1]} ${t}`; }
     // Una plantilla que ya incluye «·» o «›» va antes de partir el texto.
-    if (/ [·›] /.test(k)) { const t = plantilla(k, true); if (t != null) return t; }
+    const pro = k.match(/^(\S+) [A-Z0-9-]*\d[A-Z0-9-]* · /); // «Lote T26-01 · …» va por partes si el módulo tiene su propia palabra
+    if (/ [·›] /.test(k) && !(pro && POR_MODULO[moduloMemo]?.[pro[1]])) { const t = plantilla(k, true); if (t != null) return t; }
     // Partes separadas por «·» («Panel · Administración»), cada una por su lado.
     if (k.includes(' · ')) {
       const partes = k.split(' · ');

@@ -1,14 +1,17 @@
 {
  "version": "2026.12",
  "titulo": "Manual del módulo Cultivo de Tomate",
- "resumen": "Lotes de producción por etapa, labores, sanidad, fertilización, clima, sanitización, cosecha, exportación, finanzas y contabilidad automática del tomate.",
+ "resumen": "Lotes de producción por etapa, labores, sanidad, clima, fertilización, documentos de calidad, cosecha, packing list, exportación, finanzas y contabilidad automática del tomate.",
  "nombresTablas": {
   "cul_etapas": "Etapas del cultivo",
   "cul_variedades": "Variedades de tomate",
   "cul_plagas": "Plagas y enfermedades",
   "cul_requisitos": "Requisitos por destino",
   "cul_controles_base": "Controles sanitarios",
-  "cul_plan_nutricion": "Plan de nutrición"
+  "cul_plan_nutricion": "Plan de nutrición",
+  "cul_calidad_formatos": "Formatos de calidad",
+  "cul_calidad_documentos": "Documentos de calidad",
+  "cul_calidad_archivos": "Copias de los documentos de calidad"
  },
  "diapositivas": [
   {
@@ -81,6 +84,29 @@
    ]
   },
   {
+   "tipo": "concepto",
+   "titulo": "Clima y fertilización por etapa",
+   "subtitulo": "Producción › Producción › Lotes de producción",
+   "pasos": [
+    "Haz clic en una etapa del lote.",
+    "«Clima» compara lo medido con el rango de esa etapa y cuenta los días fuera.",
+    "«Fertilización» compara los nutrientes aplicados con el plan.",
+    "Desde ahí mismo se registran la medición y la fertilización."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Documentos de calidad",
+   "subtitulo": "Procesos › Controles › Documentos de calidad",
+   "pasos": [
+    "Elige el lote y la etapa.",
+    "Llena el documento: parte de los datos ya viene registrada.",
+    "Escribe la acción correctiva si algo no cumple.",
+    "Emítelo, fírmalo y adjunta la copia.",
+    "Cierra las acciones correctivas al comprobarlas."
+   ]
+  },
+  {
    "tipo": "pasos",
    "titulo": "Cosechar y exportar",
    "subtitulo": "Cosecha y finanzas › Cosecha y envío",
@@ -91,6 +117,18 @@
     "Completa requisitos y controles sanitarios.",
     "Factura, carga los gastos de exportación y despacha.",
     "Registra los cobros."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Emitir el packing list",
+   "subtitulo": "Cosecha y finanzas › Cosecha y envío › Empaque y exportación",
+   "pasos": [
+    "Elige las tarimas del embarque.",
+    "En «Packing list» completa los datos del consignatario y del transporte.",
+    "Calcula los pesos y revisa el calibre de cada tarima.",
+    "Emítelo y descárgalo en español e inglés.",
+    "Si cambian las tarimas, emítelo otra vez."
    ]
   },
   {
@@ -142,6 +180,16 @@
    "tema": "Ejemplo",
    "p": "¿Puedo practicar sin afectar la contabilidad?",
    "r": "Sí. Carga los lotes de ejemplo: no generan pólizas y se quitan con un botón."
+  },
+  {
+   "tema": "Calidad",
+   "p": "¿Los documentos de calidad son obligatorios por ley?",
+   "r": "No todos. Cada formato muestra su base: ley de Guatemala, norma del Codex, guía del ICTA o práctica recomendada. Confirma con el MAGA y con tu comprador los que pide tu mercado."
+  },
+  {
+   "tema": "Exportación",
+   "p": "¿Por qué el packing list dice que hay que emitirlo otra vez?",
+   "r": "Porque después de emitirlo cambió una tarima, un peso o un dato del embarque. Revisa los datos y emítelo de nuevo."
   }
  ]
 }

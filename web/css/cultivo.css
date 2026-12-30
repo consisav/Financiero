@@ -93,3 +93,20 @@
   .cul-seg { width: 100%; } .cul-seg button { flex: 1; padding: 8px 4px; } .cul-tk .icono-boton { width: 38px; height: 38px; }
   .cul .cre-tabla { overflow-x: auto; }
 }
+
+/* Clima, fertilización y calidad por etapa; documentos de calidad y packing list */
+.cul-mini { display: flex !important; flex-wrap: wrap; gap: 2px 9px; margin-top: 3px; } .cul-mini span { white-space: nowrap; } .cul-mini .x { color: var(--rojo-t, #b3261e); font-weight: 600; } .cul-paso.c .cul-mini .x { color: #ffe1a8; }
+.cul-pasos.n9 { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+.cul-etp { flex: 1 1 0; min-height: 0; } .cul-etp:not(.cul-dos) { display: flex; flex-direction: column; } .cul-etp.cul-dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+.cul-llena { flex: 1 1 0; } .cul-llena > .cul-t { flex: 1 1 0; min-height: 0; }
+.cul-gra2 { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; min-height: 0; min-width: 0; }
+.cul-rng { margin-bottom: 8px; } .cul-rng th { font-size: 12px; font-weight: 600; color: var(--suave); text-align: left; padding: 0 6px 5px 0; } .cul-rng td { padding-right: 6px; } .cul-rng td:nth-child(n) { text-align: left; } .cul-rng td:nth-child(2) { font-weight: 600; font-variant-numeric: tabular-nums; }
+.cul-bts { display: inline-flex; gap: 4px; justify-content: flex-end; }
+.cul-arch { list-style: none; margin: 0 0 8px; padding: 0; } .cul-arch li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--borde); } .cul-arch li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .cul-arch small { display: block; color: var(--suave); }
+.cul-adj { position: relative; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; } .cul-adj input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.cul-vd { max-height: 46vh; overflow: auto; margin: 10px 0; } .cul-pk { grid-template-columns: minmax(300px, .62fr) minmax(0, 1.9fr) !important; } .cul-pkd { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; } .cul-pkd .cul-caja { flex: none; } .cul-pkd .cul-dat td { padding: 4px 0; } .cul-pkd .cul-dat td:first-child { padding-right: 10px; }
+@media (max-width: 900px) {
+  .cul-etp, .cul-llena, .cul-llena > .cul-t, .cul-gra2, .cul-pkd { flex: none; } .cul-etp.cul-dos, .cul-pk { grid-template-columns: minmax(0, 1fr) !important; } .cul-gra2 { grid-template-rows: auto; } .cul-pasos.n9 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cul-llena .cre-tabla table { min-width: 980px; } .cul-vd table { min-width: 620px; } .cul-arch li { flex-wrap: wrap; } .cul-arch li > span { flex: 1 1 60%; }
+}
+.cul-pkb { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }

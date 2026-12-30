@@ -1068,7 +1068,8 @@ window.MODULOS = [
         { subgrupo: 'Nutrición e inocuidad', icono: 'ti-shield-check', pantallas: [
           { id: 'cul-fertilizantes', nombre: 'Fertilizantes', icono: 'ti-flask-2', descripcion: 'Porcentaje de nutrientes, registro MAGA y producto del inventario.' },
           { id: 'cul-plan-nutricion', nombre: 'Plan de nutrición', icono: 'ti-target-arrow', descripcion: 'Kilos de cada nutriente por hectárea en cada etapa.' },
-          { id: 'cul-controles-base', nombre: 'Controles sanitarios', icono: 'ti-clipboard-check', descripcion: 'Qué se revisa, cada cuánto y su base legal.' }
+          { id: 'cul-controles-base', nombre: 'Controles sanitarios', icono: 'ti-clipboard-check', descripcion: 'Qué se revisa, cada cuánto y su base legal.' },
+          { id: 'cul-formatos-calidad', nombre: 'Formatos de calidad', icono: 'ti-clipboard-list', descripcion: 'Puntos, límites y base de cada documento de calidad por etapa.' }
         ] },
         { subgrupo: 'Parámetros', icono: 'ti-adjustments', pantallas: [
           { id: 'cul-requisitos', nombre: 'Requisitos por destino', icono: 'ti-file-certificate', descripcion: 'Documentos y pasos que debe cumplir un embarque.' },
@@ -1079,14 +1080,15 @@ window.MODULOS = [
       mantenimientos: [
         { subgrupo: 'Producción', icono: 'ti-plant-2', pantallas: [
           { id: 'cul-tablero', nombre: 'Tablero de producción', icono: 'ti-layout-dashboard', descripcion: 'Etapa de cada lote, avance, cosecha estimada y lo que hay que atender hoy.' },
-          { id: 'cul-lotes', nombre: 'Lotes de producción', icono: 'ti-plant-2', descripcion: 'Ficha de cada lote: etapas, labores, condiciones, alertas y resumen.' },
+          { id: 'cul-lotes', nombre: 'Lotes de producción', icono: 'ti-plant-2', descripcion: 'Ficha de cada lote: labores, clima, fertilización y calidad de cada etapa.' },
           { id: 'cul-labores', nombre: 'Labores de campo', icono: 'ti-checklist', descripcion: 'Labores pendientes y hechas de todos los lotes.' },
           { id: 'cul-sanidad', nombre: 'Sanidad y carencia', icono: 'ti-bug', descripcion: 'Monitoreo de plagas, aplicaciones y fecha en que se puede cortar.' }
         ] },
         { subgrupo: 'Controles', icono: 'ti-shield-check', pantallas: [
           { id: 'cul-nutricion', nombre: 'Fertilización por etapa', icono: 'ti-droplet-half-2', descripcion: 'Fertilizantes aplicados y su aporte contra el plan de cada etapa.' },
           { id: 'cul-clima', nombre: 'Control de clima', icono: 'ti-cloud-rain', descripcion: 'Temperatura, humedad, lluvia y viento, con avisos de helada y tizón tardío.' },
-          { id: 'cul-sanitizacion', nombre: 'Sanitización e inocuidad', icono: 'ti-shield-check', descripcion: 'Licencias, limpieza, análisis y demás controles que pide el MAGA.' }
+          { id: 'cul-sanitizacion', nombre: 'Sanitización e inocuidad', icono: 'ti-shield-check', descripcion: 'Licencias, limpieza, análisis y demás controles que pide el MAGA.' },
+          { id: 'cul-calidad', nombre: 'Documentos de calidad', icono: 'ti-file-check', descripcion: 'Control de calidad de cada etapa: llenar, emitir, firmar y corregir.' }
         ] }
       ],
       servicios: [

@@ -1253,6 +1253,18 @@
     "Se propone al agregar tarimas."
    ],
    [
+    "Peso de la caja vacía kg",
+    "Número",
+    "0.500",
+    "Se suma al peso neto para obtener el bruto del packing list."
+   ],
+   [
+    "Peso de la tarima vacía kg",
+    "Número",
+    "20.00",
+    "Se suma al peso neto para obtener el bruto del packing list."
+   ],
+   [
     "Temperatura mínima y máxima °C",
     "Número",
     "10 / 13",
@@ -1281,6 +1293,12 @@
     "Casilla",
     "Marcada",
     "Detiene el despacho si falta un control exigido."
+   ],
+   [
+    "Exigir también los documentos de calidad antes de despachar",
+    "Casilla",
+    "Sin marcar",
+    "Detiene el despacho de una exportación si falta un documento de calidad obligatorio."
    ],
    [
     "Avisar helada, viento y lluvia",
@@ -1518,7 +1536,8 @@
  },
  "cul-lotes": {
   "puntos": [
-   "Es la ficha de cada lote: etapas, labores, condiciones, alertas y resumen.",
+   "Es la ficha de cada lote. En cada etapa muestra sus labores, su clima, su fertilización y sus documentos de calidad.",
+   "Bajo cada etapa se ven tres datos: días fuera de rango, avance del plan de nutrición y documentos al día.",
    "Al crear un lote se genera su calendario completo de labores."
   ],
   "pasos": [
@@ -1528,7 +1547,10 @@
    "Revisa las fechas de cada etapa al pie de la ventana y pulsa «Crear lote».",
    "Marca cada labor como hecha con su botón de cheque; escribe horas e insumos si los hubo.",
    "Confirma el trasplante el día que se haga: las fechas siguientes se recalculan.",
-   "Haz clic en una etapa para ver sus labores, su costo y su fertilización.",
+   "Haz clic en una etapa y cambia entre «Labores», «Clima», «Fertilización» y «Calidad».",
+   "En «Clima» compara lo medido con el rango de la etapa y pulsa «Registrar clima» para agregar el día.",
+   "En «Fertilización» compara lo aplicado con el plan y pulsa «Registrar fertilización».",
+   "En «Calidad» llena los documentos de control de esa etapa.",
    "Al terminar la cosecha pulsa «Cerrar lote»."
   ],
   "elementos": [
@@ -1617,6 +1639,35 @@
       "Tabla",
       "",
       "Fechas, rendimiento, costo, presupuesto y venta."
+     ]
+    ]
+   },
+   {
+    "grupo": "Vistas de la etapa",
+    "filas": [
+     [
+      "Labores",
+      "Vista",
+      "",
+      "Calendario de la etapa, condiciones y alertas."
+     ],
+     [
+      "Clima",
+      "Vista",
+      "",
+      "Temperatura, humedad y pH contra su rango, riego, lluvia y gráficas."
+     ],
+     [
+      "Fertilización",
+      "Vista",
+      "",
+      "Nutrientes aplicados contra la meta de la etapa, con su costo."
+     ],
+     [
+      "Calidad",
+      "Vista",
+      "",
+      "Documentos de la etapa y su situación."
      ]
     ]
    }
@@ -2534,7 +2585,7 @@
  },
  "cul-embarques": {
   "puntos": [
-   "Prepara cada envío: requisitos, tarimas y cadena de frío.",
+   "Prepara cada envío: requisitos, tarimas, packing list y cadena de frío.",
    "En «Finanzas» se factura la exportación, se cargan sus gastos y se cobra en la moneda de la factura.",
    "La exportación queda también en Comercio exterior."
   ],
@@ -2544,6 +2595,9 @@
    "Pulsa «Elegir tarimas» y marca las que salen.",
    "Marca cada requisito con su número cuando esté listo.",
    "Registra los controles sanitarios que se muestran en rojo.",
+   "Cambia a «Packing list» y pulsa «Datos» para escribir el consignatario, el contenedor, el marchamo y la ruta.",
+   "Pulsa «Calcular pesos»: el peso bruto suma al neto el de las cajas y la tarima vacías.",
+   "Revisa el calibre y el volumen de cada tarima y pulsa «Emitir». Descárgalo en PDF o Excel.",
    "Cambia a «Finanzas» y pulsa «Facturar»: escribe factura, valor y tipo de cambio.",
    "Con «Agregar» registra agente aduanal, fletes, seguro y permisos: se reparten entre los lotes según sus kilos.",
    "Registra las lecturas de temperatura y pulsa «Despachar».",
@@ -2566,10 +2620,10 @@
       "Crea un embarque con los requisitos de su destino."
      ],
      [
-      "Preparación / Finanzas",
+      "Preparación / Packing list / Finanzas",
       "Botones",
       "Preparación",
-      "Cambia entre los requisitos y el dinero del embarque."
+      "Cambia entre los requisitos, la lista de empaque y el dinero del embarque."
      ],
      [
       "Elegir tarimas",
@@ -2594,6 +2648,35 @@
       "Botón",
       "",
       "Registra la temperatura."
+     ]
+    ]
+   },
+   {
+    "grupo": "Packing list",
+    "filas": [
+     [
+      "Datos",
+      "Botón",
+      "",
+      "Consignatario, notificación, transporte, contenedor, marchamo, ruta y marcas."
+     ],
+     [
+      "Calcular pesos",
+      "Botón",
+      "",
+      "Calcula el peso bruto de cada tarima con los pesos vacíos de los parámetros."
+     ],
+     [
+      "Emitir",
+      "Botón",
+      "",
+      "Le asigna número. Si después cambia una tarima, avisa que hay que emitirlo otra vez."
+     ],
+     [
+      "Contenido por tarima",
+      "Tabla",
+      "20 cajas",
+      "Lote, variedad, finca, cosecha, calibre, cajas, pesos, volumen y temperatura de la pulpa."
      ]
     ]
    },
@@ -3854,6 +3937,18 @@
       "Reporte",
       "",
       "Dinero del cultivo."
+     ],
+     [
+      "Packing list",
+      "Reporte",
+      "",
+      "Tarimas de cada embarque con calibre, cajas y pesos."
+     ],
+     [
+      "Documentos de calidad",
+      "Reporte",
+      "",
+      "Documentos emitidos, su resultado y su acción correctiva."
      ]
     ]
    }
@@ -3881,5 +3976,313 @@
    ]
   },
   "nota": "Los lotes de ejemplo también salen en los reportes: quítalos antes de imprimir."
+ },
+ "cul-calidad": {
+  "puntos": [
+   "Reúne los documentos de control de calidad de cada etapa del lote y los generales de la finca y la empresa.",
+   "El sistema llena lo que ya está registrado, compara cada respuesta con su límite y decide si cumple.",
+   "Lo que no cumple exige una acción correctiva con fecha límite."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Procesos › Controles › Documentos de calidad y elige la «Empresa».",
+   "Elige el lote y haz clic en una etapa.",
+   "En la fila del documento usa el botón «Llenar el documento».",
+   "Revisa los datos que ya venían registrados y responde los demás. «Marcar Sí en lo que falta» llena las preguntas de sí o no.",
+   "Si un punto queda en rojo, escribe la acción correctiva y su fecha límite.",
+   "Deja marcada la casilla de emitir para terminarlo; sin marcar queda en borrador.",
+   "Abre el documento, descárgalo en PDF, fírmalo y pulsa «Adjuntar» para guardar la copia firmada.",
+   "En «Acciones correctivas» cierra cada una cuando compruebes la corrección."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Lote",
+      "Lista",
+      "T26-01",
+      "Lote de producción que se ve."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Vistas",
+    "filas": [
+     [
+      "Documentos de la etapa",
+      "Vista",
+      "",
+      "Lo que toca llenar, su base, su frecuencia y su situación."
+     ],
+     [
+      "Emitidos",
+      "Vista",
+      "",
+      "Todos los documentos del lote, de su finca y de la empresa."
+     ],
+     [
+      "Acciones correctivas",
+      "Vista",
+      "",
+      "Lo que no cumplió, con su corrección y su fecha límite."
+     ]
+    ]
+   },
+   {
+    "grupo": "Botones de cada fila",
+    "filas": [
+     [
+      "Llenar el documento",
+      "Botón",
+      "",
+      "Abre el documento o sigue su borrador."
+     ],
+     [
+      "Ver el último documento",
+      "Botón",
+      "",
+      "Muestra sus respuestas, su PDF, su Excel y sus copias."
+     ],
+     [
+      "Imprimir el formato en blanco",
+      "Botón",
+      "",
+      "Para llenarlo a mano en el campo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Estados",
+    "filas": [
+     [
+      "Cumple",
+      "Estado",
+      "",
+      "Todos los puntos están dentro del límite."
+     ],
+     [
+      "No cumple",
+      "Estado",
+      "",
+      "Tiene una acción correctiva abierta."
+     ],
+     [
+      "Corregido",
+      "Estado",
+      "",
+      "La acción correctiva ya se cerró."
+     ],
+     [
+      "Toca repetirlo",
+      "Estado",
+      "",
+      "Pasó su frecuencia."
+     ],
+     [
+      "Pendiente",
+      "Estado",
+      "",
+      "Es obligatorio y falta llenarlo."
+     ]
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Fecha del control *",
+    "{hoy}",
+    "Día en que se revisó. No puede ser futura."
+   ],
+   [
+    "Puntos de control",
+    "Sí",
+    "Los que llevan asterisco son obligatorios para emitir."
+   ],
+   [
+    "Acción correctiva",
+    "USAR MENOS CAPAS POR CAJA",
+    "Obligatoria si algo no cumple."
+   ],
+   [
+    "Fecha límite",
+    "{hoy}",
+    "Hasta cuándo se puede corregir."
+   ],
+   [
+    "Quién hizo el control",
+    "ENCARGADO DE CAMPO",
+    "Persona que revisó."
+   ],
+   [
+    "Quién lo revisó",
+    "RESPONSABLE DE CALIDAD",
+    "Persona que aprueba."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Clasificación por categoría y calibre",
+   "columnas": [
+    "Punto de control",
+    "Límite",
+    "Respuesta",
+    "Resultado"
+   ],
+   "filas": [
+    [
+     "Fuera de la categoría",
+     "Máximo 10 %",
+     "5 %",
+     "Cumple"
+    ],
+    [
+     "Fuera del calibre",
+     "Máximo 10 %",
+     "12 %",
+     "No cumple"
+    ]
+   ],
+   "puntos": [
+    "La categoría Extra admite 5 % fuera de la categoría; la I y la II, 10 %."
+   ]
+  },
+  "nota": "Un documento emitido no se modifica: se anula con su motivo y se llena otro. Los documentos no sustituyen la inspección del MAGA ni el informe del laboratorio."
+ },
+ "cul-formatos-calidad": {
+  "puntos": [
+   "Define qué se revisa en cada documento de calidad, con sus límites y su base.",
+   "Cada formato dice de dónde sale: una ley de Guatemala, la norma del Codex, una guía del ICTA o una práctica recomendada."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Nutrición e inocuidad › Formatos de calidad y elige la «Empresa».",
+   "Si la lista está vacía pulsa «Cargar los de partida»: agrega los formatos de las ocho etapas.",
+   "Elige un formato para ver sus puntos.",
+   "Con «Editar datos» cambia su etapa, su frecuencia, su base o si es obligatorio.",
+   "Usa «Agregar punto» o el lápiz de cada fila para ajustar preguntas y límites con tu agrónomo.",
+   "Pulsa «Formato en blanco» para imprimirlo y llenarlo a mano.",
+   "Crea los propios de tu empresa con «Nuevo formato»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Buscar",
+      "Texto",
+      "Cosecha",
+      "Encuentra un formato por su nombre o código."
+     ],
+     [
+      "Etapa",
+      "Lista",
+      "Cosecha",
+      "Una de las ocho etapas o los generales."
+     ],
+     [
+      "Cargar los de partida",
+      "Botón",
+      "",
+      "Agrega los formatos que falten sin tocar los que ya existen."
+     ],
+     [
+      "Nuevo formato",
+      "Botón",
+      "",
+      "Crea un formato propio."
+     ],
+     [
+      "Formato en blanco",
+      "Botón",
+      "",
+      "Lo imprime para llenarlo a mano."
+     ],
+     [
+      "Editar datos",
+      "Botón",
+      "",
+      "Cambia los datos generales del formato."
+     ],
+     [
+      "Agregar punto",
+      "Botón",
+      "",
+      "Agrega una pregunta o medición."
+     ]
+    ]
+   },
+   {
+    "grupo": "Puntos de control",
+    "filas": [
+     [
+      "Respuesta",
+      "Lista",
+      "Número",
+      "Sí o no, número, texto, fecha o lista."
+     ],
+     [
+      "Límite",
+      "Número",
+      "1 – 5",
+      "Fuera de él, el documento no cumple."
+     ],
+     [
+      "Obligatorio",
+      "Casilla",
+      "Marcada",
+      "Sin respuesta no se puede emitir."
+     ],
+     [
+      "Se llena solo",
+      "Dato",
+      "Sí",
+      "Lo trae el sistema de los registros del lote."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Puntos de un formato",
+   "columnas": [
+    "Punto de control",
+    "Respuesta",
+    "Límite"
+   ],
+   "filas": [
+    [
+     "Período de carencia cumplido",
+     "Sí o no",
+     "Sí"
+    ],
+    [
+     "Capas de fruto por caja",
+     "Número",
+     "1 – 5"
+    ]
+   ]
+  },
+  "nota": "Los límites de los formatos marcados «Práctica recomendada» no salen de una ley: confírmalos con tu agrónomo antes de usarlos. Los documentos ya emitidos conservan los puntos con que se llenaron."
  }
 }
