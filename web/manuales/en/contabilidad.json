@@ -4030,5 +4030,8 @@
  "Ejemplo · Libro de ventas resumido": "Example · Sales ledger summary",
  "El grupo emitió quinientos treinta documentos por ochocientos sesenta mil quetzales, con noventa mil de IVA débito.": "The group issued five hundred thirty documents for eight hundred sixty thousand quetzales, with ninety thousand of output VAT.",
  "Es una vista de análisis del grupo. La declaración del IVA se prepara por contribuyente, con el libro de cada empresa.": "It is an analysis view of the group. The VAT return is prepared per taxpayer, with each company's ledger.",
- "Consultas": "Queries"
+ "Consultas": "Queries",
+ "Valen solo para el mes y año en que se agregan, y con todas las empresas incluidas: si quitas alguna quedan como «Manual sin aplicar».": "They apply only to the month and year in which they are added, and with all companies included: if you leave one out they appear as \"Manual, not applied\".",
+ "Las eliminaciones entre empresas, si existen, se muestran en las columnas Suma y Eliminación, tanto en el período completo como en «Mes por mes»; no se reparten por mes ni en el renglón de cada empresa. Las manuales solo se aplican cuando la organización está completa en el alcance. Por sucursal no se aplican.": "Intercompany eliminations, if any, appear in the Sum and Elimination columns, both for the full period and in \"Month by month\"; they are not split by month or by company row. Manual ones apply only when the whole organization is in the scope. They do not apply by branch.",
+ "Resta el menor de los dos saldos de cada par entre compañías y las eliminaciones manuales del mes de la fecha. Las manuales solo se aplican cuando la organización está completa en el alcance.": "Subtracts the smaller of the two balances of each intercompany pair and the manual eliminations for the month of the date. Manual ones apply only when the whole organization is in the scope."
 }

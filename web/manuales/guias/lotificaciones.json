@@ -2013,7 +2013,7 @@
    ],
    "nota": "El cliente paga lo mismo; cambia cómo se registra."
   },
-  "nota": "Confirma con tu contador si la venta lleva IVA antes de emitir la primera factura. Al facturar el mes o hacer una factura adicional, la ventana propone un vencimiento de 15 días: revísalo si tu plazo es otro."
+  "nota": "Confirma con tu contador si la venta lleva IVA antes de emitir la primera factura. Al facturar el mes o hacer una factura adicional, el vencimiento se propone con los «Días para pagar los servicios» de esta pantalla."
  },
  "lot-cuentas": {
   "puntos": [
@@ -4862,7 +4862,7 @@
    [
     "Vencen el *",
     "",
-    "Se proponen 15 días después; no puede ser anterior a la factura."
+    "Se propone según los «Días para pagar los servicios» de Parámetros generales; no puede ser anterior a la factura."
    ],
    [
     "Mora Q",
@@ -5952,7 +5952,7 @@
    "En «Partida» elige Pendiente.",
    "Pulsa «Ver contabilización» en una fila: verás el asiento o la causa, por ejemplo una cuenta sin asignar.",
    "Completa la cuenta que falta en Catálogos › Parámetros › Cuentas contables.",
-   "Regresa y pulsa «Generar pendientes»; confirma la cantidad.",
+   "Regresa y pulsa «Generar pendientes»; confirma la cantidad. Si elegiste una «Operación», solo se generan las de ese tipo.",
    "Si aparece «Operaciones sin partida», lee el motivo de cada una.",
    "Haz clic en el número de partida para ver su detalle.",
    "Repite hasta que el indicador Sin partida quede en cero y saca el «PDF» o «Excel» de respaldo."
@@ -5995,7 +5995,7 @@
       "Generar pendientes",
       "Botón",
       "",
-      "Genera todas las pendientes del período, aunque haya otros filtros."
+      "Genera las pendientes del período y de la «Operación» elegida; «Buscar» y «Partida» no la limitan."
      ],
      [
       "PDF",
@@ -6093,7 +6093,7 @@
     "Desde y Hasta",
     "Fechas",
     "Mes actual",
-    "Limitan qué pendientes se generan."
+    "Junto con «Operación», limitan qué pendientes se generan."
    ]
   ],
   "resultado": {
@@ -6734,7 +6734,7 @@
    "Entra a Lotificaciones › Reportes y gráficas › Reportes › Reportes de lotificaciones y elige la empresa.",
    "Elige el reporte en la lista de la izquierda; su descripción dice qué contiene.",
    "Si usa período, ajusta «Desde» y «Hasta»; al entrar va del 1 de enero a hoy.",
-   "Escribe un cliente o un lote en «Buscar» para limitarlo.",
+   "Escribe un cliente, un lote, un contrato o un documento en «Buscar» para limitarlo.",
    "Revisa el detalle y la fila de totales; usa las flechas para cambiar de página.",
    "Pulsa «PDF» para imprimirlo, con subtotales por grupo.",
    "Pulsa «Excel» para trabajarlo en una hoja de cálculo.",
@@ -6760,7 +6760,7 @@
       "Buscar",
       "Campo",
       "EJEMPLO",
-      "Cliente o lote. El número de contrato solo se encuentra en los reportes con una fila por contrato."
+      "Cliente, lote, contrato, recibo o documento."
      ],
      [
       "PDF",

@@ -16,7 +16,9 @@
     const X = (p.X = { M });
     X.args = (desde, hasta, mensual = false) => ({ ...K.args(p.ctx), p_desde: desde, p_hasta: hasta, p_aprobadas: !!f.aprobadas, p_mensual: mensual });
     X.saldos = (desde, hasta, mensual) => K.rpc(p.sb, 'corp_saldos', X.args(desde, hasta, mensual));
-    X.integrar = () => K.integrar(K.orgDe(p.ctx));
+    X.integrar = () => K.integrar(K.orgDe(p.ctx), K.completa(p.ctx));
+    // Qué pasó con las eliminaciones entre empresas, para la nota del reporte.
+    X.notaElim = (I) => `${I.eliminaciones?.length ? ` ${I.eliminaciones.length} eliminaciones entre empresas aplicadas.` : ''}${I.omitidas ? ` No se aplican ${I.omitidas} eliminaciones manuales: corresponden a organizaciones que no están completas en la selección.` : ''}`;
     X.check = (n, t) => `<label class="pc-check"><input type="checkbox" name="${n}" ${f[n] ? 'checked' : ''}> ${esc(t)}</label>`;
     X.vista = () => p.select('vista', 'Presentación', [['GRUPO', 'Integrado'], ['ORG', rot('Por organización')], ['EMP', rot('Por empresa')]]);
     // Resumido: hasta el segundo nivel. Detallado: el nivel que se elija.
@@ -71,6 +73,8 @@
       return { filas, g, B, O, N, egresos: sumar(g.C, g.G, g.OG), ingresos: sumar(g.I, g.OI) };
     };
     // Por mes: Map('aaaa-mm' → valor) de un nodo.
+    // Lo eliminado entre empresas no tiene mes: va en la clave 0, la columna «Eliminación».
+    X.elimDe = (n, conCierre, k = 0, s = n.nat) => { const a = n.v[k]?.get(0); return a ? s * (conCierre ? M.mov(a) : M.res(a)) : 0; };
     X.porMes = (n, conCierre, k = 0, s = n.nat) => { const o = new Map(); (n.m[k] || new Map()).forEach((a, x) => { const mes = x.split('|')[1]; o.set(mes, (o.get(mes) || 0) + s * (conCierre ? a[0] - a[1] : a[2])); }); return o; };
     X.partes = (I, cl, fn, k = 0) => I.clase(cl).hijos.map((n) => ({ t: n.nom, v: total(valores(n, fn, k)) }));
     X.nUni = () => K.cuantas(K.unidades(p.ctx).map((u) => u.id));
@@ -107,7 +111,7 @@
       kpis: () => [X.kEmp(I), ['ti-building-bank', 'Activo', Q(total(R.A)), 'Lo que tiene el grupo', K.detEmpresas(p.ctx, 'Activo', R.A)], ['ti-credit-card', 'Pasivo', Q(total(R.P)), `${pct(div(total(R.P) * 100, total(R.A)))} del activo`, K.detEmpresas(p.ctx, 'Pasivo', R.P)], ['ti-pig-money', 'Patrimonio', Q(total(R.T)), 'Incluye los resultados sin cerrar', K.detEmpresas(p.ctx, 'Patrimonio', R.T)], ['ti-chart-line', 'Resultado del ejercicio', Q(total(R.ej)), f.fecha.slice(0, 4), K.detEmpresas(p.ctx, 'Resultado del ejercicio', R.ej)], kCuadre(R.dif)],
       vista: (t) => (t === 'graficas' ? X.graficas(gs()) : p.hueco(t)), clic: X.clic,
       tablas: {
-        balance: (todo, fo) => X.tablaCuentas({ titulo: 'Balance general', hoja: 'Balance', filas: R.filas.map((r) => ({ ...r })), cols: X.colsLoc(I.locs(), [R.A, R.P], fo === 'EXCEL'), base: f.vista === 'GRUPO' ? { t: '% del activo', v: () => total(R.A) } : null, nota: `${X.notaCols()}${I.eliminaciones.length ? ` ${I.eliminaciones.length} eliminaciones entre empresas aplicadas.` : ''}` }),
+        balance: (todo, fo) => X.tablaCuentas({ titulo: 'Balance general', hoja: 'Balance', filas: R.filas.map((r) => ({ ...r })), cols: X.colsLoc(I.locs(), [R.A, R.P], fo === 'EXCEL'), base: f.vista === 'GRUPO' ? { t: '% del activo', v: () => total(R.A) } : null, nota: `${X.notaCols()}${X.notaElim(I)}` }),
         empresas: () => X.tablaEmpresas('Balance por empresa', [{ t: 'Activo', m: R.A }, { t: 'Pasivo', m: R.P }, { t: 'Patrimonio', m: R.T }, { t: 'Resultado del ejercicio', m: R.ej }, { t: 'Diferencia', m: sumar(R.A, menos(R.PT)) }, { t: 'Endeudamiento', tipo: 'pct', z: 1, de: (v) => div(v[1] * 100, v[0]) }], { nota: K.porSuc() ? 'La diferencia es la parte de las partidas que se contabilizó en otra sucursal o sin sucursal; entre todas se compensa.' : 'El patrimonio incluye los resultados sin cerrar. La diferencia señala las empresas con partidas descuadradas.' })
       },
       hojas: () => X.hojas(['balance', 'empresas'], `Balance_corporativo_${f.fecha}`, [`Al ${p.dia(f.fecha)}`, ...X.nivT()], gs())
@@ -126,14 +130,14 @@
       async cargar() {
         if (f.desde > f.fecha) f.desde = ini(f.fecha); const D = await X.saldos(f.desde, f.fecha, true), sub = `Del ${p.dia(f.desde)} al ${p.dia(f.fecha)}`; I = X.integrar().agregar(D); if (f.elim) I.eliminar(D);
         const det = (n) => K.detNodo(p.ctx, I, n, med(), { sub, desde: f.desde, hasta: f.fecha, aprob: f.aprobadas }); R = X.resultados(I, X.niv(), { valoresDe: (n) => valores(n, med()), det, dm: (n, m) => K.detEmpresas(p.ctx, n, m, sub) });
-        RM = f.modo === 'MENSUAL' ? X.resultados(I, X.niv(), { valoresDe: (n) => X.porMes(n, f.cierre), det }) : null;
+        RM = f.modo === 'MENSUAL' ? X.resultados(I, X.niv(), { valoresDe: (n) => { const o = X.porMes(n, f.cierre), e = X.elimDe(n, f.cierre); if (e) o.set(0, e); return o; }, det }) : null;
       },
       tabs: [tab('resultados', 'Estado de resultados', 'ti-chart-line'), tab('empresas', 'Por empresa', 'ti-buildings'), tab('graficas', 'Gráficas', 'ti-chart-bar')], nota: () => `${K.alcance(p.ctx).texto} · del ${p.dia(f.desde)} al ${p.dia(f.fecha)}`,
       kpis: () => { const d = (t, m) => K.detEmpresas(p.ctx, t, m), n = total(R.N), i = total(R.ingresos); return [X.kEmp(I), ['ti-cash', 'Ingresos', Q(i), 'Incluye otros ingresos', d('Ingresos', R.ingresos)], ['ti-shopping-cart', 'Costos', Q(total(R.g.C)), `${pct(div(total(R.g.C) * 100, i))} de los ingresos`, d('Costos', R.g.C)], ['ti-receipt', 'Gastos', Q(total(R.g.G) + total(R.g.OG)), `${pct(div((total(R.g.G) + total(R.g.OG)) * 100, i))} de los ingresos`, d('Gastos', sumar(R.g.G, R.g.OG))], ['ti-chart-line', n < 0 ? 'Pérdida neta' : 'Utilidad neta', Q(n), `${pct(div(n * 100, i))} de los ingresos`, d('Resultado', R.N)], ['ti-trending-down', 'Empresas con pérdida', String(K.cuantas([...R.N].filter(([l, v]) => l && v < -0.005).map(([l]) => l))), 'En el período', d('Empresas con pérdida', new Map([...R.N].filter(([l, v]) => l && v < -0.005)))]]; },
       vista: (t) => (t === 'graficas' ? X.graficas(gs()) : p.hueco(t)), clic: X.clic,
       tablas: {
-        resultados: (todo, fo) => { if (RM) { const ms = meses(), u = fo === 'EXCEL' ? ms : ms.slice(-12), a = ms.length > u.length; return X.tablaCuentas({ titulo: 'Estado de resultados por mes', hoja: 'Resultados', filas: RM.filas.map((r) => ({ ...r })), cols: [...(a ? [{ t: 'Meses anteriores', tiene: (k) => k < u[0] }] : []), ...u.map((m) => ({ t: mesTxt(m), tiene: (k) => k === m }))], totalT: 'Total', nota: 'Presiona una cuenta para ver cuánto aporta cada empresa.' }); }
-          return X.tablaCuentas({ titulo: 'Estado de resultados', hoja: 'Resultados', filas: R.filas.map((r) => ({ ...r })), cols: X.colsLoc(I.locs(), [R.ingresos, R.egresos], fo === 'EXCEL'), base: f.vista === 'GRUPO' ? { t: '% de los ingresos', v: () => total(R.g.I) || total(R.ingresos) } : null, nota: X.notaCols() }); },
+        resultados: (todo, fo) => { if (RM) { const ms = meses(), u = fo === 'EXCEL' ? ms : ms.slice(-12), a = ms.length > u.length; return X.tablaCuentas({ titulo: 'Estado de resultados por mes', hoja: 'Resultados', filas: RM.filas.map((r) => ({ ...r })), cols: [...(a ? [{ t: 'Meses anteriores', tiene: (k) => k < u[0] }] : []), ...u.map((m) => ({ t: mesTxt(m), tiene: (k) => k === m }))], totalT: 'Total', nota: `Presiona una cuenta para ver cuánto aporta cada empresa.${X.notaElim(I)}` }); }
+          return X.tablaCuentas({ titulo: 'Estado de resultados', hoja: 'Resultados', filas: R.filas.map((r) => ({ ...r })), cols: X.colsLoc(I.locs(), [R.ingresos, R.egresos], fo === 'EXCEL'), base: f.vista === 'GRUPO' ? { t: '% de los ingresos', v: () => total(R.g.I) || total(R.ingresos) } : null, nota: `${X.notaCols()}${X.notaElim(I)}` }); },
         empresas: () => X.tablaEmpresas('Resultados por empresa', [{ t: 'Ingresos', m: R.ingresos }, { t: 'Costos', m: R.g.C }, { t: 'Gastos', m: sumar(R.g.G, R.g.OG) }, { t: 'Ajenas y de orden', m: R.g.O }, { t: 'Resultado', m: R.N, f: 1 }, { t: 'Margen', tipo: 'pct', de: (v) => div(v[4] * 100, v[0]) }], { nota: 'Los ingresos y los gastos incluyen los financieros y otros.' })
       },
       hojas: () => X.hojas(['resultados', 'empresas'], `Resultados_corporativo_${f.fecha}`, [`Del ${p.dia(f.desde)} al ${p.dia(f.fecha)}`, ...X.nivT(), ...(f.cierre ? ['Incluye la partida de cierre'] : [])], gs())

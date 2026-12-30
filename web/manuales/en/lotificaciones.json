@@ -1341,5 +1341,12 @@
  "Las gráficas de los reportes que las tienen salen en el PDF y el Excel, no en la pantalla. Para llamar a los clientes atrasados usa Cuotas pendientes; para planear el flujo de efectivo, Proyección de cobros.": "The charts of the reports that have them appear in the PDF and Excel, not on screen. To call late customers use Pending installments; to plan cash flow, Collection forecast.",
  "Consultas": "Queries",
  "Lote": "Lot",
- "Lotes": "Lots"
+ "Lotes": "Lots",
+ "Confirma con tu contador si la venta lleva IVA antes de emitir la primera factura. Al facturar el mes o hacer una factura adicional, el vencimiento se propone con los «Días para pagar los servicios» de esta pantalla.": "Confirm with your accountant whether the sale includes VAT before issuing the first invoice. When invoicing the month or creating an additional invoice, the due date is proposed using the \"Days to pay the services\" on this screen.",
+ "Se propone según los «Días para pagar los servicios» de Parámetros generales; no puede ser anterior a la factura.": "Proposed according to the \"Days to pay the services\" in General parameters; it cannot be earlier than the invoice.",
+ "Regresa y pulsa «Generar pendientes»; confirma la cantidad. Si elegiste una «Operación», solo se generan las de ese tipo.": "Go back and press \"Generate pending\"; confirm the quantity. If you chose an \"Operation\", only those of that type are generated.",
+ "Genera las pendientes del período y de la «Operación» elegida; «Buscar» y «Partida» no la limitan.": "Generates the pending entries for the period and the chosen \"Operation\"; \"Search\" and \"Entry\" do not limit it.",
+ "Junto con «Operación», limitan qué pendientes se generan.": "Together with \"Operation\", they limit which pending entries are generated.",
+ "Escribe un cliente, un lote, un contrato o un documento en «Buscar» para limitarlo.": "Type a customer, lot, contract or document in \"Search\" to narrow it down.",
+ "Cliente, lote, contrato, recibo o documento.": "Customer, lot, contract, receipt or document."
 }

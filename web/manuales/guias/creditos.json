@@ -923,7 +923,7 @@
  "cre-puestos": {
   "puntos": [
    "Lista de referencia con los puestos de quienes administran las carteras y atienden los créditos.",
-   "Es solo un catálogo de consulta: el puesto de trabajo del asociado se escribe en su ficha y el responsable de una cartera, en la columna «A cargo de» de los tipos de cartera."
+   "De esta lista se elige el responsable de cada cartera, en la columna «A cargo de» de Tipos de cartera. El puesto de trabajo del asociado se escribe en su ficha."
   ],
   "pasos": [
    "Entra a Créditos Cooperativa › Catálogos › Personas › Puestos de trabajo y elige la «Empresa» ({empresa}).",
@@ -1089,7 +1089,7 @@
    [
     "Cuenta de cartera",
     "(vacía)",
-    "Código contable propio, solo si es distinto al general."
+    "Cuenta de movimiento propia, solo si es distinta a la general."
    ],
    [
     "Activo",
@@ -1158,7 +1158,7 @@
       "Cuenta de cartera",
       "Campo",
       "{cuenta}",
-      "Cuenta propia para el capital prestado; vacía usa la de Cuentas contables."
+      "Cuenta propia para el capital prestado; vacía usa la de Cuentas contables. Si no es una cuenta de movimiento del catálogo, avisa y no la guarda."
      ],
      [
       "Activo",
@@ -1604,7 +1604,7 @@
  },
  "cre-carteras": {
   "puntos": [
-   "Carteras en las que se reparten los créditos para su cobro, con la persona que atiende cada una.",
+   "Carteras en las que se reparten los créditos para su cobro, con el puesto que atiende cada una.",
    "La cartera se elige en la solicitud y después se cambia en Asignar cartera o en la ficha del crédito.",
    "Con ella se filtran Administrar créditos, Asignar cartera y Administrar cartera."
   ],
@@ -1613,7 +1613,7 @@
    "Presiona «Cargar catálogos base» para crear CARTERA GENERAL y CARTERA JURÍDICA.",
    "Presiona «Nuevo» y cambia «NUEVA» por el nombre de la cartera.",
    "Elige la «Clase»: VIGENTE para el cobro normal o JURÍDICO para los casos en demanda.",
-   "Escribe en «A cargo de» a la persona que atiende la cartera.",
+   "Elige en «A cargo de» el puesto que atiende la cartera; la lista sale de Catálogos › Personas › Puestos de trabajo.",
    "Desmarca «Activo» en lo que ya no uses: deja de ofrecerse, pero se conserva en los registros anteriores.",
    "Para borrar una fila presiona la papelera y confirma. Si aparece «Está en uso: márcalo inactivo», desmarca «Activo».",
    "Presiona «PDF» o «Excel» para sacar el catálogo.",
@@ -1637,7 +1637,7 @@
    ],
    [
     "A cargo de",
-    "ANA EJEMPLO",
+    "ASESOR DE CRÉDITOS",
     "Responsable del cobro."
    ],
    [
@@ -1705,9 +1705,9 @@
      ],
      [
       "A cargo de",
-      "Campo",
-      "ANA EJEMPLO",
-      "Responsable de la cartera."
+      "Lista",
+      "ASESOR DE CRÉDITOS",
+      "Puesto responsable de la cartera; se elige de Puestos de trabajo."
      ],
      [
       "Activo",
@@ -1738,25 +1738,25 @@
      "1",
      "CARTERA GENERAL",
      "VIGENTE",
-     "ANA EJEMPLO",
+     "ASESOR DE CRÉDITOS",
      "Sí"
     ],
     [
      "2",
      "CARTERA JURÍDICA",
      "JURÍDICO",
-     "CARLOS MUESTRA",
+     "ASESOR LEGAL",
      "Sí"
     ],
     [
      "3",
      "CARTERA ZONA NORTE",
      "VIGENTE",
-     "LUIS PRUEBA",
+     "COBRADOR",
      "Sí"
     ]
    ],
-   "nota": "Una cartera sin responsable también funciona; escríbelo para saber a quién consultar."
+   "nota": "Una cartera sin responsable también funciona; elígelo para saber a quién consultar."
   },
   "nota": "Pasar un crédito a una cartera de clase JURÍDICO no cambia el estado del crédito: para eso se congela en Congelar crédito. No hay botón Guardar: cada cambio queda grabado al salir de la casilla. Solo los administradores modifican los catálogos; los demás usuarios los consultan."
  },
@@ -2197,7 +2197,7 @@
       "Guardar",
       "Botón",
       "",
-      "Graba todos los parámetros. Lo ve quien tiene permiso de modificar el módulo."
+      "Graba todos los parámetros. Solo lo ven los administradores; los demás usuarios los consultan."
      ]
     ]
    },
@@ -2568,7 +2568,7 @@
    ],
    "nota": "Cada concepto se registra en la cuenta que elegiste para él."
   },
-  "nota": "Si escribes una cuenta que no está en la lista avisa «Elige una cuenta de movimiento de la lista» y recupera la anterior. Cambiar una cuenta no modifica las partidas ya generadas."
+  "nota": "Solo un administrador puede cambiar las cuentas; los demás usuarios las consultan. Si escribes una cuenta que no está en la lista avisa «Elige una cuenta de movimiento de la lista» y recupera la anterior. Cambiar una cuenta no modifica las partidas ya generadas."
  },
  "cre-cotizaciones": {
   "puntos": [
@@ -9398,10 +9398,16 @@
       "Días que faltan; negativo si ya venció."
      ],
      [
-      "Valor Q",
+      "Por cobrar Q",
       "Columna",
       "1,240.00",
-      "Saldo por cobrar o pagar."
+      "Cuotas de crédito; el total va al final."
+     ],
+     [
+      "Por pagar Q",
+      "Columna",
+      "250.00",
+      "Intereses y certificados; el total va al final."
      ],
      [
       "Abrir",
@@ -9450,7 +9456,8 @@
     "Documento",
     "Asociado",
     "Días",
-    "Valor Q"
+    "Por cobrar Q",
+    "Por pagar Q"
    ],
    "filas": [
     [
@@ -9458,20 +9465,23 @@
      "A-000001-001 · cuota 5",
      "Ana Ejemplo",
      "3",
-     "1,200.00"
+     "1,200.00",
+     "0.00"
     ],
     [
      "CUOTA DE CRÉDITO",
      "A-000002-001 · cuota 2",
      "Luis Muestra",
      "8",
-     "1,280.00"
+     "1,280.00",
+     "0.00"
     ],
     [
      "INTERÉS DE CERTIFICADO",
      "No. 15 · cuota 5",
      "Ana Ejemplo",
      "12",
+     "0.00",
      "250.00"
     ],
     [
@@ -9479,18 +9489,19 @@
      "No. 9",
      "Eva Prueba",
      "20",
+     "0.00",
      "50,000.00"
     ]
    ],
    "nota": "Por cobrar: Q 2,480.00. Por pagar o devolver: Q 50,250.00."
   },
   "voz": "En los próximos treinta días hay dos cuotas por cobrar que suman dos mil cuatrocientos ochenta quetzales y un certificado de cincuenta mil que vence en veinte días.",
-  "nota": "No sumes toda la columna «Valor Q»: mezcla dinero que entra con dinero que sale. Usa los indicadores."
+  "nota": "El dinero que entra va en «Por cobrar Q» y el que sale en «Por pagar Q», cada uno con su total al final de la tabla."
  },
  "cre-consulta-recibos": {
   "puntos": [
    "Busca cualquier recibo del módulo, de ingreso o de egreso, por fecha, tipo, estado o asociado.",
-   "Muestra el total y cuánto se movió con cada forma de pago.",
+   "Muestra por separado los ingresos y los egresos, y cuánto se movió con cada forma de pago.",
    "Desde aquí se imprime una copia, se revisa la partida o se anula un recibo; no se crean recibos."
   ],
   "pasos": [
@@ -9550,10 +9561,22 @@
     "grupo": "Indicadores",
     "filas": [
      [
-      "Total",
+      "Ingresos",
       "Indicador",
       "Q 4,200.00",
-      "Suma de los recibos operados que se ven."
+      "Suma de los recibos de ingreso operados."
+     ],
+     [
+      "Egresos",
+      "Indicador",
+      "Q 900.00",
+      "Suma de los recibos de egreso operados."
+     ],
+     [
+      "Ingresos menos egresos",
+      "Indicador",
+      "Q 3,300.00",
+      "Lo que quedó de los recibos que se ven."
      ],
      [
       "Efectivo … Compensado",
@@ -9597,9 +9620,15 @@
       "Cuenta bancaria o «Efectivo»."
      ],
      [
-      "Total Q",
+      "Ingreso Q",
       "Columna",
       "1,240.00",
+      "Los anulados muestran 0.00."
+     ],
+     [
+      "Egreso Q",
+      "Columna",
+      "0.00",
       "Los anulados muestran 0.00."
      ],
      [
@@ -9651,7 +9680,7 @@
     "Movimiento",
     "Ingresos / Egresos / Todos",
     "Todos",
-    "Con «Todos» el total suma entradas y salidas juntas."
+    "Con «Todos» los ingresos y los egresos van en columnas y totales separados."
    ],
    [
     "Estado",
@@ -9672,7 +9701,7 @@
     "Recibo",
     "Tipo",
     "Asociado",
-    "Total Q",
+    "Ingreso Q",
     "Estado"
    ],
    "filas": [
@@ -9707,7 +9736,7 @@
    ]
   },
   "voz": "En el período hay dos recibos de ingreso operados por mil setecientos cuarenta quetzales y uno anulado.",
-  "nota": "Para cuadrar caja elige un solo «Movimiento»: así el total no mezcla ingresos con egresos."
+  "nota": "Para cuadrar caja usa «Ingresos menos egresos»; los recibos anulados se listan en 0.00 y no suman."
  },
  "cre-reportes": {
   "puntos": [
@@ -9720,7 +9749,7 @@
    "Elige el reporte en la lista de la izquierda.",
    "Ajusta «Desde» y «Hasta» si el reporte usa fechas.",
    "Filtra por «Cartera» y «Tipo de crédito» cuando necesites un grupo.",
-   "Escribe en «Buscar» un código o un asociado para afinar.",
+   "Escribe en «Buscar» un código, un asociado o un número de recibo para afinar.",
    "Revisa la fila de totales al final de la tabla.",
    "Pulsa «PDF»: los reportes agrupados salen con subtotales y algunos con gráfica.",
    "Pulsa «Excel» para analizarlo en una hoja de cálculo."
@@ -9757,7 +9786,7 @@
       "Buscar",
       "Campo",
       "Ana Ejemplo",
-      "Busca por código o asociado."
+      "Busca por código, asociado, recibo, documento o concepto, según el reporte."
      ],
      [
       "PDF",
@@ -9963,7 +9992,7 @@
    "nota": "En pantalla la mora y los gastos salen en columnas separadas."
   },
   "voz": "La cartera suma ciento veinte mil quetzales de capital en trece créditos; dos están morosos y uno en jurídico.",
-  "nota": "En «Cancelaciones» deja «Hasta» en la fecha de hoy: el reporte toma el último pago que encuentra dentro del período elegido."
+  "nota": "«Cancelaciones» incluye los créditos cuyo último pago cae dentro del período; si un crédito recibió pagos después de «Hasta», no se incluye."
  },
  "aho-reportes": {
   "puntos": [

@@ -818,11 +818,13 @@ create or replace function public.lot_asiento_org(p_origen text, p_id bigint) re
   select organizacion_id from public.lot_facturas where p_origen = 'FACTURA' and id = p_id union all select organizacion_id from public.lot_recibos where p_origen = 'RECIBO' and id = p_id union all select organizacion_id from public.lot_desembolsos where p_origen = 'DESEMBOLSO' and id = p_id union all select organizacion_id from public.lot_anulaciones where p_origen = 'ANULACIÓN' and id = p_id and tipo = 'CONTRATO';
 $f$
 $ant$; end if; end $guarda$;
-create or replace function public.lot_contabilizar_lote(p_loc bigint, p_desde date, p_hasta date) returns jsonb language plpgsql security definer set search_path = '' as $f$
+-- Versión del 727 (con la operación): repetir este script no regresa la anterior.
+drop function if exists public.lot_contabilizar_lote(bigint, date, date);
+create or replace function public.lot_contabilizar_lote(p_loc bigint, p_desde date, p_hasta date, p_origen text default null) returns jsonb language plpgsql security definer set search_path = '' as $f$
 declare x record; n integer := 0; v_mal jsonb := '[]'::jsonb;
 begin
   perform public.lot_exige((select organizacion_id from public.localidades where id = p_loc));
-  for x in select o.origen, o.ref, o.tipo || ' ' || o.documento t from public.lot_operaciones o where o.localidad_id = p_loc and o.situacion = 'PENDIENTE' and o.fecha between coalesce(p_desde, '1900-01-01') and coalesce(p_hasta, public.lot_hoy()) order by o.fecha, case o.origen when 'FACTURA' then 1 else 2 end, o.ref limit 300 loop
+  for x in select o.origen, o.ref, o.tipo || ' ' || o.documento t from public.lot_operaciones o where o.localidad_id = p_loc and o.situacion = 'PENDIENTE' and (p_origen is null or o.origen = p_origen) and o.fecha between coalesce(p_desde, '1900-01-01') and coalesce(p_hasta, public.lot_hoy()) order by o.fecha, case o.origen when 'FACTURA' then 1 else 2 end, o.ref limit 300 loop
     begin perform public.lot_contabilizar_int(x.origen, x.ref); n := n + 1; exception when others then v_mal := v_mal || jsonb_build_object('operacion', x.t, 'motivo', sqlerrm); end;
   end loop;
   return jsonb_build_object('hechas', n, 'errores', v_mal);

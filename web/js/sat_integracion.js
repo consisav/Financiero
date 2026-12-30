@@ -185,8 +185,9 @@
           <label class="campo"><span>NIT del certificador</span><input name="nit_certificador" value="${esc(v.nit_certificador || '')}" ${dis}></label>
           <label class="campo"><span>Usuario del certificador</span><input name="usuario_certificador" value="${esc(v.usuario_certificador || '')}" ${dis}></label>
           <label class="campo sat-ancho"><span>Correo de notificaciones</span><input name="correo_notificaciones" value="${esc(v.correo_notificaciones || '')}" ${dis}></label>
+          <label class="campo sat-ancho"><span>Correo que va en la factura (XML)</span><input name="correo_emisor" type="email" value="${esc(String(v.correo_emisor || '').split(/[;,\s]+/).find((x) => x.includes('@')) || '')}" title="Un solo correo, el mismo que el certificador tiene registrado para la empresa" ${dis}></label>
         </div>
-        <p class="pr-guia"><i class="ti ti-shield-lock" aria-hidden="true"></i> La clave y el token del certificador no se guardan en la aplicación: viven en los secretos del servidor. Aquí solo el usuario de referencia.</p>
+        <p class="pr-guia"><i class="ti ti-shield-lock" aria-hidden="true"></i> La clave y el token del certificador no se guardan en la aplicación: viven en los secretos del servidor. Aquí solo el usuario de referencia. El correo que va en la factura debe ser el mismo que el certificador tiene registrado; si no coincide, la rechaza.</p>
         <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> El régimen define el cálculo: IVA general 12 % (débito − crédito); pequeño contribuyente 5 % sobre ingresos; ISR simplificado 5 % hasta Q 30,000 mensuales y 7 % sobre el excedente; ISR sobre utilidades 25 % con pagos trimestrales.</p>
         <p class="modal-error tk-error" role="alert"></p>
         ${ctx.admin ? '<div class="pr-nueva-acc"><button type="submit" class="boton primario-sm"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button></div>' : ''}</form>`;
@@ -200,6 +201,9 @@
       const cui = (el.cui?.value || '').replace(/\D/g, '');
       if (cui && cui.length !== 13) { e.target.querySelector('.modal-error').textContent = 'El CUI (DPI) lleva 13 dígitos.'; return; }
       if (cui || (em && 'cui' in em)) v.cui = cui || null;
+      const ce = el.correo_emisor.value.trim().toLowerCase();
+      if (ce && !/^[^\s;,@]+@[^\s;,@]+\.[^\s;,@]+$/.test(ce)) { e.target.querySelector('.modal-error').textContent = 'El correo que va en la factura debe ser uno solo y estar completo.'; return; }
+      v.correo_emisor = ce || null;
       if (!v.nit || !v.nombre_emisor) { e.target.querySelector('.modal-error').textContent = 'El NIT y el nombre del emisor son obligatorios.'; return; }
       const { error } = await sb.from('sat_emisores').upsert(v, { onConflict: 'localidad_id' });
       if (error) { e.target.querySelector('.modal-error').textContent = window.UI.traducirError(error); return; }

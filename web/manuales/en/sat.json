@@ -1906,5 +1906,8 @@
  "Sus documentos; cada uno abre su factura o nota.": "Its documents; each one opens its invoice or note.",
  "«Documentos por estado» y «Valor por tipo de DTE».": "«Documents by status» and «Amount by DTE type».",
  "Si cambias de empresa con cambios sin guardar, el sistema pregunta «Hay cambios sin guardar en esta empresa. ¿Cambiar de empresa y descartarlos?». Quien no puede editar catálogos ve los datos sin botones ni campos editables.": "If you switch company with unsaved changes, the system asks «There are unsaved changes in this company. Switch company and discard them?». Users who cannot edit catalogs see the data without buttons or editable fields.",
- "Consultas": "Queries"
+ "Consultas": "Queries",
+ "Llena el «Certificador FEL», el «NIT del certificador», el «Usuario del certificador», el «Correo de notificaciones» y el «Correo que va en la factura (XML)». Las claves no se escriben aquí, sino en Conexión del certificador.": "Fill in the \"FEL certifier\", the \"Certifier NIT\", the \"Certifier user\", the \"Notification email\" and the \"Email shown on the invoice (XML)\". Passwords are not entered here but in Certifier connection.",
+ "Correo que va en la factura (XML)": "Email shown on the invoice (XML)",
+ "Un solo correo, el mismo que el certificador tiene registrado; si no coincide, rechaza la factura.": "A single email, the same one the certifier has on record; if it does not match, the invoice is rejected."
 }

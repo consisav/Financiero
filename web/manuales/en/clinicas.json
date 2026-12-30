@@ -2000,5 +2000,7 @@
  "Partidas de reclamos a aseguradoras; pagos de aseguradoras; cobros de clínica. El número indica cuántas faltan por contabilizar este mes.": "Journal entries for claims to insurers; insurer payments; clinic collections. The number indicates how many are still to be posted this month.",
  "En este reporte no cambia el resultado: solo tiene tabla.": "In this report it does not change the result: it only has a table.",
  "Partidas de honorarios médicos del hospital; honorarios médicos de la clínica. El número indica cuántas faltan por contabilizar este mes.": "Journal entries for the hospital's medical fees; the clinic's medical fees. The number indicates how many are still to be posted this month.",
- "Partidas de todas las operaciones del hospital y de la clínica. El número indica cuántas faltan por contabilizar este mes.": "Journal entries for all hospital and clinic operations. The number indicates how many are still to be posted this month."
+ "Partidas de todas las operaciones del hospital y de la clínica. El número indica cuántas faltan por contabilizar este mes.": "Journal entries for all hospital and clinic operations. The number indicates how many are still to be posted this month.",
+ "La casilla «Gráficas» muestra el ISR retenido por médico y por mes.": "The \"Charts\" checkbox shows the income tax withheld by physician and by month.",
+ "Muestra u oculta las gráficas del reporte.": "Shows or hides the report charts."
 }

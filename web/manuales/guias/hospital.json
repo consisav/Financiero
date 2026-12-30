@@ -15129,7 +15129,7 @@
   "pasos": [
    "Entra a Hospital › Reportes y gráficas › Reportes › Cuentas abiertas de pacientes y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "El reporte se calcula al día de hoy (no tiene rango de fechas).",
-   "La casilla «Gráficas» no agrega gráficas en este reporte (es solo tabla).",
+   "Marca «Gráficas» para ver el saldo por aseguradora y por días desde el ingreso.",
    "Revisa las cuentas abiertas y egresadas con cargos, pagos y saldo; las egresadas con saldo se resaltan.",
    "Haz clic en un indicador, una fila o un total para ver los registros que forman ese valor; desde ahí puedes abrir el documento cuando lo hay.",
    "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes».",
@@ -15204,7 +15204,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "En este reporte no cambia el resultado: solo tiene tabla."
+      "Muestra u oculta las gráficas del reporte."
      ]
     ]
    },
@@ -15389,7 +15389,7 @@
     "Gráficas",
     "Casilla",
     "Marcada",
-    "En este reporte no cambia el resultado: solo tiene tabla."
+    "Muestra u oculta las gráficas del reporte."
    ],
    [
     "Contabilidad automática",
@@ -15399,30 +15399,30 @@
    ]
   ],
   "grafica": {
-   "titulo": "Gráfica · Cuentas abiertas de pacientes",
+   "titulo": "Gráfica · Saldo por aseguradora",
    "tipo": "barras",
    "unidad": "Q",
    "series": [
     [
-     "HOSPITALIZACIÓN",
+     "PARTICULAR",
      34600
     ],
     [
-     "CIRUGÍA AMBULATORIA",
+     "SEGUROS EJEMPLO, S.A.",
      12800
     ],
     [
-     "EMERGENCIA",
+     "SEGUROS MUESTRA, S.A.",
      7300
     ],
     [
-     "OBSERVACIÓN",
+     "SEGUROS PRUEBA, S.A.",
      4200
     ]
    ],
    "puntos": [
-    "Cada barra es el saldo por cobrar a pacientes agrupado por tipo de admisión.",
-    "Las hospitalizaciones acumulan más saldo: pide depósitos o abonos a los pacientes particulares con más días de estancia (columna «Días»).",
+    "Cada barra es el saldo por cobrar a pacientes agrupado por aseguradora; PARTICULAR son los que no tienen seguro.",
+    "La segunda gráfica reparte el saldo por días desde el ingreso: pide depósitos o abonos a los pacientes con más días.",
     "Las egresadas con saldo deben cobrarse antes de cerrar el mes."
    ],
    "nota": "Suma de las barras: Q 58,900.00 = indicador «Saldo por cobrar a pacientes»."
@@ -18931,7 +18931,7 @@
   "pasos": [
    "Entra a Hospital › Reportes y gráficas › Reportes financieros › Retenciones de ISR a médicos y elige la organización ({organizacion}) y la localidad ({empresa}).",
    "Ajusta «Desde» / «Hasta» (por omisión el día 1 del mes a hoy).",
-   "La casilla «Gráficas» aparece, pero este reporte no tiene gráficas: no cambia el resultado.",
+   "Marca «Gráficas» para ver el ISR retenido por médico y por mes.",
    "Revisa por médico NIT, colegiado, liquidaciones, honorarios, participación, base, ISR retenido y líquido; los médicos sin NIT se resaltan.",
    "Haz clic en un indicador, una fila o un total para ver los registros que forman ese valor; desde ahí puedes abrir el documento cuando lo hay.",
    "Abre la pestaña «Contabilidad automática» para ver la partida de cada operación; si alguna quedó pendiente, corrige el motivo y presiona «Contabilizar pendientes».",
@@ -19014,7 +19014,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "En este reporte no cambia el resultado: solo tiene tabla."
+      "Muestra u oculta las gráficas del reporte."
      ]
     ]
    },
@@ -19205,7 +19205,7 @@
     "Gráficas",
     "Casilla",
     "Marcada",
-    "En este reporte no cambia el resultado: solo tiene tabla."
+    "Muestra u oculta las gráficas del reporte."
    ],
    [
     "Contabilidad automática",
@@ -19214,7 +19214,7 @@
     "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ],
-  "nota": "Este reporte no tiene gráficas. Para declarar las retenciones elige el mes completo; los médicos sin NIT deben completarse en Médicos y especialidades.",
+  "nota": "Para declarar las retenciones elige el mes completo; los médicos sin NIT deben completarse en Médicos y especialidades.",
   "grafica": {
    "titulo": "Gráfica · Retenciones de ISR a médicos",
    "tipo": "barras",

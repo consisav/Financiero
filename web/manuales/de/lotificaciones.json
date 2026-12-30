@@ -1341,5 +1341,12 @@
  "Las gráficas de los reportes que las tienen salen en el PDF y el Excel, no en la pantalla. Para llamar a los clientes atrasados usa Cuotas pendientes; para planear el flujo de efectivo, Proyección de cobros.": "Die Diagramme der Berichte, die welche haben, erscheinen in PDF und Excel, nicht am Bildschirm. Um säumige Kunden anzurufen, nutzen Sie Offene Raten; für die Liquiditätsplanung Zahlungsprognose.",
  "Consultas": "Abfragen",
  "Lote": "Grundstück",
- "Lotes": "Grundstücke"
+ "Lotes": "Grundstücke",
+ "Confirma con tu contador si la venta lleva IVA antes de emitir la primera factura. Al facturar el mes o hacer una factura adicional, el vencimiento se propone con los «Días para pagar los servicios» de esta pantalla.": "Klären Sie mit Ihrer Buchhaltung, ob der Verkauf die MwSt. enthält, bevor Sie die erste Rechnung ausstellen. Bei der Monatsabrechnung oder einer Zusatzrechnung wird die Fälligkeit anhand der „Zahlungsfrist der Services (Tage)“ dieser Seite vorgeschlagen.",
+ "Se propone según los «Días para pagar los servicios» de Parámetros generales; no puede ser anterior a la factura.": "Wird anhand der „Zahlungsfrist der Services (Tage)“ aus den allgemeinen Parametern vorgeschlagen; darf nicht vor der Rechnung liegen.",
+ "Regresa y pulsa «Generar pendientes»; confirma la cantidad. Si elegiste una «Operación», solo se generan las de ese tipo.": "Gehen Sie zurück und klicken Sie auf „Ausstehende erstellen“; bestätigen Sie die Anzahl. Haben Sie eine „Operation“ gewählt, werden nur Buchungen dieser Art erzeugt.",
+ "Genera las pendientes del período y de la «Operación» elegida; «Buscar» y «Partida» no la limitan.": "Erzeugt die ausstehenden Buchungen des Zeitraums und der gewählten „Operation“; „Suchen“ und „Buchung“ schränken dies nicht ein.",
+ "Junto con «Operación», limitan qué pendientes se generan.": "Begrenzen zusammen mit „Operation“, welche ausstehenden Buchungen erzeugt werden.",
+ "Escribe un cliente, un lote, un contrato o un documento en «Buscar» para limitarlo.": "Geben Sie unter „Suchen“ einen Kunden, ein Grundstück, einen Vertrag oder ein Dokument ein, um einzugrenzen.",
+ "Cliente, lote, contrato, recibo o documento.": "Kunde, Grundstück, Vertrag, Beleg oder Dokument."
 }

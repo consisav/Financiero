@@ -11,7 +11,7 @@
    "Escribe el «Nombre del emisor (como en el RTU) *» y el «Nombre comercial».",
    "Elige el «Régimen de IVA» (GENERAL, PEQUEÑO CONTRIBUYENTE o EXENTO), el «Régimen de ISR» (UTILIDADES o SIMPLIFICADO) y el «% IVA».",
    "Marca si es «Agente de retención del IVA», «Agente de retención del ISR» o «Contribuyente especial».",
-   "Llena el «Certificador FEL», el «NIT del certificador», el «Usuario del certificador» y el «Correo de notificaciones». Las claves no se escriben aquí, sino en Conexión del certificador.",
+   "Llena el «Certificador FEL», el «NIT del certificador», el «Usuario del certificador», el «Correo de notificaciones» y el «Correo que va en la factura (XML)». Las claves no se escriben aquí, sino en Conexión del certificador.",
    "Presiona «Guardar» (solo administradores; los demás ven los campos sin poder cambiarlos). Sale el aviso «Datos del emisor guardados»."
   ],
   "campos": [
@@ -144,6 +144,12 @@
       "Campo",
       "facturacion@empresa.com",
       "Correo al que se envían los avisos de la certificación."
+     ],
+     [
+      "Correo que va en la factura (XML)",
+      "Campo",
+      "facturacion@empresa.com",
+      "Un solo correo, el mismo que el certificador tiene registrado; si no coincide, rechaza la factura."
      ]
     ]
    },

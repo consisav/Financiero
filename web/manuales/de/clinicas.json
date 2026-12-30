@@ -2344,5 +2344,7 @@
  "Partidas de reclamos a aseguradoras; pagos de aseguradoras; cobros de clínica. El número indica cuántas faltan por contabilizar este mes.": "Buchungen für Erstattungsanträge an Versicherer; Versichererzahlungen; Zahlungseingänge der Praxis. Die Zahl zeigt, wie viele in diesem Monat noch zu verbuchen sind.",
  "En este reporte no cambia el resultado: solo tiene tabla.": "In diesem Bericht ändert es das Ergebnis nicht: Er hat nur eine Tabelle.",
  "Partidas de honorarios médicos del hospital; honorarios médicos de la clínica. El número indica cuántas faltan por contabilizar este mes.": "Buchungen für ärztliche Honorare des Krankenhauses; ärztliche Honorare der Praxis. Die Zahl zeigt, wie viele in diesem Monat noch zu verbuchen sind.",
- "Partidas de todas las operaciones del hospital y de la clínica. El número indica cuántas faltan por contabilizar este mes.": "Buchungen aller Vorgänge von Krankenhaus und Praxis. Die Zahl zeigt, wie viele in diesem Monat noch zu verbuchen sind."
+ "Partidas de todas las operaciones del hospital y de la clínica. El número indica cuántas faltan por contabilizar este mes.": "Buchungen aller Vorgänge von Krankenhaus und Praxis. Die Zahl zeigt, wie viele in diesem Monat noch zu verbuchen sind.",
+ "La casilla «Gráficas» muestra el ISR retenido por médico y por mes.": "Das Kontrollkästchen „Diagramme“ zeigt die einbehaltene Einkommensteuer je Arzt und je Monat.",
+ "Muestra u oculta las gráficas del reporte.": "Blendet die Diagramme des Berichts ein oder aus."
 }

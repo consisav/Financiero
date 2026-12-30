@@ -13598,11 +13598,11 @@
    "Revisa el panel «Promedio de salarios»: promedio mensual Ordinario, Extraordinario y Bonificación, «Días pagados» (por omisión los días hábiles, editable) y los valores «Diario»; la tabla de meses muestra si cada mes viene de «Planilla» o es «Estimado».",
    "En «Pago» escribe «IGSS anticipo», «Préstamos» (se muestra la cuota de sus préstamos activos) y «Otras deducciones»; el IGSS se calcula solo.",
    "Presiona «Calcular»: valida que la salida no sea anterior al ingreso, que no se traslape con otras vacaciones y que las deducciones no superen el pago; el registro queda CALCULADA.",
-   "Para pagar escribe la «Fecha de pago» y el «Cheque / transferencia» y presiona «Registrar pago»: queda PAGADA.",
-   "«Reversar pago» devuelve una liquidación PAGADA a CALCULADA; «Reversar cálculos» anula una CALCULADA (motivo CÁLCULOS REVERSADOS).",
+   "Para pagar escribe la «Fecha de pago» y el «Cheque / transferencia» y presiona «Registrar pago»: queda PAGADA y se genera su póliza. Con «Ver póliza» la revisas antes de pagar.",
+   "«Reversar pago» devuelve una liquidación PAGADA a CALCULADA y anula su póliza; «Reversar cálculos» anula una CALCULADA (motivo CÁLCULOS REVERSADOS).",
    "Imprime «1 Hoja de pago» (detalle, texto de recibido y firmas) y «2 Detalle de salarios» (PDF con los meses y el promedio)."
   ],
-  "nota": "Los préstamos que descuentes aquí no rebajan el saldo del préstamo automáticamente: ajústalo en Registros › Anticipos y préstamos. Este pago no genera póliza desde esta pantalla: regístralo en Contabilidad o en Bancos.",
+  "nota": "Los préstamos que descuentes aquí no rebajan el saldo del préstamo automáticamente: ajústalo en Registros › Anticipos y préstamos. La póliza usa las cuentas de Nóminas › Parámetros y de la transacción de nómina; si falta alguna, el pago se guarda, aparece el motivo y la generas después con «Generar póliza».",
   "elementos": [
    {
     "grupo": "Filtros",
@@ -13753,6 +13753,12 @@
       "Botón",
       "",
       "Pago e impresiones."
+     ],
+     [
+      "Ver póliza / Generar póliza",
+      "Botón",
+      "",
+      "Muestra cómo queda la póliza del pago; «Generar póliza» aparece si faltaba una cuenta al pagar."
      ]
     ]
    }
@@ -13786,7 +13792,7 @@
   "resultado": {
    "titulo": "Resultado del proceso · vacaciones del 01/02/2027 al 19/02/2027",
    "puntos": [
-    "Queda el registro de vacaciones con salida, retorno, promedios, pago y estado; los días cuentan como gozados para el saldo y para la liquidación laboral."
+    "Queda el registro de vacaciones con salida, retorno, promedios, pago y estado, y la póliza del pago en Contabilidad; los días cuentan como gozados para el saldo y para la liquidación laboral."
    ],
    "columnas": [
     "Concepto",

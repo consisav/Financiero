@@ -26,7 +26,8 @@
 
   // ---------- Integración ----------
   // agregar(D, k): suma la lectura D de corp_saldos en el conjunto k. Cada nodo guarda v[k]: Map(empresa → [inicial, debe, haber, debe y haber de cierre, traslados]).
-  function integrar(orgDe) {
+  // completa(organización): si están incluidas todas sus empresas; sin eso no se aplican sus eliminaciones manuales.
+  function integrar(orgDe, completa = () => true) {
     const cuentas = new Map(), nodos = new Map(), canon = new Map(), memo = new Map(), locDe = new Map(), I = { nodos, cuentas, conjuntos: [] };
     const nuevo = (k, cod, nom, niv, pad, cl) => { const n = { k, cod, nom, niv, pad, cl, nat: CL[cl][1], hijos: [], ids: new Set(), v: [], o: [], m: [], orden: [] }; nodos.set(k, n); if (pad) pad.hijos.push(n); return n; };
     const clase = (cl) => nodos.get(cl) || nuevo(cl, '', CL[cl][0], 1, null, cl);
@@ -59,7 +60,9 @@
       const deLoc = (l, cod) => { let s = 0, n = null; for (const [id, c] of cuentas) if (c[1] === cod && locDe.get(id) === l) n = hoja(id, l); if (n) { const a = n.v[k]?.get(l); if (a) s = a[0] + a[1] - a[2]; } return { n, s }; };
       const out = [], poner = (d, deb, hab, v, tipo) => { if (!deb || !hab || !(v > 0)) return; sube(deb, k, 0, [0, v, 0, 0, 0, 0]); sube(hab, k, 0, [0, 0, v, 0, 0, 0]); out.push({ d, deb, hab, v, tipo }); };
       (D.pares || []).forEach((x) => { const a = deLoc(x.la, x.ca), b = deLoc(x.lb, x.cb); if (a.s * b.s < 0) { const v = r2(Math.min(Math.abs(a.s), Math.abs(b.s))); poner(x.d || 'Cuentas entre compañías', a.s < 0 ? a.n : b.n, a.s < 0 ? b.n : a.n, v, 'Automática'); } });
-      (D.elim || []).forEach((x) => poner(x.d, porCod(x.o, x.deb), porCod(x.o, x.hab), Number(x.v), 'Manual'));
+      // Las manuales son de toda la organización y no dicen de qué empresas: solo van si están todas incluidas.
+      const man = D.elim || [], van = man.filter((x) => completa(x.o)); I.omitidas = man.length - van.length;
+      van.forEach((x) => poner(x.d, porCod(x.o, x.deb), porCod(x.o, x.hab), Number(x.v), 'Manual'));
       return (I.eliminaciones = out);
     };
     I.clase = (cl) => nodos.get(cl) || { k: cl, cod: '', nom: CL[cl][0], niv: 1, cl, nat: CL[cl][1], hijos: [], ids: new Set(), v: [], o: [], m: [] };
@@ -93,6 +96,7 @@
     const con = todas.filter((u) => conSuc(emp(u.id))); return con.length ? con : ctx.localidades;
   }
   function elegidas(ctx) { if (!porSuc()) return unidades(ctx); const s = new Set(unidades(ctx).map((u) => emp(u.id))); return ctx.localidades.filter((l) => s.has(l.id)); }
+  const completa = (ctx) => { const s = new Set(elegidas(ctx).map((l) => l.id)), faltan = new Set(ctx.localidades.filter((l) => !s.has(l.id)).map((l) => l.organizacion_id)); return (o) => !faltan.has(o); };
   // Cuántas empresas o sucursales son: «Sin sucursal asignada» es un renglón, no una sucursal.
   const cuantas = (ids) => { const xs = [...ids]; return porSuc() ? xs.filter((u) => u < 0 || !conSuc(u)).length : xs.length; };
   const nomEmp = (ctx, id) => { const l = ctx.localidad(id); return l ? `${l.codigo} ${l.nombre_comercial}` : `Empresa ${id}`; };
@@ -228,5 +232,5 @@
     return svg(w, h, `<line x1="0" x2="${w}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" style="stroke:${C.suave}"/>` + xs.map((x, i) => { const c = (i + 0.5) * g, y1 = y(Math.max(x.a, x.b)), y2 = y(Math.min(x.a, x.b)), rs = partir(x.t, Math.max(8, Math.floor(g / 5.8))); return `<g><title>${esc(`${x.t}\n${Q(x.v)}`)}</title><rect x="${(c - g / 2).toFixed(1)}" y="0" width="${g.toFixed(1)}" height="${h}" fill="transparent"/><rect x="${(c - bw / 2).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1.5, y2 - y1).toFixed(1)}" rx="3" style="fill:${x.tot ? (x.v < 0 ? C.naranja : C.azul) : x.v < 0 ? C.naranja : C.verde}"/>${i < xs.length - 1 ? `<line x1="${(c + bw / 2).toFixed(1)}" x2="${(c + g - bw / 2).toFixed(1)}" y1="${y(x.b).toFixed(1)}" y2="${y(x.b).toFixed(1)}" style="stroke:${C.gris};stroke-dasharray:3 3"/>` : ''}${tx(c, y1 - 4, G.corto(x.v), 'middle', C.tinta, 10.5, 600)}${rs.map((r, j) => tx(c, h - 18 + j * 11, r, 'middle', C.suave, 10)).join('')}</g>`; }).join(''), t);
   }
 
-  window.CORPORATIVO = { CL, ORDEN, BAL, RES, M, norm, claseDe, integrar, elegidas, unidades, cuantas, porSuc, preparar, alcance, segmento, elegir, corporacion, rot, nomLoc, nomOrg, nomGrupo, grupoDe, orgDe, idP, args, rpc, locs, paginas, columnas, col, detNodo, detEmpresas, partidasDe, barras, anillo, cascada, COLS };
+  window.CORPORATIVO = { CL, ORDEN, BAL, RES, M, norm, claseDe, integrar, completa, elegidas, unidades, cuantas, porSuc, preparar, alcance, segmento, elegir, corporacion, rot, nomLoc, nomOrg, nomGrupo, grupoDe, orgDe, idP, args, rpc, locs, paginas, columnas, col, detNodo, detEmpresas, partidasDe, barras, anillo, cascada, COLS };
 })();

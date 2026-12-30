@@ -300,7 +300,7 @@
   {
    "tema": "Vacaciones",
    "p": "¿Cómo pago las vacaciones?",
-   "r": "En Procesos › Liquidación de vacaciones elige el empleado, la fecha de salida y los días hábiles: el sistema calcula el último día y el retorno saltando fines de semana y asuetos, y paga con el promedio de salarios ordinario, extraordinario y de bonificación de los últimos 3 meses o del último año (art. 134). Presiona «Calcular» y luego «Registrar pago».",
+   "r": "En Procesos › Liquidación de vacaciones elige el empleado, la fecha de salida y los días hábiles: el sistema calcula el último día y el retorno saltando fines de semana y asuetos, y paga con el promedio de salarios ordinario, extraordinario y de bonificación de los últimos 3 meses o del último año (art. 134). Presiona «Calcular» y luego «Registrar pago». Al registrar el pago se genera la póliza; si falta una cuenta, la pantalla indica cuál.",
    "pantalla": "nom-liq-vacaciones"
   },
   {

@@ -57,7 +57,14 @@
     const ctx = montar(cont, { titulo: 'Liquidación de vacaciones', icono: 'ti-beach', clase: 'bk-movimientos bm-solo cx-rep af-pant lv-pant', grupo: 'Nóminas · Procesos' });
     const { sb } = ctx;
     const f = { empleado: '', reg: 'NUEVA' };
-    let B = null, tipos = [], asuetos = new Set(), regs = [], prest = [], R = null, form = null;
+    let B = null, tipos = [], asuetos = new Set(), regs = [], prest = [], R = null, form = null, P = null;
+    // Póliza del pago (script 727): se genera al registrarlo y se anula al reversarlo.
+    async function poliza() {
+      const v = reg(); if (!v || !['CALCULADA', 'PAGADA'].includes(v.estado)) { P = null; return; }
+      const S = await window.NOM_POLIZA.leer(ctx, v, 'VAC'); if (reg() === v) { P = S; pintarPol(); }
+    }
+    function pintarPol() { const c = ctx.pDet.querySelector('.lv-pol'); if (c) { c.innerHTML = P && P.p === reg() ? window.NOM_POLIZA.linea(ctx, P) : ''; c.hidden = !c.innerHTML; } }
+    window.NOM_POLIZA.eventos(cont, ctx, () => P, () => cargarRegs(f.reg));
 
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
@@ -193,10 +200,12 @@
               <button type="button" class="boton" data-imp="hoja"><b>1</b> Hoja de pago</button>
               <button type="button" class="boton" data-imp="salarios"><b>2</b> Detalle de salarios</button>
             </div>
+            <div class="lp-imp lv-pol"></div>
           </section>
         </div>
       </div>`;
       encajar();
+      pintarPol(); if (P?.p !== reg()) poliza();
     }
     function encajar() {
       const w = ctx.pDet.querySelector('.lv-wrap'); if (!w) return;
@@ -227,7 +236,8 @@
     async function estado(nuevo, extra = {}) {
       const { error } = await sb.from('nom_vacaciones').update({ estado: nuevo, ...extra }).eq('id', reg().id);
       if (error) return window.FIN.aviso(err(error));
-      cargarRegs(reg().id);
+      await cargarRegs(reg().id);
+      if (nuevo === 'PAGADA') window.NOM_POLIZA.avisar(await window.NOM_POLIZA.leer(ctx, reg(), 'VAC'));
     }
     function hoja() {
       const e = emp(), v = reg() || {};
@@ -271,7 +281,7 @@
       if (a === 'calcular') { leer(); await recalcular(); return calcular(); }
       if (a === 'reversar') { if (!confirm('¿Reversar los cálculos? El registro queda anulado.')) return; return estado('ANULADA', { motivo_anulacion: 'CÁLCULOS REVERSADOS' }); }
       if (a === 'pagar') { if (!form.fecha_pago) return window.FIN.aviso('Escribe la fecha de pago'); if (!confirm(`¿Registrar el pago de ${q(reg().liquido)}?`)) return; return estado('PAGADA', { fecha_pago: form.fecha_pago, cheque: form.cheque.trim().toUpperCase() || null }); }
-      if (a === 'reversar-pago') { if (!confirm('¿Reversar el pago? Las vacaciones vuelven a CALCULADA.')) return; return estado('CALCULADA', { fecha_pago: null, cheque: null }); }
+      if (a === 'reversar-pago') { if (!confirm('¿Reversar el pago? Las vacaciones vuelven a CALCULADA y se anula su póliza.')) return; return estado('CALCULADA', { fecha_pago: null, cheque: null }); }
     });
     iniciar();
   };

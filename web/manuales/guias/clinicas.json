@@ -14125,7 +14125,7 @@
       "Gráficas",
       "Casilla",
       "Marcada",
-      "En este reporte no cambia el resultado: solo tiene tabla."
+      "Muestra u oculta las gráficas del reporte."
      ]
     ]
    },
@@ -14316,7 +14316,7 @@
     "Gráficas",
     "Marcada / desmarcada",
     "Marcada",
-    "En este reporte no cambia el resultado: solo tiene tabla."
+    "Muestra u oculta las gráficas del reporte."
    ],
    [
     "Contabilidad automática",
@@ -14325,7 +14325,7 @@
     "La partida se genera al guardar. Si falta una cuenta o el mes está cerrado, la operación se guarda igual y queda pendiente con su motivo. Se cambia en la sección «Cuentas» de la pestaña."
    ]
   ],
-  "notaElementos": "Este reporte no tiene gráficas; la casilla «Gráficas» no cambia el resultado.",
+  "notaElementos": "La casilla «Gráficas» muestra el ISR retenido por médico y por mes.",
   "grafica": {
    "titulo": "Gráfica · Retenciones de ISR a médicos",
    "tipo": "barras",

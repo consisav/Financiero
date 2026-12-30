@@ -18828,7 +18828,7 @@
     "Eliminaciones manuales",
     "Una o varias por mes",
     "Ninguna",
-    "Valen solo para el mes y año en que se agregan."
+    "Valen solo para el mes y año en que se agregan, y con todas las empresas incluidas: si quitas alguna quedan como «Manual sin aplicar»."
    ],
    [
     "Nivel de cuentas",
@@ -19762,7 +19762,7 @@
     "Eliminaciones",
     "Marcada · Sin marcar",
     "Marcada",
-    "Resta el menor de los dos saldos de cada par entre compañías y las eliminaciones manuales del mes de la fecha."
+    "Resta el menor de los dos saldos de cada par entre compañías y las eliminaciones manuales del mes de la fecha. Las manuales solo se aplican cuando la organización está completa en el alcance."
    ],
    [
     "Solo aprobadas",
@@ -20020,6 +20020,12 @@
       "Peso de cada renglón; solo en «Integrado»."
      ],
      [
+      "Suma · Eliminación",
+      "Columna",
+      "-200,000.00",
+      "Solo aparecen si hay eliminaciones."
+     ],
+     [
       "Un mes por columna",
       "Columna",
       "Nov",
@@ -20135,7 +20141,7 @@
    ]
   },
   "voz": "El grupo ingresó ocho millones de quetzales y obtuvo una utilidad neta de quinientos mil, seis punto tres por ciento de los ingresos.",
-  "nota": "Las eliminaciones entre empresas, si existen, se restan en el total del período completo, no en «Mes por mes» ni en el renglón de cada empresa. Por sucursal no se aplican."
+  "nota": "Las eliminaciones entre empresas, si existen, se muestran en las columnas Suma y Eliminación, tanto en el período completo como en «Mes por mes»; no se reparten por mes ni en el renglón de cada empresa. Las manuales solo se aplican cuando la organización está completa en el alcance. Por sucursal no se aplican."
  },
  "ic-patrimonio": {
   "puntos": [

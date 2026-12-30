@@ -2,7 +2,8 @@
 //   La usan Planilla, Detalle de salarios, Nóminas especiales, Comisiones, Bono 14, Aguinaldo, Vacaciones y Liquidación.
 //   La póliza se genera al generar la nómina y se actualiza al recalcularla; desde aquí se abre, se cambia su transacción
 //   y se genera si quedó pendiente.
-//     const S = await NOM_POLIZA.leer(ctx, planilla, especial)     (planilla: fila de nom_planillas o nom_nominas_especiales)
+//     const S = await NOM_POLIZA.leer(ctx, planilla, especial)     (planilla: fila de nom_planillas o nom_nominas_especiales;
+//                                                                   especial 'VAC': fila de nom_vacaciones, script 727)
 //     NOM_POLIZA.caja(ctx, S)                                      HTML de la caja
 //     NOM_POLIZA.eventos(cont, ctx, () => S, recargar)             una sola vez por pantalla
 (function () {
@@ -16,7 +17,7 @@
     if (!p) return null;
     const { sb } = ctx, S = { p, especial, trx: [], vista: null, tipo: null, partida: null, sinScript: false };
     const [v, t, tp, pa] = await Promise.all([
-      sb.rpc('nom_vista_poliza', { p_id: p.id, p_especial: especial }),
+      especial === 'VAC' ? sb.rpc('nom_vac_vista_poliza', { p_id: p.id }) : sb.rpc('nom_vista_poliza', { p_id: p.id, p_especial: especial }),
       sb.from('transacciones_contables').select('id, numero, descripcion').eq('localidad_id', p.localidad_id).eq('estado', 'ACTIVO').eq('aplica_poliza', true).order('numero'),
       p.tipo_planilla_id ? sb.from('nom_tipos_planilla').select('*').eq('id', p.tipo_planilla_id).maybeSingle() : { data: null },
       p.partida_id ? sb.from('partidas').select('id, anio, mes, numero, estado, total_debe').eq('id', p.partida_id).maybeSingle() : { data: null }
@@ -26,7 +27,7 @@
   }
   const vigente = (S) => S?.partida?.estado === 'VIGENTE';
   const usada = (S) => S.trx.find((t) => t.id === ((vigente(S) && S.p.transaccion_id) || S.vista?.transaccion_id));
-  const pendiente = (ctx, S) => ctx.admin && ['CALCULADA', 'APROBADA', 'PAGADA'].includes(S.p.estado) && !vigente(S) && S.tipo?.genera_partida !== false && !!S.vista?.lineas?.length;
+  const pendiente = (ctx, S) => ctx.admin && (S.especial === 'VAC' ? ['PAGADA'] : ['CALCULADA', 'APROBADA', 'PAGADA']).includes(S.p.estado) && !vigente(S) && S.tipo?.genera_partida !== false && !!S.vista?.lineas?.length;
   function caja(ctx, S, titulo = 'Póliza contable') {
     if (!S) return `<div class="ds-caja np-caja"><small>${titulo}</small><p class="lp-nota">Elige una nómina.</p></div>`;
     const p = S.p, est = p.estado, v = vigente(S), u = usada(S), elegida = S.tipo?.transaccion_id;
@@ -54,14 +55,15 @@
     const v = vigente(S), u = usada(S);
     return `${u ? `<span class="np-trx" title="${esc(nombreTrx(u))}">Transacción ${u.numero}</span>` : ''}${S.partida ? `<button type="button" class="boton secundario-sm" data-np="ir"><i class="ti ti-notebook" aria-hidden="true"></i> Ir a la póliza ${D().nPartida(S.partida)}${v ? '' : ' (anulada)'}</button>` : ''}${S.vista?.lineas?.length && !v ? '<button type="button" class="boton secundario-sm" data-np="vista"><i class="ti ti-eye" aria-hidden="true"></i> Ver póliza</button>' : ''}${pendiente(ctx, S) ? '<button type="button" class="boton primario-sm" data-np="generar"><i class="ti ti-notebook" aria-hidden="true"></i> Generar póliza</button>' : ''}${S.p.partida_error && !v ? `<span class="np-error" title="${esc(S.p.partida_error)}"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${esc(S.p.partida_error)}</span>` : ''}`;
   }
+  const quien = (S) => (S.especial === 'VAC' ? 'Pago de vacaciones' : `Nómina ${S.p.numero}`);
   function vista(S) {
     const { col, r2 } = D(), ls = S.vista.lineas, faltan = ls.filter((l) => !l.cuenta_id).length;
-    return { titulo: 'Así quedará la póliza', sub: `Nómina ${S.p.numero}${usada(S) ? ` · Transacción ${nombreTrx(usada(S))}` : ''}`, total: true,
+    return { titulo: 'Así quedará la póliza', sub: `${quien(S)}${usada(S) ? ` · Transacción ${nombreTrx(usada(S))}` : ''}`, total: true,
       columnas: [col('Cuenta'), col('Nombre de la cuenta'), col('Concepto'), col('Debe', 'monto'), col('Haber', 'monto')],
       filas: ls.map((l) => ({ valores: [l.codigo || 'Falta la cuenta', l.nombre || '', l.concepto, r2(l.debe), r2(l.haber)] })),
       nota: faltan ? 'Faltan cuentas: elígelas en la transacción de nómina (Contabilidad › Catálogos) o en Nóminas › Parámetros.' : '' };
   }
-  const generar = (ctx, S) => ctx.sb.rpc(S.especial ? 'nom_generar_partida_especial' : 'nom_generar_partida', { p_id: S.p.id });
+  const generar = (ctx, S) => ctx.sb.rpc(S.especial === 'VAC' ? 'nom_vac_generar_partida' : S.especial ? 'nom_generar_partida_especial' : 'nom_generar_partida', { p_id: S.p.id });
   const irA = (id) => { location.hash = `#/contabilidad/partidas-contables/${id}`; };
   function eventos(cont, ctx, obtener, recargar) {
     cont.addEventListener('change', async (e) => {
@@ -80,7 +82,7 @@
       if (b.dataset.np === 'ir') return irA(S.partida.id);
       if (b.dataset.np === 'detalle') return D().abrir(D().doc.partida(S.partida.id));
       if (b.dataset.np === 'vista') return D().abrir(vista(S));
-      if (!confirm(`¿Generar la póliza contable de la nómina ${S.p.numero}?`)) return;
+      if (!confirm(S.especial === 'VAC' ? '¿Generar la póliza contable de estas vacaciones?' : `¿Generar la póliza contable de la nómina ${S.p.numero}?`)) return;
       b.disabled = true;
       const { error } = await generar(ctx, S);
       b.disabled = false;

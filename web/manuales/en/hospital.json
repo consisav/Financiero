@@ -2560,5 +2560,14 @@
  "Gráfica · Facturación y cartera por aseguradora": "Chart · Billing and receivables by insurer",
  "Partidas de honorarios médicos del hospital; honorarios médicos de la clínica. El número indica cuántas faltan por contabilizar este mes.": "Journal entries for the hospital's medical fees; the clinic's medical fees. The number indicates how many are still to be posted this month.",
  "Partidas de todas las operaciones del hospital y de la clínica. El número indica cuántas faltan por contabilizar este mes.": "Journal entries for all hospital and clinic operations. The number indicates how many are still to be posted this month.",
- "Gráfica · Tablero gerencial": "Chart · Management dashboard"
+ "Gráfica · Tablero gerencial": "Chart · Management dashboard",
+ "Marca «Gráficas» para ver el saldo por aseguradora y por días desde el ingreso.": "Check \"Charts\" to see the balance by insurer and by days since admission.",
+ "Muestra u oculta las gráficas del reporte.": "Shows or hides the report charts.",
+ "Gráfica · Saldo por aseguradora": "Chart · Balance by insurer",
+ "SEGUROS MUESTRA, S.A.": "SEGUROS MUESTRA, S.A.",
+ "SEGUROS PRUEBA, S.A.": "SEGUROS PRUEBA, S.A.",
+ "Cada barra es el saldo por cobrar a pacientes agrupado por aseguradora; PARTICULAR son los que no tienen seguro.": "Each bar is the balance receivable from patients grouped by insurer; PARTICULAR means those without insurance.",
+ "La segunda gráfica reparte el saldo por días desde el ingreso: pide depósitos o abonos a los pacientes con más días.": "The second chart splits the balance by days since admission: ask patients with the longest stays for deposits or payments.",
+ "Marca «Gráficas» para ver el ISR retenido por médico y por mes.": "Check \"Charts\" to see the income tax withheld by physician and by month.",
+ "Para declarar las retenciones elige el mes completo; los médicos sin NIT deben completarse en Médicos y especialidades.": "To file the withholdings choose the full month; physicians without a tax ID must be completed in Doctors and specialties."
 }

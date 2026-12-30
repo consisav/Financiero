@@ -53,7 +53,7 @@
     async imprimirNuevo(ctx, id) {
       const r = await dato(ctx.sb.from('cre_recibos').select('*').eq('id', id).single());
       const [a, ls, c] = await Promise.all([dato(ctx.sb.from('cre_asociados').select('codigo, nombre, direccion, documento').eq('id', r.asociado_id).single()), C.leerTodo(() => ctx.sb.from('cre_recibo_lineas').select('*, cre_cuotas(numero, fecha_pago, saldo)').eq('recibo_id', id).order('id')), r.credito_id ? dato(ctx.sb.from('cre_creditos_resumen').select('codigo, capital_pendiente, vencido').eq('id', r.credito_id).single()) : null]);
-      const T = C.impT, cta = r.cuenta_bancaria_id ? await dato(ctx.sb.from('cuentas_bancarias').select('numero, banco_id').eq('id', r.cuenta_bancaria_id).maybeSingle()) : null, banco = cta ? ctx.banco?.(cta.banco_id)?.nombre || '' : r.respaldo?.banco || '', nCta = cta?.numero || r.respaldo?.cuenta;
+      const T = C.impT, cta = r.cuenta_bancaria_id ? await dato(ctx.sb.from('cuentas_bancarias').select('numero, bancos(nombre)').eq('id', r.cuenta_bancaria_id).maybeSingle()) : null, banco = cta ? cta.bancos?.nombre || '' : r.respaldo?.banco || '', nCta = cta?.numero || r.respaldo?.cuenta;
       C.imprimir(`Recibo de ${r.movimiento === 'INGRESO' ? 'ingresos' : 'egresos'}`, `${C.impEST}<h1>Recibo de ${r.movimiento === 'INGRESO' ? 'ingresos' : 'egresos'} No. ${esc(r.serie)}-${r.numero}</h1><h2>Fecha: ${dia(r.fecha)}${r.recibo_fisico ? ` · Recibo físico: ${esc(r.recibo_fisico)}` : ''}${r.estado === 'ANULADO' ? ' · Estado: ANULADO' : ''}</h2>
         ${C.impG([[r.movimiento === 'INGRESO' ? 'Recibimos de' : 'Pagamos a', `${a.codigo} · ${a.nombre}`, 1], ['La cantidad de', `${window.BANCOS.enLetras?.(num(r.valor)) || ''}`, 1], ['Por concepto de', r.concepto, 1], ['Dirección', a.direccion, 1]])}
         ${T(['Concepto', 'Valor Q'], [...CONCEPTOS.filter(([, k]) => num(r[k])).map(([t, k]) => [t, num(r[k])]), ['TOTAL', num(r.valor)]])}
@@ -243,7 +243,7 @@
       const ver = h.i.find((x) => x.estado === 'PENDIENTE');
       C.tabla(s, [['#', 'entero', (x) => x.numero], ['Fecha', 'texto', (x) => dia(x.fecha)], ['Interés Q', 'monto', (x) => num(x.valor)], ['Estado', 'texto', (x) => x.estado, (x) => marca(x.estado === 'PENDIENTE' && x.fecha <= T0 ? 'VENCIDA' : x.estado)], ['', 'texto', () => '', (x) => (x.recibo_id ? ibtn('r_imprimir', x.recibo_id, 'Imprimir recibo', 'ti-printer') : '')]], h.i, { total: true, ver: ver ? (x) => x.id === ver.id : null, vacio: 'Sin cuotas de interés.' });
     }
-    const op = cont; op.addEventListener('click', (e) => { const b = e.target.closest('[data-a="r_imprimir"]'); if (b && window.FIN) recibo.imprimir({ sb: window.FIN.sb, banco: () => null }, Number(b.dataset.i)).catch((x) => aviso(C.texto(x))); });
+    const op = cont; op.addEventListener('click', (e) => { const b = e.target.closest('[data-a="r_imprimir"]'); if (b && window.FIN) recibo.imprimir({ sb: window.FIN.sb }, Number(b.dataset.i)).catch((x) => aviso(C.texto(x))); });
   };
   C.COLS_CERT = [['No.', 'texto', (x) => String(x.numero)], ['Cuenta', 'texto', (x) => x.cuenta], ['Asociado', 'texto', (x) => x.asociado], ['Fecha', 'texto', (x) => dia(x.fecha)], ['Vence', 'texto', (x) => dia(x.vence)], ['Años', 'entero', (x) => x.anios], ['% anual', 'numero', (x) => num(x.tasa)], ['Capital Q', 'monto', (x) => num(x.capital)], ['Estado', 'texto', (x) => x.estado, (x) => marca(x.estado)]];
 
@@ -274,6 +274,9 @@
   // ---------------- Recibos de ingresos, de egresos y consulta de recibos ----------------
   const TIPOS = ['CUOTA', 'CAPITAL', 'INICIAL', 'APORTACIÓN', 'RETIRO', 'INTERÉS AHORRO', 'PENALIZACIÓN', 'COMPENSACIÓN', 'OTRO'];
   const COLS_REC = [['Fecha', 'texto', (x) => dia(x.fecha)], ['Recibo', 'texto', (x) => `${x.serie}-${x.numero}`], ['Físico', 'texto', (x) => x.recibo_fisico], ['Tipo', 'texto', (x) => x.tipo], ['Asociado', 'texto', (x) => x.asociado], ['Crédito', 'texto', (x) => x.credito], ['Cuota', 'texto', C.cuotasRecibo], ['Concepto', 'texto', (x) => x.concepto], ['Cuenta', 'texto', (x) => C.cuentaRecibo(x, true)], ['Total Q', 'monto', V], ['Estado', 'texto', (x) => x.estado, (x) => marca(x.estado)]];
+  // En la consulta general los ingresos y los egresos van en columnas aparte: no se suman entre sí.
+  const MOV = (m) => (x) => (x.movimiento === m ? V(x) : 0), COLS_IE = COLS_REC.flatMap((c) => (c[0] === 'Total Q' ? [['Ingreso Q', 'monto', MOV('INGRESO')], ['Egreso Q', 'monto', MOV('EGRESO')]] : [c]));
+  const FORMA = ['Forma de pago', 'texto', (x) => MEDIOS.filter(([, k]) => num(x[k])).map(([t]) => t).join(', ')];
   C.leerRecibos = async (ctx, desde, hasta, mov) => (await C.leerTodo(() => { let q = ctx.sb.from('cre_recibos').select(`*, cre_asociados(codigo, nombre), cre_creditos(codigo, tipo_id, cartera_id), cre_recibo_lineas(cre_cuotas(numero)), ${C.SEL_CUENTA}`).eq('localidad_id', ctx.sel.loc).gte('fecha', desde || '1900-01-01').lte('fecha', hasta || '2999-12-31'); if (mov) q = q.eq('movimiento', mov); return q.order('fecha', { ascending: false }).order('id', { ascending: false }); })).map((x) => ({ ...x, asociado: x.cre_asociados?.nombre || '', asociado_codigo: x.cre_asociados?.codigo || '', credito: x.cre_creditos?.codigo || '', num: `${x.serie}-${x.numero}` }));
   const recibos = (titulo, icono_, mov, grupo) => (cont) => {
     let xs = [], B;
@@ -284,13 +287,15 @@
       pintar: (ctx, f) => {
         const ys = C.buscar(xs.filter((x) => (!f.mov || x.movimiento === f.mov) && (!f.tipo || x.tipo === f.tipo) && (!f.estado || x.estado === f.estado)), f.q, 'num', 'recibo_fisico', 'asociado', 'credito', 'concepto', 'documento'); ctx.vis = ys;
         const op = ys.filter((x) => x.estado === 'OPERADO'), s = (k) => r2(op.reduce((t, x) => t + num(x[k]), 0)), D = (t, k) => window.DR.det.ventana(t, [['Fecha', 'texto', (x) => dia(x.fecha)], ['Recibo', 'texto', (x) => x.num], ['Asociado', 'texto', (x) => x.asociado], ['Valor Q', 'monto', (x) => num(x[k])]], op.filter((x) => num(x[k])));
-        ctx.pDet.innerHTML = `<div class="cre-panel"><div class="ec-kpis">${C.kpi(`Total (${op.length})`, Q(s('valor')), '', D('Total', 'valor'))}${MEDIOS.map(([t, k]) => C.kpi(t, Q(s(k)), '', D(t, k))).join('')}</div><div class="cre-hueco"></div></div>`;
-        C.tabla(ctx.pDet.querySelector('.cre-hueco'), [...COLS_REC, ['', 'texto', () => '', (x) => recibo.botones(x, ctx.ed)]], ys, { total: true, vacio: 'Sin recibos en el período.' });
+        const uno = mov || f.mov, M1 = (m) => op.filter((x) => x.movimiento === m), t1 = (m) => r2(M1(m).reduce((t, x) => t + num(x.valor), 0)), D1 = (t, m) => window.DR.det.ventana(t, [['Fecha', 'texto', (x) => dia(x.fecha)], ['Recibo', 'texto', (x) => x.num], ['Asociado', 'texto', (x) => x.asociado], ['Valor Q', 'monto', (x) => num(x.valor)]], M1(m));
+        const kp = uno ? `${C.kpi(`Total (${op.length})`, Q(s('valor')), '', D('Total', 'valor'))}${MEDIOS.map(([t, k]) => C.kpi(t, Q(s(k)), '', D(t, k))).join('')}` : `${C.kpi(`Ingresos (${M1('INGRESO').length})`, Q(t1('INGRESO')), '', D1('Ingresos', 'INGRESO'))}${C.kpi(`Egresos (${M1('EGRESO').length})`, Q(t1('EGRESO')), '', D1('Egresos', 'EGRESO'))}${C.kpi('Ingresos menos egresos', Q(r2(t1('INGRESO') - t1('EGRESO'))))}`;
+        ctx.pDet.innerHTML = `<div class="cre-panel"><div class="ec-kpis">${kp}</div><div class="cre-hueco"></div></div>`;
+        C.tabla(ctx.pDet.querySelector('.cre-hueco'), [...(uno ? COLS_REC : COLS_IE), ['', 'texto', () => '', (x) => recibo.botones(x, ctx.ed)]], ys, { total: true, vacio: 'Sin recibos en el período.' });
       },
       accion: async (a, el, ctx, f) => {
         if (await recibo.accion(a, el, ctx, B, xs, () => ctx.recargar())) return;
         if (a === 'nuevo') return recibo.libre(ctx, B, { movimiento: mov, despues: () => ctx.recargar() });
-        return C.exportar(ctx, a, { titulo, cols: [...COLS_REC.slice(0, 9), ...MEDIOS.map(([t, k]) => [t, 'monto', (x) => (x.estado === 'ANULADO' ? 0 : num(x[k]))]), ...COLS_REC.slice(9)], filas: ctx.vis, parametros: [`Del ${dia(f.desde)} al ${dia(f.hasta)}`] });
+        return C.exportar(ctx, a, { titulo, cols: !mov && !f.mov ? [...COLS_IE.slice(0, 9), FORMA, ...COLS_IE.slice(9)] : [...COLS_REC.slice(0, 9), ...MEDIOS.map(([t, k]) => [t, 'monto', (x) => (x.estado === 'ANULADO' ? 0 : num(x[k]))]), ...COLS_REC.slice(9)], filas: ctx.vis, parametros: [`Del ${dia(f.desde)} al ${dia(f.hasta)}`] });
       }
     });
   };

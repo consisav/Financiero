@@ -17,8 +17,8 @@
       accion: async (a, el, ctx, f) => {
         if (a === 'pdf' || a === 'excel') return C.exportar(ctx, a, { titulo: 'Operaciones contables de lotificaciones', cols: planas(cols), filas: ctx.vis, parametros: [`Del ${dia(f.desde)} al ${dia(f.hasta)}`] });
         if (a === 'ver') { const x = xs.find((y) => y.id === el.dataset.i); return L.verPartida(ctx, x.origen, x.ref, `${x.tipo} ${x.documento} · ${Q(x.valor)}`, () => ctx.recargar()); }
-        const n0 = xs.filter((x) => x.situacion === 'PENDIENTE').length; if (!confirm(`¿Generar ${n0} partida(s) del período?`)) return;
-        let n = 0, r; do { r = await rpc(ctx, 'lot_contabilizar_lote', { p_loc: ctx.sel.loc, p_desde: f.desde || null, p_hasta: f.hasta || hoy() }); n += r.hechas; } while (r.hechas && r.hechas + r.errores.length >= 300);
+        const n0 = xs.filter((x) => x.situacion === 'PENDIENTE' && (!f.clase || x.origen === f.clase)).length; if (!n0) return aviso('No hay operaciones pendientes con ese filtro'); if (!confirm(`¿Generar ${n0} partida(s) del período?${f.clase ? ` Solo de: ${TIPOS[f.clase]}.` : ''}`)) return;
+        let n = 0, r; do { r = await rpc(ctx, 'lot_contabilizar_lote', { p_loc: ctx.sel.loc, p_desde: f.desde || null, p_hasta: f.hasta || hoy(), p_origen: f.clase || null }); n += r.hechas; } while (r.hechas && r.hechas + r.errores.length >= 300);
         aviso(`${n} partidas generadas`); await ctx.recargar(); if (r.errores.length) C.ventana({ titulo: 'Operaciones sin partida', sub: `${r.errores.length} pendientes`, ancho: 'cre-ancho', html: () => `<div class="cre-errores"><table><thead><tr><th>Operación</th><th>Motivo</th></tr></thead><tbody>${r.errores.slice(0, 200).map((x) => `<tr><td>${esc(x.operacion)}</td><td>${esc(x.motivo)}</td></tr>`).join('')}</tbody></table></div>` });
       } });
   };
