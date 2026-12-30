@@ -186,6 +186,13 @@
     const conceptos = esc0.filter((x) => x.tipo === 'concepto');
     ctx = { sec: 'intro', sub: 'Conceptos', op: 'intro|conceptos', opNombre: 'Conceptos del módulo' };
     conceptos.forEach((x) => dia({ ...x, pasos: (x.pasos || []).map((t) => llenar(t, v)), puntos: (x.puntos || []).map((t) => llenar(t, v)) }));
+    // Caso completo: páginas escritas con «tema» (una opción por tema, reunidas por «grupo»).
+    const caso = esc0.filter((x) => x.tema);
+    if (caso.length) secciones.push({ id: 'caso', nombre: 'Caso completo', icono: 'ti-route' });
+    caso.forEach(({ tema, grupo, caso: _c, ...x }) => {
+      ctx = { sec: 'caso', sub: grupo || tema, op: `caso|${tema}`, opNombre: tema };
+      dia({ ...x, pasos: (x.pasos || []).map((t) => llenar(t, v)), puntos: (x.puntos || []).map((t) => llenar(t, v)), ejemplo: x.ejemplo || vacio }, String(x.titulo).split(' · ').length > 2 ? String(x.titulo).split(' · ').slice(2).join(' · ') : /^(Fase|Phase) \d/.test(x.titulo) ? 'Paso a paso' : x.titulo);
+    });
     estructura.forEach((g) => {
       secciones.push({ id: g.id, nombre: g.grupo, icono: g.icono || TIPO_ICONO.grupo });
       ctx = { sec: g.id, sub: 'General', op: `${g.id}|general`, opNombre: `Vista general de ${g.grupo}` };
@@ -218,6 +225,8 @@
         const tandas = pasos.reduce((a, x) => { const u = a[a.length - 1]; if (u.length && u.join('').length + x.length > 3300) a.push([x]); else u.push(x); return a; }, [[]]);
         let van = 0;
         tandas.forEach((ps, k) => { dia({ tipo: 'pasos', titulo: `Paso a paso${tandas.length > 1 ? ` (${k + 1}/${tandas.length})` : ''} · ${p.nombre}`, subtitulo: sub, pasos: ps, inicio: van + 1, nota: k === 0 ? llenar(gu.nota || '', v) : '' }, `Paso a paso${tandas.length > 1 ? ` ${k + 1}/${tandas.length}` : ''}`); van += ps.length; });
+        // Práctica guiada con los registros de ejemplo.
+        if (gu.practica?.pasos?.length) dia({ tipo: 'pasos', titulo: `Práctica con los ejemplos · ${p.nombre}`, subtitulo: sub, pasos: gu.practica.pasos.map((t) => llenar(t, v)), nota: llenar(gu.practica.nota || '', v) }, 'Práctica');
         // Elementos (filtros, campos, botones, columnas…) y parámetros: tablas repartidas en varias diapositivas si son largas.
         if (gu.elementos?.length) {
           const filas = gu.elementos.flatMap((gr) => [{ grupo: llenar(gr.grupo || '', v) }, ...(gr.filas || []).map((x) => x.map((t) => llenar(String(t ?? ''), v)))]);

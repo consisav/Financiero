@@ -10948,7 +10948,16 @@
     "Un ajuste lleva la diferencia a otros gastos o a otros ingresos. Un traslado no genera póliza."
    ]
   },
-  "consejo": "Escribe el lote del fabricante y la fecha en que vence en cada entrada: así el sistema avisa a tiempo."
+  "consejo": "Escribe el lote del fabricante y la fecha en que vence en cada entrada: así el sistema avisa a tiempo.",
+  "practica": {
+   "pasos": [
+    "Elige la empresa 1-01: verás los lotes PRUEBA en sus invernaderos y catorce bodegas.",
+    "Abre «Bodegas de insumos» y elige la de fertilizantes.",
+    "Pulsa «Entrada»: 100 kilos a 10.50 con IVA son 1,050.00, de los que 937.50 entran al costo.",
+    "Pulsa «Consumo», carga 20 kilos a tu lote y mira cómo sube el costo de su etapa.",
+    "Abre «Movimientos» y comprueba los dos registros."
+   ]
+  }
  },
  "catalogo-cultivo": {
   "puntos": [
@@ -11132,7 +11141,14 @@
     "Un fitosanitario con su carencia queda listo para registrar aplicaciones y bloquear el corte. Sin carencia solo se maneja en bodega."
    ]
   },
-  "consejo": "Los productos de partida son una guía. Confirma el registro, la dosis y la carencia en la etiqueta de tu producto antes de usarlo."
+  "consejo": "Los productos de partida son una guía. Confirma el registro, la dosis y la carencia en la etiqueta de tu producto antes de usarlo.",
+  "practica": {
+   "pasos": [
+    "Filtra por fertilizantes y abre uno: verás su ficha, sus fotografías y su existencia.",
+    "Pulsa «+ Producto» y crea el tuyo con su unidad y sus características.",
+    "Escribe la existencia mínima: cuando baje de ahí, el inventario lo avisa."
+   ]
+  }
  },
  "kardex-cultivo-con-costos": {
   "puntos": [
@@ -11310,7 +11326,15 @@
     ]
    ]
   },
-  "consejo": "El saldo final en quetzales debe coincidir con el valor en «Inventario de cultivo»."
+  "consejo": "El saldo final en quetzales debe coincidir con el valor en «Inventario de cultivo».",
+  "practica": {
+   "pasos": [
+    "Elige la empresa 1-01 y busca «Turba».",
+    "Lee cada renglón: lo que entra, lo que sale, la existencia, el costo promedio y el saldo en quetzales.",
+    "Busca el ajuste por saco roto: baja la existencia y también el valor.",
+    "Filtra PRUEBA-01 para ver solo lo que consumió ese lote."
+   ]
+  }
  },
  "kardex-cultivo-sin-costos": {
   "puntos": [
@@ -11461,7 +11485,14 @@
     ]
    ]
   },
-  "consejo": "Imprime el kardex de una bodega antes de contar y anota al lado lo que encuentras."
+  "consejo": "Imprime el kardex de una bodega antes de contar y anota al lado lo que encuentras.",
+  "practica": {
+   "pasos": [
+    "Elige la empresa 1-01 y busca «Turba».",
+    "Comprueba que las cantidades son las mismas del Kardex con costos.",
+    "Imprime esta versión para la persona encargada de la bodega: no muestra valores."
+   ]
+  }
  },
  "reportes-cultivo": {
   "puntos": [
@@ -11585,6 +11616,14 @@
     ]
    }
   ],
-  "consejo": "Para bodega o campo, elige «Sin costos» antes de sacar el PDF."
+  "consejo": "Para bodega o campo, elige «Sin costos» antes de sacar el PDF.",
+  "practica": {
+   "pasos": [
+    "Elige la empresa 1-01 y las fechas de los ejemplos.",
+    "Filtra un lote PRUEBA y después una bodega.",
+    "Cambia entre detalle y resumen, y abre las gráficas.",
+    "Imprime el PDF o descarga el Excel."
+   ]
+  }
  }
 }

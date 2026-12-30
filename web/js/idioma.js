@@ -194,7 +194,7 @@
     // Partes separadas por «·» («Panel · Administración»), cada una por su lado.
     if (k.includes(' · ')) {
       const partes = k.split(' · ');
-      const tr = partes.map((p) => traducir(p));
+      const tr = partes.map((p, i) => (i === 0 && p === 'PRUEBA' ? null : traducir(p))); // «PRUEBA · …» es el nombre de un registro de ejemplo
       if (tr.some((x) => x != null)) return partes.map((p, i) => tr[i] ?? p).join(' · ');
     }
     if (k.includes(' › ')) {

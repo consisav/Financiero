@@ -111,7 +111,15 @@
     ]
    ]
   },
-  "nota": "Registra al menos una finca antes de crear el primer lote."
+  "nota": "Registra al menos una finca antes de crear el primer lote.",
+  "practica": {
+   "pasos": [
+    "Busca PRUEBA · FINCA EL ENCINO: está a 1,800 metros en Chimaltenango.",
+    "Pulsa «Nuevo» y escribe el nombre de tu finca, su municipio y su altitud.",
+    "Sal del campo: el cambio queda guardado.",
+    "Comprueba que tu finca ya aparece al crear un lote."
+   ]
+  }
  },
  "cul-variedades": {
   "puntos": [
@@ -219,6 +227,17 @@
       "Desmárcala para que deje de ofrecerse sin borrar su historia."
      ]
     ]
+   },
+   {
+    "grupo": "Rendimientos",
+    "filas": [
+     [
+      "Campo abierto kg/m²",
+      "Número",
+      "6",
+      "Kilos esperados por m² sin cubierta."
+     ]
+    ]
    }
   ],
   "ejemplo": {
@@ -238,7 +257,15 @@
     ]
    ]
   },
-  "nota": "Al cerrar lotes, el sistema aprende de tus resultados y los propone en los lotes iguales."
+  "nota": "Al cerrar lotes, el sistema aprende de tus resultados y los propone en los lotes iguales.",
+  "practica": {
+   "pasos": [
+    "Compara PRUEBA · MANZANO ROJO con PRUEBA · CHERRY RACIMO: el cherry rinde menos kilos y se vende a mejor precio.",
+    "Multiplica: 2.2 plantas por m² en 2,500 m² son 5,500 plantas, las del lote PRUEBA-01.",
+    "Agrega tu variedad y marca su tipo: manzano, saladette o cherry.",
+    "Escribe el rendimiento de cada sistema con los datos de tu proveedor de semilla."
+   ]
+  }
  },
  "cul-etapas": {
   "puntos": [
@@ -351,7 +378,14 @@
     ]
    ]
   },
-  "nota": "Los cambios valen para todos los lotes, también los que ya están en marcha."
+  "nota": "Los cambios valen para todos los lotes, también los que ya están en marcha.",
+  "practica": {
+   "pasos": [
+    "Compara los días de cada etapa con el calendario de PRUEBA-01.",
+    "Cambia un rango de temperatura y mira cómo cambia el aviso en «Control de clima».",
+    "Escribe el presupuesto por m² de tu finca: 2.80 por 2,500 m² da 7,000.00 para la bandeja del ejemplo."
+   ]
+  }
  },
  "cul-labores-base": {
   "puntos": [
@@ -474,7 +508,14 @@
     ]
    ]
   },
-  "nota": "Los cambios valen para los lotes que se creen después; los que ya existen conservan su calendario."
+  "nota": "Los cambios valen para los lotes que se creen después; los que ya existen conservan su calendario.",
+  "practica": {
+   "pasos": [
+    "Busca las labores de la fase 4: tutores el día 10 y podas los días 14, 21 y 28.",
+    "Agrega una labor propia con su día y su tipo.",
+    "Crea un lote nuevo: la labor ya viene en su calendario. Los lotes anteriores no cambian."
+   ]
+  }
  },
  "cul-plagas": {
   "puntos": [
@@ -559,6 +600,64 @@
       "Qué se toma en cada fase y cada cuánto."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana «Enfermedad»",
+    "filas": [
+     [
+      "Nombre científico",
+      "Texto",
+      "",
+      "Para pedir análisis o buscar información."
+     ],
+     [
+      "Partes afectadas",
+      "Texto",
+      "Hoja y tallo",
+      "Dónde se busca."
+     ],
+     [
+      "Manejo",
+      "Texto",
+      "",
+      "Qué se hace cuando aparece."
+     ],
+     [
+      "Se mide en",
+      "Texto",
+      "% de plantas",
+      "Unidad del conteo."
+     ],
+     [
+      "Activa",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse."
+     ]
+    ]
+   },
+   {
+    "grupo": "Muestras por proceso",
+    "filas": [
+     [
+      "Laboratorio",
+      "Columna",
+      "Sí",
+      "Si la muestra se envía a analizar."
+     ],
+     [
+      "Cómo se toma",
+      "Columna",
+      "",
+      "Instrucciones para quien muestrea."
+     ],
+     [
+      "Editar la muestra",
+      "Botón",
+      "",
+      "Cambia cantidad, material o frecuencia."
+     ]
+    ]
    }
   ],
   "ejemplo": {
@@ -578,7 +677,15 @@
     ]
    ]
   },
-  "consejo": "Los límites iniciales son de referencia: ajústalos con tu agrónomo."
+  "consejo": "Los límites iniciales son de referencia: ajústalos con tu agrónomo.",
+  "practica": {
+   "pasos": [
+    "Abre el tipo «Enfermedad» y elige «Marchitez por fusarium»: síntomas, lo que la favorece y manejo.",
+    "Mira el límite de acción: si el conteo lo pasa, el tablero avisa.",
+    "En «Muestras por proceso» revisa qué se toma en cada fase y cuándo se envía al laboratorio.",
+    "Pulsa «Enfermedad» para agregar una propia y marca en qué fases aparece."
+   ]
+  }
  },
  "cul-fitosanitarios": {
   "puntos": [
@@ -709,7 +816,15 @@
     ]
    ]
   },
-  "nota": "La carencia de la etiqueta manda; si exportas, confirma también el límite del país de destino."
+  "nota": "La carencia de la etiqueta manda; si exportas, confirma también el límite del país de destino.",
+  "practica": {
+   "pasos": [
+    "Mira los ocho ejemplos: el acetamiprid tiene 7 días de carencia y el neem ninguno.",
+    "Agrega tu producto y enlázalo con el del inventario de cultivo.",
+    "Copia la carencia y el reingreso de la etiqueta. Los valores del ejemplo son ficticios.",
+    "Registra una aplicación y comprueba la fecha «Cortar desde»."
+   ]
+  }
  },
  "cul-fertilizantes": {
   "puntos": [
@@ -833,7 +948,14 @@
     ]
    ]
   },
-  "nota": "Los fertilizantes iniciales son los más comunes; revisa que coincidan con los que compras."
+  "nota": "Los fertilizantes iniciales son los más comunes; revisa que coincidan con los que compras.",
+  "practica": {
+   "pasos": [
+    "Busca «Nitrato de potasio»: aporta nitrógeno y potasio.",
+    "Revisa el análisis de tu saco y corrige los porcentajes.",
+    "Elige el producto del inventario para que el fertirriego descuente la bodega correcta."
+   ]
+  }
  },
  "cul-plan-nutricion": {
   "puntos": [
@@ -905,6 +1027,41 @@
       "Se muestra al pie del comparativo."
      ]
     ]
+   },
+   {
+    "grupo": "Metas por hectárea",
+    "filas": [
+     [
+      "N kg/ha",
+      "Número",
+      "",
+      "Nitrógeno: crecimiento de hojas y tallo."
+     ],
+     [
+      "P₂O₅ kg/ha",
+      "Número",
+      "",
+      "Fósforo: raíz y floración."
+     ],
+     [
+      "K₂O kg/ha",
+      "Número",
+      "",
+      "Potasio: llenado, color y firmeza del fruto."
+     ],
+     [
+      "CaO kg/ha",
+      "Número",
+      "",
+      "Calcio: previene la pudrición apical."
+     ],
+     [
+      "CE mínima dS/m",
+      "Número",
+      "",
+      "Conductividad más baja recomendada para el riego."
+     ]
+    ]
    }
   ],
   "ejemplo": {
@@ -922,7 +1079,14 @@
     ]
    ]
   },
-  "nota": "Son valores de partida: ajústalos con tu agrónomo y el análisis de suelo y agua."
+  "nota": "Son valores de partida: ajústalos con tu agrónomo y el análisis de suelo y agua.",
+  "practica": {
+   "pasos": [
+    "Mira cómo sube el potasio en la fructificación.",
+    "Convierte: 2,500 m² son un cuarto de hectárea, así que a PRUEBA-01 le toca la cuarta parte del plan.",
+    "Cambia un valor y vuelve a «Fertilización por etapa»: el avance del plan se recalcula."
+   ]
+  }
  },
  "cul-controles-base": {
   "puntos": [
@@ -1065,7 +1229,14 @@
     ]
    ]
   },
-  "nota": "El acuerdo dice qué controlar, no cada cuánto: las frecuencias y los límites son una propuesta. Confírmalos con el MAGA o tu responsable de inocuidad."
+  "nota": "El acuerdo dice qué controlar, no cada cuánto: las frecuencias y los límites son una propuesta. Confírmalos con el MAGA o tu responsable de inocuidad.",
+  "practica": {
+   "pasos": [
+    "Busca los controles que bloquean: licencias, constancia del embarque y trampas de mosca del Mediterráneo.",
+    "Escribe cada cuántos días se revisa cada control.",
+    "Escribe el límite donde se mide algo: el cloro residual va de 0.5 a 1 mg/l."
+   ]
+  }
  },
  "cul-requisitos": {
   "puntos": [
@@ -1172,7 +1343,14 @@
     ]
    ]
   },
-  "nota": "Es una lista de partida: confírmala con el MAGA, tu agente aduanero y el comprador."
+  "nota": "Es una lista de partida: confírmala con el MAGA, tu agente aduanero y el comprador.",
+  "practica": {
+   "pasos": [
+    "Filtra por Estados Unidos: es el destino que más pide.",
+    "Agrega un requisito propio con su orden.",
+    "Crea un embarque a ese destino y comprueba que el requisito aparece."
+   ]
+  }
  },
  "cul-parametros": {
   "puntos": [
@@ -1203,6 +1381,35 @@
       "Botón",
       "",
       "Guarda todos los parámetros."
+     ]
+    ]
+   },
+   {
+    "grupo": "Avisos del clima",
+    "filas": [
+     [
+      "Temperatura mínima y máxima °C",
+      "Número",
+      "",
+      "Límites generales cuando la etapa no tiene los suyos."
+     ],
+     [
+      "Avisar helada desde °C",
+      "Número",
+      "",
+      "Avisa si la mínima baja de ese valor."
+     ],
+     [
+      "Avisar viento sobre km/h",
+      "Número",
+      "",
+      "Avisa si el viento pasa de ese valor."
+     ],
+     [
+      "Avisar lluvia sobre mm",
+      "Número",
+      "",
+      "Avisa si llueve más de ese valor."
      ]
     ]
    }
@@ -1293,7 +1500,15 @@
     "Límites de los avisos de clima."
    ]
   ],
-  "nota": "Solo quien tiene permiso de edición en Cultivo de Tomate puede guardar los cambios."
+  "nota": "Solo quien tiene permiso de edición en Cultivo de Tomate puede guardar los cambios.",
+  "practica": {
+   "pasos": [
+    "Revisa el peso de la caja vacía y de la tarima: con ellos se calcula el peso bruto del packing list.",
+    "Escribe los días de la semilla y del esqueje: el ejemplo usa 35 y 30.",
+    "Deja marcada la contabilidad automática y guarda.",
+    "Escribe tus límites de helada, viento y lluvia: el tablero avisa cuando se pasan."
+   ]
+  }
  },
  "cul-cuentas": {
   "puntos": [
@@ -1407,7 +1622,15 @@
     "112.00"
    ]
   },
-  "nota": "Define las cuentas con tu contador antes de empezar. Lo que se registre sin cuenta queda pendiente y se contabiliza después."
+  "nota": "Define las cuentas con tu contador antes de empezar. Lo que se registre sin cuenta queda pendiente y se contabiliza después.",
+  "practica": {
+   "pasos": [
+    "Lee la lista de conceptos: cada uno tiene su cuenta en la empresa 1-01.",
+    "Cambia una cuenta escribiendo su código o su nombre.",
+    "Registra un gasto de prueba y abre su póliza en «Contabilización».",
+    "Pide a tu contador que confirme sobre todo mano de obra, producto en proceso y exportación."
+   ]
+  }
  },
  "cul-tablero": {
   "puntos": [
@@ -1478,6 +1701,12 @@
       "Botón",
       "",
       "Las etapas de cada lote sobre los meses."
+     ],
+     [
+      "Nuevo lote",
+      "Botón",
+      "",
+      "Abre la misma ventana de «Lotes de producción»."
      ]
     ]
    },
@@ -1533,7 +1762,15 @@
     "Cada alerta desaparece sola cuando se registra lo que faltaba."
    ]
   },
-  "nota": "Los lotes de ejemplo no se contabilizan y se quitan con «Quitar ejemplo» en el tablero."
+  "nota": "Los lotes de ejemplo no se contabilizan y se quitan con «Quitar ejemplo» en el tablero.",
+  "practica": {
+   "pasos": [
+    "Lee los indicadores de arriba: siete lotes activos y uno en cosecha.",
+    "Mira la línea de PRUEBA-05: el color distinto indica que algo pasó de fecha.",
+    "En «Qué atender hoy» haz clic en una alerta: abre la pantalla donde se resuelve.",
+    "Cambia a «Columnas» para ver los lotes por etapa y a «Calendario» para ver las fechas."
+   ]
+  }
  },
  "cul-lotes": {
   "puntos": [
@@ -1669,6 +1906,59 @@
       "Vista",
       "",
       "Documentos de la etapa y su situación."
+     ],
+     [
+      "Procesos",
+      "Botón",
+      "",
+      "Abre los procesos internos de ese lote."
+     ],
+     [
+      "Fotografías",
+      "Botón",
+      "",
+      "Abre las fotografías de la fase."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana «Nuevo lote»",
+    "filas": [
+     [
+      "Responsable",
+      "Texto",
+      "",
+      "Quién está a cargo del lote."
+     ],
+     [
+      "Pilones",
+      "Lista",
+      "Vivero propio",
+      "Producidos en vivero propio o comprados a una pilonera."
+     ],
+     [
+      "Duración desde el trasplante",
+      "Lista",
+      "",
+      "Alarga la cosecha en variedades indeterminadas, de 8 a 11 meses."
+     ],
+     [
+      "Rendimiento esperado kg",
+      "Número",
+      "30,000",
+      "Se calcula con el área y la variedad."
+     ],
+     [
+      "Precio esperado por kg Q",
+      "Número",
+      "6.20",
+      "Viene de la variedad."
+     ],
+     [
+      "Presupuesto Q",
+      "Número",
+      "95,000.00",
+      "Se calcula con el presupuesto por m² de las etapas."
      ]
     ]
    }
@@ -1758,7 +2048,16 @@
     "La parte vendida va al costo de venta y la que quedó sin vender, al inventario."
    ]
   },
-  "nota": "Un lote cerrado no admite cambios. Reábrelo si falta algo."
+  "nota": "Un lote cerrado no admite cambios. Reábrelo si falta algo.",
+  "practica": {
+   "pasos": [
+    "Elige PRUEBA-01 y recorre sus ocho etapas con un clic en cada una.",
+    "En «Labores» mira quién hizo cada trabajo, con sus horas y materiales.",
+    "En «Clima» y «Fertilización» compara lo registrado con el plan.",
+    "Elige PRUEBA-08 para ver un lote que apenas está en bandeja.",
+    "Pulsa «Nuevo lote» y crea el tuyo con 1,000 m²: mira cómo se llena el calendario."
+   ]
+  }
  },
  "cul-labores": {
   "puntos": [
@@ -1848,6 +2147,35 @@
       "Situación de la labor."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana «Marcar como hecha»",
+    "filas": [
+     [
+      "Fecha en que se hizo",
+      "Fecha",
+      "{hoy}",
+      "En el trasplante, es el día 0 del lote."
+     ],
+     [
+      "Quién la hizo",
+      "Texto",
+      "",
+      "Persona o cuadrilla."
+     ],
+     [
+      "Producto, Bodega y Cantidad",
+      "Lista",
+      "Rafia",
+      "Materiales usados. Salen de la bodega al costo promedio."
+     ],
+     [
+      "Observaciones",
+      "Texto",
+      "",
+      "Cualquier detalle del registro."
+     ]
+    ]
    }
   ],
   "campos": [
@@ -1890,7 +2218,17 @@
     "El costo entra a la etapa de la labor y genera su póliza."
    ]
   },
-  "nota": "Si la planilla ya registró ese salario, usa como cuenta de mano de obra la misma donde lo carga la nómina: así solo se traslada."
+  "nota": "Si la planilla ya registró ese salario, usa como cuenta de mano de obra la misma donde lo carga la nómina: así solo se traslada.",
+  "practica": {
+   "pasos": [
+    "Elige el lote PRUEBA-02 y filtra «Atrasadas».",
+    "Pulsa «Marcar como hecha» en una labor.",
+    "Escribe la fecha, quién la hizo, 20 horas y el costo por hora de 14.00: son 280.00 de mano de obra.",
+    "Agrega el producto, su bodega y la cantidad: salen del inventario al costo promedio.",
+    "Guarda y mira la póliza en «Contabilización».",
+    "Si no se va a hacer, pulsa «Omitir» y escribe el motivo."
+   ]
+  }
  },
  "cul-sanidad": {
   "puntos": [
@@ -1963,6 +2301,35 @@
       "Primer día en que se puede cortar."
      ]
     ]
+   },
+   {
+    "grupo": "Ventanas",
+    "filas": [
+     [
+      "Conteo de cada plaga",
+      "Número",
+      "3",
+      "Promedio de las plantas revisadas, en la unidad que dice cada campo."
+     ],
+     [
+      "Quién aplicó",
+      "Texto",
+      "",
+      "Persona que hizo la aplicación."
+     ],
+     [
+      "Anular aplicación",
+      "Botón",
+      "",
+      "Devuelve el producto a la bodega y libera la carencia."
+     ],
+     [
+      "Observaciones",
+      "Texto",
+      "",
+      "Cualquier detalle del registro."
+     ]
+    ]
    }
   ],
   "campos": [
@@ -1992,7 +2359,15 @@
     "Solo si no sale de una bodega del cultivo."
    ]
   ],
-  "nota": "Guarda la etiqueta y la factura de cada producto: respaldan la trazabilidad."
+  "nota": "Guarda la etiqueta y la factura de cada producto: respaldan la trazabilidad.",
+  "practica": {
+   "pasos": [
+    "Elige PRUEBA-01: verás seis aplicaciones con su carencia.",
+    "Pulsa «Registrar monitoreo» y escribe cuántos adultos de mosca blanca hay por planta.",
+    "Si pasa el límite, pulsa «Registrar aplicación»: producto, motivo, dosis y cantidad usada.",
+    "Mira «Cortar desde»: con 7 días de carencia, lo aplicado el día 18 libera el corte el día 25."
+   ]
+  }
  },
  "cul-nutricion": {
   "puntos": [
@@ -2101,6 +2476,46 @@
       "Costo sin IVA."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana «Registrar fertilización»",
+    "filas": [
+     [
+      "Método",
+      "Lista",
+      "Fertirriego",
+      "Fertirriego, al suelo o foliar."
+     ],
+     [
+      "Conductividad dS/m",
+      "Número",
+      "2.2",
+      "Sales de la mezcla."
+     ],
+     [
+      "De dónde sale",
+      "Lista",
+      "Bodega",
+      "De la bodega del cultivo o de una compra directa."
+     ],
+     [
+      "Observaciones",
+      "Texto",
+      "",
+      "Cualquier detalle del registro."
+     ]
+    ]
+   },
+   {
+    "grupo": "Corregir",
+    "filas": [
+     [
+      "Anular fertilización",
+      "Botón",
+      "",
+      "Devuelve el producto a la bodega y quita su costo."
+     ]
+    ]
    }
   ],
   "campos": [
@@ -2148,7 +2563,15 @@
     ]
    ]
   },
-  "nota": "El tablero avisa cuando una etapa va avanzada y lleva menos del 60 % del plan."
+  "nota": "El tablero avisa cuando una etapa va avanzada y lleva menos del 60 % del plan.",
+  "practica": {
+   "pasos": [
+    "Elige PRUEBA-01 y la etapa 6: el avance del plan se ve por nutriente.",
+    "Pulsa «Registrar fertilización» y elige nitrato de potasio por fertirriego.",
+    "Escribe kilos, agua, pH 6.1 y conductividad 2.2.",
+    "Elige la bodega de fertilizantes y guarda: baja la existencia y sube el costo del lote."
+   ]
+  }
  },
  "cul-clima": {
   "puntos": [
@@ -2227,6 +2650,70 @@
       "Suma de las lecturas."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana «Registrar clima»",
+    "filas": [
+     [
+      "Temperatura máxima °C",
+      "Número",
+      "26",
+      "La más alta del día."
+     ],
+     [
+      "Temperatura mínima °C",
+      "Número",
+      "16",
+      "La más baja de la noche."
+     ],
+     [
+      "Humedad %",
+      "Número",
+      "65",
+      "Humedad relativa del día."
+     ],
+     [
+      "Conductividad dS/m",
+      "Número",
+      "2.1",
+      "Sales del agua de riego."
+     ],
+     [
+      "Riego aplicado (litros)",
+      "Número",
+      "7,000",
+      "Agua que recibió todo el lote."
+     ],
+     [
+      "Radiación MJ/m²",
+      "Número",
+      "17.5",
+      "Luz del día, si tienes sensor."
+     ],
+     [
+      "Observaciones",
+      "Texto",
+      "",
+      "Cualquier detalle del registro."
+     ]
+    ]
+   },
+   {
+    "grupo": "Vistas",
+    "filas": [
+     [
+      "Gráficas",
+      "Vista",
+      "",
+      "Cada medida contra la franja de su etapa."
+     ],
+     [
+      "Déficit de vapor kPa",
+      "Columna",
+      "0.82",
+      "Se calcula con temperatura y humedad: dice cuánto transpira la planta."
+     ]
+    ]
    }
   ],
   "parametros": [
@@ -2285,7 +2772,15 @@
    ],
    "nota": "Los dos últimos días juntos generan el aviso de tizón tardío."
   },
-  "nota": "Los avisos orientan la decisión; no sustituyen la visita del agrónomo."
+  "nota": "Los avisos orientan la decisión; no sustituyen la visita del agrónomo.",
+  "practica": {
+   "pasos": [
+    "Elige PRUEBA-04: los dos últimos días llegó a 34 °C en floración.",
+    "Pulsa «Registrar clima» y escribe máxima, mínima, humedad, pH, conductividad y litros de riego.",
+    "Mira la franja verde de cada gráfica: es el rango de la etapa.",
+    "Cambia a «Registros» para ver la tabla día por día."
+   ]
+  }
  },
  "cul-sanitizacion": {
   "puntos": [
@@ -2385,6 +2880,52 @@
       "Artículo que lo pide."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana «Registrar control»",
+    "filas": [
+     [
+      "Licencia, informe o referencia",
+      "Texto",
+      "",
+      "Número del documento que lo respalda."
+     ],
+     [
+      "Producto usado y Dosis",
+      "Texto",
+      "",
+      "Con qué se desinfectó y en qué concentración."
+     ],
+     [
+      "Responsable",
+      "Texto",
+      "",
+      "Quién hizo la revisión."
+     ],
+     [
+      "Acción correctiva",
+      "Texto",
+      "",
+      "Obligatoria cuando no cumple."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones",
+    "filas": [
+     [
+      "Registrar este control",
+      "Botón",
+      "",
+      "Abre la ventana con el control ya elegido."
+     ],
+     [
+      "Anular registro",
+      "Botón",
+      "",
+      "Anula una revisión equivocada, con su motivo."
+     ]
+    ]
    }
   ],
   "campos": [
@@ -2444,7 +2985,15 @@
     ]
    ]
   },
-  "nota": "Este tablero ordena la evidencia; las licencias y los certificados los extiende el MAGA."
+  "nota": "Este tablero ordena la evidencia; las licencias y los certificados los extiende el MAGA.",
+  "practica": {
+   "pasos": [
+    "Filtra por la finca PRUEBA · FINCA LA CUMBRE: su pediluvio no cumple.",
+    "Pulsa «Registrar control», elige el pediluvio y márcalo «Cumple» después de reponer el desinfectante.",
+    "Registra tus licencias con su fecha de vencimiento: el tablero avisa antes de que venzan.",
+    "En «Historial» queda cada revisión con su responsable."
+   ]
+  }
  },
  "cul-cosecha": {
   "puntos": [
@@ -2523,6 +3072,99 @@
       "Embarque en el que salió."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana «Registrar corte»",
+    "filas": [
+     [
+      "Fecha",
+      "Fecha",
+      "{hoy}",
+      "Día del corte. No puede ser antes de que termine la carencia."
+     ],
+     [
+      "Hora (24 h)",
+      "Hora",
+      "07:00",
+      "Hora en que empezó el corte."
+     ],
+     [
+      "Cuadrilla",
+      "Texto",
+      "",
+      "Quiénes cortaron."
+     ],
+     [
+      "Punto de corte",
+      "Lista",
+      "Pintón",
+      "Verde maduro, pintón o rojo, según la distancia al mercado."
+     ],
+     [
+      "Exportación grande, Exportación mediano, Mercado local y Rechazo",
+      "Número",
+      "2,965",
+      "Kilos de cada clase. Su suma es el corte."
+     ],
+     [
+      "Motivo del rechazo",
+      "Lista",
+      "Rajadura",
+      "Por qué se descartó esa fruta."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana «Agregar tarimas»",
+    "filas": [
+     [
+      "Tarimas iguales",
+      "Número",
+      "3",
+      "Cuántas tarimas tienen las mismas cajas y el mismo peso."
+     ],
+     [
+      "Cajas por tarima",
+      "Número",
+      "80",
+      "Cajas de cada tarima."
+     ],
+     [
+      "Kg por tarima",
+      "Número",
+      "960",
+      "Peso neto de cada tarima."
+     ],
+     [
+      "Temperatura °C",
+      "Número",
+      "11.5",
+      "Temperatura de la fruta al empacar."
+     ],
+     [
+      "Calibre",
+      "Texto",
+      "Grande",
+      "Tamaño de la fruta."
+     ],
+     [
+      "Fecha de empaque",
+      "Fecha",
+      "{hoy}",
+      "Día en que se armó la tarima."
+     ]
+    ]
+   },
+   {
+    "grupo": "Corregir",
+    "filas": [
+     [
+      "Anular corte",
+      "Botón",
+      "",
+      "Anula el corte con su motivo. Antes hay que quitar sus tarimas y sus ventas."
+     ]
+    ]
    }
   ],
   "campos": [
@@ -2577,7 +3219,15 @@
     "100 %"
    ]
   },
-  "nota": "Las tarimas no pueden sumar más kilos que los del corte."
+  "nota": "Las tarimas no pueden sumar más kilos que los del corte.",
+  "practica": {
+   "pasos": [
+    "Elige PRUEBA-01: tiene cinco cortes, uno por semana.",
+    "Suma el primer corte: 2,965 grande, 1,860 mediano, 855 local y 187 de rechazo dan 5,867 kilos.",
+    "Pulsa «Registrar corte» en tu lote y escribe los kilos por clase.",
+    "Pulsa «Agregar tarimas»: 3 tarimas de 80 cajas y 960 kilos."
+   ]
+  }
  },
  "cul-embarques": {
   "puntos": [
@@ -2673,6 +3323,36 @@
       "Tabla",
       "20 cajas",
       "Lote, variedad, finca, cosecha, calibre, cajas, pesos, volumen y temperatura de la pulpa."
+     ],
+     [
+      "Posición",
+      "Columna",
+      "1",
+      "Lugar de la tarima en el furgón."
+     ],
+     [
+      "Neto kg",
+      "Columna",
+      "960",
+      "Peso de la fruta."
+     ],
+     [
+      "Bruto kg",
+      "Columna",
+      "1,020",
+      "Fruta más cajas y tarima."
+     ],
+     [
+      "Volumen m³",
+      "Columna",
+      "",
+      "Se calcula con las medidas de la tarima."
+     ],
+     [
+      "Pulpa °C",
+      "Columna",
+      "11.5",
+      "Temperatura dentro de la fruta."
      ]
     ]
    },
@@ -2696,6 +3376,88 @@
       "Dato",
       "Q 1,205.91",
       "Venta menos fruta y gastos."
+     ],
+     [
+      "Anular gasto",
+      "Botón",
+      "",
+      "Anula el gasto y su póliza."
+     ],
+     [
+      "Anular cobro",
+      "Botón",
+      "",
+      "Anula el cobro, su movimiento de banco y su póliza."
+     ],
+     [
+      "Forma y Medio",
+      "Columna",
+      "Crédito",
+      "Cómo se compró y con qué se pagó o cobró."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana «Nuevo embarque»",
+    "filas": [
+     [
+      "Fecha de salida",
+      "Fecha",
+      "{hoy}",
+      "Día en que sale el transporte."
+     ],
+     [
+      "Destino",
+      "Lista",
+      "El Salvador",
+      "Carga los requisitos de ese país."
+     ],
+     [
+      "Cliente",
+      "Texto",
+      "",
+      "Quién compra la fruta."
+     ],
+     [
+      "Transporte refrigerado",
+      "Texto",
+      "",
+      "Empresa que lleva la carga."
+     ],
+     [
+      "Placa",
+      "Texto",
+      "C-000PR1",
+      "Placa del camión o furgón."
+     ],
+     [
+      "Exportación (DUCA)",
+      "Lista",
+      "",
+      "Enlaza una exportación ya registrada en Comercio Exterior."
+     ]
+    ]
+   },
+   {
+    "grupo": "Preparación",
+    "filas": [
+     [
+      "Editar",
+      "Botón",
+      "",
+      "Cambia los datos mientras el embarque está en preparación."
+     ],
+     [
+      "Marcar como listo",
+      "Botón",
+      "",
+      "Da por cumplido un requisito y guarda su número de documento."
+     ],
+     [
+      "Lectura",
+      "Botón",
+      "",
+      "Registra la temperatura del furgón con su hora."
      ]
     ]
    }
@@ -2765,7 +3527,16 @@
     "La exportación se registra sin IVA."
    ]
   },
-  "nota": "Confirma los requisitos vigentes con el MAGA, tu agente aduanero y el comprador antes de cada envío."
+  "nota": "Confirma los requisitos vigentes con el MAGA, tu agente aduanero y el comprador antes de cada envío.",
+  "practica": {
+   "pasos": [
+    "Abre el embarque 1: tres tarimas a El Salvador, ya despachado.",
+    "Abre el embarque 5: está en preparación y muestra lo que falta.",
+    "Marca un requisito como listo y escribe su documento.",
+    "En «Packing list» mira peso neto, bruto y volumen por tarima.",
+    "En «Finanzas» compara la venta con sus gastos de exportación."
+   ]
+  }
  },
  "cul-gastos": {
   "puntos": [
@@ -2900,6 +3671,64 @@
       "Pide el motivo y anula el registro, su póliza y su movimiento de banco o de inventario."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana «Registrar gasto»",
+    "filas": [
+     [
+      "Cargar a",
+      "Lista",
+      "Un lote",
+      "Un lote, una finca o un embarque. Lo de la finca se reparte según el área."
+     ],
+     [
+      "Fecha",
+      "Fecha",
+      "{hoy}",
+      "Decide la etapa y el mes contable."
+     ],
+     [
+      "Forma",
+      "Lista",
+      "Contado",
+      "Contado, crédito o traslado desde otro inventario."
+     ],
+     [
+      "Medio",
+      "Lista",
+      "Transferencia",
+      "Efectivo, transferencia o cheque. Los dos últimos entran en Bancos."
+     ],
+     [
+      "Incluye IVA",
+      "Casilla",
+      "Marcada",
+      "Separa el IVA del total."
+     ],
+     [
+      "Factura o recibo",
+      "Texto",
+      "",
+      "Número del documento."
+     ]
+    ]
+   },
+   {
+    "grupo": "Corregir",
+    "filas": [
+     [
+      "Anular gasto",
+      "Botón",
+      "",
+      "Anula el gasto y su póliza. Si ya se pagó, anula primero el pago."
+     ],
+     [
+      "Sin IVA Q",
+      "Columna",
+      "1,000.00",
+      "Lo que entra al costo del lote."
+     ]
+    ]
    }
   ],
   "campos": [
@@ -2999,7 +3828,15 @@
     "Cada operación tiene su propia póliza, con la cuenta de la etapa."
    ]
   },
-  "nota": "Lo que ya registraste en Compras o Nóminas va como «Ya registrado»: así no se duplica."
+  "nota": "Lo que ya registraste en Compras o Nóminas va como «Ya registrado»: así no se duplica.",
+  "practica": {
+   "pasos": [
+    "Filtra PRUEBA-01 y la etapa 8: verás aduana, flete y certificados.",
+    "Pulsa «Registrar gasto» y elige a quién se carga: lote, finca o embarque.",
+    "Escribe 1,120.00 con IVA incluido: el programa separa 120.00 de IVA.",
+    "Déjalo al crédito, abre «Por pagar» y registra un pago parcial."
+   ]
+  }
  },
  "cul-inversiones": {
   "puntos": [
@@ -3101,6 +3938,29 @@
       "Pide el motivo y anula el registro, su póliza y su movimiento de banco o de inventario."
      ]
     ]
+   },
+   {
+    "grupo": "Acciones",
+    "filas": [
+     [
+      "Anular inversión",
+      "Botón",
+      "",
+      "Anula la inversión y su póliza. Antes anula sus depreciaciones."
+     ],
+     [
+      "Registrar pago",
+      "Botón",
+      "",
+      "Paga una inversión comprada al crédito."
+     ],
+     [
+      "Mes y Año",
+      "Lista",
+      "",
+      "Mes que se deprecia. Solo se puede cuando ya terminó."
+     ]
+    ]
    }
   ],
   "campos": [
@@ -3172,7 +4032,15 @@
     ]
    ]
   },
-  "nota": "No registres aquí un activo que ya se deprecia en Activos Fijos: se duplicaría el gasto."
+  "nota": "No registres aquí un activo que ya se deprecia en Activos Fijos: se duplicaría el gasto.",
+  "practica": {
+   "pasos": [
+    "Abre la nave metálica del ejemplo: 165,000.00 sin IVA y 120 meses de vida.",
+    "Divide: son 1,375.00 de depreciación por mes.",
+    "Pulsa «Registrar inversión» con la tuya.",
+    "Al terminar el mes pulsa «Depreciar mes»: se reparte entre los lotes según su área."
+   ]
+  }
  },
  "cul-ingresos": {
   "puntos": [
@@ -3297,6 +4165,58 @@
       "Ganancia o pérdida por el tipo de cambio."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana «Registrar venta»",
+    "filas": [
+     [
+      "Factura o envío",
+      "Texto",
+      "",
+      "Número del documento que se entrega."
+     ],
+     [
+      "Incluye IVA",
+      "Casilla",
+      "Marcada",
+      "Separa el IVA del total."
+     ],
+     [
+      "Kilos",
+      "Número",
+      "1,704",
+      "No puede pasar de lo cortado que falta vender."
+     ]
+    ]
+   },
+   {
+    "grupo": "Acciones y columnas",
+    "filas": [
+     [
+      "Registrar cobro",
+      "Botón",
+      "",
+      "Abona total o parcialmente una venta al crédito."
+     ],
+     [
+      "Anular venta",
+      "Botón",
+      "",
+      "Anula la venta y su póliza. Si ya se cobró, anula primero el cobro."
+     ],
+     [
+      "Venta sin IVA Q",
+      "Columna",
+      "10,564.80",
+      "El ingreso del lote."
+     ],
+     [
+      "Pago",
+      "Columna",
+      "Contado",
+      "Forma en que se vendió."
+     ]
+    ]
    }
   ],
   "campos": [
@@ -3359,7 +4279,15 @@
     "La venta registrada aquí no emite factura electrónica: esa se certifica en Facturación."
    ]
   },
-  "nota": "Para anular una venta con cobros, anula primero los cobros."
+  "nota": "Para anular una venta con cobros, anula primero los cobros.",
+  "practica": {
+   "pasos": [
+    "Filtra PRUEBA-01: cinco ventas locales y cuatro exportaciones.",
+    "Pulsa «Registrar venta»: lote, cliente, kilos y total con IVA.",
+    "Abre «Por cobrar» y registra el cobro con su medio y su cuenta bancaria.",
+    "Comprueba el depósito en Bancos."
+   ]
+  }
  },
  "cul-contabilizar": {
   "puntos": [
@@ -3474,7 +4402,15 @@
     "«En otro módulo» es lo que ya contabilizó Compras, Nóminas o Facturación."
    ]
   },
-  "nota": "Una operación de un mes cerrado queda pendiente hasta que Contabilidad lo reabra."
+  "nota": "Una operación de un mes cerrado queda pendiente hasta que Contabilidad lo reabra.",
+  "practica": {
+   "pasos": [
+    "Elige el mes y la operación «Labor».",
+    "Haz clic en un renglón para ver su póliza con cuentas, debe y haber.",
+    "Filtra «Pendientes»: en los ejemplos no queda ninguna.",
+    "Si aparece una, lee el motivo, corrígelo y pulsa «Contabilizar pendientes»."
+   ]
+  }
  },
  "cul-finanzas": {
   "puntos": [
@@ -3593,6 +4529,17 @@
       "Ingresos menos costos."
      ]
     ]
+   },
+   {
+    "grupo": "Cobros",
+    "filas": [
+     [
+      "Cobrado Q",
+      "Columna",
+      "",
+      "Lo que ya pagaron los clientes."
+     ]
+    ]
    }
   ],
   "ejemplo": {
@@ -3624,7 +4571,14 @@
     "40,000.00"
    ]
   },
-  "nota": "Las primeras etapas siempre salen negativas: gastan antes de vender. El resultado de un lote se conoce al terminar su cosecha."
+  "nota": "Las primeras etapas siempre salen negativas: gastan antes de vender. El resultado de un lote se conoce al terminar su cosecha.",
+  "practica": {
+   "pasos": [
+    "Elige PRUEBA-01 en «Lote» y mira el costo de sus ocho etapas.",
+    "Cambia a «Por lote» para comparar los ocho.",
+    "En «Flujo por mes» mira cuándo se gastó y cuándo se cobró."
+   ]
+  }
  },
  "cul-costos": {
   "puntos": [
@@ -3731,6 +4685,47 @@
       "Ganancia entre venta."
      ]
     ]
+   },
+   {
+    "grupo": "Botones y columnas",
+    "filas": [
+     [
+      "Registrar gasto",
+      "Botón",
+      "",
+      "Abre la misma ventana de «Gastos y pagos»."
+     ],
+     [
+      "Registrar venta",
+      "Botón",
+      "",
+      "Abre la misma ventana de «Ingresos y cobros»."
+     ],
+     [
+      "Variedad",
+      "Columna",
+      "",
+      "Variedad sembrada en el lote."
+     ],
+     [
+      "Costo Q",
+      "Columna",
+      "83,448.32",
+      "Lo gastado hasta hoy, sin IVA."
+     ],
+     [
+      "Presupuesto Q",
+      "Columna",
+      "95,000.00",
+      "Lo que se pensó gastar en todo el ciclo."
+     ],
+     [
+      "Venta Q",
+      "Columna",
+      "191,948.60",
+      "Lo vendido hasta hoy, sin IVA."
+     ]
+    ]
    }
   ],
   "ejemplo": {
@@ -3748,7 +4743,15 @@
     ]
    ]
   },
-  "nota": "El costo previsto es el mayor entre el presupuesto y lo que ya se gastó."
+  "nota": "El costo previsto es el mayor entre el presupuesto y lo que ya se gastó.",
+  "practica": {
+   "pasos": [
+    "Compara PRUEBA-01, que ya vendió, con los que siguen creciendo.",
+    "Mira «Costo esperado por kg»: divide el presupuesto entre los kilos que se esperan.",
+    "Haz clic en un lote para ver su detalle.",
+    "Abre «Gráficas» para ver costo, venta y ganancia juntos."
+   ]
+  }
  },
  "cul-trazabilidad": {
   "puntos": [
@@ -3841,7 +4844,15 @@
     ]
    ]
   },
-  "nota": "La historia es tan completa como los registros: anota responsables y fechas reales."
+  "nota": "La historia es tan completa como los registros: anota responsables y fechas reales.",
+  "practica": {
+   "pasos": [
+    "Escribe PRUEBA-01 en «Buscar» o el número de un embarque.",
+    "Sigue la fruta hacia atrás: tarima, corte, lote, aplicaciones, semilla y finca.",
+    "Sigue la fruta hacia adelante: embarque, cliente y destino.",
+    "Imprime el resultado: es la prueba de trazabilidad que pide un cliente."
+   ]
+  }
  },
  "cul-reportes": {
   "puntos": [
@@ -4034,7 +5045,15 @@
     "Los reportes con montos llevan su total al pie."
    ]
   },
-  "nota": "Los lotes de ejemplo también salen en los reportes: quítalos antes de imprimir."
+  "nota": "Los lotes de ejemplo también salen en los reportes: quítalos antes de imprimir.",
+  "practica": {
+   "pasos": [
+    "Pulsa «Todos los reportes» y abre «Kardex de plantas por invernadero».",
+    "Cambia «Valores» entre con costos y sin costos.",
+    "Filtra PRUEBA-01 y mira cómo pasa del vivero a la nave.",
+    "Abre «Completo» e imprime el PDF."
+   ]
+  }
  },
  "cul-calidad": {
   "puntos": [
@@ -4043,7 +5062,7 @@
    "Lo que no cumple exige una acción correctiva con fecha límite."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Procesos › Controles › Documentos de calidad y elige la «Empresa».",
+   "Entra a Cultivo de Tomate › Producción › Controles › Documentos de calidad y elige la «Empresa».",
    "Elige el lote y haz clic en una etapa.",
    "En la fila del documento usa el botón «Llenar el documento».",
    "Revisa los datos que ya venían registrados y responde los demás. «Marcar Sí en lo que falta» llena las preguntas de sí o no.",
@@ -4162,6 +5181,53 @@
       "Es obligatorio y falta llenarlo."
      ]
     ]
+   },
+   {
+    "grupo": "Vistas y acciones",
+    "filas": [
+     [
+      "Documentos de la etapa",
+      "Vista",
+      "",
+      "Los formatos de la etapa elegida y su situación."
+     ],
+     [
+      "Emitidos",
+      "Vista",
+      "",
+      "Todo lo emitido, con su número."
+     ],
+     [
+      "Acciones correctivas",
+      "Vista",
+      "",
+      "Lo que no cumplió, su fecha límite y cómo se corrigió."
+     ],
+     [
+      "Ver, imprimir o adjuntar",
+      "Botón",
+      "",
+      "Abre el documento emitido para imprimirlo o subir el original firmado."
+     ],
+     [
+      "Código",
+      "Columna",
+      "301",
+      "Número del formato: la primera cifra es la etapa."
+     ],
+     [
+      "Se aplica a",
+      "Columna",
+      "Lote",
+      "Lote, finca, embarque o empresa."
+     ],
+     [
+      "Comprobación",
+      "Columna",
+      "",
+      "Lo que se hizo para cerrar la acción correctiva."
+     ]
+    ]
    }
   ],
   "campos": [
@@ -4222,7 +5288,16 @@
     "La categoría Extra admite 5 % fuera de la categoría; la I y la II, 10 %."
    ]
   },
-  "nota": "Un documento emitido no se modifica: se anula con su motivo y se llena otro. Los documentos no sustituyen la inspección del MAGA ni el informe del laboratorio."
+  "nota": "Un documento emitido no se modifica: se anula con su motivo y se llena otro. Los documentos no sustituyen la inspección del MAGA ni el informe del laboratorio.",
+  "practica": {
+   "pasos": [
+    "Elige PRUEBA-01 y la etapa 7: hay cuatro documentos al día.",
+    "Abre un documento emitido e imprímelo.",
+    "Con tu lote pulsa «Llenar el documento»: los pesos y el clima ya vienen escritos.",
+    "Marca un punto que no cumple y escribe la acción correctiva.",
+    "Ciérrala después en «Acciones correctivas»."
+   ]
+  }
  },
  "cul-formatos-calidad": {
   "puntos": [
@@ -4320,6 +5395,70 @@
       "Lo trae el sistema de los registros del lote."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana «Editar datos»",
+    "filas": [
+     [
+      "Se aplica a",
+      "Lista",
+      "Lote",
+      "Lote, finca, embarque o empresa."
+     ],
+     [
+      "Se repite cada (días; 0 = una vez)",
+      "Número",
+      "7",
+      "Cada cuánto se vuelve a llenar."
+     ],
+     [
+      "Artículo o documento",
+      "Texto",
+      "",
+      "Norma o requisito que lo pide."
+     ],
+     [
+      "Instrucción",
+      "Texto",
+      "",
+      "Cómo se llena. Sale al inicio del formato."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que ya no se pida."
+     ]
+    ]
+   },
+   {
+    "grupo": "Puntos",
+    "filas": [
+     [
+      "Editar el punto",
+      "Botón",
+      "",
+      "Cambia la pregunta o su límite."
+     ],
+     [
+      "Quitar el punto",
+      "Botón",
+      "",
+      "Lo retira del formato. Los documentos emitidos lo conservan."
+     ],
+     [
+      "Subir",
+      "Botón",
+      "",
+      "Mueve el punto un lugar hacia arriba."
+     ],
+     [
+      "Unidad y Opciones",
+      "Columna",
+      "",
+      "Unidad de la medida o respuestas de la lista."
+     ]
+    ]
    }
   ],
   "ejemplo": {
@@ -4342,7 +5481,15 @@
     ]
    ]
   },
-  "nota": "Los límites de los formatos marcados «Práctica recomendada» no salen de una ley: confírmalos con tu agrónomo antes de usarlos. Los documentos ya emitidos conservan los puntos con que se llenaron."
+  "nota": "Los límites de los formatos marcados «Práctica recomendada» no salen de una ley: confírmalos con tu agrónomo antes de usarlos. Los documentos ya emitidos conservan los puntos con que se llenaron.",
+  "practica": {
+   "pasos": [
+    "Elige el formato 301, «Inspección del trasplante», y lee sus puntos.",
+    "Pulsa «Agregar punto»: qué se revisa, tipo de respuesta y si es obligatorio.",
+    "Imprime el formato en blanco para llevarlo al campo.",
+    "Los documentos ya emitidos no cambian cuando editas el formato."
+   ]
+  }
  },
  "cul-enfermedades": {
   "puntos": [
@@ -4352,7 +5499,7 @@
    "«Toca revisar» compara lo que pide el catálogo con la última muestra de cada lote."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Mantenimientos › Controles › Enfermedades y muestras.",
+   "Entra a Cultivo de Tomate › Producción › Controles › Enfermedades y muestras.",
    "Abre «Toca revisar» y pulsa el botón de agregar en la muestra que vas a tomar.",
    "Escribe la cantidad, el lugar y el resultado. Si va al laboratorio, deja el resultado pendiente y complétalo después.",
    "Si la muestra sale enferma, el sistema abre el registro de plantas enfermas.",
@@ -4449,6 +5596,129 @@
       "Incidencia por enfermedad, plantas enfermas por fase y eliminadas por lote."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana «Muestra»",
+    "filas": [
+     [
+      "Muestra del catálogo",
+      "Lista",
+      "",
+      "Propone nombre, cantidad y cómo se toma."
+     ],
+     [
+      "Qué se tomó",
+      "Texto",
+      "Hojas",
+      "Material de la muestra."
+     ],
+     [
+      "Cantidad revisada",
+      "Número",
+      "20",
+      "Plantas, hojas o frutos."
+     ],
+     [
+      "Lugar dentro del lote",
+      "Texto",
+      "Cama 4",
+      "Para volver al mismo sitio."
+     ],
+     [
+      "Laboratorio, si se envía",
+      "Texto",
+      "",
+      "Quién hará el análisis."
+     ],
+     [
+      "No. de informe",
+      "Texto",
+      "",
+      "Número del resultado."
+     ],
+     [
+      "Nombre de la muestra",
+      "Texto",
+      "",
+      "Viene del catálogo y se puede cambiar."
+     ],
+     [
+      "Unidad",
+      "Texto",
+      "Hojas",
+      "En qué se cuenta lo revisado."
+     ],
+     [
+      "Responsable",
+      "Texto",
+      "",
+      "Quién tomó la muestra."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ventana «Plantas enfermas»",
+    "filas": [
+     [
+      "Plantas eliminadas",
+      "Número",
+      "3",
+      "Las que se arrancaron."
+     ],
+     [
+      "Cama o sector",
+      "Texto",
+      "Cama 6",
+      "Dónde está el foco."
+     ],
+     [
+      "Muestra relacionada",
+      "Lista",
+      "",
+      "Une el registro con su análisis."
+     ],
+     [
+      "Incidencia %",
+      "Columna",
+      "2.5",
+      "Enfermas entre revisadas. La flecha avisa que pasó el límite."
+     ]
+    ]
+   },
+   {
+    "grupo": "Filtros y acciones",
+    "filas": [
+     [
+      "Desde y Hasta",
+      "Fecha",
+      "",
+      "Periodo de los registros que se muestran."
+     ],
+     [
+      "Buscar",
+      "Texto",
+      "",
+      "Encuentra por enfermedad, lote o sector."
+     ],
+     [
+      "Actualizar",
+      "Botón",
+      "",
+      "Vuelve a leer los datos."
+     ],
+     [
+      "Editar",
+      "Botón",
+      "",
+      "Corrige el registro o cambia su estado."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Anula un registro equivocado, con su motivo."
+     ]
+    ]
    }
   ],
   "ejemplo": {
@@ -4470,7 +5740,16 @@
     ]
    ]
   },
-  "consejo": "La marca ▲ indica que la incidencia pasó el límite del catálogo."
+  "consejo": "La marca ▲ indica que la incidencia pasó el límite del catálogo.",
+  "practica": {
+   "pasos": [
+    "Filtra por tipo, primero plagas y después enfermedades, para ver los trece ejemplos.",
+    "Abre «Rizado amarillo» en PRUEBA-04: 5 de 200 plantas, incidencia de 2.5 %, todas eliminadas.",
+    "Pulsa «Muestra» y toma una de tu lote.",
+    "Pulsa «Plantas enfermas», escribe revisadas, enfermas y eliminadas y lo que se hizo.",
+    "Cuando se controle, edita el registro y cambia su estado."
+   ]
+  }
  },
  "cul-invernaderos": {
   "puntos": [
@@ -4605,6 +5884,71 @@
       "Se pide desde la cosecha."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana «Invernadero»",
+    "filas": [
+     [
+      "Largo m, Ancho m y Alto m",
+      "Número",
+      "100 × 25",
+      "Medidas de la nave. Con ellas se calcula el área."
+     ],
+     [
+      "Plantas que caben",
+      "Número",
+      "6,800",
+      "Capacidad. El programa no deja ubicar más."
+     ],
+     [
+      "Camas",
+      "Número",
+      "25",
+      "Camas o camellones."
+     ],
+     [
+      "Cubierta",
+      "Lista",
+      "Plástico de larga vida",
+      "Plástico o malla."
+     ],
+     [
+      "Ventilación",
+      "Lista",
+      "Cenital y lateral",
+      "Cómo sale el aire caliente."
+     ],
+     [
+      "Día mínimo y máximo °C",
+      "Número",
+      "25 – 30",
+      "Microclima que se busca de día."
+     ],
+     [
+      "Noche mínimo y máximo °C",
+      "Número",
+      "15 – 18",
+      "Microclima que se busca de noche."
+     ],
+     [
+      "Humedad mínima y máxima %",
+      "Número",
+      "60 – 70",
+      "Fuera de este rango la nave sale marcada."
+     ],
+     [
+      "Responsable",
+      "Texto",
+      "",
+      "Quién está a cargo."
+     ],
+     [
+      "Buscar",
+      "Texto",
+      "",
+      "Encuentra un invernadero por su nombre."
+     ]
+    ]
    }
   ],
   "ejemplo": {
@@ -4624,7 +5968,16 @@
     ]
    ]
   },
-  "consejo": "Pon el invernadero en mantenimiento para que no se ofrezca al ubicar plantas."
+  "consejo": "Pon el invernadero en mantenimiento para que no se ofrezca al ubicar plantas.",
+  "practica": {
+   "pasos": [
+    "Filtra por «Tipo» y mira los ejemplos: dos viveros, tres naves, macrotúnel, túnel alto y casa malla.",
+    "Abre PRUEBA · NAVE 01: mide 100 por 25 metros, caben 6,800 plantas y recibe de la fase 2 a la 8.",
+    "Pulsa «Invernadero», escribe nombre, tipo, finca, largo y ancho: el área se calcula.",
+    "Marca las fases que recibe. Un vivero recibe bandeja, terreno y trasplante.",
+    "En «Área interna y externa» revisa cada equipo: el ejemplo tiene unos sensores por reparar."
+   ]
+  }
  },
  "cul-ubicaciones": {
   "puntos": [
@@ -4634,7 +5987,7 @@
    "Al cerrar un lote, su espacio queda libre."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Mantenimientos › Producción › Ubicación de plantas.",
+   "Entra a Cultivo de Tomate › Producción › Producción › Ubicación de plantas.",
    "En «Por ubicar» pulsa «Ubicar», elige el invernadero, las plantas y las camas.",
    "Cuando el lote cambie de fase y aparezca «Toca mover», pulsa el botón de mover y elige el nuevo invernadero.",
    "Usa el botón de retirar cuando se eliminen plantas, y escribe el motivo.",
@@ -4717,9 +6070,93 @@
       "Ocupación, plantas por fase y por lote, y espacio libre."
      ]
     ]
+   },
+   {
+    "grupo": "Acciones del mapa",
+    "filas": [
+     [
+      "Mover a otro invernadero",
+      "Botón",
+      "",
+      "Pasa todas o parte de las plantas."
+     ],
+     [
+      "Retirar plantas",
+      "Botón",
+      "",
+      "Da de baja plantas perdidas, vendidas o eliminadas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Historial",
+    "filas": [
+     [
+      "Fase al entrar",
+      "Columna",
+      "Trasplante",
+      "Etapa del lote el día que entró."
+     ],
+     [
+      "Días",
+      "Columna",
+      "35",
+      "Tiempo que estuvo en ese invernadero."
+     ],
+     [
+      "Motivo de salida",
+      "Columna",
+      "",
+      "Movimiento, retiro o cierre del lote."
+     ],
+     [
+      "Anular la ubicación",
+      "Botón",
+      "",
+      "Borra una ubicación equivocada."
+     ],
+     [
+      "Deshacer el retiro",
+      "Botón",
+      "",
+      "Devuelve las plantas retiradas."
+     ]
+    ]
+   },
+   {
+    "grupo": "Procesos por invernadero",
+    "filas": [
+     [
+      "Finca",
+      "Lista",
+      "Todas",
+      "Muestra solo los invernaderos de esa finca."
+     ],
+     [
+      "Clase",
+      "Lista",
+      "Todas",
+      "Labores, clima, fertilización, sanidad, cosecha o procesos."
+     ],
+     [
+      "Detalle",
+      "Columna",
+      "",
+      "Lo que se registró ese día."
+     ]
+    ]
    }
   ],
-  "consejo": "La marca ▲ señala una temperatura o humedad fuera del microclima del invernadero."
+  "consejo": "La marca ▲ señala una temperatura o humedad fuera del microclima del invernadero.",
+  "practica": {
+   "pasos": [
+    "En «Mapa» busca PRUEBA · NAVE 01: quedó vacía porque su lote se cerró.",
+    "Abre «Historial» y filtra PRUEBA-01: del vivero a la nave y luego el cierre.",
+    "Pulsa «Ubicar plantas» para tu lote: invernadero, plantas y camas.",
+    "Pulsa «Mover a otro invernadero» el día del trasplante.",
+    "Pulsa «Retirar plantas» cuando se pierdan y escribe el motivo."
+   ]
+  }
  },
  "cul-fotografias": {
   "puntos": [
@@ -4728,7 +6165,7 @@
    "También reúne las fotografías de las muestras y de las plantas enfermas."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Mantenimientos › Producción › Fotografías por fase y lote.",
+   "Entra a Cultivo de Tomate › Producción › Producción › Fotografías por fase y lote.",
    "Pulsa la casilla del lote y la fase.",
    "Elige lo que muestran las nuevas y pulsa «Agregar fotografías». Puedes subir varias a la vez.",
    "Pulsa «Datos» para cambiar la fecha o la nota.",
@@ -4801,7 +6238,15 @@
     ]
    }
   ],
-  "consejo": "En la ficha del lote, la pestaña «Fotografías» muestra las de la fase elegida."
+  "consejo": "En la ficha del lote, la pestaña «Fotografías» muestra las de la fase elegida.",
+  "practica": {
+   "pasos": [
+    "Mira la fila de PRUEBA-01: tiene fotografía en las ocho fases.",
+    "Haz clic en una casilla y cambia la principal.",
+    "En la casilla de tu lote pulsa el botón de cámara y toma la fotografía.",
+    "Abre «Galería» para verlas todas juntas."
+   ]
+  }
  },
  "cul-procesos": {
   "puntos": [
@@ -4863,6 +6308,71 @@
       "Descarga lo que se ve en pantalla en una hoja de cálculo."
      ]
     ]
+   },
+   {
+    "grupo": "Ventana «Proceso»",
+    "filas": [
+     [
+      "Descripción",
+      "Texto",
+      "",
+      "Qué se hace y para qué."
+     ],
+     [
+      "Desde el día y Hasta el día",
+      "Número",
+      "15",
+      "Cuándo empieza y termina, contado desde el trasplante."
+     ],
+     [
+      "Solo invernadero, macrotúnel o campo abierto",
+      "Casilla",
+      "",
+      "Limita el proceso a esos sistemas."
+     ],
+     [
+      "Dato 1, Dato 2…",
+      "Texto",
+      "Humedad",
+      "Lo que se anota en cada registro."
+     ],
+     [
+      "Obligatorio",
+      "Casilla",
+      "Marcada",
+      "No deja guardar sin ese dato."
+     ],
+     [
+      "Opciones, separadas por coma",
+      "Texto",
+      "Cal, Yodo",
+      "Respuestas de una lista."
+     ],
+     [
+      "Las que no cumplen",
+      "Texto",
+      "",
+      "Respuestas que marcan el registro para corregir."
+     ],
+     [
+      "Lo correcto es",
+      "Lista",
+      "Sí",
+      "Respuesta esperada en los datos de sí o no."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Activos",
+      "Muestra los procesos activos, inactivos o todos."
+     ],
+     [
+      "Editar el proceso",
+      "Botón",
+      "",
+      "Abre la misma ventana con los datos ya escritos."
+     ]
+    ]
    }
   ],
   "ejemplo": {
@@ -4882,7 +6392,16 @@
     ]
    ]
   },
-  "consejo": "Los rangos son de partida: confírmalos con tu agrónomo antes de usarlos."
+  "consejo": "Los rangos son de partida: confírmalos con tu agrónomo antes de usarlos.",
+  "practica": {
+   "pasos": [
+    "Abre «Cabezal de riego»: se registra cada día y por finca.",
+    "Pulsa el lápiz y mira cada dato con su mínimo y su máximo.",
+    "Pulsa «Proceso» para crear uno propio: nombre, área, si es por lote o finca y cada cuántos días.",
+    "Agrega sus datos: número con unidad y límites, sí o no, lista de opciones o texto.",
+    "Regístralo una vez en «Procesos por área» para comprobar que pide lo correcto."
+   ]
+  }
  },
  "cul-viveros": {
   "puntos": [
@@ -4953,9 +6472,33 @@
       "Último día de vigencia del certificado."
      ]
     ]
+   },
+   {
+    "grupo": "Contacto",
+    "filas": [
+     [
+      "Ubicación",
+      "Texto",
+      "",
+      "Dónde queda la pilonera."
+     ],
+     [
+      "Teléfono",
+      "Texto",
+      "",
+      "Número para pedidos."
+     ]
+    ]
    }
   ],
-  "consejo": "Si el certificado venció, la recepción de pilones queda marcada fuera de rango."
+  "consejo": "Si el certificado venció, la recepción de pilones queda marcada fuera de rango.",
+  "practica": {
+   "pasos": [
+    "Revisa las ocho piloneras de ejemplo: una no tiene certificado, para que veas el aviso.",
+    "Pulsa «Nuevo» y escribe nombre, registro y vencimiento del certificado.",
+    "Crea un lote, elige pilones comprados y busca tu pilonera."
+   ]
+  }
  },
  "cul-bitacora": {
   "puntos": [
@@ -4965,7 +6508,7 @@
    "El corte escalonado toma sus datos de Cosecha y clasificación."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Mantenimientos › Controles › Procesos por área.",
+   "Entra a Cultivo de Tomate › Producción › Controles › Procesos por área.",
    "En «Tablero» pulsa una casilla para registrar ese proceso.",
    "Llena lo que se revisa. Cada número muestra su rango.",
    "Abre «Supervisión» y pulsa el ojo de un registro para revisarlo.",
@@ -5061,6 +6604,53 @@
       "Cumplimiento por área, pendientes y datos fuera de rango."
      ]
     ]
+   },
+   {
+    "grupo": "Vistas y filtros",
+    "filas": [
+     [
+      "Área o etapa",
+      "Lista",
+      "Todas",
+      "Área externa o los bloques A, B, C y D."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Lotes que están en esa nave."
+     ],
+     [
+      "Sin registro",
+      "Casilla",
+      "",
+      "Todavía no se ha hecho ninguna vez."
+     ],
+     [
+      "Toca",
+      "Casilla",
+      "",
+      "Cuántos días faltan para el siguiente registro."
+     ],
+     [
+      "Cuando ocurra",
+      "Casilla",
+      "",
+      "No tiene frecuencia: se anota cada vez."
+     ],
+     [
+      "Desde el",
+      "Casilla",
+      "",
+      "El proceso empieza ese día."
+     ],
+     [
+      "Continuar",
+      "Botón",
+      "",
+      "Pasa del proceso elegido a sus datos."
+     ]
+    ]
    }
   ],
   "ejemplo": {
@@ -5080,7 +6670,16 @@
     ]
    ]
   },
-  "consejo": "El PDF del tablero sirve como hoja de cumplimiento para una auditoría."
+  "consejo": "El PDF del tablero sirve como hoja de cumplimiento para una auditoría.",
+  "practica": {
+   "pasos": [
+    "En «Tablero» mira qué procesos tocan hoy en cada lote.",
+    "Haz clic en la casilla «Ventilación» de PRUEBA-05 y registra 26 °C y 65 % de humedad.",
+    "Repite con 84 %: el programa marca la medida fuera de rango.",
+    "En «Supervisión» marca un registro conforme y otro por corregir.",
+    "En «Gráficas» mira cuántos registros hubo por proceso."
+   ]
+  }
  },
  "cul-rep-enfermedades": {
   "puntos": [
@@ -5244,7 +6843,14 @@
     ]
    }
   ],
-  "consejo": "Revisa cada semana «Enfermedades sin controlar» antes de planear las aplicaciones."
+  "consejo": "Revisa cada semana «Enfermedades sin controlar» antes de planear las aplicaciones.",
+  "practica": {
+   "pasos": [
+    "Abre el reporte y agrupa por tipo: plaga, enfermedad y fisiológico.",
+    "Agrupa por invernadero para ver dónde se repite.",
+    "En «Gráficas» mira la incidencia por fase."
+   ]
+  }
  },
  "cul-rep-costos": {
   "puntos": [
@@ -5361,7 +6967,14 @@
      ]
     ]
    }
-  ]
+  ],
+  "practica": {
+   "pasos": [
+    "Abre el reporte de rentabilidad y busca PRUEBA-01.",
+    "Abre el de presupuesto y mira qué etapas se pasaron.",
+    "Agrupa por lote y después por etapa."
+   ]
+  }
  },
  "cul-rep-materiales": {
   "puntos": [
@@ -5478,7 +7091,14 @@
      ]
     ]
    }
-  ]
+  ],
+  "practica": {
+   "pasos": [
+    "Abre el Kardex de insumos y busca «Turba».",
+    "Cambia «Valores» a sin costos: quedan solo cantidades.",
+    "Abre el consumo y agrúpalo por etapa."
+   ]
+  }
  },
  "cul-rep-procesos": {
   "puntos": [
@@ -5595,7 +7215,14 @@
      ]
     ]
    }
-  ]
+  ],
+  "practica": {
+   "pasos": [
+    "Abre el reporte de labores y filtra PRUEBA-03.",
+    "Abre el de procesos y busca los que quedaron por corregir.",
+    "Compara la fertilización con el plan de nutrición."
+   ]
+  }
  },
  "cul-rep-invernaderos": {
   "puntos": [
@@ -5712,7 +7339,14 @@
      ]
     ]
    }
-  ]
+  ],
+  "practica": {
+   "pasos": [
+    "Abre la ocupación: la casa malla está arriba de 80 %.",
+    "Abre el Kardex de plantas y filtra PRUEBA · VIVERO NORTE.",
+    "Abre las mediciones fuera de rango y busca PRUEBA-04."
+   ]
+  }
  },
  "cul-rep-cosecha": {
   "puntos": [
@@ -5829,7 +7463,14 @@
      ]
     ]
    }
-  ]
+  ],
+  "practica": {
+   "pasos": [
+    "Abre los cortes y suma los kilos de PRUEBA-01: 31,255.",
+    "Abre los embarques y el packing list de las cinco exportaciones.",
+    "Compara lo vendido en plaza con lo exportado."
+   ]
+  }
  },
  "cul-rep-calidad": {
   "puntos": [
@@ -5945,6 +7586,12 @@
      ]
     ]
    }
-  ]
+  ],
+  "practica": {
+   "pasos": [
+    "Abre los controles y filtra los que no cumplen.",
+    "Abre los documentos de calidad y agrupa por etapa."
+   ]
+  }
  }
 }

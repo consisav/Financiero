@@ -70,7 +70,9 @@
     "Elige finca, variedad, destino, forma de producción y sistema.",
     "Escribe el área y revisa las metas propuestas.",
     "Revisa las fechas de las etapas y pulsa «Crear lote»."
-   ]
+   ],
+   "tema": "Guía rápida",
+   "grupo": "Resumen"
   },
   {
    "tipo": "pasos",
@@ -82,7 +84,9 @@
     "Registra el clima del día.",
     "Registra los conteos de plagas y las aplicaciones.",
     "Registra la fertilización y los controles sanitarios."
-   ]
+   ],
+   "tema": "Guía rápida",
+   "grupo": "Resumen"
   },
   {
    "tipo": "concepto",
@@ -117,7 +121,9 @@
     "Escribe la acción correctiva si algo no cumple.",
     "Emítelo, fírmalo y adjunta la copia.",
     "Cierra las acciones correctivas al comprobarlas."
-   ]
+   ],
+   "tema": "Guía rápida",
+   "grupo": "Resumen"
   },
   {
    "tipo": "pasos",
@@ -130,7 +136,9 @@
     "Completa requisitos y controles sanitarios.",
     "Factura, carga los gastos de exportación y despacha.",
     "Registra los cobros."
-   ]
+   ],
+   "tema": "Guía rápida",
+   "grupo": "Resumen"
   },
   {
    "tipo": "pasos",
@@ -142,7 +150,9 @@
     "Calcula los pesos y revisa el calibre de cada tarima.",
     "Emítelo y descárgalo en español e inglés.",
     "Si cambian las tarimas, emítelo otra vez."
-   ]
+   ],
+   "tema": "Guía rápida",
+   "grupo": "Resumen"
   },
   {
    "tipo": "concepto",
@@ -167,7 +177,9 @@
     "Etapa B, días 15 a 45: tutoreo, poda y ventilación.",
     "Etapa C, días 45 a 75: polinización, raleo y deshoje.",
     "Etapa D, desde el día 75: corte escalonado y descuelgue, hasta completar de 8 a 11 meses."
-   ]
+   ],
+   "tema": "Guía rápida",
+   "grupo": "Resumen"
   },
   {
    "tipo": "pasos",
@@ -179,7 +191,9 @@
     "El sistema marca lo que quedó fuera de rango.",
     "El supervisor aprueba o pide corregir.",
     "El reporte muestra el cumplimiento de cada área."
-   ]
+   ],
+   "tema": "Guía rápida",
+   "grupo": "Resumen"
   },
   {
    "tipo": "pasos",
@@ -191,7 +205,9 @@
     "Ubica las plantas de cada lote y muévelas cuando cambien de fase.",
     "Toma las muestras que tocan y registra las plantas enfermas.",
     "Guarda la imagen de cada fase de cada lote."
-   ]
+   ],
+   "tema": "Guía rápida",
+   "grupo": "Resumen"
   },
   {
    "tipo": "pasos",
@@ -202,7 +218,4904 @@
     "Revisa la ganancia en «Costos y ganancia por lote».",
     "Pulsa «Cerrar lote».",
     "Comprueba su póliza en «Contabilización»."
-   ]
+   ],
+   "tema": "Guía rápida",
+   "grupo": "Resumen"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Los ocho lotes de ejemplo",
+   "titulo": "Cómo usar este caso",
+   "subtitulo": "Empresa 1-01, lotes PRUEBA-01 a PRUEBA-08",
+   "puntos": [
+    "Son ocho lotes ficticios, uno detenido en cada etapa. Sirven para ver cómo queda cada pantalla con información completa.",
+    "El lote PRUEBA-01 recorrió las ocho etapas y está cerrado. Este capítulo lo sigue desde la bandeja hasta el cobro.",
+    "Los días se cuentan desde el trasplante: el día 0 es el trasplante y los días negativos son de bandeja y terreno.",
+    "Todo lo que lleva la palabra PRUEBA es ficticio: fincas, proveedores, clientes y precios."
+   ],
+   "pasos": [
+    "Entra a «Cultivo de Tomate» y elige la empresa 1-01.",
+    "Abre «Tablero de producción»: verás siete lotes activos, cada uno en su etapa.",
+    "Abre «Lotes de producción», elige PRUEBA-01 y haz clic en cada etapa para ver lo que se registró.",
+    "Compara lo que ves con las páginas de este capítulo."
+   ],
+   "nota": "Practica con un lote propio: los lotes PRUEBA quedan como referencia.",
+   "caso": 1,
+   "grupo": "Preparación"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Los ocho lotes de ejemplo",
+   "titulo": "Los ocho lotes y su etapa",
+   "subtitulo": "El primero terminó; cada uno de los demás va una etapa atrás",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Lote",
+     "Etapa",
+     "Tipo de tomate",
+     "Inicio",
+     "Sistema",
+     "Área m²",
+     "Plantas",
+     "Destino",
+     "Costo Q"
+    ],
+    "filas": [
+     [
+      "PRUEBA-01",
+      "Poscosecha",
+      "Manzano",
+      "Semilla",
+      "Invernadero",
+      "2,500",
+      "5,500",
+      "El Salvador",
+      "83,448.32"
+     ],
+     [
+      "PRUEBA-02",
+      "Cosecha",
+      "Saladette",
+      "Semilla",
+      "Invernadero",
+      "2,400",
+      "5,760",
+      "Estados Unidos",
+      "50,232.45"
+     ],
+     [
+      "PRUEBA-03",
+      "Fructificación",
+      "Cherry",
+      "Esqueje",
+      "Invernadero",
+      "2,200",
+      "5,500",
+      "Honduras",
+      "32,542.22"
+     ],
+     [
+      "PRUEBA-04",
+      "Floración",
+      "Manzano",
+      "Semilla",
+      "Macrotúnel",
+      "2,000",
+      "4,600",
+      "Mercado local",
+      "23,451.77"
+     ],
+     [
+      "PRUEBA-05",
+      "Vegetativo",
+      "Saladette",
+      "Semilla",
+      "Invernadero",
+      "2,000",
+      "4,800",
+      "El Salvador",
+      "19,215.06"
+     ],
+     [
+      "PRUEBA-06",
+      "Trasplante",
+      "Cherry",
+      "Esqueje",
+      "Macrotúnel",
+      "1,800",
+      "4,500",
+      "Canadá",
+      "15,564.96"
+     ],
+     [
+      "PRUEBA-07",
+      "Terreno",
+      "Saladette",
+      "Semilla",
+      "Macrotúnel",
+      "1,800",
+      "4,320",
+      "Mercado local",
+      "11,323.25"
+     ],
+     [
+      "PRUEBA-08",
+      "Bandeja",
+      "Manzano",
+      "Semilla",
+      "Invernadero",
+      "1,600",
+      "3,520",
+      "Estados Unidos",
+      "4,345.66"
+     ]
+    ]
+   },
+   "nota": "Los tres tipos de tomate están incluidos: manzano, saladette y cherry.",
+   "caso": 1,
+   "grupo": "Preparación"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Los ocho lotes de ejemplo",
+   "titulo": "Lo que hay que tener listo antes del primer lote",
+   "subtitulo": "Orden recomendado para los catálogos",
+   "pasos": [
+    "En «Fincas» registra cada finca con su ubicación y su altitud.",
+    "En «Variedades de tomate» revisa la densidad, el rendimiento y el precio de cada variedad.",
+    "En «Invernaderos» registra cada estructura con su tipo, área, plantas que caben y las fases que recibe.",
+    "En «Piloneras» registra a quién se le compran los pilones y si tiene certificado vigente.",
+    "En «Productos fitosanitarios» escribe la carencia y el reingreso de cada producto, según su etiqueta.",
+    "En «Inventario de cultivo» registra las compras de semilla, sustrato, fertilizantes, fitosanitarios y empaque.",
+    "En «Cuentas contables» asigna la cuenta de cada concepto para que las pólizas salgan solas.",
+    "En «Controles sanitarios» y «Formatos de calidad» confirma lo que exige tu mercado."
+   ],
+   "caso": 1,
+   "grupo": "Preparación"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Los ocho lotes de ejemplo",
+   "titulo": "Cuánto se cargó en cada catálogo",
+   "subtitulo": "Referencia de los ejemplos de la empresa 1-01",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Catálogo",
+     "Registros",
+     "Dónde se ve"
+    ],
+    "filas": [
+     [
+      "Fincas",
+      "8",
+      "Catálogos › Fincas y variedades"
+     ],
+     [
+      "Variedades de tomate",
+      "8",
+      "Catálogos › Fincas y variedades"
+     ],
+     [
+      "Invernaderos",
+      "8",
+      "Catálogos › Fincas y variedades"
+     ],
+     [
+      "Tipos de invernadero",
+      "8",
+      "Catálogos › Fincas y variedades"
+     ],
+     [
+      "Piloneras",
+      "8",
+      "Catálogos › Fincas y variedades"
+     ],
+     [
+      "Productos fitosanitarios",
+      "8",
+      "Catálogos › Sanidad"
+     ],
+     [
+      "Productos del inventario de cultivo",
+      "79",
+      "Inventarios › Catálogos"
+     ],
+     [
+      "Procesos internos y externos",
+      "19",
+      "Catálogos › Plantilla del cultivo"
+     ],
+     [
+      "Bodegas del cultivo",
+      "14",
+      "Inventarios › Mantenimientos"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Preparación"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Compras, bodegas y Kardex",
+   "titulo": "Registrar la compra de insumos",
+   "subtitulo": "Inventarios › Mantenimientos › Inventario de cultivo",
+   "pasos": [
+    "Abre «Inventario de cultivo» y pulsa «Entrada».",
+    "Elige la forma: contado, crédito o traslado desde otro inventario.",
+    "Escribe proveedor, documento y fecha. Si es crédito, escribe cuándo vence.",
+    "Agrega un renglón por producto: producto, bodega, cantidad y valor con IVA.",
+    "En semillas, fertilizantes y fitosanitarios escribe el lote del proveedor y el vencimiento.",
+    "Guarda. La existencia sube, el costo promedio se recalcula y la póliza queda hecha."
+   ],
+   "nota": "Una segunda compra a otro precio cambia el costo promedio: así se ve en el Kardex con costos.",
+   "caso": 1,
+   "grupo": "Preparación"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Compras, bodegas y Kardex",
+   "titulo": "Compras del ejemplo",
+   "subtitulo": "Doce compras en dos fechas",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Documento",
+     "Proveedor",
+     "Forma",
+     "Sin IVA Q",
+     "IVA Q",
+     "Total Q"
+    ],
+    "filas": [
+     [
+      "PRUEBA-F11",
+      "PRUEBA · EMPAQUES DEL VALLE",
+      "Contado",
+      "27,058.04",
+      "3,246.96",
+      "30,305.00"
+     ],
+     [
+      "PRUEBA-F12",
+      "PRUEBA · AGROSERVICIO EL SURCO",
+      "Crédito",
+      "44,787.50",
+      "5,374.50",
+      "50,162.00"
+     ],
+     [
+      "PRUEBA-F13",
+      "PRUEBA · FERTILIZANTES LA RAÍZ",
+      "Contado",
+      "27,991.07",
+      "3,358.93",
+      "31,350.00"
+     ],
+     [
+      "PRUEBA-F14",
+      "PRUEBA · RIEGOS Y PLÁSTICOS DEL SUR",
+      "Crédito",
+      "92,071.43",
+      "11,048.57",
+      "103,120.00"
+     ],
+     [
+      "PRUEBA-F15",
+      "PRUEBA · SEMILLAS DEL ALTIPLANO",
+      "Contado",
+      "69,585.27",
+      "8,350.23",
+      "77,935.50"
+     ],
+     [
+      "PRUEBA-F16",
+      "PRUEBA · HIGIENE INDUSTRIAL",
+      "Crédito",
+      "5,700.00",
+      "684.00",
+      "6,384.00"
+     ],
+     [
+      "PRUEBA-F21",
+      "PRUEBA · EMPAQUES DEL VALLE",
+      "Contado",
+      "11,867.14",
+      "1,424.06",
+      "13,291.20"
+     ],
+     [
+      "PRUEBA-F22",
+      "PRUEBA · AGROSERVICIO EL SURCO",
+      "Crédito",
+      "19,925.29",
+      "2,391.03",
+      "22,316.32"
+     ],
+     [
+      "PRUEBA-F23",
+      "PRUEBA · FERTILIZANTES LA RAÍZ",
+      "Contado",
+      "11,644.29",
+      "1,397.31",
+      "13,041.60"
+     ],
+     [
+      "PRUEBA-F24",
+      "PRUEBA · RIEGOS Y PLÁSTICOS DEL SUR",
+      "Crédito",
+      "38,944.29",
+      "4,673.31",
+      "43,617.60"
+     ],
+     [
+      "PRUEBA-F25",
+      "PRUEBA · SEMILLAS DEL ALTIPLANO",
+      "Contado",
+      "8,040.96",
+      "964.92",
+      "9,005.88"
+     ],
+     [
+      "PRUEBA-F26",
+      "PRUEBA · HIGIENE INDUSTRIAL",
+      "Crédito",
+      "2,540.57",
+      "304.87",
+      "2,845.44"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Preparación"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Compras, bodegas y Kardex",
+   "titulo": "Las bodegas del cultivo",
+   "subtitulo": "Ocho bodegas de proceso y seis de insumos",
+   "puntos": [
+    "Las bodegas de proceso siguen a la planta: hay una por etapa, de bandejas a poscosecha.",
+    "Las bodegas de insumos guardan los materiales: fertilizantes, fitosanitarios, semilla y sustrato, empaque, sanitización y materiales de riego y clima.",
+    "Un traslado mueve existencia de una bodega a otra sin cambiar el costo.",
+    "Un ajuste corrige la existencia después de contar y pide el motivo."
+   ],
+   "caso": 1,
+   "grupo": "Preparación"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Compras, bodegas y Kardex",
+   "titulo": "Kardex con costos de un insumo",
+   "subtitulo": "Turba: compras, consumos por lote y un ajuste por saco roto",
+   "nota": "Ábrelo en «Kardex de cultivo con costos». En «Kardex de cultivo sin costos» sale igual, pero solo con cantidades.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Movimiento",
+     "Lote",
+     "Entra",
+     "Sale",
+     "Existencia",
+     "Costo Q",
+     "Saldo Q"
+    ],
+    "filas": [
+     [
+      "Entrada",
+      "",
+      "27",
+      "",
+      "27",
+      "232.14",
+      "6,267.86"
+     ],
+     [
+      "Consumo",
+      "PRUEBA-01",
+      "",
+      "3",
+      "24",
+      "232.14",
+      "5,571.43"
+     ],
+     [
+      "Consumo",
+      "PRUEBA-02",
+      "",
+      "3",
+      "21",
+      "232.14",
+      "4,875.00"
+     ],
+     [
+      "Ajuste",
+      "",
+      "",
+      "1",
+      "20",
+      "232.14",
+      "4,642.86"
+     ],
+     [
+      "Entrada",
+      "",
+      "3",
+      "",
+      "23",
+      "241.43",
+      "5,367.15"
+     ],
+     [
+      "Consumo",
+      "PRUEBA-04",
+      "",
+      "2",
+      "21",
+      "233.36",
+      "4,900.44"
+     ],
+     [
+      "Consumo",
+      "PRUEBA-05",
+      "",
+      "2",
+      "19",
+      "233.36",
+      "4,433.73"
+     ],
+     [
+      "Consumo",
+      "PRUEBA-07",
+      "",
+      "2",
+      "17",
+      "233.36",
+      "3,967.02"
+     ],
+     [
+      "Consumo",
+      "PRUEBA-08",
+      "",
+      "2",
+      "15",
+      "233.36",
+      "3,500.31"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Preparación"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Compras, bodegas y Kardex",
+   "titulo": "Kardex de plantas del lote PRUEBA-01",
+   "subtitulo": "Entradas y salidas por invernadero, sin costo",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Día",
+     "Invernadero",
+     "Movimiento",
+     "Entra",
+     "Sale",
+     "Saldo"
+    ],
+    "filas": [
+     [
+      "-35",
+      "PRUEBA · VIVERO NORTE",
+      "Ubicación",
+      "5,500",
+      "",
+      "5,500"
+     ],
+     [
+      "0",
+      "PRUEBA · VIVERO NORTE",
+      "Pasa a otro invernadero",
+      "",
+      "5,500",
+      "0"
+     ],
+     [
+      "0",
+      "PRUEBA · NAVE 01",
+      "Ubicación",
+      "5,500",
+      "",
+      "5,500"
+     ],
+     [
+      "6",
+      "PRUEBA · NAVE 01",
+      "Plantas perdidas en el trasplante",
+      "",
+      "66",
+      "5,434"
+     ],
+     [
+      "20",
+      "PRUEBA · NAVE 01",
+      "Eliminadas por marchitez",
+      "",
+      "3",
+      "5,431"
+     ],
+     [
+      "128",
+      "PRUEBA · NAVE 01",
+      "Cierre del lote",
+      "",
+      "5,431",
+      "0"
+     ]
+    ]
+   },
+   "nota": "Con los costos activados, el mismo reporte agrega lo que costó el lote mientras estuvo en cada invernadero.",
+   "caso": 1,
+   "grupo": "Preparación"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Fase 1 · Bandeja",
+   "titulo": "Fase 1 · Bandeja o enraizamiento",
+   "subtitulo": "Producción › Producción › Lotes de producción",
+   "puntos": [
+    "Se produce la planta en bandejas dentro del vivero, desde la semilla o el esqueje."
+   ],
+   "pasos": [
+    "Pulsa «Nuevo lote» y elige finca, variedad, destino, forma de producción y sistema.",
+    "Escribe el área: 2,500 m². El programa propone 5,500 plantas, el rendimiento y el presupuesto.",
+    "Revisa la fecha de siembra y la del trasplante, y pulsa «Crear lote».",
+    "En «Ubicación de plantas» pulsa «Ubicar plantas» y coloca las 5,500 en el vivero, con sus mesas.",
+    "Marca «Sembrar en bandejas» como hecha: 28 horas, semilla, bandejas, sustrato y trampas.",
+    "Registra el clima cada semana. La bandeja pide de 18 a 27 °C y de 75 a 90 % de humedad.",
+    "Antes de trasplantar revisa que haya de 3 a 4 hojas y de 12 a 15 cm de altura, y llena la liberación de plántulas."
+   ],
+   "nota": "No alcanza la existencia: registra primero la compra de la semilla o baja la cantidad.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 1 · Bandeja",
+   "titulo": "Fase 1 · Bandeja o enraizamiento · Condiciones",
+   "subtitulo": "Rangos del catálogo «Etapas y condiciones»",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Valor"
+    ],
+    "filas": [
+     [
+      "Desde el día",
+      "-35"
+     ],
+     [
+      "Hasta el día",
+      "-15"
+     ],
+     [
+      "Temperatura °C",
+      "18 – 27"
+     ],
+     [
+      "Humedad %",
+      "75 – 90"
+     ],
+     [
+      "pH",
+      "5.5 – 6.5"
+     ],
+     [
+      "Presupuesto por m² Q",
+      "2.80"
+     ],
+     [
+      "Presupuesto de la etapa Q",
+      "7,000.00"
+     ]
+    ]
+   },
+   "nota": "Los rangos son de partida: ajústalos con tu agrónomo.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 1 · Bandeja",
+   "titulo": "Fase 1 · Bandeja o enraizamiento · Labores hechas",
+   "subtitulo": "Lote PRUEBA-01",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Día",
+     "Labor",
+     "Horas",
+     "Mano de obra Q"
+    ],
+    "filas": [
+     [
+      "-35",
+      "Sembrar en bandejas con sustrato limpio",
+      "28",
+      "392.00"
+     ],
+     [
+      "-25",
+      "Revisar germinación (7 a 14 días, 20 a 25 °C)",
+      "5",
+      "70.00"
+     ],
+     [
+      "-20",
+      "Fertilizar y clasificar plántulas",
+      "5",
+      "70.00"
+     ],
+     [
+      "-3",
+      "Endurecer plántulas: 3 a 6 hojas verdaderas",
+      "5",
+      "70.00"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 1 · Bandeja",
+   "titulo": "Fase 1 · Bandeja o enraizamiento · Materiales que salieron de bodega",
+   "subtitulo": "Kardex de cultivo con costos, filtrado por lote y etapa",
+   "nota": "El costo es el promedio de la bodega el día de la salida.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Producto",
+     "Cantidad",
+     "Unidad",
+     "Costo Q",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Tabaré F1",
+      "5,775",
+      "Unidad",
+      "0.85",
+      "4,898.44"
+     ],
+     [
+      "Turba",
+      "3",
+      "Saco",
+      "232.14",
+      "696.43"
+     ],
+     [
+      "Bandeja de 128 cavidades",
+      "43",
+      "Unidad",
+      "11.16",
+      "479.91"
+     ],
+     [
+      "Fórmula balanceada de inicio",
+      "3.67",
+      "Kg",
+      "19.64",
+      "72.09"
+     ],
+     [
+      "Cascarilla de arroz carbonizada",
+      "1",
+      "Saco",
+      "62.50",
+      "62.50"
+     ],
+     [
+      "Trampa amarilla",
+      "6",
+      "Unidad",
+      "5.36",
+      "32.14"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 1 · Bandeja",
+   "titulo": "Fase 1 · Bandeja o enraizamiento · Costo de la etapa",
+   "subtitulo": "Costos y ganancia por lote",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Tipo de gasto",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Material de siembra",
+      "6,209.37"
+     ],
+     [
+      "Depreciación",
+      "4,269.84"
+     ],
+     [
+      "Riego y energía",
+      "2,000.00"
+     ],
+     [
+      "Transporte",
+      "1,000.00"
+     ],
+     [
+      "Mano de obra",
+      "602.00"
+     ],
+     [
+      "Insumos",
+      "32.14"
+     ]
+    ],
+    "totales": [
+     "Total",
+     "14,113.35"
+    ]
+   },
+   "nota": "La depreciación y los gastos comunes se reparten según el área de los lotes activos.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 1 · Bandeja",
+   "titulo": "Fase 1 · Bandeja o enraizamiento · Documentos de calidad",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Código",
+     "Documento",
+     "Resultado"
+    ],
+    "filas": [
+     [
+      "101",
+      "Recepción de semilla o material de propagación",
+      "Cumple"
+     ],
+     [
+      "102",
+      "Sustrato y área de bandejas",
+      "Cumple"
+     ],
+     [
+      "103",
+      "Clima, riego y nutrición: bandeja",
+      "No cumple"
+     ],
+     [
+      "104",
+      "Liberación de plántulas para trasplante",
+      "No cumple"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Fase 2 · Terreno",
+   "titulo": "Fase 2 · Preparación del terreno",
+   "subtitulo": "Producción › Producción › Lotes de producción",
+   "puntos": [
+    "Mientras crece la planta, se prepara el lugar donde va a producir."
+   ],
+   "pasos": [
+    "Registra la desinfección del suelo en «Procesos por área»: método, producto, duración y temperatura.",
+    "Marca la preparación de camellones con sus horas.",
+    "Marca la corrección de pH con la cal y el compost que se usaron.",
+    "Marca la instalación de cinta y acolchado: el material sale de la bodega de insumos.",
+    "Prueba el riego y registra el filtro cambiado.",
+    "Registra la fertilización de fondo con el método «Al suelo».",
+    "Llena los cuatro documentos: suelo, preparación, agua y riego, y barreras de protección."
+   ],
+   "nota": "Si marcas una labor sin materiales, el costo de la etapa queda incompleto: deshaz la labor y vuelve a marcarla.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 2 · Terreno",
+   "titulo": "Fase 2 · Preparación del terreno · Condiciones",
+   "subtitulo": "Rangos del catálogo «Etapas y condiciones»",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Valor"
+    ],
+    "filas": [
+     [
+      "Desde el día",
+      "-15"
+     ],
+     [
+      "Hasta el día",
+      "0"
+     ],
+     [
+      "Temperatura °C",
+      "10 – 35"
+     ],
+     [
+      "Humedad %",
+      "40 – 90"
+     ],
+     [
+      "pH",
+      "6 – 6.5"
+     ],
+     [
+      "Presupuesto por m² Q",
+      "7.60"
+     ],
+     [
+      "Presupuesto de la etapa Q",
+      "19,000.00"
+     ]
+    ]
+   },
+   "nota": "Los rangos son de partida: ajústalos con tu agrónomo.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 2 · Terreno",
+   "titulo": "Fase 2 · Preparación del terreno · Labores hechas",
+   "subtitulo": "Lote PRUEBA-01",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Día",
+     "Labor",
+     "Horas",
+     "Mano de obra Q"
+    ],
+    "filas": [
+     [
+      "-15",
+      "Analizar el suelo y preparar camellones",
+      "28",
+      "392.00"
+     ],
+     [
+      "-15",
+      "Desinfectar el suelo: solarización o producto",
+      "28",
+      "392.00"
+     ],
+     [
+      "-12",
+      "Corregir pH y aplicar enmienda",
+      "5",
+      "70.00"
+     ],
+     [
+      "-10",
+      "Instalar cinta de riego y acolchado",
+      "28",
+      "392.00"
+     ],
+     [
+      "-3",
+      "Probar el riego y desinfectar",
+      "5",
+      "70.00"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 2 · Terreno",
+   "titulo": "Fase 2 · Preparación del terreno · Materiales que salieron de bodega",
+   "subtitulo": "Kardex de cultivo con costos, filtrado por lote y etapa",
+   "nota": "El costo es el promedio de la bodega el día de la salida.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Producto",
+     "Cantidad",
+     "Unidad",
+     "Costo Q",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Cintilla de riego",
+      "3",
+      "Rollo",
+      "1,026.79",
+      "3,080.36"
+     ],
+     [
+      "Acolchado negro",
+      "3",
+      "Rollo",
+      "848.21",
+      "2,544.64"
+     ],
+     [
+      "Compost",
+      "13",
+      "Saco",
+      "40.18",
+      "522.32"
+     ],
+     [
+      "Nitrato de calcio 15.5-0-0 + 26 CaO",
+      "51.40",
+      "Kg",
+      "8.48",
+      "435.98"
+     ],
+     [
+      "Conector de cintilla",
+      "125",
+      "Unidad",
+      "2.23",
+      "279.02"
+     ],
+     [
+      "Filtro de riego",
+      "1",
+      "Unidad",
+      "214.29",
+      "214.29"
+     ],
+     [
+      "Sulfato de magnesio 16 MgO",
+      "23.40",
+      "Kg",
+      "8.48",
+      "198.48"
+     ],
+     [
+      "Nitrato de potasio 13-0-46",
+      "12",
+      "Kg",
+      "14.28",
+      "171.42"
+     ],
+     [
+      "Solución clorada",
+      "10",
+      "Litro",
+      "16.07",
+      "160.71"
+     ],
+     [
+      "Cal dolomítica 30 CaO + 20 MgO",
+      "125",
+      "Kg",
+      "1.07",
+      "133.93"
+     ],
+     [
+      "Purpureocillium lilacinum",
+      "0.50",
+      "Kg",
+      "254.46",
+      "127.23"
+     ],
+     [
+      "Fosfato monoamónico soluble 12-61-0",
+      "14.60",
+      "Kg",
+      "8.48",
+      "123.84"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 2 · Terreno",
+   "titulo": "Fase 2 · Preparación del terreno · Costo de la etapa",
+   "subtitulo": "Costos y ganancia por lote",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Tipo de gasto",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Insumos",
+      "6,118.31"
+     ],
+     [
+      "Fertilizantes",
+      "1,585.97"
+     ],
+     [
+      "Mano de obra",
+      "1,316.00"
+     ],
+     [
+      "Sanitización e inocuidad",
+      "160.71"
+     ],
+     [
+      "Fitosanitarios",
+      "127.23"
+     ]
+    ],
+    "totales": [
+     "Total",
+     "9,308.22"
+    ]
+   },
+   "nota": "La depreciación y los gastos comunes se reparten según el área de los lotes activos.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 2 · Terreno",
+   "titulo": "Fase 2 · Preparación del terreno · Documentos de calidad",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Código",
+     "Documento",
+     "Resultado"
+    ],
+    "filas": [
+     [
+      "201",
+      "Análisis de suelo y enmienda",
+      "Cumple"
+     ],
+     [
+      "202",
+      "Preparación del terreno y camellones",
+      "Cumple"
+     ],
+     [
+      "203",
+      "Agua y sistema de riego",
+      "Cumple"
+     ],
+     [
+      "204",
+      "Estructura y barreras de protección",
+      "Cumple"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Fase 3 · Trasplante",
+   "titulo": "Fase 3 · Trasplante",
+   "subtitulo": "Producción › Producción › Lotes de producción",
+   "puntos": [
+    "La planta pasa del vivero a su invernadero. Este es el día 0."
+   ],
+   "pasos": [
+    "Marca «Trasplantar en horas frescas» como hecha. Esa fecha es el trasplante real.",
+    "El calendario se recalcula desde ese día.",
+    "En «Ubicación de plantas» pulsa «Mover a otro invernadero» y pasa las plantas del vivero a la nave.",
+    "Marca el enraizador y el preventivo contra el mal del talluelo.",
+    "Marca el riego de asiento.",
+    "Al sexto día cuenta las plantas perdidas y pulsa «Retirar plantas»: 66, con su motivo.",
+    "Registra el proceso «Trasplante, enraizador y preventivos» con las hojas, la altura y las plantas prendidas."
+   ],
+   "nota": "Las plantas no caben en el invernadero: revisa cuántas caben y cuántas hay, o repártelas en dos.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 3 · Trasplante",
+   "titulo": "Fase 3 · Trasplante · Condiciones",
+   "subtitulo": "Rangos del catálogo «Etapas y condiciones»",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Valor"
+    ],
+    "filas": [
+     [
+      "Desde el día",
+      "0"
+     ],
+     [
+      "Hasta el día",
+      "7"
+     ],
+     [
+      "Temperatura °C",
+      "15 – 27"
+     ],
+     [
+      "Humedad %",
+      "60 – 80"
+     ],
+     [
+      "pH",
+      "6 – 6.5"
+     ],
+     [
+      "Presupuesto por m² Q",
+      "1.80"
+     ],
+     [
+      "Presupuesto de la etapa Q",
+      "4,500.00"
+     ]
+    ]
+   },
+   "nota": "Los rangos son de partida: ajústalos con tu agrónomo.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 3 · Trasplante",
+   "titulo": "Fase 3 · Trasplante · Labores hechas",
+   "subtitulo": "Lote PRUEBA-01",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Día",
+     "Labor",
+     "Horas",
+     "Mano de obra Q"
+    ],
+    "filas": [
+     [
+      "0",
+      "Trasplantar en horas frescas",
+      "56",
+      "784.00"
+     ],
+     [
+      "0",
+      "Aplicar enraizador y preventivo contra mal del talluelo",
+      "5",
+      "70.00"
+     ],
+     [
+      "1",
+      "Riego de asiento sin encharcar",
+      "5",
+      "70.00"
+     ],
+     [
+      "5",
+      "Reponer plantas perdidas",
+      "28",
+      "392.00"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 3 · Trasplante",
+   "titulo": "Fase 3 · Trasplante · Materiales que salieron de bodega",
+   "subtitulo": "Kardex de cultivo con costos, filtrado por lote y etapa",
+   "nota": "El costo es el promedio de la bodega el día de la salida.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Producto",
+     "Cantidad",
+     "Unidad",
+     "Costo Q",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Trichoderma",
+      "1.38",
+      "Kg",
+      "254.46",
+      "351.16"
+     ],
+     [
+      "Enraizador",
+      "1.83",
+      "Kg",
+      "75.89",
+      "138.88"
+     ],
+     [
+      "Nitrato de potasio 13-0-46",
+      "4.80",
+      "Kg",
+      "14.29",
+      "68.58"
+     ],
+     [
+      "Fosfato monoamónico soluble 12-61-0",
+      "7.20",
+      "Kg",
+      "8.48",
+      "61.08"
+     ],
+     [
+      "Nitrato de calcio 15.5-0-0 + 26 CaO",
+      "4.20",
+      "Kg",
+      "8.48",
+      "35.62"
+     ],
+     [
+      "Sulfato de magnesio 16 MgO",
+      "3.20",
+      "Kg",
+      "8.48",
+      "27.14"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 3 · Trasplante",
+   "titulo": "Fase 3 · Trasplante · Costo de la etapa",
+   "subtitulo": "Costos y ganancia por lote",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Tipo de gasto",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Mano de obra",
+      "1,316.00"
+     ],
+     [
+      "Riego y energía",
+      "1,071.43"
+     ],
+     [
+      "Transporte",
+      "510.20"
+     ],
+     [
+      "Fitosanitarios",
+      "351.16"
+     ],
+     [
+      "Fertilizantes",
+      "192.42"
+     ],
+     [
+      "Material de siembra",
+      "138.88"
+     ]
+    ],
+    "totales": [
+     "Total",
+     "3,580.09"
+    ]
+   },
+   "nota": "La depreciación y los gastos comunes se reparten según el área de los lotes activos.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 3 · Trasplante",
+   "titulo": "Fase 3 · Trasplante · Documentos de calidad",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Código",
+     "Documento",
+     "Resultado"
+    ],
+    "filas": [
+     [
+      "301",
+      "Inspección del trasplante",
+      "Cumple"
+     ],
+     [
+      "302",
+      "Clima, riego y fertilización: trasplante",
+      "Cumple"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Fase 4 · Vegetativo",
+   "titulo": "Fase 4 · Crecimiento vegetativo",
+   "subtitulo": "Producción › Producción › Lotes de producción",
+   "puntos": [
+    "La planta crece y se guía hacia arriba."
+   ],
+   "pasos": [
+    "Marca la colocación de tutores o rafia con el material usado.",
+    "Registra cada semana la poda y el desbrote, con los guantes y la herramienta desinfectada.",
+    "Registra el fertirriego: fertilizante, kilos, agua, pH y conductividad.",
+    "Registra cada día la ventilación: cortinas, temperatura y humedad.",
+    "Cada semana llena «Registrar monitoreo» con lo que se contó.",
+    "Si una plaga pasa su límite, registra la aplicación con «Registrar aplicación».",
+    "Si aparece una planta enferma, regístrala en «Enfermedades y muestras» y retírala del invernadero."
+   ],
+   "nota": "El producto no tiene carencia escrita: complétala en «Productos fitosanitarios» antes de aplicarlo.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 4 · Vegetativo",
+   "titulo": "Fase 4 · Crecimiento vegetativo · Condiciones",
+   "subtitulo": "Rangos del catálogo «Etapas y condiciones»",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Valor"
+    ],
+    "filas": [
+     [
+      "Desde el día",
+      "7"
+     ],
+     [
+      "Hasta el día",
+      "35"
+     ],
+     [
+      "Temperatura °C",
+      "13 – 30"
+     ],
+     [
+      "Humedad %",
+      "60 – 75"
+     ],
+     [
+      "pH",
+      "6 – 6.5"
+     ],
+     [
+      "Presupuesto por m² Q",
+      "6.40"
+     ],
+     [
+      "Presupuesto de la etapa Q",
+      "16,000.00"
+     ]
+    ]
+   },
+   "nota": "Los rangos son de partida: ajústalos con tu agrónomo.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 4 · Vegetativo",
+   "titulo": "Fase 4 · Crecimiento vegetativo · Labores hechas",
+   "subtitulo": "Lote PRUEBA-01",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Día",
+     "Labor",
+     "Horas",
+     "Mano de obra Q"
+    ],
+    "filas": [
+     [
+      "10",
+      "Colocar tutores o rafia",
+      "28",
+      "392.00"
+     ],
+     [
+      "14",
+      "Primera poda de brotes laterales",
+      "28",
+      "392.00"
+     ],
+     [
+      "15",
+      "Fertirriego de crecimiento",
+      "5",
+      "70.00"
+     ],
+     [
+      "21",
+      "Segunda poda y deshoje bajo",
+      "28",
+      "392.00"
+     ],
+     [
+      "28",
+      "Tercera poda y amarre",
+      "28",
+      "392.00"
+     ],
+     [
+      "30",
+      "Ajustar fertirriego según análisis",
+      "5",
+      "70.00"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 4 · Vegetativo",
+   "titulo": "Fase 4 · Crecimiento vegetativo · Materiales que salieron de bodega",
+   "subtitulo": "Kardex de cultivo con costos, filtrado por lote y etapa",
+   "nota": "El costo es el promedio de la bodega el día de la salida.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Producto",
+     "Cantidad",
+     "Unidad",
+     "Costo Q",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Tutor",
+      "458",
+      "Unidad",
+      "2.68",
+      "1,226.79"
+     ],
+     [
+      "Grapa para tomate",
+      "8,250",
+      "Unidad",
+      "0.09",
+      "736.61"
+     ],
+     [
+      "Rafia",
+      "7",
+      "Rollo",
+      "84.82",
+      "593.75"
+     ],
+     [
+      "Nitrato de potasio 13-0-46",
+      "33.80",
+      "Kg",
+      "14.29",
+      "482.86"
+     ],
+     [
+      "Nitrato de calcio 15.5-0-0 + 26 CaO",
+      "30",
+      "Kg",
+      "8.48",
+      "254.46"
+     ],
+     [
+      "Sulfato de magnesio 16 MgO",
+      "15.60",
+      "Kg",
+      "8.48",
+      "132.32"
+     ],
+     [
+      "Acetamiprid",
+      "0.50",
+      "Litro",
+      "254.46",
+      "127.23"
+     ],
+     [
+      "Azufre",
+      "0.50",
+      "Kg",
+      "254.46",
+      "127.23"
+     ],
+     [
+      "Bacillus thuringiensis",
+      "0.50",
+      "Kg",
+      "254.46",
+      "127.23"
+     ],
+     [
+      "Guantes",
+      "18",
+      "Par",
+      "5.36",
+      "96.42"
+     ],
+     [
+      "Fosfato monoamónico soluble 12-61-0",
+      "9.20",
+      "Kg",
+      "8.48",
+      "78.04"
+     ],
+     [
+      "Tijera de poda",
+      "1",
+      "Unidad",
+      "75.89",
+      "75.89"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 4 · Vegetativo",
+   "titulo": "Fase 4 · Crecimiento vegetativo · Materiales que salieron de bodega",
+   "subtitulo": "Kardex de cultivo con costos, filtrado por lote y etapa",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Producto",
+     "Cantidad",
+     "Unidad",
+     "Costo Q",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Trampa azul",
+      "8",
+      "Unidad",
+      "5.36",
+      "42.85"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 4 · Vegetativo",
+   "titulo": "Fase 4 · Crecimiento vegetativo · Costo de la etapa",
+   "subtitulo": "Costos y ganancia por lote",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Tipo de gasto",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Insumos",
+      "2,675.89"
+     ],
+     [
+      "Depreciación",
+      "2,178.50"
+     ],
+     [
+      "Mano de obra",
+      "1,708.00"
+     ],
+     [
+      "Fertilizantes",
+      "947.68"
+     ],
+     [
+      "Fitosanitarios",
+      "381.69"
+     ],
+     [
+      "Sanitización e inocuidad",
+      "96.42"
+     ]
+    ],
+    "totales": [
+     "Total",
+     "7,988.18"
+    ]
+   },
+   "nota": "La depreciación y los gastos comunes se reparten según el área de los lotes activos.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 4 · Vegetativo",
+   "titulo": "Fase 4 · Crecimiento vegetativo · Documentos de calidad",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Código",
+     "Documento",
+     "Resultado"
+    ],
+    "filas": [
+     [
+      "401",
+      "Poda, tutorado y sanidad de herramientas",
+      "Cumple"
+     ],
+     [
+      "402",
+      "Clima, riego y fertilización: crecimiento vegetativo",
+      "Cumple"
+     ],
+     [
+      "403",
+      "Monitoreo de plagas: crecimiento vegetativo",
+      "No cumple"
+     ],
+     [
+      "404",
+      "Aplicación de plaguicidas",
+      "Cumple"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Fase 5 · Floración",
+   "titulo": "Fase 5 · Floración y cuajado",
+   "subtitulo": "Producción › Producción › Lotes de producción",
+   "puntos": [
+    "Salen las flores y se forma el fruto. Es la etapa más sensible al clima."
+   ],
+   "pasos": [
+    "Registra la polinización cada tres días: método, humedad y cuajado.",
+    "Marca la aplicación de calcio y boro.",
+    "Registra el raleo: de 3 a 6 frutos por racimo.",
+    "Registra el deshoje sanitario y saca las hojas de la nave.",
+    "Revisa en «Control de clima» que la humedad esté entre 60 y 75 %.",
+    "Llena la inspección de floración y cuajado, el clima y el monitoreo de plagas."
+   ],
+   "nota": "Con humedad alta el polen no se suelta: abre la ventilación antes de polinizar.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 5 · Floración",
+   "titulo": "Fase 5 · Floración y cuajado · Condiciones",
+   "subtitulo": "Rangos del catálogo «Etapas y condiciones»",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Valor"
+    ],
+    "filas": [
+     [
+      "Desde el día",
+      "35"
+     ],
+     [
+      "Hasta el día",
+      "50"
+     ],
+     [
+      "Temperatura °C",
+      "10 – 35"
+     ],
+     [
+      "Humedad %",
+      "60 – 75"
+     ],
+     [
+      "pH",
+      "6 – 6.5"
+     ],
+     [
+      "Presupuesto por m² Q",
+      "4.80"
+     ],
+     [
+      "Presupuesto de la etapa Q",
+      "12,000.00"
+     ]
+    ]
+   },
+   "nota": "Los rangos son de partida: ajústalos con tu agrónomo.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 5 · Floración",
+   "titulo": "Fase 5 · Floración y cuajado · Labores hechas",
+   "subtitulo": "Lote PRUEBA-01",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Día",
+     "Labor",
+     "Horas",
+     "Mano de obra Q"
+    ],
+    "filas": [
+     [
+      "35",
+      "Favorecer la polinización",
+      "28",
+      "392.00"
+     ],
+     [
+      "38",
+      "Aplicar calcio y boro",
+      "5",
+      "70.00"
+     ],
+     [
+      "42",
+      "Despuntar racimos",
+      "28",
+      "392.00"
+     ],
+     [
+      "45",
+      "Deshoje sanitario de hojas bajeras",
+      "28",
+      "392.00"
+     ],
+     [
+      "46",
+      "Contar racimos y cuajado",
+      "5",
+      "70.00"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 5 · Floración",
+   "titulo": "Fase 5 · Floración y cuajado · Materiales que salieron de bodega",
+   "subtitulo": "Kardex de cultivo con costos, filtrado por lote y etapa",
+   "nota": "El costo es el promedio de la bodega el día de la salida.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Producto",
+     "Cantidad",
+     "Unidad",
+     "Costo Q",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Nitrato de potasio 13-0-46",
+      "38.60",
+      "Kg",
+      "14.38",
+      "555.16"
+     ],
+     [
+      "Nitrato de calcio 15.5-0-0 + 26 CaO",
+      "30",
+      "Kg",
+      "8.55",
+      "256.35"
+     ],
+     [
+      "Sulfato de magnesio 16 MgO",
+      "15.60",
+      "Kg",
+      "8.54",
+      "133.27"
+     ],
+     [
+      "Azoxistrobina",
+      "0.50",
+      "Kg",
+      "254.46",
+      "127.23"
+     ],
+     [
+      "Boro",
+      "2.50",
+      "Kg",
+      "25.00",
+      "62.50"
+     ],
+     [
+      "Fosfato monoamónico soluble 12-61-0",
+      "7.20",
+      "Kg",
+      "8.54",
+      "61.49"
+     ],
+     [
+      "Sulfato de zinc",
+      "1.25",
+      "Kg",
+      "25.00",
+      "31.25"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 5 · Floración",
+   "titulo": "Fase 5 · Floración y cuajado · Costo de la etapa",
+   "subtitulo": "Costos y ganancia por lote",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Tipo de gasto",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Depreciación",
+      "1,503.46"
+     ],
+     [
+      "Mano de obra",
+      "1,316.00"
+     ],
+     [
+      "Fertilizantes",
+      "1,100.02"
+     ],
+     [
+      "Riego y energía",
+      "774.65"
+     ],
+     [
+      "Transporte",
+      "352.11"
+     ],
+     [
+      "Fitosanitarios",
+      "127.23"
+     ]
+    ],
+    "totales": [
+     "Total",
+     "5,173.47"
+    ]
+   },
+   "nota": "La depreciación y los gastos comunes se reparten según el área de los lotes activos.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 5 · Floración",
+   "titulo": "Fase 5 · Floración y cuajado · Documentos de calidad",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Código",
+     "Documento",
+     "Resultado"
+    ],
+    "filas": [
+     [
+      "501",
+      "Inspección de floración y cuajado",
+      "Cumple"
+     ],
+     [
+      "502",
+      "Clima, riego y fertilización: floración",
+      "Cumple"
+     ],
+     [
+      "503",
+      "Monitoreo de plagas: floración",
+      "Cumple"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Fase 6 · Fructificación",
+   "titulo": "Fase 6 · Fructificación y maduración",
+   "subtitulo": "Producción › Producción › Lotes de producción",
+   "puntos": [
+    "El fruto crece y toma peso."
+   ],
+   "pasos": [
+    "Sube el potasio en el fertirriego y compáralo con el plan en «Fertilización por etapa».",
+    "Vigila la pudrición apical y la rajadura del fruto.",
+    "Usa solo productos con carencia corta: la fecha «Cortar desde» dice cuándo se puede cosechar.",
+    "Marca la estimación de cosecha y avisa al comprador.",
+    "Llena el muestreo antes de la cosecha. Sin esa liberación el lote no debería cortarse."
+   ],
+   "nota": "Una aplicación tardía atrasa el corte: revisa la carencia antes de aplicar.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 6 · Fructificación",
+   "titulo": "Fase 6 · Fructificación y maduración · Condiciones",
+   "subtitulo": "Rangos del catálogo «Etapas y condiciones»",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Valor"
+    ],
+    "filas": [
+     [
+      "Desde el día",
+      "50"
+     ],
+     [
+      "Hasta el día",
+      "85"
+     ],
+     [
+      "Temperatura °C",
+      "12 – 32"
+     ],
+     [
+      "Humedad %",
+      "55 – 75"
+     ],
+     [
+      "pH",
+      "6 – 6.5"
+     ],
+     [
+      "Presupuesto por m² Q",
+      "5.80"
+     ],
+     [
+      "Presupuesto de la etapa Q",
+      "14,500.00"
+     ]
+    ]
+   },
+   "nota": "Los rangos son de partida: ajústalos con tu agrónomo.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 6 · Fructificación",
+   "titulo": "Fase 6 · Fructificación y maduración · Labores hechas",
+   "subtitulo": "Lote PRUEBA-01",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Día",
+     "Labor",
+     "Horas",
+     "Mano de obra Q"
+    ],
+    "filas": [
+     [
+      "52",
+      "Aclareo de frutos",
+      "28",
+      "392.00"
+     ],
+     [
+      "60",
+      "Subir potasio en el fertirriego",
+      "5",
+      "70.00"
+     ],
+     [
+      "70",
+      "Vigilar pudrición apical",
+      "5",
+      "70.00"
+     ],
+     [
+      "80",
+      "Estimar la cosecha y avisar al comprador",
+      "5",
+      "70.00"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 6 · Fructificación",
+   "titulo": "Fase 6 · Fructificación y maduración · Materiales que salieron de bodega",
+   "subtitulo": "Kardex de cultivo con costos, filtrado por lote y etapa",
+   "nota": "El costo es el promedio de la bodega el día de la salida.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Producto",
+     "Cantidad",
+     "Unidad",
+     "Costo Q",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Nitrato de potasio 13-0-46",
+      "82.20",
+      "Kg",
+      "14.48",
+      "1,190.22"
+     ],
+     [
+      "Nitrato de calcio 15.5-0-0 + 26 CaO",
+      "38.60",
+      "Kg",
+      "8.61",
+      "332.26"
+     ],
+     [
+      "Sulfato de magnesio 16 MgO",
+      "23.40",
+      "Kg",
+      "8.60",
+      "201.34"
+     ],
+     [
+      "Spinosad",
+      "0.50",
+      "Litro",
+      "257.38",
+      "128.69"
+     ],
+     [
+      "Hidróxido de cobre",
+      "0.50",
+      "Kg",
+      "257.38",
+      "128.69"
+     ],
+     [
+      "Fosfato monoamónico soluble 12-61-0",
+      "7.20",
+      "Kg",
+      "8.60",
+      "61.90"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 6 · Fructificación",
+   "titulo": "Fase 6 · Fructificación y maduración · Costo de la etapa",
+   "subtitulo": "Costos y ganancia por lote",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Tipo de gasto",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Fertilizantes",
+      "1,785.72"
+     ],
+     [
+      "Depreciación",
+      "1,173.03"
+     ],
+     [
+      "Riego y energía",
+      "631.87"
+     ],
+     [
+      "Mano de obra",
+      "602.00"
+     ],
+     [
+      "Transporte",
+      "274.73"
+     ],
+     [
+      "Fitosanitarios",
+      "257.38"
+     ]
+    ],
+    "totales": [
+     "Total",
+     "4,724.73"
+    ]
+   },
+   "nota": "La depreciación y los gastos comunes se reparten según el área de los lotes activos.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 6 · Fructificación",
+   "titulo": "Fase 6 · Fructificación y maduración · Documentos de calidad",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Código",
+     "Documento",
+     "Resultado"
+    ],
+    "filas": [
+     [
+      "601",
+      "Desarrollo del fruto y defectos fisiológicos",
+      "Cumple"
+     ],
+     [
+      "602",
+      "Clima, riego y fertilización: fructificación",
+      "Cumple"
+     ],
+     [
+      "603",
+      "Monitoreo de plagas: fructificación",
+      "No cumple"
+     ],
+     [
+      "604",
+      "Muestreo antes de la cosecha y liberación del lote",
+      "Cumple"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Fase 7 · Cosecha",
+   "titulo": "Fase 7 · Cosecha",
+   "subtitulo": "Producción › Producción › Lotes de producción",
+   "puntos": [
+    "Se corta, se pesa, se clasifica y se vende."
+   ],
+   "pasos": [
+    "Abre «Cosecha y clasificación» y pulsa «Registrar corte».",
+    "Escribe fecha, hora, cuadrilla y punto de corte: verde maduro, pintón o rojo.",
+    "Escribe los kilos por clase: exportación grande, mediano, mercado local y rechazo con su motivo.",
+    "Pulsa «Agregar tarimas» para la fruta de exportación: tarimas, cajas y kilos por tarima.",
+    "Registra el gasto de la cuadrilla y las cajas en «Gastos y pagos».",
+    "Registra la venta de la fruta local en «Ingresos y cobros».",
+    "Marca la bajada de planta y registra el proceso «Descuelgue»."
+   ],
+   "nota": "No deja cortar: hay una aplicación en carencia. La fecha permitida está en «Sanidad y carencia».",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 7 · Cosecha",
+   "titulo": "Fase 7 · Cosecha · Condiciones",
+   "subtitulo": "Rangos del catálogo «Etapas y condiciones»",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Valor"
+    ],
+    "filas": [
+     [
+      "Desde el día",
+      "85"
+     ],
+     [
+      "Hasta el día",
+      "120"
+     ],
+     [
+      "Temperatura °C",
+      "12 – 32"
+     ],
+     [
+      "Humedad %",
+      "50 – 75"
+     ],
+     [
+      "pH",
+      "6 – 6.5"
+     ],
+     [
+      "Presupuesto por m² Q",
+      "5.20"
+     ],
+     [
+      "Presupuesto de la etapa Q",
+      "13,000.00"
+     ]
+    ]
+   },
+   "nota": "Los rangos son de partida: ajústalos con tu agrónomo.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 7 · Cosecha",
+   "titulo": "Fase 7 · Cosecha · Labores hechas",
+   "subtitulo": "Lote PRUEBA-01",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Día",
+     "Labor",
+     "Horas",
+     "Mano de obra Q"
+    ],
+    "filas": [
+     [
+      "85",
+      "Primer corte: revisar color y carencia",
+      "0",
+      "0.00"
+     ],
+     [
+      "90",
+      "Bajar la planta: descuelgue",
+      "28",
+      "392.00"
+     ],
+     [
+      "92",
+      "Segundo corte",
+      "0",
+      "0.00"
+     ],
+     [
+      "99",
+      "Tercer corte",
+      "0",
+      "0.00"
+     ],
+     [
+      "106",
+      "Cuarto corte",
+      "0",
+      "0.00"
+     ],
+     [
+      "113",
+      "Quinto corte",
+      "0",
+      "0.00"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 7 · Cosecha",
+   "titulo": "Fase 7 · Cosecha · Materiales que salieron de bodega",
+   "subtitulo": "Kardex de cultivo con costos, filtrado por lote y etapa",
+   "nota": "El costo es el promedio de la bodega el día de la salida.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Producto",
+     "Cantidad",
+     "Unidad",
+     "Costo Q",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Caja plástica de cosecha",
+      "125",
+      "Unidad",
+      "34.34",
+      "4,291.95"
+     ],
+     [
+      "Nitrato de potasio 13-0-46",
+      "46",
+      "Kg",
+      "14.48",
+      "666.06"
+     ],
+     [
+      "Rafia",
+      "5",
+      "Rollo",
+      "86.03",
+      "430.13"
+     ],
+     [
+      "Nitrato de calcio 15.5-0-0 + 26 CaO",
+      "21.40",
+      "Kg",
+      "8.61",
+      "184.20"
+     ],
+     [
+      "Sulfato de magnesio 16 MgO",
+      "12.60",
+      "Kg",
+      "8.60",
+      "108.42"
+     ],
+     [
+      "Fosfato monoamónico soluble 12-61-0",
+      "3.60",
+      "Kg",
+      "8.60",
+      "30.96"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 7 · Cosecha",
+   "titulo": "Fase 7 · Cosecha · Costo de la etapa",
+   "subtitulo": "Costos y ganancia por lote",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Tipo de gasto",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Mano de obra",
+      "5,292.00"
+     ],
+     [
+      "Empaque",
+      "4,291.95"
+     ],
+     [
+      "Fertilizantes",
+      "989.64"
+     ],
+     [
+      "Depreciación",
+      "827.49"
+     ],
+     [
+      "Riego y energía",
+      "465.12"
+     ],
+     [
+      "Insumos",
+      "430.13"
+     ],
+     [
+      "Transporte",
+      "193.80"
+     ]
+    ],
+    "totales": [
+     "Total",
+     "12,490.13"
+    ]
+   },
+   "nota": "La depreciación y los gastos comunes se reparten según el área de los lotes activos.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 7 · Cosecha",
+   "titulo": "Fase 7 · Cosecha · Documentos de calidad",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Código",
+     "Documento",
+     "Resultado"
+    ],
+    "filas": [
+     [
+      "701",
+      "Registro y control de la cosecha",
+      "Cumple"
+     ],
+     [
+      "702",
+      "Higiene de la cuadrilla de cosecha",
+      "Cumple"
+     ],
+     [
+      "703",
+      "Clima, riego y fertilización: cosecha",
+      "Cumple"
+     ],
+     [
+      "704",
+      "Traslado del campo al empaque",
+      "Cumple"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Fase 8 · Poscosecha",
+   "titulo": "Fase 8 · Poscosecha y envío",
+   "subtitulo": "Producción › Producción › Lotes de producción",
+   "puntos": [
+    "La fruta se enfría, se empaca, se embarca y se cobra."
+   ],
+   "pasos": [
+    "Marca «Preenfriar y clasificar»: la fruta baja a una temperatura de 10 a 13 °C.",
+    "Marca «Empacar y paletizar» con cajas, tarimas, esquineros y etiquetas.",
+    "Registra el centro de acopio: recibido, primera, segunda, tercera y descarte.",
+    "Completa el embarque, su packing list, sus requisitos y sus controles.",
+    "Factura, despacha y registra los cobros.",
+    "Retira el rastrojo, revisa la ganancia y pulsa «Cerrar lote»."
+   ],
+   "nota": "La suma de primera, segunda, tercera y descarte debe dar lo recibido.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 8 · Poscosecha",
+   "titulo": "Fase 8 · Poscosecha y envío · Condiciones",
+   "subtitulo": "Rangos del catálogo «Etapas y condiciones»",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Valor"
+    ],
+    "filas": [
+     [
+      "Desde el día",
+      "120"
+     ],
+     [
+      "Hasta el día",
+      "127"
+     ],
+     [
+      "Temperatura °C",
+      "10 – 27"
+     ],
+     [
+      "Humedad %",
+      "50 – 95"
+     ],
+     [
+      "pH",
+      "6 – 6.5"
+     ],
+     [
+      "Presupuesto por m² Q",
+      "3.60"
+     ],
+     [
+      "Presupuesto de la etapa Q",
+      "9,000.00"
+     ]
+    ]
+   },
+   "nota": "Los rangos son de partida: ajústalos con tu agrónomo.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 8 · Poscosecha",
+   "titulo": "Fase 8 · Poscosecha y envío · Labores hechas",
+   "subtitulo": "Lote PRUEBA-01",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Día",
+     "Labor",
+     "Horas",
+     "Mano de obra Q"
+    ],
+    "filas": [
+     [
+      "120",
+      "Preenfriar y clasificar",
+      "14",
+      "196.00"
+     ],
+     [
+      "121",
+      "Empacar y paletizar",
+      "14",
+      "196.00"
+     ],
+     [
+      "122",
+      "Tramitar certificado fitosanitario (MAGA)",
+      "14",
+      "196.00"
+     ],
+     [
+      "123",
+      "Emitir factura y DUCA",
+      "14",
+      "196.00"
+     ],
+     [
+      "125",
+      "Despachar en transporte refrigerado",
+      "14",
+      "196.00"
+     ],
+     [
+      "126",
+      "Retirar rastrojo y cerrar el lote",
+      "28",
+      "392.00"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 8 · Poscosecha",
+   "titulo": "Fase 8 · Poscosecha y envío · Materiales que salieron de bodega",
+   "subtitulo": "Kardex de cultivo con costos, filtrado por lote y etapa",
+   "nota": "El costo es el promedio de la bodega el día de la salida.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Producto",
+     "Cantidad",
+     "Unidad",
+     "Costo Q",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Caja de cartón",
+      "1,200",
+      "Unidad",
+      "5.87",
+      "7,047.85"
+     ],
+     [
+      "Tarima de madera tratada",
+      "15",
+      "Unidad",
+      "67.74",
+      "1,016.05"
+     ],
+     [
+      "Esquinero",
+      "60",
+      "Unidad",
+      "3.61",
+      "216.85"
+     ],
+     [
+      "Etiqueta de lote",
+      "1,215",
+      "Unidad",
+      "0.14",
+      "164.70"
+     ],
+     [
+      "Fleje",
+      "1",
+      "Rollo",
+      "162.32",
+      "162.32"
+     ],
+     [
+      "Solución clorada",
+      "8",
+      "Litro",
+      "16.29",
+      "130.34"
+     ],
+     [
+      "Jabón de manos",
+      "3",
+      "Litro",
+      "31.63",
+      "94.88"
+     ],
+     [
+      "Guantes",
+      "12",
+      "Par",
+      "5.43",
+      "65.16"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 8 · Poscosecha",
+   "titulo": "Fase 8 · Poscosecha y envío · Costo de la etapa",
+   "subtitulo": "Costos y ganancia por lote",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Tipo de gasto",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Exportación",
+      "15,800.00"
+     ],
+     [
+      "Empaque",
+      "8,607.77"
+     ],
+     [
+      "Mano de obra",
+      "1,372.00"
+     ],
+     [
+      "Sanitización e inocuidad",
+      "290.38"
+     ]
+    ],
+    "totales": [
+     "Total",
+     "26,070.15"
+    ]
+   },
+   "nota": "La depreciación y los gastos comunes se reparten según el área de los lotes activos.",
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Fase 8 · Poscosecha",
+   "titulo": "Fase 8 · Poscosecha y envío · Documentos de calidad",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Código",
+     "Documento",
+     "Resultado"
+    ],
+    "filas": [
+     [
+      "801",
+      "Lavado y desinfección del fruto",
+      "Cumple"
+     ],
+     [
+      "802",
+      "Clasificación por categoría y calibre",
+      "Cumple"
+     ],
+     [
+      "803",
+      "Empaque, etiqueta y trazabilidad",
+      "Cumple"
+     ],
+     [
+      "804",
+      "Preenfriado y almacenamiento en frío",
+      "Cumple"
+     ],
+     [
+      "807",
+      "Cierre sanitario del lote",
+      "Cumple"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Las ocho fases"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Procesos del área externa",
+   "titulo": "Registrar un proceso",
+   "subtitulo": "Producción › Controles › Procesos por área",
+   "puntos": [
+    "Los procesos del área externa se llevan por finca; los internos, por lote.",
+    "La casilla del tablero dice cuándo toca: verde si está al día y roja si se pasó."
+   ],
+   "pasos": [
+    "Abre «Procesos por área» y elige área, invernadero o lote.",
+    "Haz clic en la casilla del proceso o pulsa «Registrar» y elígelo.",
+    "Escribe fecha, hora y cada dato. Los obligatorios llevan asterisco.",
+    "Si una medida sale del rango, el programa la marca y pide lo que se hizo.",
+    "Guarda. El registro queda pendiente de supervisión.",
+    "En «Supervisión» otra persona lo marca conforme o por corregir, con su nota."
+   ],
+   "nota": "En los ejemplos hay registros conformes, por corregir y con medidas fuera de rango.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos del área externa",
+   "titulo": "Propagación y piloneo",
+   "subtitulo": "Pilones comprados a una pilonera certificada o hechos en un vivero exclusivo, para no traer virus desde el inicio.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Procedencia",
+      "",
+      "",
+      "",
+      "Comprado a pilonera"
+     ],
+     [
+      "Pilonera",
+      "",
+      "",
+      "",
+      "PRUEBA · PILONERA LA SEMILLA"
+     ],
+     [
+      "Pilones",
+      "pilones",
+      "1",
+      "",
+      "5,500"
+     ],
+     [
+      "Altura",
+      "cm",
+      "12",
+      "15",
+      "13.5"
+     ],
+     [
+      "Hojas verdaderas",
+      "hojas",
+      "3",
+      "4",
+      "4"
+     ],
+     [
+      "Pilones sanos",
+      "%",
+      "95",
+      "",
+      "99"
+     ],
+     [
+      "Con certificado sanitario",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se registra una vez por lote.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos del área externa",
+   "titulo": "Captación y reservorio de agua",
+   "subtitulo": "Agua almacenada para el riego: nivel, limpieza y fuente.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Fuente",
+      "",
+      "",
+      "",
+      "Pozo"
+     ],
+     [
+      "Nivel del reservorio",
+      "%",
+      "30",
+      "100",
+      "65"
+     ],
+     [
+      "Tapado y sin algas",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Volumen usado",
+      "m³",
+      "0",
+      "",
+      "4"
+     ]
+    ]
+   },
+   "nota": "Se repite: el tablero avisa cuando toca otra vez.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos del área externa",
+   "titulo": "Cabezal de riego: bombas y filtros",
+   "subtitulo": "Bombas, presión y lavado de los filtros antes de regar.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Presión de entrada",
+      "psi",
+      "0",
+      "",
+      "28"
+     ],
+     [
+      "Presión de salida",
+      "psi",
+      "0",
+      "",
+      "22"
+     ],
+     [
+      "Filtros de anillos o arena lavados",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Hay fugas",
+      "",
+      "",
+      "",
+      "No"
+     ]
+    ]
+   },
+   "nota": "Se repite: el tablero avisa cuando toca otra vez.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos del área externa",
+   "titulo": "Solución madre",
+   "subtitulo": "Preparación de los tanques de fertilizante concentrado.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Tanque",
+      "",
+      "",
+      "",
+      "B · fosfatos y sulfatos"
+     ],
+     [
+      "Fertilizantes y kilos",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Volumen",
+      "litros",
+      "1",
+      "",
+      "5"
+     ],
+     [
+      "pH del riego",
+      "",
+      "5.5",
+      "6.5",
+      "6"
+     ],
+     [
+      "CE del riego",
+      "dS/m",
+      "1",
+      "3.5",
+      "2.3"
+     ]
+    ]
+   },
+   "nota": "Se repite: el tablero avisa cuando toca otra vez.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos del área externa",
+   "titulo": "Barreras sanitarias y esclusa",
+   "subtitulo": "Cuarto de desinfección, pediluvio, lavado de manos y doble puerta contra la mosca blanca y la paratrioza.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Pediluvio",
+      "",
+      "",
+      "",
+      "Cal"
+     ],
+     [
+      "Lavamanos con agua y jabón",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Doble puerta cerrada",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Malla sin roturas",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite: el tablero avisa cuando toca otra vez.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos del área externa",
+   "titulo": "Ingreso de personas y visitas",
+   "subtitulo": "Bitácora de quién entra a la nave y si cumplió la desinfección.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Persona",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "De dónde viene",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Estuvo hoy en otro cultivo",
+      "",
+      "",
+      "",
+      "No"
+     ],
+     [
+      "Pasó por pediluvio y lavado de manos",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Usó bata o ropa limpia",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se registra cada vez que entra una persona.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos del área externa",
+   "titulo": "Manejo de desechos vegetales",
+   "subtitulo": "Compost o entierro de podas y plantas enfermas en una zona alejada.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Material",
+      "",
+      "",
+      "",
+      "Poda y deshoje"
+     ],
+     [
+      "Peso",
+      "kg",
+      "0",
+      "",
+      "4"
+     ],
+     [
+      "Manejo",
+      "",
+      "",
+      "",
+      "Compostaje"
+     ],
+     [
+      "Lejos de la nave y a favor del viento",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite: el tablero avisa cuando toca otra vez.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos del área externa",
+   "titulo": "Centro de acopio y clasificación",
+   "subtitulo": "Recepción, limpieza, clasificación en primera, segunda y tercera, encajado y enfriamiento.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Recibido",
+      "kg",
+      "1",
+      "",
+      "1,000"
+     ],
+     [
+      "Primera",
+      "kg",
+      "0",
+      "",
+      "620"
+     ],
+     [
+      "Segunda",
+      "kg",
+      "0",
+      "",
+      "240"
+     ],
+     [
+      "Tercera",
+      "kg",
+      "0",
+      "",
+      "90"
+     ],
+     [
+      "Descarte",
+      "kg",
+      "0",
+      "",
+      "50"
+     ],
+     [
+      "Color",
+      "",
+      "",
+      "",
+      "Verde maduro"
+     ],
+     [
+      "Temperatura al enfriar",
+      "°C",
+      "10",
+      "13",
+      "11.5"
+     ],
+     [
+      "Destino",
+      "",
+      "",
+      "",
+      "La terminal"
+     ],
+     [
+      "Fruta y cajas limpias",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite: el tablero avisa cuando toca otra vez.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos A · Preparación y establecimiento",
+   "titulo": "Desinfección del suelo o sustrato",
+   "subtitulo": "Solarización, producto biológico o químico antes de sembrar.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Método",
+      "",
+      "",
+      "",
+      "Solarización"
+     ],
+     [
+      "Producto y dosis",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Duración",
+      "días",
+      "1",
+      "",
+      "5"
+     ],
+     [
+      "Temperatura del suelo",
+      "°C",
+      "",
+      "",
+      "40"
+     ]
+    ]
+   },
+   "nota": "Se registra una vez por lote.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos A · Preparación y establecimiento",
+   "titulo": "Camellones, cinta de riego y acolchado",
+   "subtitulo": "Levantar camellones, colocar el goteo y cubrir con plástico para conservar humedad y evitar malezas.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Alto del camellón",
+      "cm",
+      "20",
+      "40",
+      "30"
+     ],
+     [
+      "Cinta probada y sin fugas",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Acolchado",
+      "",
+      "",
+      "",
+      "Plata y negro"
+     ]
+    ]
+   },
+   "nota": "Se registra una vez por lote.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos A · Preparación y establecimiento",
+   "titulo": "Trasplante, enraizador y preventivos",
+   "subtitulo": "Pilón de 3 a 4 hojas y de 12 a 15 cm, con enraizador y preventivo contra el mal del talluelo.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Hojas verdaderas",
+      "hojas",
+      "3",
+      "4",
+      "4"
+     ],
+     [
+      "Altura del pilón",
+      "cm",
+      "12",
+      "15",
+      "13.5"
+     ],
+     [
+      "Enraizador",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Preventivo contra mal del talluelo",
+      "",
+      "",
+      "",
+      "Dato de ejemplo"
+     ],
+     [
+      "Plantas prendidas",
+      "%",
+      "95",
+      "100",
+      "97.5"
+     ]
+    ]
+   },
+   "nota": "Se registra una vez por lote.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos B · Desarrollo vegetativo",
+   "titulo": "Tutoreo con rafia",
+   "subtitulo": "Guiar la planta en vertical con rafia desde el emparrillado.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Sistema",
+      "",
+      "",
+      "",
+      "Rafia al emparrillado"
+     ],
+     [
+      "Plantas guiadas",
+      "%",
+      "90",
+      "100",
+      "95"
+     ],
+     [
+      "Emparrillado firme",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite: el tablero avisa cuando toca otra vez.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos B · Desarrollo vegetativo",
+   "titulo": "Poda de formación y desbrote",
+   "subtitulo": "Quitar cada semana los brotes axilares y dejar uno o dos tallos.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Tallos por planta",
+      "tallos",
+      "1",
+      "2",
+      "1.5"
+     ],
+     [
+      "Brotes por planta",
+      "brotes",
+      "0",
+      "",
+      "4"
+     ],
+     [
+      "Herramienta desinfectada",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite: el tablero avisa cuando toca otra vez.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos B · Desarrollo vegetativo",
+   "titulo": "Ventilación y manejo de cortinas",
+   "subtitulo": "Abrir y cerrar cortinas y ventanas cenitales para evitar la condensación que favorece tizón tardío y cenicilla.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Manejo",
+      "",
+      "",
+      "",
+      "Manual"
+     ],
+     [
+      "Cortinas laterales",
+      "",
+      "",
+      "",
+      "Abiertas"
+     ],
+     [
+      "Ventana cenital",
+      "",
+      "",
+      "",
+      "Abierta"
+     ],
+     [
+      "Temperatura",
+      "°C",
+      "15",
+      "30",
+      "22.5"
+     ],
+     [
+      "Humedad",
+      "%",
+      "60",
+      "70",
+      "65"
+     ],
+     [
+      "Hay condensación",
+      "",
+      "",
+      "",
+      "No"
+     ]
+    ]
+   },
+   "nota": "Se repite: el tablero avisa cuando toca otra vez.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos C · Floración y cuajado",
+   "titulo": "Polinización",
+   "subtitulo": "Vibrar los tutores, usar soplador o abejorros, con la humedad controlada para que el polen no se apelmace.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Método",
+      "",
+      "",
+      "",
+      "Vibración de tutores"
+     ],
+     [
+      "Humedad",
+      "%",
+      "50",
+      "75",
+      "62.5"
+     ],
+     [
+      "Cuajado",
+      "%",
+      "70",
+      "100",
+      "85"
+     ]
+    ]
+   },
+   "nota": "Se repite: el tablero avisa cuando toca otra vez.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos C · Floración y cuajado",
+   "titulo": "Raleo de frutos",
+   "subtitulo": "Elegir los frutos de cada racimo para tener calibres parejos.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Frutos por racimo",
+      "frutos",
+      "3",
+      "6",
+      "4.5"
+     ],
+     [
+      "Frutos retirados por planta",
+      "frutos",
+      "0",
+      "",
+      "4"
+     ]
+    ]
+   },
+   "nota": "Se repite: el tablero avisa cuando toca otra vez.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos C · Floración y cuajado",
+   "titulo": "Deshoje sanitario",
+   "subtitulo": "Quitar las hojas viejas de abajo para que circule el aire.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Hojas bajeras por planta",
+      "hojas",
+      "0",
+      "3",
+      "2"
+     ],
+     [
+      "Herramienta desinfectada",
+      "",
+      "",
+      "",
+      "Sí"
+     ],
+     [
+      "Hojas fuera de la nave",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite: el tablero avisa cuando toca otra vez.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Procesos D · Cosecha y descuelgue",
+   "titulo": "Corte escalonado",
+   "subtitulo": "Dos o tres cortes por semana. El punto de corte depende de la distancia al mercado. Se registra en Cosecha y clasificación.",
+   "pasos": [
+    "Este proceso no se escribe dos veces: se toma de los cortes.",
+    "Abre «Cosecha y clasificación» y registra cada corte del lote.",
+    "El tablero de procesos lo muestra al día cuando hubo corte en los últimos tres días."
+   ],
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Procesos D · Cosecha y descuelgue",
+   "titulo": "Bajada de planta (descuelgue)",
+   "subtitulo": "Soltar rafia y acostar el tallo para mantener la fruta a una altura cómoda.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Dato",
+     "Unidad",
+     "Mínimo",
+     "Máximo",
+     "Ejemplo"
+    ],
+    "filas": [
+     [
+      "Rafia soltada",
+      "cm",
+      "10",
+      "60",
+      "35"
+     ],
+     [
+      "Altura de la zona de corte",
+      "m",
+      "1",
+      "2",
+      "1.5"
+     ],
+     [
+      "Tallo acostado sobre el camellón",
+      "",
+      "",
+      "",
+      "Sí"
+     ]
+    ]
+   },
+   "nota": "Se repite: el tablero avisa cuando toca otra vez.",
+   "caso": 1,
+   "grupo": "Procesos por área"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Inspección de enfermedades",
+   "titulo": "Tomar una muestra y registrar plantas enfermas",
+   "subtitulo": "Producción › Controles › Enfermedades y muestras",
+   "pasos": [
+    "Pulsa «Muestra» y elige el lote y la muestra del catálogo: el programa propone el nombre, la cantidad y cómo se toma.",
+    "Escribe la cama o el sector y, si se envía, el laboratorio y el número de informe.",
+    "Cuando llegue el resultado, edita la muestra y márcala sana, sospechosa o enferma.",
+    "Pulsa «Plantas enfermas» y elige la enfermedad. La lista viene agrupada por tipo.",
+    "Escribe plantas revisadas, enfermas y eliminadas: la incidencia se calcula sola.",
+    "Elige severidad y estado, y escribe lo que se hizo.",
+    "Agrega la fotografía con el botón de cámara del registro.",
+    "Si se eliminaron plantas, retíralas también en «Ubicación de plantas»."
+   ],
+   "nota": "Incidencia = plantas enfermas entre plantas revisadas, por cien.",
+   "caso": 1,
+   "grupo": "Controles y exportación"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Inspección de enfermedades",
+   "titulo": "Inspecciones del ejemplo, por tipo",
+   "subtitulo": "Trece registros en ocho lotes",
+   "nota": "Míralas agrupadas en «Reportes de enfermedades» › «Por tipo».",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Tipo",
+     "Enfermedad",
+     "Lote",
+     "Fase",
+     "Revisadas",
+     "Enfermas",
+     "Eliminadas",
+     "Incidencia %",
+     "Severidad",
+     "Estado"
+    ],
+    "filas": [
+     [
+      "Enfermedad",
+      "Marchitez por fusarium",
+      "PRUEBA-01",
+      "4",
+      "120",
+      "3",
+      "3",
+      "2.5",
+      "Severa",
+      "Controlada"
+     ],
+     [
+      "Enfermedad",
+      "Oídio",
+      "PRUEBA-01",
+      "6",
+      "200",
+      "8",
+      "0",
+      "4.0",
+      "Leve",
+      "Controlada"
+     ],
+     [
+      "Enfermedad",
+      "Tizón temprano",
+      "PRUEBA-02",
+      "5",
+      "180",
+      "7",
+      "1",
+      "3.9",
+      "Moderada",
+      "Controlada"
+     ],
+     [
+      "Enfermedad",
+      "Mancha bacteriana",
+      "PRUEBA-03",
+      "4",
+      "140",
+      "4",
+      "1",
+      "2.9",
+      "Moderada",
+      "Controlada"
+     ],
+     [
+      "Enfermedad",
+      "Rizado amarillo",
+      "PRUEBA-04",
+      "4",
+      "200",
+      "5",
+      "5",
+      "2.5",
+      "Severa",
+      "En tratamiento"
+     ],
+     [
+      "Enfermedad",
+      "Moho gris",
+      "PRUEBA-02",
+      "7",
+      "160",
+      "5",
+      "2",
+      "3.1",
+      "Moderada",
+      "En tratamiento"
+     ],
+     [
+      "Enfermedad",
+      "Tizón tardío",
+      "PRUEBA-05",
+      "4",
+      "150",
+      "2",
+      "2",
+      "1.3",
+      "Moderada",
+      "En tratamiento"
+     ],
+     [
+      "Enfermedad",
+      "Mal del talluelo",
+      "PRUEBA-08",
+      "1",
+      "80",
+      "2",
+      "2",
+      "2.5",
+      "Leve",
+      "En observación"
+     ],
+     [
+      "Enfermedad",
+      "Mal del talluelo",
+      "PRUEBA-06",
+      "3",
+      "90",
+      "2",
+      "2",
+      "2.2",
+      "Leve",
+      "En observación"
+     ],
+     [
+      "Fisiológico",
+      "Rajadura del fruto",
+      "PRUEBA-01",
+      "7",
+      "150",
+      "6",
+      "0",
+      "4.0",
+      "Leve",
+      "Controlada"
+     ],
+     [
+      "Fisiológico",
+      "Caída de flores",
+      "PRUEBA-04",
+      "5",
+      "120",
+      "9",
+      "0",
+      "7.5",
+      "Leve",
+      "En observación"
+     ],
+     [
+      "Plaga",
+      "Nematodo agallador",
+      "PRUEBA-07",
+      "1",
+      "60",
+      "1",
+      "1",
+      "1.7",
+      "Leve",
+      "Controlada"
+     ],
+     [
+      "Plaga",
+      "Araña roja",
+      "PRUEBA-03",
+      "6",
+      "100",
+      "6",
+      "0",
+      "6.0",
+      "Leve",
+      "En tratamiento"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Controles y exportación"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Inspección de enfermedades",
+   "titulo": "Aplicaciones y carencia del lote PRUEBA-01",
+   "subtitulo": "Producción › Producción › Sanidad y carencia",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Día",
+     "Producto",
+     "Motivo",
+     "Carencia en días",
+     "Cortar desde el día"
+    ],
+    "filas": [
+     [
+      "12",
+      "Bacillus thuringiensis",
+      "Minador",
+      "0",
+      "12"
+     ],
+     [
+      "18",
+      "Acetamiprid",
+      "Mosca blanca",
+      "7",
+      "25"
+     ],
+     [
+      "30",
+      "Azufre",
+      "Oídio",
+      "1",
+      "31"
+     ],
+     [
+      "43",
+      "Azoxistrobina",
+      "Moho gris",
+      "3",
+      "46"
+     ],
+     [
+      "58",
+      "Hidróxido de cobre",
+      "Mancha bacteriana",
+      "3",
+      "61"
+     ],
+     [
+      "72",
+      "Spinosad",
+      "Trips",
+      "3",
+      "75"
+     ]
+    ]
+   },
+   "nota": "El primer corte fue el día 85: todas las carencias ya habían vencido.",
+   "caso": 1,
+   "grupo": "Controles y exportación"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Control de calidad",
+   "titulo": "Llenar un documento de calidad",
+   "subtitulo": "Producción › Controles › Documentos de calidad",
+   "pasos": [
+    "Elige el lote y haz clic en la etapa.",
+    "Busca el documento y pulsa «Llenar el documento».",
+    "El programa trae lo que ya está registrado: clima, riego, plagas, cortes y pesos.",
+    "Contesta los puntos que faltan. Una medida fuera de límite se marca sola.",
+    "Si algo no cumple, escribe la acción correctiva y su fecha límite.",
+    "Emite el documento: queda con número y ya no se modifica.",
+    "Cuando se corrija, abre «Acciones correctivas» y ciérrala con lo que se hizo.",
+    "Imprímelo o adjunta el original firmado."
+   ],
+   "caso": 1,
+   "grupo": "Controles y exportación"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Control de calidad",
+   "titulo": "Documentos emitidos en los ejemplos",
+   "subtitulo": "Cuántos hay por etapa",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Etapa",
+     "Documentos",
+     "Cumplen",
+     "No cumplen"
+    ],
+    "filas": [
+     [
+      "Generales",
+      "13",
+      "13",
+      "0"
+     ],
+     [
+      "Bandeja o enraizamiento",
+      "32",
+      "16",
+      "16"
+     ],
+     [
+      "Preparación del terreno",
+      "28",
+      "28",
+      "0"
+     ],
+     [
+      "Trasplante",
+      "12",
+      "9",
+      "3"
+     ],
+     [
+      "Crecimiento vegetativo",
+      "20",
+      "16",
+      "4"
+     ],
+     [
+      "Floración y cuajado",
+      "12",
+      "10",
+      "2"
+     ],
+     [
+      "Fructificación y maduración",
+      "12",
+      "11",
+      "1"
+     ],
+     [
+      "Cosecha",
+      "8",
+      "8",
+      "0"
+     ],
+     [
+      "Poscosecha y envío",
+      "15",
+      "10",
+      "5"
+     ]
+    ],
+    "totales": [
+     "Total",
+     "152",
+     "121",
+     "31"
+    ]
+   },
+   "caso": 1,
+   "grupo": "Controles y exportación"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Control de calidad",
+   "titulo": "Los controles sanitarios y a quién se revisan",
+   "subtitulo": "Producción › Controles › Sanitización e inocuidad",
+   "nota": "Los que bloquean no dejan despachar una exportación mientras falten.",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "No.",
+     "Control",
+     "Se revisa por",
+     "Bloquea"
+    ],
+    "filas": [
+     [
+      "1",
+      "Licencia sanitaria de funcionamiento: buenas prácticas agrícolas (BPA)",
+      "Finca",
+      "Sí"
+     ],
+     [
+      "2",
+      "Licencia sanitaria de funcionamiento: buenas prácticas de manufactura (empaque)",
+      "Empresa",
+      "Sí"
+     ],
+     [
+      "3",
+      "Licencia sanitaria de transporte",
+      "Empresa",
+      "Sí"
+     ],
+     [
+      "4",
+      "Constancia de inspección del embarque (PIPAA o MAGA)",
+      "Embarque",
+      "Sí"
+     ],
+     [
+      "5",
+      "Supervisión periódica de la finca",
+      "Finca",
+      "No"
+     ],
+     [
+      "6",
+      "Tarjeta de salud",
+      "Persona",
+      "No"
+     ],
+     [
+      "7",
+      "Tarjeta de pulmones",
+      "Persona",
+      "No"
+     ],
+     [
+      "8",
+      "Análisis de heces del personal que manipula el producto",
+      "Persona",
+      "No"
+     ],
+     [
+      "9",
+      "Higiene del personal: manos, uñas y ropa limpia",
+      "Finca",
+      "No"
+     ],
+     [
+      "10",
+      "Provisión de agua potable: cloro residual",
+      "Finca",
+      "No"
+     ],
+     [
+      "11",
+      "Análisis del agua",
+      "Finca",
+      "No"
+     ],
+     [
+      "12",
+      "Bodega, almacén e infraestructura adecuados",
+      "Finca",
+      "No"
+     ],
+     [
+      "13",
+      "Limpieza de la planta de empaque",
+      "Finca",
+      "No"
+     ],
+     [
+      "14",
+      "Sanitarios y lavamanos con jabón y accesorios",
+      "Finca",
+      "No"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Controles y exportación"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Control de calidad",
+   "titulo": "Los controles sanitarios y a quién se revisan",
+   "subtitulo": "Producción › Controles › Sanitización e inocuidad",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "No.",
+     "Control",
+     "Se revisa por",
+     "Bloquea"
+    ],
+    "filas": [
+     [
+      "15",
+      "Pediluvio con desinfectante",
+      "Finca",
+      "No"
+     ],
+     [
+      "16",
+      "Desinfección de utensilios y equipo",
+      "Finca",
+      "No"
+     ],
+     [
+      "17",
+      "Lavado de canastas y embalajes",
+      "Finca",
+      "No"
+     ],
+     [
+      "18",
+      "Embalaje idóneo y etiquetas adecuadas",
+      "Embarque",
+      "No"
+     ],
+     [
+      "19",
+      "Limpieza y desinfección del transporte",
+      "Embarque",
+      "No"
+     ],
+     [
+      "20",
+      "Análisis microbiológico del producto",
+      "Finca",
+      "No"
+     ],
+     [
+      "21",
+      "Análisis de residuos químicos",
+      "Finca",
+      "No"
+     ],
+     [
+      "22",
+      "Análisis de suelo",
+      "Finca",
+      "No"
+     ],
+     [
+      "23",
+      "Cuarto frío y cadena de frío",
+      "Finca",
+      "No"
+     ],
+     [
+      "24",
+      "Recolección de basura",
+      "Finca",
+      "No"
+     ],
+     [
+      "25",
+      "Triple lavado y entrega de envases de plaguicidas",
+      "Finca",
+      "No"
+     ],
+     [
+      "26",
+      "Trampas de mosca del mediterráneo dentro del invernadero",
+      "Finca",
+      "Sí"
+     ],
+     [
+      "27",
+      "Trampas de mosca del mediterráneo alrededor (500 m)",
+      "Finca",
+      "Sí"
+     ],
+     [
+      "28",
+      "Invernadero con doble puerta y malla de 1.6 mm o menos",
+      "Finca",
+      "No"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Controles y exportación"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Cinco exportaciones con packing list",
+   "titulo": "De la tarima al despacho",
+   "subtitulo": "Cosecha y finanzas › Cosecha y envío › Empaque y exportación",
+   "pasos": [
+    "Pulsa «Nuevo embarque»: fecha de salida, destino, cliente, transporte y placa. El destino carga sus requisitos.",
+    "Pulsa «Elegir tarimas» y marca las que salen.",
+    "En «Packing list» completa consignatario, contenedor, marchamo, puertos y marcas.",
+    "Pulsa la opción de pesos: el peso bruto suma caja y tarima.",
+    "Pulsa «Emitir»: el packing list recibe su número. Si cambias una tarima, hay que emitirlo de nuevo.",
+    "En «Finanzas» registra agente aduanal, flete y certificados.",
+    "Factura en dólares: valor, tipo de cambio, incoterm y DUCA. La exportación va sin IVA.",
+    "Marca los requisitos y registra los controles del embarque y las lecturas de temperatura.",
+    "Pulsa «Despachar». Si falta algo, el programa dice qué es."
+   ],
+   "nota": "El último embarque del ejemplo quedó en preparación a propósito, para ver qué pide antes de salir.",
+   "caso": 1,
+   "grupo": "Controles y exportación"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Cinco exportaciones con packing list",
+   "titulo": "Las cinco exportaciones",
+   "subtitulo": "Tres tarimas de 960 kg en cada una",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Embarque",
+     "Destino",
+     "Kilos",
+     "Valor US$",
+     "Tipo de cambio",
+     "Venta Q",
+     "Estado"
+    ],
+    "filas": [
+     [
+      "1",
+      "El Salvador",
+      "2,880",
+      "3,168.00",
+      "7.65",
+      "24,235.20",
+      "Despachado"
+     ],
+     [
+      "2",
+      "Estados Unidos",
+      "2,880",
+      "4,176.00",
+      "7.65",
+      "31,946.40",
+      "Despachado"
+     ],
+     [
+      "3",
+      "Honduras",
+      "2,880",
+      "3,024.00",
+      "7.65",
+      "23,133.60",
+      "Despachado"
+     ],
+     [
+      "4",
+      "Canadá",
+      "2,880",
+      "4,608.00",
+      "7.65",
+      "35,251.20",
+      "Despachado"
+     ],
+     [
+      "5",
+      "Estados Unidos",
+      "2,880",
+      "4,032.00",
+      "7.65",
+      "30,844.80",
+      "En preparación"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Controles y exportación"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Cinco exportaciones con packing list",
+   "titulo": "Packing list del embarque 1",
+   "subtitulo": "Lo que imprime el documento",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Posición",
+     "Lote",
+     "Calibre",
+     "Cajas",
+     "Neto kg",
+     "Bruto kg",
+     "Temperatura °C"
+    ],
+    "filas": [
+     [
+      "1",
+      "PRUEBA-01",
+      "Grande",
+      "80",
+      "960",
+      "1,020",
+      "11.5"
+     ],
+     [
+      "2",
+      "PRUEBA-01",
+      "Grande",
+      "80",
+      "960",
+      "1,020",
+      "11.5"
+     ],
+     [
+      "3",
+      "PRUEBA-01",
+      "Grande",
+      "80",
+      "960",
+      "1,020",
+      "11.5"
+     ]
+    ],
+    "totales": [
+     "Total",
+     "",
+     "",
+     "240",
+     "2,880",
+     "3,060",
+     ""
+    ]
+   },
+   "nota": "La caja pesa 0.5 kg y la tarima 20 kg, según los parámetros generales.",
+   "caso": 1,
+   "grupo": "Controles y exportación"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Cinco exportaciones con packing list",
+   "titulo": "Cuántos requisitos pide cada destino",
+   "subtitulo": "Catálogos › Parámetros › Requisitos por destino",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Destino",
+     "Requisitos"
+    ],
+    "filas": [
+     [
+      "El Salvador",
+      "10"
+     ],
+     [
+      "Honduras",
+      "10"
+     ],
+     [
+      "Estados Unidos",
+      "15"
+     ],
+     [
+      "Canadá",
+      "12"
+     ],
+     [
+      "Mercado local",
+      "4"
+     ]
+    ]
+   },
+   "nota": "Confirma la lista con tu agente aduanal y con el MAGA: las reglas de cada país cambian.",
+   "caso": 1,
+   "grupo": "Controles y exportación"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "La contabilidad de cada paso",
+   "titulo": "Cada operación deja su póliza",
+   "subtitulo": "Procesos › Contabilidad › Contabilización",
+   "puntos": [
+    "Al guardar una compra, labor, gasto, venta o cobro, la póliza se genera sola con la cuenta de su etapa.",
+    "Lo que se gasta en el lote se acumula como producto en proceso hasta que se cierra.",
+    "Al cerrar, el costo pasa a costo de venta y a producto terminado.",
+    "Si algo quedó pendiente, la pantalla dice por qué. Corrígelo y pulsa «Contabilizar pendientes»."
+   ],
+   "caso": 1,
+   "grupo": "Contabilidad y cierre"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "La contabilidad de cada paso",
+   "titulo": "Pólizas del ejemplo · Compras, labores y aplicaciones",
+   "subtitulo": "Los nombres de cuenta son los de la empresa 1-01",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Operación",
+     "Cuenta",
+     "Debe",
+     "Haber"
+    ],
+    "filas": [
+     [
+      "Compra de insumos al contado",
+      "Inventario de materiales y suministros",
+      "27,058.04",
+      ""
+     ],
+     [
+      "",
+      "IVA por cobrar (crédito fiscal)",
+      "3,246.96",
+      ""
+     ],
+     [
+      "",
+      "Bancos moneda nacional",
+      "",
+      "30,305.00"
+     ],
+     [
+      "Labor con mano de obra y materiales",
+      "Inventario de productos en proceso",
+      "6,561.42",
+      ""
+     ],
+     [
+      "",
+      "Inventario de materiales y suministros",
+      "",
+      "32.14"
+     ],
+     [
+      "",
+      "Sueldos y salarios de administración",
+      "",
+      "392.00"
+     ],
+     [
+      "",
+      "Inventario de materia prima",
+      "",
+      "6,137.28"
+     ],
+     [
+      "Aplicación de un fitosanitario",
+      "Inventario de productos en proceso",
+      "127.23",
+      ""
+     ],
+     [
+      "",
+      "Inventario de materia prima",
+      "",
+      "127.23"
+     ]
+    ]
+   },
+   "nota": "La cuenta de mano de obra es la que se asignó en «Cuentas contables»: revísala con tu contador.",
+   "caso": 1,
+   "grupo": "Contabilidad y cierre"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "La contabilidad de cada paso",
+   "titulo": "Pólizas del ejemplo · Inversiones y depreciación",
+   "subtitulo": "Los nombres de cuenta son los de la empresa 1-01",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Operación",
+     "Cuenta",
+     "Debe",
+     "Haber"
+    ],
+    "filas": [
+     [
+      "Inversión al crédito",
+      "Edificios",
+      "165,000.00",
+      ""
+     ],
+     [
+      "",
+      "IVA por cobrar (crédito fiscal)",
+      "19,800.00",
+      ""
+     ],
+     [
+      "",
+      "Proveedores locales",
+      "",
+      "184,800.00"
+     ],
+     [
+      "Depreciación del mes",
+      "Inventario de productos en proceso",
+      "1,375.00",
+      ""
+     ],
+     [
+      "",
+      "Depreciación acumulada de maquinaria y equipo",
+      "",
+      "1,375.00"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Contabilidad y cierre"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "La contabilidad de cada paso",
+   "titulo": "Pólizas del ejemplo · Ventas, exportación y cobro",
+   "subtitulo": "Los nombres de cuenta son los de la empresa 1-01",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Operación",
+     "Cuenta",
+     "Debe",
+     "Haber"
+    ],
+    "filas": [
+     [
+      "Venta en el mercado local",
+      "Bancos moneda nacional",
+      "11,832.58",
+      ""
+     ],
+     [
+      "",
+      "Ventas locales",
+      "",
+      "10,564.80"
+     ],
+     [
+      "",
+      "IVA por pagar (débito fiscal)",
+      "",
+      "1,267.78"
+     ],
+     [
+      "Factura de exportación",
+      "Clientes",
+      "24,235.20",
+      ""
+     ],
+     [
+      "",
+      "Ventas de exportación",
+      "",
+      "24,235.20"
+     ],
+     [
+      "Cobro de una exportación",
+      "Bancos moneda nacional",
+      "24,266.88",
+      ""
+     ],
+     [
+      "",
+      "Clientes",
+      "",
+      "24,235.20"
+     ],
+     [
+      "",
+      "Diferencial cambiario a favor",
+      "",
+      "31.68"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Contabilidad y cierre"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "La contabilidad de cada paso",
+   "titulo": "Pólizas del ejemplo · Pagos y cierre del lote",
+   "subtitulo": "Los nombres de cuenta son los de la empresa 1-01",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Operación",
+     "Cuenta",
+     "Debe",
+     "Haber"
+    ],
+    "filas": [
+     [
+      "Pago a un proveedor",
+      "Proveedores locales",
+      "1,120.00",
+      ""
+     ],
+     [
+      "",
+      "Bancos moneda nacional",
+      "",
+      "1,120.00"
+     ],
+     [
+      "Cierre del lote",
+      "Costo de producción vendida",
+      "66,319.31",
+      ""
+     ],
+     [
+      "",
+      "Inventario de productos terminados",
+      "17,129.01",
+      ""
+     ],
+     [
+      "",
+      "Inventario de productos en proceso",
+      "",
+      "83,448.32"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Contabilidad y cierre"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "La contabilidad de cada paso",
+   "titulo": "Pagar y cobrar",
+   "subtitulo": "Cosecha y finanzas › Finanzas del cultivo",
+   "pasos": [
+    "En «Gastos y pagos» abre «Por pagar» y pulsa «Registrar pago» en el documento.",
+    "Escribe fecha, valor y medio. Un pago parcial deja el saldo por pagar.",
+    "Con transferencia o cheque elige la cuenta bancaria: el movimiento también entra en Bancos.",
+    "En «Ingresos y cobros» abre «Por cobrar» y pulsa «Registrar cobro».",
+    "En una exportación escribe el tipo de cambio del día del cobro: la diferencia va a diferencial cambiario."
+   ],
+   "caso": 1,
+   "grupo": "Contabilidad y cierre"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Cierre, ganancia y consultas",
+   "titulo": "Cerrar el lote",
+   "subtitulo": "Producción › Producción › Lotes de producción",
+   "pasos": [
+    "Registra los últimos cortes, gastos, ventas y facturas.",
+    "Comprueba en «Contabilización» que no haya pendientes del lote.",
+    "Llena el cierre sanitario del lote.",
+    "Pulsa «Cerrar lote». Las plantas salen del invernadero y la nave queda libre.",
+    "Revisa la ganancia en «Costos y ganancia por lote»."
+   ],
+   "nota": "Si te equivocaste, «Reabrir» anula la póliza de cierre.",
+   "caso": 1,
+   "grupo": "Contabilidad y cierre"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Cierre, ganancia y consultas",
+   "titulo": "Resultado del lote PRUEBA-01",
+   "subtitulo": "Consultas › Consultas › Costos y ganancia por lote",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Concepto",
+     "Kilos",
+     "Valor Q"
+    ],
+    "filas": [
+     [
+      "Fruta cortada",
+      "31,255",
+      ""
+     ],
+     [
+      "Rechazo",
+      "1,055",
+      ""
+     ],
+     [
+      "Venta local",
+      "12,481",
+      "77,382.20"
+     ],
+     [
+      "Exportación",
+      "11,520",
+      "114,566.40"
+     ],
+     [
+      "Costo del lote",
+      "",
+      "83,448.32"
+     ],
+     [
+      "Ganancia",
+      "",
+      "108,500.28"
+     ],
+     [
+      "Margen %",
+      "",
+      "56.5"
+     ],
+     [
+      "Costo por kilo cortado",
+      "",
+      "2.67"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Contabilidad y cierre"
+  },
+  {
+   "tipo": "ejemplo",
+   "tema": "Cierre, ganancia y consultas",
+   "titulo": "Qué pregunta contesta cada consulta",
+   "subtitulo": "Dónde buscar la respuesta",
+   "ejemplo": {
+    "titulo": "",
+    "columnas": [
+     "Pregunta",
+     "Dónde se ve"
+    ],
+    "filas": [
+     [
+      "¿Qué lote deja más ganancia?",
+      "Costos y ganancia por lote"
+     ],
+     [
+      "¿En qué etapa se gastó más que lo previsto?",
+      "Presupuesto contra real"
+     ],
+     [
+      "¿Cuánto costó cada etapa y qué falta cobrar?",
+      "Finanzas por etapa"
+     ],
+     [
+      "¿Qué insumos hay que comprar ya?",
+      "Mínimos y máximos"
+     ],
+     [
+      "¿Cuántas plantas hay en cada invernadero?",
+      "Ubicación de plantas"
+     ],
+     [
+      "¿Qué enfermedad se repite y dónde?",
+      "Reportes de enfermedades"
+     ],
+     [
+      "¿Qué se le aplicó a esta caja y de qué lote salió?",
+      "Trazabilidad"
+     ],
+     [
+      "¿Qué toca hacer hoy?",
+      "Tablero de producción"
+     ],
+     [
+      "¿Qué medidas salieron de su rango?",
+      "Medidas fuera de rango"
+     ]
+    ]
+   },
+   "caso": 1,
+   "grupo": "Contabilidad y cierre"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Cierre, ganancia y consultas",
+   "titulo": "Consultar un reporte paso a paso",
+   "subtitulo": "Reportes y gráficas › Reportes › Centro de reportes",
+   "pasos": [
+    "Elige el área y el reporte. «Todos los reportes» muestra el índice completo.",
+    "Escribe las fechas y filtra por finca, invernadero, etapa, lote o variedad.",
+    "En «Valores» elige con costos o sin costos.",
+    "Cambia entre «Detallado», «Resumido», «Gráficas» y «Completo».",
+    "Pulsa «PDF» para imprimir con gráficas o «Excel» para llevarte los datos."
+   ],
+   "caso": 1,
+   "grupo": "Contabilidad y cierre"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Fotografías y retiro de los ejemplos",
+   "titulo": "Agregar la fotografía de cada fase",
+   "subtitulo": "Producción › Producción › Fotografías por fase y lote",
+   "pasos": [
+    "Busca el lote y haz clic en la casilla de la fase.",
+    "Pulsa el botón de cámara para tomar la fotografía o elige un archivo.",
+    "Escribe el título, la clase y la nota.",
+    "Marca una como principal: es la que se ve en la tabla.",
+    "Las del invernadero, la variedad y la enfermedad se agregan desde su propia pantalla."
+   ],
+   "nota": "Las imágenes de los ejemplos son dibujos: están rotuladas como ejemplo y puedes cambiarlas por las tuyas.",
+   "caso": 1,
+   "grupo": "Contabilidad y cierre"
+  },
+  {
+   "tipo": "pasos",
+   "tema": "Fotografías y retiro de los ejemplos",
+   "titulo": "Retirar los ejemplos",
+   "subtitulo": "Cuando ya no los necesites",
+   "pasos": [
+    "Avisa a contabilidad: los ejemplos tienen pólizas reales en la empresa 1-01.",
+    "Abre el archivo quitar_ejemplos_cultivo_tomate_1_01.sql de la carpeta supabase/opcionales.",
+    "Cambia NO por SI en la línea de confirmación y ejecútalo en el SQL Editor.",
+    "Comprueba que los contadores queden en cero."
+   ],
+   "nota": "Se conservan los catálogos y los lotes reales. Si un lote real usó existencia de los ejemplos, el programa avisa y no borra nada.",
+   "caso": 1,
+   "grupo": "Contabilidad y cierre"
   }
  ],
  "preguntas": [
