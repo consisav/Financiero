@@ -2055,5 +2055,8 @@
  "En las empresas que llevan cultivo, también salen las compras de insumos de cultivo y las plantas que entran a cada invernadero.": "In Betrieben mit Anbau erscheinen auch Einkäufe von Betriebsmitteln und die Pflanzen, die in jedes Gewächshaus kommen.",
  "En las empresas que llevan cultivo, también salen los consumos de insumos de cultivo y las plantas que salen de cada invernadero.": "In Betrieben mit Anbau erscheinen auch der Verbrauch von Betriebsmitteln und die Pflanzen, die jedes Gewächshaus verlassen.",
  "Solo aparece en las empresas con cultivo. Limita a los movimientos de ese invernadero.": "Nur in Betrieben mit Anbau sichtbar. Beschränkt auf die Bewegungen dieses Gewächshauses.",
- "Invernadero": "Gewächshaus"
+ "Invernadero": "Gewächshaus",
+ "Lista": "Liste",
+ "Todos": "Alle",
+ "Deja en la lista e imprime solo los artículos del proveedor elegido, o los que no tienen proveedor asignado. Al abrir vienen todos y se combina con el rango y con la casilla de existencia.": "Behält in der Liste und druckt nur die Artikel des gewählten Lieferanten oder die ohne zugeordneten Lieferanten. Beim Öffnen sind alle gewählt; kombinierbar mit dem Bereich und dem Bestandsfeld."
 }

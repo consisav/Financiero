@@ -3568,5 +3568,9 @@
  "Marcada": "Checked",
  "Deja en la lista e imprime solo los artículos que tienen existencia. Se combina con «Todos» o con el rango, y con cualquier cantidad de etiquetas.": "Keeps in the list and prints only the items that have stock. It combines with «All» or the range, and with any number of labels.",
  "Abre la ventana de etiquetas con los productos del documento: sale una etiqueta por unidad. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad.": "Opens the label window with the products of the document: one label per unit is printed. In the window you can also choose a range of products, only those in stock, or another quantity.",
- "Abre la ventana de etiquetas con los productos de la lista: salen tantas etiquetas como existencia tiene cada uno. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad.": "Opens the label window with the products in the list: as many labels are printed as each one has in stock. In the window you can also choose a range of products, only those in stock, or another quantity."
+ "Abre la ventana de etiquetas con los productos de la lista: salen tantas etiquetas como existencia tiene cada uno. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad.": "Opens the label window with the products in the list: as many labels are printed as each one has in stock. In the window you can also choose a range of products, only those in stock, or another quantity.",
+ "Proveedor": "Supplier",
+ "Lista": "List",
+ "Todos": "All",
+ "Deja en la lista e imprime solo los artículos del proveedor elegido, o los que no tienen proveedor asignado. Al abrir vienen todos y se combina con el rango y con la casilla de existencia.": "Keeps in the list and prints only the items of the chosen supplier, or those with no supplier assigned. It opens with all of them and works together with the range and the stock box."
 }

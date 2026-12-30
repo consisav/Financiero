@@ -1647,5 +1647,9 @@
  "Ese producto no tiene existencia: quita «Solo con existencia mayor a cero» para imprimirlo": "Dieses Produkt hat keinen Bestand: «Nur mit Bestand über null» abwählen, um es zu drucken",
  "Casilla": "Kontrollkästchen",
  "Marcada": "Markiert",
- "Deja en la lista e imprime solo los artículos que tienen existencia. Se combina con «Todos» o con el rango, y con cualquier cantidad de etiquetas.": "Zeigt und druckt nur Artikel mit Bestand. Kombinierbar mit «Alle» oder dem Bereich und mit jeder Etikettenzahl."
+ "Deja en la lista e imprime solo los artículos que tienen existencia. Se combina con «Todos» o con el rango, y con cualquier cantidad de etiquetas.": "Zeigt und druckt nur Artikel mit Bestand. Kombinierbar mit «Alle» oder dem Bereich und mit jeder Etikettenzahl.",
+ "Proveedor": "Lieferant",
+ "Lista": "Liste",
+ "Todos": "Alle",
+ "Deja en la lista e imprime solo los artículos del proveedor elegido, o los que no tienen proveedor asignado. Al abrir vienen todos y se combina con el rango y con la casilla de existencia.": "Behält in der Liste und druckt nur die Artikel des gewählten Lieferanten oder die ohne zugeordneten Lieferanten. Beim Öffnen sind alle gewählt; kombinierbar mit dem Bereich und dem Bestandsfeld."
 }

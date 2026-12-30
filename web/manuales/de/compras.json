@@ -3077,5 +3077,9 @@
  "Deja en la lista e imprime solo los artículos que tienen existencia. Se combina con «Todos» o con el rango, y con cualquier cantidad de etiquetas.": "Zeigt und druckt nur Artikel mit Bestand. Kombinierbar mit «Alle» oder dem Bereich und mit jeder Etikettenzahl.",
  "Abre la ventana de etiquetas con los productos del documento: sale una etiqueta por unidad. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad.": "Öffnet das Etikettenfenster mit den Produkten des Belegs: Es wird ein Etikett pro Einheit gedruckt. Im Fenster lassen sich auch ein Produktbereich, nur Produkte mit Bestand oder eine andere Menge wählen.",
  "Abre la ventana de etiquetas con los productos de la lista: salen tantas etiquetas como existencia tiene cada uno. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad.": "Öffnet das Etikettenfenster mit den Produkten der Liste: Es werden so viele Etiketten gedruckt, wie jedes Produkt Bestand hat. Im Fenster lassen sich auch ein Produktbereich, nur Produkte mit Bestand oder eine andere Menge wählen.",
- "Etiquetas": "Etiketten"
+ "Etiquetas": "Etiketten",
+ "Proveedor": "Lieferant",
+ "Lista": "Liste",
+ "Todos": "Alle",
+ "Deja en la lista e imprime solo los artículos del proveedor elegido, o los que no tienen proveedor asignado. Al abrir vienen todos y se combina con el rango y con la casilla de existencia.": "Behält in der Liste und druckt nur die Artikel des gewählten Lieferanten oder die ohne zugeordneten Lieferanten. Beim Öffnen sind alle gewählt; kombinierbar mit dem Bereich und dem Bestandsfeld."
 }

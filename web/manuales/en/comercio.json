@@ -1796,5 +1796,9 @@
  "Ese producto no tiene existencia: quita «Solo con existencia mayor a cero» para imprimirlo": "That product has no stock: clear «Only with stock above zero» to print it",
  "Casilla": "Checkbox",
  "Marcada": "Checked",
- "Deja en la lista e imprime solo los artículos que tienen existencia. Se combina con «Todos» o con el rango, y con cualquier cantidad de etiquetas.": "Keeps in the list and prints only the items that have stock. It combines with «All» or the range, and with any number of labels."
+ "Deja en la lista e imprime solo los artículos que tienen existencia. Se combina con «Todos» o con el rango, y con cualquier cantidad de etiquetas.": "Keeps in the list and prints only the items that have stock. It combines with «All» or the range, and with any number of labels.",
+ "Proveedor": "Supplier",
+ "Lista": "List",
+ "Todos": "All",
+ "Deja en la lista e imprime solo los artículos del proveedor elegido, o los que no tienen proveedor asignado. Al abrir vienen todos y se combina con el rango y con la casilla de existencia.": "Keeps in the list and prints only the items of the chosen supplier, or those with no supplier assigned. It opens with all of them and works together with the range and the stock box."
 }

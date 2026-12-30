@@ -12611,3 +12611,4 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion] { field-sizi
 .cul-nomg { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; align-items: start; } .cul-nomt { overflow: auto; } .cul-nomt .cul-sub td { background: var(--fondo); } .cul-nomh { margin: 0 0 8px; font-size: 14px; } .cre-modal:has(.cul-nomg) { width: min(1480px, 96vw); max-width: none; }
 @media (max-width: 1100px) { .cul-nomg { grid-template-columns: minmax(0, 1fr); } }
 .etq-rango .etq-hay { flex: 1 0 100%; }
+.etq-rango .etq-prov { display: flex; align-items: center; gap: 6px; flex: 1 1 260px; min-width: 0; } .etq-rango .etq-hay:has(+ .etq-prov) { flex: 0 1 auto; } .etq-prov select { flex: 1; min-width: 0; max-width: 420px; height: 30px; padding: 0 8px; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel, #fff); color: inherit; font: inherit; }

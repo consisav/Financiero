@@ -2087,6 +2087,12 @@
       "Deja en la lista e imprime solo los artículos que tienen existencia. Se combina con «Todos» o con el rango, y con cualquier cantidad de etiquetas."
      ],
      [
+      "Proveedor",
+      "Lista",
+      "Todos",
+      "Deja en la lista e imprime solo los artículos del proveedor elegido, o los que no tienen proveedor asignado. Al abrir vienen todos y se combina con el rango y con la casilla de existencia."
+     ],
+     [
       "Cantidad de etiquetas",
       "Lista",
       "Según existencias",

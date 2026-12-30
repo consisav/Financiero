@@ -66,5 +66,6 @@
  "Insumos del cultivo": "Crop supplies",
  "Volver a la toma física": "Back to the physical count",
  "Ver los datos del proveedor": "View the supplier’s details",
- "Código, nombre, lote o proveedor…": "Code, name, lot or supplier…"
+ "Código, nombre, lote o proveedor…": "Code, name, lot or supplier…",
+ "Ese producto es de otro proveedor: elige «Todos» o su proveedor para imprimirlo": "That product belongs to another supplier: choose «All» or its supplier to print it"
 }

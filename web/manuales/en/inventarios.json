@@ -2117,5 +2117,8 @@
  "En las empresas que llevan cultivo, también salen las compras de insumos de cultivo y las plantas que entran a cada invernadero.": "In companies that run crops, purchases of crop supplies and plants entering each greenhouse are also listed.",
  "En las empresas que llevan cultivo, también salen los consumos de insumos de cultivo y las plantas que salen de cada invernadero.": "In companies that run crops, consumption of crop supplies and plants leaving each greenhouse are also listed.",
  "Solo aparece en las empresas con cultivo. Limita a los movimientos de ese invernadero.": "Only shown in companies with crops. Limits to the movements of that greenhouse.",
- "Invernadero": "Greenhouse"
+ "Invernadero": "Greenhouse",
+ "Lista": "List",
+ "Todos": "All",
+ "Deja en la lista e imprime solo los artículos del proveedor elegido, o los que no tienen proveedor asignado. Al abrir vienen todos y se combina con el rango y con la casilla de existencia.": "Keeps in the list and prints only the items of the chosen supplier, or those with no supplier assigned. It opens with all of them and works together with the range and the stock box."
 }
