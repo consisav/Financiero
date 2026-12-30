@@ -79,6 +79,17 @@
     const trazo = svg.replace(/>(<rect.*)<\/svg>$/, (_, rs) => `><path d="${rs.replace(/<rect x="([\d.]+)" y="0" width="([\d.]+)" height="([\d.]+)"\/>/g, 'M$1 0h$2v$3h-$2z')}"/></svg>`);
     return { mod, html: (alto) => trazo.replace(/width="[^"]*" height="[^"]*" preserve/, `style="width:${n1(mods * mod)}mm;height:${n1(alto)}mm" preserve`) };
   }
+  // Ancho de cada palabra en negrita, en veces el tamaño de la letra, y renglones que ocupan en un ancho dado.
+  let lapiz = null; const anchos = new Map();
+  function palabras(t) {
+    lapiz = lapiz || document.createElement('canvas').getContext('2d'); lapiz.font = 'bold 100px Arial, Helvetica, sans-serif'; if (anchos.size > 20000) anchos.clear();
+    return String(t || '').split(/\s+/).filter(Boolean).map((p) => { if (!anchos.has(p)) anchos.set(p, lapiz.measureText(p).width / 100); return anchos.get(p); });
+  }
+  function renglones(ps, ancho) {
+    const m = ancho * 0.985; let n = 1, x = 0;
+    ps.forEach((w) => { if (x && x + 0.28 + w <= m) x += 0.28 + w; else { if (x) n++; if (w > m) { const k = Math.ceil(w / m * 1.05); n += k - 1; x = m; } else x = w; } });
+    return n;
+  }
   // d: datos ya listos del artículo, activo o bulto. Devuelve { html, estrecha } (estrecha: el lector puede no leerla).
   function dibujar(tipo, f, d) {
     const W = Number(f.ancho), H = Number(f.alto), hay = (k) => f.datos.includes(k), s = Math.min(1.6, Math.max(0.8, Math.min(W / 46, H / 25)));
@@ -104,24 +115,27 @@
     let fN = 2.9 * s; const fS = Math.max(1.9, 2.05 * s), fP = Math.max(2, 2.3 * s), hN = 2.9 * s * 1.12, hS = fS * 1.2, hP = fP * 1.3, hZ = 4.3 * s;
     const b = barras(cod, tipo === 'ACTIVO', W - pad * 2);
     // Alto que queda para las barras: si es poco se quita primero la empresa y la marca, después el segundo renglón del nombre.
-    const porRenglon = Math.max(8, Math.floor((W - pad * 2) / (fN * 0.6)));
     // El proveedor va junto a los demás datos si caben en un renglón; si no, en el suyo. Los renglones largos reducen su letra.
     const largo = (t) => [...String(t)].reduce((n, x) => n + (/[A-ZÁÉÍÓÚÑ0-9]/.test(x) ? 0.68 : 0.5), 0) * fS, util = W - pad * 2, letra = (t) => n1(Math.max(Math.min(fS, 1.5), Math.min(fS, (fS * util) / Math.max(1, largo(t))))), prov = hay('proveedor') ? String(d.proveedor || '').trim().replace(/[,\s]+sociedad an[óo]nima\.?$/i, ', S.A.') : '';
     // Un nombre que ni con la letra más chica cabe en un renglón se parte en dos.
     const parte = (t) => { if (largo(t) * Math.min(1, 1.5 / fS) <= util) return [t]; const p = t.split(' '); let i = p.length - 1; while (i > 1 && largo(p.slice(0, i).join(' ')) > largo(p.slice(i).join(' ')) * 1.15) i--; return [p.slice(0, i).join(' '), p.slice(i).join(' ')]; };
     let det = !prov ? [detalle] : largo(une([detalle, prov])) <= util ? [une([detalle, prov])] : [detalle, ...parte(prov)]; det = det.filter(Boolean);
-    let reng = Math.min(H >= 45 ? 3 : 2, Math.ceil(String(d.nombre || '').length / porRenglon) || 1);
+    const letrasN = palabras(d.nombre), topeN = H >= 45 ? 3 : 2;
+    let reng = Math.min(topeN, renglones(letrasN, util / fN));
     const queda = () => H - hZ - pad * 1.7 - hP - reng * hN - (marca ? hS : 0) - det.length * hS - 0.8 * s;
     const minimo = b ? Math.min(6.5, (det.length > 1 ? 4.4 : 5) * s) : 0;
     if (queda() < minimo) marca = '';
-    if (queda() < minimo && reng > 1) { reng = 1; fN = Math.max(1.9, Math.min(fN, util / Math.max(1, [...String(d.nombre || '')].reduce((n, x) => n + (/[A-ZÁÉÍÓÚÑ]/.test(x) ? 0.73 : 0.56), 0)))); }
+    if (queda() < minimo && reng > 1) reng = 1;
     while (det.length && queda() < minimo - 1.5) det.shift(); // el proveedor es lo último que se quita
     const hB = Math.max(3, Math.min(queda(), H * 0.42));
+    // Un nombre largo reduce su letra (y gana renglones en el mismo alto) hasta quedar completo.
+    const altoN = reng * hN;
+    for (;; fN -= 0.05) { const caben = Math.max(1, Math.floor(altoN / (fN * 1.12) + 1e-6)), n = renglones(letrasN, util / fN); reng = Math.min(caben, n); if (n <= caben || fN <= 1.35) break; }
     const fZ = Math.min(2.6 * s, (W - pad * 2 - 1.5) / Math.max(1, (`${zI}${zD}`.length) * 0.62));
     return {
       estrecha: !!b && b.mod < 0.19,
       html: `<div class="etq" style="width:${W}mm;height:${H}mm"><div class="c" style="padding:${n1(pad * 0.9)}mm ${n1(pad)}mm ${n1(pad * 0.5)}mm">
-        ${marca ? `<p style="font-size:${n1(fS)}mm">${esc(marca)}</p>` : ''}<p class="n" style="font-size:${n1(fN)}mm;-webkit-line-clamp:${reng};max-height:${n1(reng * hN + 0.2)}mm">${esc(d.nombre || '')}</p>
+        ${marca ? `<p style="font-size:${n1(fS)}mm">${esc(marca)}</p>` : ''}<p class="n" style="font-size:${n1(fN)}mm;-webkit-line-clamp:${reng};max-height:${n1(reng * fN * 1.12 + 0.2)}mm">${esc(d.nombre || '')}</p>
         ${det.map((t) => `<p style="font-size:${letra(t)}mm">${esc(t)}</p>`).join('')}
         ${b ? `<div class="b">${b.html(hB)}</div>` : ''}<div class="f"><p style="font-size:${n1(fP)}mm">${esc(pieI)}</p>${pieD ? `<p style="font-size:${n1(fP * 1.25)}mm">${esc(pieD)}</p>` : ''}</div></div>
         <div class="z" style="height:${n1(hZ)}mm;padding:0 ${n1(pad)}mm;font-size:${n1(fZ)}mm"><p>${esc(zI)}</p>${zD ? `<p>${esc(zD)}</p>` : ''}</div></div>`
@@ -152,6 +166,8 @@
     const q = Math.ceil(n / k), sep = (L, x, t) => (t > 1 ? Math.max(0, Math.min(SEP, Math.floor(((L - 2 * HOJA.minimo - t * x) / (t - 1)) * 10) / 10)) : 0);
     return { c: k, r: q, n, normal: c * r, max, sx: sep(W, w, k), sy: sep(H, h, q), m: HOJA.minimo };
   }
+  // Columnas y filas que resultan, tope de la medida y aviso si lo pedido no cabe.
+  const enHoja = (f, pedido = 0) => { const c = cabida(f); return pedido > c.max ? `<b class="etq-ojo">No caben ${pedido} de ${f.ancho} × ${f.alto} mm: el máximo es ${c.max}.</b>` : `${c.c} × ${c.r} en la hoja · caben hasta ${c.max}${c.n > c.normal ? ' · con menos separación' : ''}`; };
   // Devuelve una promesa que se cumple al cerrar la ventana de impresión del navegador.
   function imprimir(tipo, f, xs, { desde = 1, titulo = 'Etiquetas' } = {}) {
     const hs = xs.map((d) => dibujar(tipo, f, d).html), { v, imprimirYa } = window.FIN_IMPRESION();
@@ -249,8 +265,8 @@
             ${sin ? `<span class="etq-ojo">${sin} sin código de barras: no se imprimen</span>` : ''}${art && sinCatalogo ? `<span class="etq-ojo">${sinCatalogo} línea(s) sin producto del catálogo quedan fuera</span>` : ''}</div>
           <div class="etq-tabla"></div><div class="etq-pag"></div></div>
           <aside><b>Vista previa</b><div class="etq-lienzo"><div data-muestra></div></div><p class="etq-ojo" data-estrecha></p>
-            <dl><dt>Medida (mm)</dt><dd>${f.ancho} × ${f.alto}</dd><dt>Papel</dt><dd>${f.papel === 'CARTA' ? `Hoja carta · ${cabida(f).n} por hoja` : `Rollo térmico${f.columnas > 1 ? ` · ${f.columnas} por fila` : ''}`}</dd></dl>
-            ${f.papel === 'CARTA' ? `<label class="campo"><span>Empezar en la etiqueta</span><input type="number" min="1" max="${cabida(f).n}" data-desde value="${desde}" title="Para aprovechar una hoja ya empezada"></label>` : ''}
+            <dl><dt>Medida (mm)</dt><dd>${f.ancho} × ${f.alto}</dd><dt>Papel</dt><dd>${f.papel === 'CARTA' ? 'Hoja carta' : `Rollo térmico${f.columnas > 1 ? ` · ${f.columnas} por fila` : ''}`}</dd></dl>
+            ${f.papel === 'CARTA' ? `<label class="campo"><span>Por hoja</span><input type="number" min="1" max="${cabida(f).max}" data-hoja value="${cabida(f).n}" title="Solo para esta impresión; lo fijo se cambia en Parámetros módulo"></label><p class="etq-nota" data-hoja-t>${enHoja(f)}</p><label class="campo"><span>Empezar en la etiqueta</span><input type="number" min="1" max="${cabida(f).n}" data-desde value="${desde}" title="Para aprovechar una hoja ya empezada"></label>` : ''}
             <p class="etq-nota">Al imprimir elige la impresora, sin márgenes y a escala 100 %. La medida se cambia en Inventarios › Catálogos › Parámetros módulo.</p>${P.falta ? '<p class="etq-nota">Se usa la medida propuesta: falta ejecutar en Supabase el script 612.</p>' : ''}</aside></div>
         <footer><span data-total aria-live="polite"></span><button type="button" class="boton secundario-sm" data-x>Cancelar</button><button type="button" class="boton primario-sm" data-imprimir><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button></footer></div>`;
       pintarTabla(); refrescar();
@@ -345,6 +361,7 @@
         pag = 0; sel = rango.a; pintarTabla(); refrescar();
       }
     });
+    fondo.addEventListener('change', (e) => { if (e.target.matches('[data-hoja]')) e.target.value = cabida(formato()).n; });
     fondo.addEventListener('input', (e) => {
       if (e.target.matches('[data-rango]')) return opciones(e.target.value);
       if (e.target.matches('[name=etq-que]')) return;
@@ -352,6 +369,7 @@
       if (el.matches('[data-todas]')) { vistos().forEach(([x]) => { x.si = el.checked; }); fondo.querySelectorAll('[data-si]:not(:disabled)').forEach((x) => { x.checked = el.checked; }); fondo.querySelectorAll('[data-nc]').forEach((x) => { x.textContent = cuantas(filas()[Number(x.closest('tr').dataset.f)]); }); }
       else if (el.matches('[data-busca]')) { busca = el.value; pag = 0; return pintarTabla(); }
       else if (el.matches('[data-cada]')) { if (!el.value) return; const n = ent(1); vistos().forEach(([x]) => { x.n = n; }); pintarTabla(); }
+      else if (el.matches('[data-hoja]')) { const f = formato(), v = Math.floor(Number(el.value)) || 0; f.por_hoja = v > 0 ? Math.min(v, cabida(f).max) : undefined; fondo.querySelector('[data-hoja-t]').innerHTML = enHoja(f, v); const de = fondo.querySelector('[data-desde]'), n = cabida(f).n; de.max = n; if (desde > n) { desde = n; de.value = n; } }
       else if (el.matches('[data-desde]')) desde = Math.min(Number(el.max), ent(1));
       else if (r) {
         if (el.matches('[data-si]')) r.si = el.checked; else if (el.matches('[data-n]')) r.n = ent(0); else if (el.matches('[data-caja]')) r.caja = ent(1); else if (el.matches('[data-dato]')) r.dato = el.value.trim();
@@ -363,5 +381,5 @@
     pintar(); fondo.querySelector('[data-imprimir]').focus();
   }
 
-  window.ETIQUETAS = { TIPOS, DATOS, MEDIDAS, GIROS, propuesta, completar, parametros, dibujar, muestra, ejemplo, cabida, imprimir, abrir };
+  window.ETIQUETAS = { TIPOS, DATOS, MEDIDAS, GIROS, propuesta, completar, parametros, dibujar, muestra, ejemplo, cabida, enHoja, imprimir, abrir };
 })();

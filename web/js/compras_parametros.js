@@ -73,7 +73,7 @@
     const enSeccion = () => (seccion === 'ETIQUETAS' ? etFila : guardado);
     // Lo que resulta de «Por hoja» con la medida: columnas y filas, tope y aviso si lo escrito no cabía.
     let etTope = {};
-    const hojaEt = (t, f, c) => (etTope[t] ? `<b class="etq-ojo">No caben ${etTope[t]} de ${f.ancho} × ${f.alto} mm: el máximo es ${c.max}.</b>` : `${c.c} × ${c.r} en la hoja · caben hasta ${c.max}${c.n > c.normal ? ' · con menos separación' : ''}`);
+    const hojaEt = (t, f) => E.enHoja(f, etTope[t]);
     // «Por hoja» nunca pasa de lo que admite la medida: se baja al tope y se avisa. La cantidad normal no se guarda (sigue a la medida).
     function ajustarHoja(t, tj, k) {
       const f = et.formatos[t], c = E.cabida(f), p = Number(f.por_hoja) || 0; etTope[t] = p > c.max ? p : 0;

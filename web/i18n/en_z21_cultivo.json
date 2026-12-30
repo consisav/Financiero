@@ -3554,5 +3554,7 @@
  "{*} × {*} en la hoja · caben hasta {*} · con menos separación": "{*} × {*} on the sheet · up to {*} fit · with less spacing",
  "No caben {*} de {*} × {*} mm: el máximo es {*}.": "{*} of {*} × {*} mm do not fit: the maximum is {*}.",
  "Caben hasta {*} de {*} × {*} mm en una hoja carta": "Up to {*} of {*} × {*} mm fit on a Letter sheet",
- "Al menos 1 por hoja": "At least 1 per sheet"
+ "Al menos 1 por hoja": "At least 1 per sheet",
+ "Solo para esta impresión; lo fijo se cambia en Parámetros módulo": "Only for this print; the fixed value is changed in Module parameters",
+ "Hoja carta": "Letter sheet"
 }
