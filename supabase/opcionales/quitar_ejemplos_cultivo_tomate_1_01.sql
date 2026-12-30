@@ -6,6 +6,7 @@ declare
   t0 timestamptz; lo bigint[]; em bigint[]; b bigint; pa bigint[]; n integer; x text; ep bigint[]; np bigint[]; pn bigint[]; pp bigint[];
 begin
   if upper(confirmar) <> 'SI' then raise notice 'No se borró nada: cambia NO por SI para confirmar.'; return; end if;
+  if to_regclass('public.cul_planificaciones') is not null then delete from public.cul_planificaciones where localidad_id = 1 and es_ejemplo; end if;
   select creado_en into t0 from public.cul_lotes where localidad_id = 1 and codigo = 'PRUEBA-01';
   if t0 is null then raise notice 'No hay ejemplos que retirar.'; return; end if;
   select array_agg(id) into lo from public.cul_lotes where localidad_id = 1 and codigo like 'PRUEBA-%';

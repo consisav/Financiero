@@ -1153,6 +1153,9 @@ window.MODULOS = [
         ] }
       ],
       servicios: [
+        { subgrupo: 'Planificación', icono: 'ti-calendar-stats', pantallas: [
+          { id: 'cul-planificacion', nombre: 'Planificación de producción y venta', icono: 'ti-calendar-stats', destacado: true, descripcion: 'Cuánto se espera producir y vender en cada periodo, por lote, calidad y mercado.' }
+        ] },
         { subgrupo: 'Cosecha y envío', icono: 'ti-truck-delivery', pantallas: [
           { id: 'cul-cosecha', nombre: 'Cosecha y clasificación', icono: 'ti-basket', descripcion: 'Cortes de cada lote, clasificación de la fruta y tarimas.' },
           { id: 'cul-embarques', nombre: 'Empaque y exportación', icono: 'ti-truck-delivery', descripcion: 'Requisitos, tarimas, cadena de frío, factura, gastos y cobros de cada embarque.' }
@@ -1166,6 +1169,9 @@ window.MODULOS = [
       procesos: [
         { subgrupo: 'Contabilidad', icono: 'ti-book', pantallas: [
           { id: 'cul-contabilizar', nombre: 'Contabilización', icono: 'ti-book-upload', descripcion: 'Póliza de cada gasto, pago, inversión, ingreso, exportación y cierre de lote.' }
+        ] },
+        { subgrupo: 'Planificación', icono: 'ti-target-arrow', pantallas: [
+          { id: 'cul-plan-ejecutado', nombre: 'Planificado contra ejecutado', icono: 'ti-target-arrow', destacado: true, descripcion: 'Lo planificado frente a lo producido y vendido: cumplimiento, diferencias y avance, por lote y mercado.' }
         ] },
         { subgrupo: 'Costos y ganancia', icono: 'ti-calculator', pantallas: [
           { id: 'cul-calculo', nombre: 'Cálculo de costos', icono: 'ti-calculator', destacado: true, descripcion: 'Costo por tipo de cultivo, lote, invernadero, fase, insumos, fertilizantes, nóminas, otros gastos, plantas dañadas y lo contabilizado.' },
@@ -1262,6 +1268,9 @@ window.MODULOS = [
         ] }
       ],
       servicios: [
+        { subgrupo: 'Planificación', icono: 'ti-calendar-stats', pantallas: [
+          { id: 'avi-planificacion', nombre: 'Planificación de producción y venta', icono: 'ti-calendar-stats', destacado: true, descripcion: 'Cuánto se espera producir y vender en cada periodo, por nave, tamaño y producto.' }
+        ] },
         { subgrupo: 'Alimento', icono: 'ti-grain', pantallas: [
           { id: 'avi-compras', nombre: 'Compras y gastos', icono: 'ti-shopping-cart', descripcion: 'Materias primas, aves, gastos e inversión de la granja.' },
           { id: 'avi-formulas', nombre: 'Fórmulas y mezclas', icono: 'ti-flask-2', descripcion: 'Alimento propio de cada etapa, su costo por quintal y su mezcla.' },
@@ -1277,6 +1286,9 @@ window.MODULOS = [
       procesos: [
         { subgrupo: 'Cierre', icono: 'ti-calendar-check', pantallas: [
           { id: 'avi-cierre', nombre: 'Cierre del día o periodo', icono: 'ti-calendar-check', destacado: true, descripcion: 'Producción, gastos, ventas, cobros por forma y rentabilidad por nave entre dos fechas.' }
+        ] },
+        { subgrupo: 'Planificación', icono: 'ti-target-arrow', pantallas: [
+          { id: 'avi-plan-ejecutado', nombre: 'Planificado contra ejecutado', icono: 'ti-target-arrow', destacado: true, descripcion: 'Lo planificado frente a lo producido y vendido: cumplimiento, diferencias y avance, por nave y producto.' }
         ] },
         { subgrupo: 'Costos y ganancia', icono: 'ti-calculator', pantallas: [
           { id: 'avi-costos', nombre: 'Costos de producción', icono: 'ti-calculator', destacado: true, descripcion: 'Costo por nave, concepto, tamaño de huevo y mes.' },
