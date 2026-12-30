@@ -19,6 +19,7 @@
     'activos-fijos': ['af_tipos', 'af_activos', 'af_ubicaciones', 'af_responsables', 'af_depreciaciones'],
     distribucion: ['dr_zonas', 'dr_vehiculos', 'dr_puntos', 'dr_rutas', 'dr_geocercas', 'dr_motivos', 'dr_pedidos', 'dr_disponibilidad', 'dr_bitacora', 'dr_optimizaciones'],
     cultivo: ['cul_etapas', 'cul_variedades', 'cul_plagas', 'cul_requisitos', 'cul_controles_base', 'cul_plan_nutricion'],
+    avicola: ['avi_razas', 'avi_fases', 'avi_tamanos', 'avi_insumos', 'avi_procesos', 'avi_enfermedades'],
     lotificaciones: ['lot_constructoras', 'lot_tipos_casa', 'lot_tipos_servicio', 'lot_conceptos_desembolso'],
     creditos: ['cre_tipos', 'cre_amortizaciones', 'cre_dimensionales', 'cre_carteras'],
     nominas: ['nom_departamentos', 'nom_puestos', 'nom_tipos_empleado', 'nom_tipos_planilla', 'nom_conceptos', 'nom_jornadas', 'nom_turnos', 'nom_cuotas_igss', 'nom_isr_tablas', 'nom_salarios_minimos', 'nom_asuetos']

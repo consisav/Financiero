@@ -375,14 +375,14 @@
   // ===================== Área de la nómina (script 742) =====================
   // Cada empleado es de la nómina administrativa o de producción en fincas; quien cobra por quincena entra en las
   // nóminas de quincena y no en la mensual, aunque la empresa pague por mes.
-  const AREAS = [['ADMINISTRATIVA', 'Administrativa'], ['PRODUCCIÓN EN FINCAS', 'Producción en fincas']];
+  const AREAS = [['ADMINISTRATIVA', 'Administrativa'], ['PRODUCCIÓN EN FINCAS', 'Producción en fincas'], ['PRODUCCIÓN AVÍCOLA', 'Producción avícola']];
   const areaTxt = (a) => (AREAS.find(([k]) => k === a) || ['', a === 'GENERAL' ? 'Todas las áreas' : 'Administrativa'])[1];
   const conArea = (B) => B.empleados.some((e) => 'area' in e);
   const areaDe = (B, l) => l.area || B.empleados.find((e) => e.id === l.empleado_id)?.area || 'ADMINISTRATIVA';
   const pagaQuincena = (e, par) => (e.frecuencia_pago || par.frecuencia) === 'QUINCENAL';
   const hayQuincena = (B) => B.par.frecuencia === 'QUINCENAL' || B.empleados.some((e) => e.frecuencia_pago === 'QUINCENAL' && e.estado !== 'BAJA');
   const enNomina = (e, par, quincena, area) => (!area || area === 'GENERAL' || (e.area || 'ADMINISTRATIVA') === area) && (quincena ? pagaQuincena(e, par) : e.frecuencia_pago !== 'QUINCENAL');
-  const hayFincas = (B) => B.empleados.some((e) => e.area === 'PRODUCCIÓN EN FINCAS');
+  const hayFincas = (B) => B.empleados.some((e) => e.area && e.area !== 'ADMINISTRATIVA');
 
   // ===================== Novedades, préstamos y vacaciones =====================
   const periodoFiltros = (f, quincenal) => `<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2000" max="2999"></label><label class="campo"><span>Mes</span><select name="mes">${MES.map((m, i) => `<option value="${i + 1}" ${f.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>${quincenal ? `<label class="campo"><span>Quincena</span><select name="quincena">${[[0, 'Mes completo'], [1, '1.ª quincena'], [2, '2.ª quincena']].map(([v, t]) => `<option value="${v}" ${f.quincena === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}`;
@@ -518,7 +518,7 @@
   function filasPlanilla(B, lineas, p) {
     const filas = [], porA = new Map(), D = p ? detsPlanilla(B, lineas, planTxt(p), (l) => detLinea(B, l, p)) : null;
     lineas.forEach((l) => { const a = areaDe(B, l), k = l.departamento_id || 0; if (!porA.has(a)) porA.set(a, new Map()); const m = porA.get(a); m.set(k, [...(m.get(k) || []), l]); });
-    const areas = [...porA.keys()].sort(), ver = areas.length > 1 || areas[0] === 'PRODUCCIÓN EN FINCAS';
+    const areas = [...porA.keys()].sort(), ver = areas.length > 1 || areas[0] !== 'ADMINISTRATIVA';
     const todo = (ls) => K.map((k) => (k === 'dias' || k === 'horas_extra' ? '' : r2(sum(ls.map((l) => l[k])))));
     areas.forEach((ar) => { const porD = porA.get(ar), nA = areaTxt(ar);
     [...porD.entries()].forEach(([d, ls]) => {

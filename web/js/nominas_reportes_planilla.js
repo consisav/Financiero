@@ -573,7 +573,7 @@
       const B = S.B, par = B.par || {};
       const pp = ['indemnizacion', 'aguinaldo', 'bono14', 'vacaciones'].reduce((t, k) => t + num(par[`prov_pct_${k}`] ?? { indemnizacion: 9.72, aguinaldo: 8.33, bono14: 8.33, vacaciones: 4.17 }[k]), 0);
       const ls = S.filtrar(S.lineas).filter((l) => l.p.tipo === 'ORDINARIA' || !f.prov);
-      const clave = { UNIDAD: (l) => `U${l.departamento_id || 0}`, AREA: (l) => `R${window.NOM.areaDe(B, l) === 'PRODUCCIÓN EN FINCAS' ? 1 : 0}`, PUESTO: (l) => `P${S.emp(l.empleado_id)?.puesto_id || 0}`, EMPLEADO: (l) => `E${l.empleado_id}`, MES: (l) => `M${String(l.p.mes).padStart(2, '0')}` }[f.agrupar] || ((l) => `U${l.departamento_id || 0}`);
+      const clave = { UNIDAD: (l) => `U${l.departamento_id || 0}`, AREA: (l) => `R${Math.max(0, window.NOM.AREAS.findIndex(([a]) => a === window.NOM.areaDe(B, l)))}`, PUESTO: (l) => `P${S.emp(l.empleado_id)?.puesto_id || 0}`, EMPLEADO: (l) => `E${l.empleado_id}`, MES: (l) => `M${String(l.p.mes).padStart(2, '0')}` }[f.agrupar] || ((l) => `U${l.departamento_id || 0}`);
       const etq = (k) => { const t = k[0], v = Number(k.slice(1)); return t === 'R' ? window.NOM.AREAS[v][1] : t === 'U' ? deptoTxt(B, v) || 'SIN UNIDAD' : t === 'P' ? B.puestos.find((p) => p.id === v)?.nombre || 'SIN PUESTO' : t === 'E' ? `${S.emp(v)?.codigo ?? ''} · ${nombre(S.emp(v))}` : MES[v - 1]; };
       const g = new Map(); ls.forEach((l) => { const k = clave(l); if (!g.has(k)) g.set(k, []); g.get(k).push(l); });
       const calc = (xs) => { const s = (k) => sum(xs.map((l) => l[k])); const ord = s('salario') + s('otros_ingresos'); const prov = f.prov ? (s('salario') + s('monto_horas_extra')) * pp / 100 : 0;

@@ -1,5 +1,5 @@
 -- 745 · Administración Avícola: tablas, privacidad, permisos y menú.
---   Materia prima y alimento, galpones, parvadas, postura diaria, clasificación por tamaño, sanidad, ambiente, compras, ventas y pagos.
+--   Materia prima y alimento, naves, parvadas, postura diaria, clasificación por tamaño, sanidad, ambiente, compras, ventas y pagos.
 --   No cambia datos existentes. Se puede repetir. Sigue el script 746 (procesos).
 
 -- ---------- 1. Permisos ----------
@@ -130,12 +130,13 @@ begin
   if v_org is null then raise exception 'La empresa no existe.'; end if;
   if tg_op = 'UPDATE' and new.localidad_id <> old.localidad_id then raise exception 'El registro no se puede cambiar de empresa.'; end if;
   new.organizacion_id := v_org; if tg_op = 'UPDATE' then new.es_ejemplo := old.es_ejemplo; end if; j := to_jsonb(new);
-  for x in select * from (values ('galpon_id', 'avi_galpones'), ('raza_id', 'avi_razas'), ('fase_id', 'avi_fases'), ('tamano_id', 'avi_tamanos'), ('insumo_id', 'avi_insumos'), ('alimento_id', 'avi_insumos'), ('formula_id', 'avi_formulas'), ('lote_id', 'avi_lotes'), ('documento_id', 'avi_documentos'), ('venta_id', 'avi_ventas'), ('equipo_id', 'avi_equipos'), ('plan_id', 'avi_plan')) as r(k, t) loop
+  for x in select * from (values ('galpon_id', 'avi_galpones'), ('raza_id', 'avi_razas'), ('fase_id', 'avi_fases'), ('tamano_id', 'avi_tamanos'), ('insumo_id', 'avi_insumos'), ('alimento_id', 'avi_insumos'), ('formula_id', 'avi_formulas'), ('lote_id', 'avi_lotes'), ('documento_id', 'avi_documentos'), ('venta_id', 'avi_ventas'), ('equipo_id', 'avi_equipos'), ('plan_id', 'avi_plan'),
+    ('granja_id', 'avi_granjas'), ('proceso_id', 'avi_procesos'), ('enfermedad_id', 'avi_enfermedades'), ('caso_id', 'avi_casos'), ('muestra_id', 'avi_muestras'), ('registro_id', 'avi_registros'), ('reparto_id', 'avi_nomina_repartos')) as r(k, t) loop
     continue when j->>x.k is null;
     v_e := null; execute format('select es_ejemplo from public.%I where id = $1 and localidad_id = $2', x.t) into v_e using (j->>x.k)::bigint, new.localidad_id;
     if v_e is null then raise exception 'El registro elegido no es de la empresa (%).', x.k; end if;
     -- Lo que se anota sobre un ejemplo también es ejemplo: no llega a Contabilidad ni a Bancos.
-    if v_e and x.t in ('avi_galpones', 'avi_insumos', 'avi_formulas', 'avi_lotes', 'avi_documentos', 'avi_ventas') then new.es_ejemplo := true; end if;
+    if v_e and x.t in ('avi_galpones', 'avi_insumos', 'avi_formulas', 'avi_lotes', 'avi_documentos', 'avi_ventas', 'avi_granjas', 'avi_casos', 'avi_muestras', 'avi_registros') then new.es_ejemplo := true; end if;
   end loop;
   return new;
 end;
@@ -186,13 +187,13 @@ begin
   insert into public.rol_modulos (rol_id, modulo, puede_ver, puede_editar) select id, 'avicola', true, true from public.roles where id in ('superadministrador', 'administrador') on conflict (rol_id, modulo) do nothing;
   select coalesce(max(orden), 0) into v_orden from public.opciones_sistema;
   for o in select * from (values
-    (1, 'catalogos', 'Granja', 'avi-galpones', 'Galpones'), (2, 'catalogos', 'Granja', 'avi-razas', 'Líneas de aves'), (3, 'catalogos', 'Granja', 'avi-curva', 'Curva de postura'), (4, 'catalogos', 'Granja', 'avi-equipos', 'Equipos y sensores'),
+    (1, 'catalogos', 'Granja', 'avi-galpones', 'Naves'), (2, 'catalogos', 'Granja', 'avi-razas', 'Líneas de aves'), (3, 'catalogos', 'Granja', 'avi-curva', 'Curva de postura'), (4, 'catalogos', 'Granja', 'avi-equipos', 'Equipos y sensores'),
     (5, 'catalogos', 'Alimento y sanidad', 'avi-insumos', 'Materias primas e insumos'), (6, 'catalogos', 'Alimento y sanidad', 'avi-fases', 'Etapas de alimentación'), (7, 'catalogos', 'Alimento y sanidad', 'avi-plan', 'Plan sanitario'),
     (8, 'catalogos', 'Venta y contabilidad', 'avi-tamanos', 'Tamaños de huevo'), (9, 'catalogos', 'Venta y contabilidad', 'avi-parametros', 'Parámetros generales'), (10, 'catalogos', 'Venta y contabilidad', 'avi-cuentas', 'Cuentas contables'),
-    (11, 'mantenimientos', 'Granja', 'avi-tablero', 'Tablero de la granja'), (12, 'mantenimientos', 'Granja', 'avi-diario', 'Registro diario'), (13, 'mantenimientos', 'Granja', 'avi-huevos', 'Clasificación de huevo'), (14, 'mantenimientos', 'Granja', 'avi-lotes', 'Parvadas y descarte'), (15, 'mantenimientos', 'Cuidado de las aves', 'avi-sanidad', 'Sanidad'), (16, 'mantenimientos', 'Cuidado de las aves', 'avi-ambiente', 'Ambiente de los galpones'),
+    (11, 'mantenimientos', 'Granja', 'avi-tablero', 'Tablero de la granja'), (12, 'mantenimientos', 'Granja', 'avi-diario', 'Registro diario'), (13, 'mantenimientos', 'Granja', 'avi-huevos', 'Clasificación de huevo'), (14, 'mantenimientos', 'Granja', 'avi-lotes', 'Parvadas y descarte'), (15, 'mantenimientos', 'Cuidado de las aves', 'avi-sanidad', 'Sanidad'), (16, 'mantenimientos', 'Cuidado de las aves', 'avi-ambiente', 'Ambiente de las naves'),
     (17, 'servicios', 'Alimento', 'avi-compras', 'Compras y gastos'), (18, 'servicios', 'Alimento', 'avi-formulas', 'Fórmulas y mezclas'), (19, 'servicios', 'Alimento', 'avi-inventario', 'Existencias y kardex'), (20, 'servicios', 'Ventas', 'avi-ventas', 'Ventas'), (21, 'servicios', 'Ventas', 'avi-saldos', 'Por cobrar y por pagar'),
     (22, 'procesos', 'Costos y ganancia', 'avi-costos', 'Costos y rentabilidad'), (23, 'procesos', 'Costos y ganancia', 'avi-ganancia', 'Ganancia neta avícola'), (24, 'procesos', 'Contabilidad', 'avi-contabilizar', 'Contabilización avícola'),
-    (25, 'consultas', 'Análisis', 'avi-rendimiento', 'Rendimiento por galpón'), (26, 'consultas', 'Análisis', 'avi-proyeccion', 'Proyección y descarte'), (27, 'reportes', 'Reportes', 'avi-reportes', 'Reportes avícolas')) as x(n, grupo, subgrupo, clave, nombre) loop
+    (25, 'consultas', 'Análisis', 'avi-rendimiento', 'Rendimiento por nave'), (26, 'consultas', 'Análisis', 'avi-proyeccion', 'Proyección y descarte'), (27, 'reportes', 'Reportes', 'avi-reportes', 'Reportes avícolas')) as x(n, grupo, subgrupo, clave, nombre) loop
     if not exists (select 1 from public.opciones_sistema where modulo_id = v_mod and clave = o.clave) then
       insert into public.opciones_sistema (modulo_id, grupo, subgrupo, clave, nombre, orden) values (v_mod, o.grupo, o.subgrupo, o.clave, o.nombre, v_orden + o.n);
     end if;

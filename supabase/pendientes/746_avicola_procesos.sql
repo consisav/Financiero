@@ -57,7 +57,7 @@ begin
   if l.estado <> 'ACTIVO' then raise exception 'La parvada % está %.', l.codigo, lower(l.estado); end if; return l;
 end;
 $f$;
--- Movimiento de aves: el galpón nunca queda en negativo en ninguna fecha.
+-- Movimiento de aves: la nave nunca queda en negativo en ninguna fecha.
 create or replace function public.avi_ave_int(l public.avi_lotes, p_galpon bigint, p_fecha date, p_tipo text, p_cant integer, p_motivo text, p_diario bigint default null, p_venta bigint default null) returns void language plpgsql security definer set search_path = '' as $f$
 declare v_min integer;
 begin
@@ -65,7 +65,7 @@ begin
   if p_fecha < l.fecha_ingreso then raise exception 'La parvada % ingresó el %.', l.codigo, to_char(l.fecha_ingreso, 'DD/MM/YYYY'); end if;
   insert into public.avi_aves (organizacion_id, localidad_id, lote_id, galpon_id, fecha, tipo, cantidad, motivo, diario_id, venta_id) values (l.organizacion_id, l.localidad_id, l.id, p_galpon, p_fecha, p_tipo, p_cant, p_motivo, p_diario, p_venta);
   select min(s) into v_min from (select sum(sum(cantidad)) over (order by fecha) s from public.avi_aves where lote_id = l.id and galpon_id = p_galpon group by fecha) q;
-  if v_min < 0 then raise exception 'No hay tantas aves de la parvada % en ese galpón: faltan %.', l.codigo, -v_min; end if;
+  if v_min < 0 then raise exception 'No hay tantas aves de la parvada % en esa nave: faltan %.', l.codigo, -v_min; end if;
 end;
 $f$;
 create or replace function public.avi_poblacion_int(p_lote bigint, p_galpon bigint, p_fecha date) returns integer language sql stable security definer set search_path = '' as $f$
@@ -95,7 +95,7 @@ begin
     return l.id;
   end if;
   if not public.avi_ej_int() and exists (select 1 from public.avi_lotes where localidad_id = p_loc and es_ejemplo) then raise exception 'Quita primero los datos de ejemplo para registrar tus parvadas.'; end if;
-  f := public.avi_fecha_int(p_loc, f); if coalesce(v_aves, 0) <= 0 then raise exception 'Escribe cuántas aves ingresan.'; end if; if v_g is null then raise exception 'Elige el galpón.'; end if;
+  f := public.avi_fecha_int(p_loc, f); if coalesce(v_aves, 0) <= 0 then raise exception 'Escribe cuántas aves ingresan.'; end if; if v_g is null then raise exception 'Elige la nave.'; end if;
   perform pg_advisory_xact_lock(4906, p_loc::integer);
   if v_cod is null then select count(*) + 1 into k from public.avi_lotes where localidad_id = p_loc; loop v_cod := 'P' || to_char(f, 'YY') || '-' || lpad(k::text, 2, '0'); exit when not exists (select 1 from public.avi_lotes where localidad_id = p_loc and codigo = v_cod); k := k + 1; end loop; end if;
   insert into public.avi_lotes (organizacion_id, localidad_id, codigo, raza_id, fecha_nacimiento, fecha_ingreso, aves_iniciales, semana_descarte, valor_residual, proveedor, observaciones)
@@ -111,10 +111,10 @@ create or replace function public.avi_aves_mover(p_loc bigint, p_lote bigint, p 
 declare l public.avi_lotes; f date; v_t text := p->>'tipo'; v_c integer := (p->>'cantidad')::integer; v_m text := public.avi_t_int(p->>'motivo'); g bigint := (p->>'galpon_id')::bigint; d bigint := (p->>'destino_id')::bigint;
 begin
   perform public.avi_loc_int(p_loc); l := public.avi_lote_int(p_loc, p_lote); f := public.avi_fecha_int(p_loc, (p->>'fecha')::date);
-  if v_t not in ('DESCARTE', 'TRASLADO', 'AJUSTE') then raise exception 'Elige qué se hará con las aves.'; end if; if g is null then raise exception 'Elige el galpón.'; end if;
+  if v_t not in ('DESCARTE', 'TRASLADO', 'AJUSTE') then raise exception 'Elige qué se hará con las aves.'; end if; if g is null then raise exception 'Elige la nave.'; end if;
   if coalesce(v_c, 0) = 0 or (v_c < 0 and v_t <> 'AJUSTE') then raise exception 'Escribe cuántas aves.'; end if;
   if v_t = 'TRASLADO' then
-    if d is null or d = g then raise exception 'Elige el galpón de destino.'; end if;
+    if d is null or d = g then raise exception 'Elige la nave de destino.'; end if;
     perform public.avi_ave_int(l, g, f, 'TRASLADO', -v_c, v_m); perform public.avi_ave_int(l, d, f, 'TRASLADO', v_c, v_m);
   else perform public.avi_ave_int(l, g, f, v_t, case when v_t = 'AJUSTE' then v_c else -v_c end, public.avi_motivo_int(p->>'motivo')); end if;
 end;
@@ -142,11 +142,11 @@ $f$;
 create or replace function public.avi_diario_guardar(p_loc bigint, p jsonb) returns bigint language plpgsql security definer set search_path = '' as $f$
 declare v_org bigint := public.avi_loc_int(p_loc); l public.avi_lotes; f date; g bigint := (p->>'galpon_id')::bigint; d public.avi_diario; v_a integer; v_m integer := coalesce((p->>'mortalidad')::integer, 0); v_h integer := coalesce((p->>'huevos')::integer, 0); v_r integer := coalesce((p->>'rotos')::integer, 0); v_al bigint := (p->>'alimento_id')::bigint; v_lb numeric := coalesce((p->>'alimento_lb')::numeric, 0); v_ant bigint;
 begin
-  l := public.avi_lote_int(p_loc, (p->>'lote_id')::bigint); f := public.avi_fecha_int(p_loc, (p->>'fecha')::date); if g is null then raise exception 'Elige el galpón.'; end if;
+  l := public.avi_lote_int(p_loc, (p->>'lote_id')::bigint); f := public.avi_fecha_int(p_loc, (p->>'fecha')::date); if g is null then raise exception 'Elige la nave.'; end if;
   select * into d from public.avi_diario where lote_id = l.id and galpon_id = g and fecha = f and estado = 'VIGENTE' for update; v_ant := d.alimento_id;
   if d.id is not null then delete from public.avi_movs where diario_id = d.id; delete from public.avi_aves where diario_id = d.id; end if;
-  v_a := public.avi_poblacion_int(l.id, g, f); if v_a <= 0 then raise exception 'La parvada % no tenía aves en ese galpón el %.', l.codigo, to_char(f, 'DD/MM/YYYY'); end if;
-  if v_m > v_a then raise exception 'La mortalidad es mayor que las % aves del galpón.', v_a; end if; if v_r > v_h then raise exception 'Los huevos rotos no pueden ser más que los recogidos.'; end if;
+  v_a := public.avi_poblacion_int(l.id, g, f); if v_a <= 0 then raise exception 'La parvada % no tenía aves en esa nave el %.', l.codigo, to_char(f, 'DD/MM/YYYY'); end if;
+  if v_m > v_a then raise exception 'La mortalidad es mayor que las % aves de la nave.', v_a; end if; if v_r > v_h then raise exception 'Los huevos rotos no pueden ser más que los recogidos.'; end if;
   if v_h > v_a * 1.1 then raise exception 'Son más huevos que aves (% huevos, % aves): revisa la cantidad.', v_h, v_a; end if;
   if v_lb > 0 and not exists (select 1 from public.avi_insumos where id = v_al and localidad_id = p_loc and tipo = 'ALIMENTO') then raise exception 'Elige el alimento que se sirvió.'; end if;
   if d.id is null then insert into public.avi_diario (organizacion_id, localidad_id, lote_id, galpon_id, fecha, aves) values (v_org, p_loc, l.id, g, f, v_a) returning * into d; end if;
@@ -168,9 +168,9 @@ $f$;
 create or replace function public.avi_clasificar(p_loc bigint, p jsonb) returns bigint language plpgsql security definer set search_path = '' as $f$
 declare v_org bigint := public.avi_loc_int(p_loc); l public.avi_lotes; f date := public.avi_fecha_int(p_loc, (p->>'fecha')::date); g bigint := (p->>'galpon_id')::bigint; v_t integer; v_q integer; v_id bigint; v_col text;
 begin
-  l := public.avi_lote_int(p_loc, (p->>'lote_id')::bigint); if g is null then raise exception 'Elige el galpón.'; end if;
+  l := public.avi_lote_int(p_loc, (p->>'lote_id')::bigint); if g is null then raise exception 'Elige la nave.'; end if;
   select coalesce(sum((x->>'cantidad')::integer), 0) into v_t from jsonb_array_elements(p->'detalle') x where (x->>'cantidad')::integer > 0; if v_t = 0 then raise exception 'Escribe cuántos huevos hay de cada tamaño.'; end if;
-  v_q := public.avi_huevos_int(l.id, g); if v_t > v_q then raise exception 'Solo hay % huevos sin clasificar de esa parvada en ese galpón.', v_q; end if;
+  v_q := public.avi_huevos_int(l.id, g); if v_t > v_q then raise exception 'Solo hay % huevos sin clasificar de esa parvada en esa nave.', v_q; end if;
   if f < (select min(fecha) from public.avi_diario where lote_id = l.id and galpon_id = g and estado = 'VIGENTE' and huevos > 0) then raise exception 'En esa fecha todavía no había huevos recogidos.'; end if;
   select color_huevo into v_col from public.avi_razas where id = l.raza_id;
   insert into public.avi_clasificaciones (organizacion_id, localidad_id, lote_id, galpon_id, fecha, total, responsable) values (v_org, p_loc, l.id, g, f, v_t, public.avi_t_int(p->>'responsable')) returning id into v_id;
@@ -339,7 +339,7 @@ begin
       insert into public.avi_venta_lineas (organizacion_id, localidad_id, venta_id, clase, tamano_id, color, descripcion, presentacion, unidades, cantidad, precio, valor) values (v_org, p_loc, v.id, 'HUEVO', x.tamano_id, x.color, v_d, coalesce(x.presentacion, 'UNIDAD'), v_u, x.cantidad, x.precio, v_l);
       insert into public.avi_huevos (organizacion_id, localidad_id, tamano_id, color, fecha, tipo, cantidad, venta_id) values (v_org, p_loc, x.tamano_id, x.color, f, 'VENTA', -v_u, v.id); perform public.avi_huevo_revisa_int(x.tamano_id, x.color);
     elsif x.clase = 'GALLINA' then
-      l := public.avi_lote_int(p_loc, x.lote_id); if x.galpon_id is null then raise exception 'Elige el galpón de las gallinas.'; end if; v_u := coalesce(x.aves, x.cantidad); if v_u <= 0 or v_u <> trunc(v_u) then raise exception 'Escribe cuántas gallinas salen.'; end if;
+      l := public.avi_lote_int(p_loc, x.lote_id); if x.galpon_id is null then raise exception 'Elige la nave de las gallinas.'; end if; v_u := coalesce(x.aves, x.cantidad); if v_u <= 0 or v_u <> trunc(v_u) then raise exception 'Escribe cuántas gallinas salen.'; end if;
       select max(retiro_hasta) into v_h from public.avi_sanidad where lote_id = l.id and estado = 'HECHO' and (galpon_id is null or galpon_id = x.galpon_id); if v_h >= f then raise exception 'La parvada % está en retiro de medicamento hasta el %.', l.codigo, to_char(v_h, 'DD/MM/YYYY'); end if;
       perform public.avi_ave_int(l, x.galpon_id, f, 'VENTA', -v_u::integer, 'VENTA ' || v.numero, null, v.id);
       insert into public.avi_venta_lineas (organizacion_id, localidad_id, venta_id, clase, lote_id, galpon_id, descripcion, presentacion, unidades, cantidad, precio, peso_lb, valor) values (v_org, p_loc, v.id, 'GALLINA', l.id, x.galpon_id, 'GALLINA DE DESCARTE · PARVADA ' || l.codigo, coalesce(x.presentacion, 'UNIDAD'), v_u, x.cantidad, x.precio, case when x.presentacion = 'LIBRA' then x.cantidad else x.peso_lb end, v_l);
@@ -391,7 +391,7 @@ begin
   insert into public.avi_equipo_claves (equipo_id, huella) values (e.id, encode(sha256(convert_to(v, 'UTF8')), 'hex')) on conflict (equipo_id) do update set huella = excluded.huella, creada_en = now(), ultimo_envio = null; return v;
 end;
 $f$;
--- La llama el equipo, sin usuario: su clave dice de qué galpón es y solo puede agregar lecturas ahí.
+-- La llama el equipo, sin usuario: su clave dice de qué nave es y solo puede agregar lecturas ahí.
 create or replace function public.avi_lectura_sensor(p_clave text, p jsonb) returns text language plpgsql security definer set search_path = '' as $f$
 declare k public.avi_equipo_claves; e public.avi_equipos;
 begin

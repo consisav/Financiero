@@ -10,9 +10,9 @@ alter table public.nom_empleados add column if not exists area text not null def
 alter table public.nom_planillas add column if not exists area text not null default 'GENERAL', add column if not exists pago_movimiento_id bigint references public.movimientos_bancarios(id) on delete set null;
 alter table public.nom_planilla_lineas add column if not exists area text;
 alter table public.nom_empleados drop constraint if exists nom_empleados_area_ck, drop constraint if exists nom_empleados_frecuencia_ck;
-alter table public.nom_empleados add constraint nom_empleados_area_ck check (area in ('ADMINISTRATIVA', 'PRODUCCIÓN EN FINCAS')), add constraint nom_empleados_frecuencia_ck check (frecuencia_pago in ('MENSUAL', 'QUINCENAL'));
+alter table public.nom_empleados add constraint nom_empleados_area_ck check (area in ('ADMINISTRATIVA', 'PRODUCCIÓN EN FINCAS', 'PRODUCCIÓN AVÍCOLA')), add constraint nom_empleados_frecuencia_ck check (frecuencia_pago in ('MENSUAL', 'QUINCENAL'));
 alter table public.nom_planillas drop constraint if exists nom_planillas_area_ck;
-alter table public.nom_planillas add constraint nom_planillas_area_ck check (area in ('GENERAL', 'ADMINISTRATIVA', 'PRODUCCIÓN EN FINCAS'));
+alter table public.nom_planillas add constraint nom_planillas_area_ck check (area in ('GENERAL', 'ADMINISTRATIVA', 'PRODUCCIÓN EN FINCAS', 'PRODUCCIÓN AVÍCOLA'));
 create index if not exists nom_planillas_pago_idx on public.nom_planillas (pago_movimiento_id) where pago_movimiento_id is not null;
 comment on column public.nom_empleados.area is 'Área de la nómina: ADMINISTRATIVA o PRODUCCIÓN EN FINCAS.';
 comment on column public.nom_empleados.frecuencia_pago is 'Cada cuánto se paga al empleado; vacío = la frecuencia de la empresa.';
@@ -30,9 +30,9 @@ do $d$
 declare d text; v text := $v$select coalesce(public.nom_area_gasto(d.nombre), 'A') area, l.salario + l.monto_horas_extra$v$;
 begin
   d := pg_get_functiondef('public.nom_lineas_poliza(bigint,boolean)'::regprocedure);
-  if d not like '%PRODUCCIÓN EN FINCAS%' then
+  if d not like '%PRODUCCIÓN%' then
     if position(v in d) = 0 then raise exception 'nom_lineas_poliza cambió: revisar el script 742.'; end if;
-    execute replace(d, v, $n$select case when l.area = 'PRODUCCIÓN EN FINCAS' then 'T' else coalesce(public.nom_area_gasto(d.nombre), 'A') end area, l.salario + l.monto_horas_extra$n$);
+    execute replace(d, v, $n$select case when l.area like 'PRODUCCIÓN%' then 'T' else coalesce(public.nom_area_gasto(d.nombre), 'A') end area, l.salario + l.monto_horas_extra$n$);
   end if;
 end $d$;
 
@@ -125,7 +125,7 @@ $f$;
 -- Prestaciones que gana cada empleado de pago quincenal en la nómina, por área y concepto.
 create or replace function public.nom_provision_int(p_id bigint, p_finca boolean default null) returns table (area text, concepto text, valor numeric, gasto text, pasivo text) language sql stable security definer set search_path to '' as $f$
   select x.a, x.c, x.v, public.nom_cuenta_prestacion_int(x.loc, x.c, x.a), public.nom_cuenta_prestacion_int(x.loc, x.c, null) from (
-    select p.localidad_id loc, case when l.area = 'PRODUCCIÓN EN FINCAS' then 'T' else coalesce(public.nom_area_gasto(d.nombre), 'A') end a, y.c, sum(round((l.salario + l.monto_horas_extra) * y.pct / 100, 2)) v
+    select p.localidad_id loc, case when l.area like 'PRODUCCIÓN%' then 'T' else coalesce(public.nom_area_gasto(d.nombre), 'A') end a, y.c, sum(round((l.salario + l.monto_horas_extra) * y.pct / 100, 2)) v
     from public.nom_planillas p join public.nom_planilla_lineas l on l.planilla_id = p.id join public.nom_empleados e on e.id = l.empleado_id and e.frecuencia_pago = 'QUINCENAL' left join public.nom_departamentos d on d.id = l.departamento_id
     join public.nom_parametros k on k.localidad_id = p.localidad_id
     cross join lateral (values ('INDEMNIZACION', k.prov_pct_indemnizacion), ('AGUINALDO', k.prov_pct_aguinaldo), ('BONO 14', k.prov_pct_bono14), ('VACACIONES', k.prov_pct_vacaciones)) y(c, pct)

@@ -1,0 +1,85 @@
+{
+ "version": "2026.12",
+ "titulo": "Manual del módulo Administración Avícola",
+ "resumen": "Naves, parvadas, alimento propio, clasificación del huevo, procesos, sanidad, personal, ventas, costos, ganancia y trazabilidad de la granja.",
+ "nombresTablas": {
+  "avi_razas": "Líneas de aves",
+  "avi_fases": "Etapas de alimentación",
+  "avi_tamanos": "Tamaños de huevo",
+  "avi_insumos": "Materias primas e insumos",
+  "avi_procesos": "Procesos y puntos de control",
+  "avi_enfermedades": "Enfermedades de las aves"
+ },
+ "diapositivas": [
+  {
+   "tipo": "portada",
+   "titulo": "Módulo de Administración Avícola",
+   "subtitulo": "De la materia prima al huevo vendido, con el costo de cada nave",
+   "nota": "CONSISAV Financiero · manual de operación"
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "El camino del huevo",
+   "subtitulo": "Materia prima › Alimento › Nave › Clasificación › Venta",
+   "pasos": [
+    "Materia prima: se compra a un proveedor y entra a la bodega de la granja.",
+    "Alimento: se mezcla con la fórmula de cada etapa y toma el costo de lo que usó.",
+    "Nave: cada día se anotan huevos, mortalidad, alimento y agua.",
+    "Clasificación: el huevo pasa a bodega por tamaño y color.",
+    "Venta: sale primero el huevo más antiguo, y queda ligado a su nave."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Preparar la granja",
+   "subtitulo": "Lo que se hace una sola vez",
+   "pasos": [
+    "En «Procesos y puntos de control» pulsa «Cargar catálogos base»: trae líneas, curva, etapas, tamaños, plan sanitario, procesos y enfermedades.",
+    "Registra tu granja y cada nave con su capacidad.",
+    "Revisa los parámetros y los tamaños de huevo.",
+    "Pide a tu contador que asigne las cuentas contables.",
+    "Ingresa tus parvadas con sus aves y su edad."
+   ],
+   "nota": "Con «Ver con datos de ejemplo» puedes practicar; «Quitar ejemplo» los retira sin tocar lo tuyo."
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "El trabajo de cada día",
+   "subtitulo": "Lo que se registra en la granja",
+   "pasos": [
+    "Abre el tablero y atiende los avisos en rojo.",
+    "Anota huevos, mortalidad, alimento y agua en el registro diario.",
+    "Clasifica el huevo por tamaño.",
+    "En la bitácora registra los procesos que tocan hoy.",
+    "Registra las ventas y las compras del día."
+   ]
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Producción",
+   "p": "¿Por qué no me deja guardar más huevos que aves?",
+   "r": "Porque cada gallina pone como máximo un huevo al día. Revisa el conteo o las aves de la nave."
+  },
+  {
+   "tema": "Naves",
+   "p": "¿Qué es el descanso sanitario?",
+   "r": "Son los días sin aves después de sacar una parvada, para lavar y desinfectar. El sistema avisa si ingresas aves antes de que termine."
+  },
+  {
+   "tema": "Costos",
+   "p": "¿Cómo se reparte un gasto sin nave?",
+   "r": "Según las aves y los días de cada nave en el mes."
+  },
+  {
+   "tema": "Personal",
+   "p": "¿Por qué no veo empleados en Personal de las naves?",
+   "r": "Porque falta elegir el área «Producción avícola» en Nóminas › Empleados."
+  },
+  {
+   "tema": "Contabilidad",
+   "p": "¿Por qué una compra quedó pendiente de contabilizar?",
+   "r": "Porque falta una cuenta o el mes está cerrado. El motivo se ve en Contabilización avícola."
+  }
+ ]
+}

@@ -225,11 +225,11 @@
       await totales(p.id);
       cargarPlas(p.id);
     }
-    // Con las dos áreas en la nómina (o solo la de fincas), cada una lleva su encabezado con el total.
+    // Con las dos áreas en la nómina (o solo una de producción), cada una lleva su encabezado con el total.
     const filaArea = (l, i) => {
-      const a = N.areaDe(B, l); if (!lineas.some((y) => N.areaDe(B, y) === 'PRODUCCIÓN EN FINCAS') || (i && N.areaDe(B, lineas[i - 1]) === a)) return '';
+      const a = N.areaDe(B, l); if (!lineas.some((y) => N.areaDe(B, y) !== 'ADMINISTRATIVA') || (i && N.areaDe(B, lineas[i - 1]) === a)) return '';
       const ls = lineas.filter((y) => N.areaDe(B, y) === a);
-      return `<tr class="dsn-area"><td colspan="19"><i class="ti ${a === 'ADMINISTRATIVA' ? 'ti-building' : 'ti-plant-2'}" aria-hidden="true"></i> <b>${N.areaTxt(a)}</b> · ${ls.length} empleado${ls.length === 1 ? '' : 's'} · Ingresos ${q(sum(ls.map((y) => y.total_ingresos)))} · Líquido ${q(sum(ls.map((y) => y.liquido)))}</td></tr>`;
+      return `<tr class="dsn-area"><td colspan="19"><i class="ti ${a === 'ADMINISTRATIVA' ? 'ti-building' : a === 'PRODUCCIÓN AVÍCOLA' ? 'ti-feather' : 'ti-plant-2'}" aria-hidden="true"></i> <b>${N.areaTxt(a)}</b> · ${ls.length} empleado${ls.length === 1 ? '' : 's'} · Ingresos ${q(sum(ls.map((y) => y.total_ingresos)))} · Líquido ${q(sum(ls.map((y) => y.liquido)))}</td></tr>`;
     };
     const cfgDet = () => ({ titulo: `Detalle de salarios · nómina ${actual.numero} · ${MES[actual.mes - 1]} ${actual.anio}${actual.quincena ? ` · ${actual.quincena}.ª quincena` : ''}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Detalle de salarios', archivo: `detalle_salarios_${actual.numero}`, horizontal: true, firmas: ['Elaboró', 'Revisó', 'Autorizó'],
       parametros: [`Empresa: ${empresaDe(ctx)}`, `Tipo: ${tipo()?.nombre || ''}`, `Estado: ${actual.estado}`, `Forma de pago: ${actual.forma_pago || '—'}`],
