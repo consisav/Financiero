@@ -1036,6 +1036,93 @@ window.MODULOS = [
     }
   },
   {
+    id: 'cultivo',
+    corto: 'Cultivo de Tomate',
+    color: 'verde',
+    nombre: 'Cultivo de Tomate',
+    icono: 'ti-plant-2',
+    descripcion: 'Lotes de tomate por etapas, del almácigo a la exportación, con alertas, sanidad, cosecha y costos.',
+    grupos: [
+      window.GRUPOS[0],
+      { id: 'mantenimientos', nombre: 'Producción', icono: 'ti-plant-2' },
+      { id: 'servicios', nombre: 'Cosecha y finanzas', icono: 'ti-truck-delivery' },
+      window.GRUPOS.find((g) => g.id === 'procesos'),
+      { id: 'consultas', nombre: 'Consultas', icono: 'ti-file-search' },
+      window.GRUPOS.find((g) => g.id === 'reportes'),
+      window.GRUPOS.find((g) => g.id === 'ayuda')
+    ],
+    subgrupos: {
+      catalogos: [
+        { subgrupo: 'Fincas y variedades', icono: 'ti-map-pin', pantallas: [
+          { id: 'cul-fincas', nombre: 'Fincas', icono: 'ti-map-pin', descripcion: 'Lugares donde se cultiva, con su ubicación y altitud.' },
+          { id: 'cul-variedades', nombre: 'Variedades de tomate', icono: 'ti-seeding', descripcion: 'Tipo, hábito, densidad, rendimiento y precio de cada variedad.' }
+        ] },
+        { subgrupo: 'Plantilla del cultivo', icono: 'ti-timeline', pantallas: [
+          { id: 'cul-etapas', nombre: 'Etapas y condiciones', icono: 'ti-timeline', descripcion: 'Días de cada etapa y rangos de temperatura, pH y humedad que generan alertas.' },
+          { id: 'cul-labores-base', nombre: 'Labores por etapa', icono: 'ti-list-check', descripcion: 'Labores que forman el calendario de cada lote nuevo.' }
+        ] },
+        { subgrupo: 'Sanidad', icono: 'ti-bug', pantallas: [
+          { id: 'cul-plagas', nombre: 'Plagas y enfermedades', icono: 'ti-bug', descripcion: 'Qué se revisa en el campo y su límite de acción.' },
+          { id: 'cul-fitosanitarios', nombre: 'Productos fitosanitarios', icono: 'ti-spray', descripcion: 'Registro MAGA, carencia, reingreso y dosis de cada producto.' }
+        ] },
+        { subgrupo: 'Nutrición e inocuidad', icono: 'ti-shield-check', pantallas: [
+          { id: 'cul-fertilizantes', nombre: 'Fertilizantes', icono: 'ti-flask-2', descripcion: 'Porcentaje de nutrientes, registro MAGA y producto del inventario.' },
+          { id: 'cul-plan-nutricion', nombre: 'Plan de nutrición', icono: 'ti-target-arrow', descripcion: 'Kilos de cada nutriente por hectárea en cada etapa.' },
+          { id: 'cul-controles-base', nombre: 'Controles sanitarios', icono: 'ti-clipboard-check', descripcion: 'Qué se revisa, cada cuánto y su base legal.' }
+        ] },
+        { subgrupo: 'Parámetros', icono: 'ti-adjustments', pantallas: [
+          { id: 'cul-requisitos', nombre: 'Requisitos por destino', icono: 'ti-file-certificate', descripcion: 'Documentos y pasos que debe cumplir un embarque.' },
+          { id: 'cul-parametros', nombre: 'Parámetros generales', icono: 'ti-adjustments', descripcion: 'Calendario, empaque, IVA, contabilidad automática, categoría sanitaria y avisos de clima.' },
+          { id: 'cul-cuentas', nombre: 'Cuentas contables', icono: 'ti-list-numbers', descripcion: 'Cuenta de cada concepto, general o propia de cada etapa.' }
+        ] }
+      ],
+      mantenimientos: [
+        { subgrupo: 'Producción', icono: 'ti-plant-2', pantallas: [
+          { id: 'cul-tablero', nombre: 'Tablero de producción', icono: 'ti-layout-dashboard', descripcion: 'Etapa de cada lote, avance, cosecha estimada y lo que hay que atender hoy.' },
+          { id: 'cul-lotes', nombre: 'Lotes de producción', icono: 'ti-plant-2', descripcion: 'Ficha de cada lote: etapas, labores, condiciones, alertas y resumen.' },
+          { id: 'cul-labores', nombre: 'Labores de campo', icono: 'ti-checklist', descripcion: 'Labores pendientes y hechas de todos los lotes.' },
+          { id: 'cul-sanidad', nombre: 'Sanidad y carencia', icono: 'ti-bug', descripcion: 'Monitoreo de plagas, aplicaciones y fecha en que se puede cortar.' }
+        ] },
+        { subgrupo: 'Controles', icono: 'ti-shield-check', pantallas: [
+          { id: 'cul-nutricion', nombre: 'Fertilización por etapa', icono: 'ti-droplet-half-2', descripcion: 'Fertilizantes aplicados y su aporte contra el plan de cada etapa.' },
+          { id: 'cul-clima', nombre: 'Control de clima', icono: 'ti-cloud-rain', descripcion: 'Temperatura, humedad, lluvia y viento, con avisos de helada y tizón tardío.' },
+          { id: 'cul-sanitizacion', nombre: 'Sanitización e inocuidad', icono: 'ti-shield-check', descripcion: 'Licencias, limpieza, análisis y demás controles que pide el MAGA.' }
+        ] }
+      ],
+      servicios: [
+        { subgrupo: 'Cosecha y envío', icono: 'ti-truck-delivery', pantallas: [
+          { id: 'cul-cosecha', nombre: 'Cosecha y clasificación', icono: 'ti-basket', descripcion: 'Cortes de cada lote, clasificación de la fruta y tarimas.' },
+          { id: 'cul-embarques', nombre: 'Empaque y exportación', icono: 'ti-truck-delivery', descripcion: 'Requisitos, tarimas, cadena de frío, factura, gastos y cobros de cada embarque.' }
+        ] },
+        { subgrupo: 'Finanzas del cultivo', icono: 'ti-cash', pantallas: [
+          { id: 'cul-gastos', nombre: 'Gastos y pagos', icono: 'ti-receipt-2', descripcion: 'Gastos de cada etapa, compras al crédito y pagos, con su póliza.' },
+          { id: 'cul-inversiones', nombre: 'Inversiones y depreciación', icono: 'ti-building-warehouse', descripcion: 'Túneles, invernaderos, riego y equipo, y su depreciación mensual.' },
+          { id: 'cul-ingresos', nombre: 'Ingresos y cobros', icono: 'ti-cash-banknote', descripcion: 'Ventas locales y de exportación, lo que falta cobrar y los cobros.' }
+        ] }
+      ],
+      procesos: [
+        { subgrupo: 'Contabilidad', icono: 'ti-book', pantallas: [
+          { id: 'cul-contabilizar', nombre: 'Contabilización', icono: 'ti-book-upload', descripcion: 'Póliza de cada gasto, pago, inversión, ingreso, exportación y cierre de lote.' }
+        ] }
+      ],
+      consultas: [
+        { subgrupo: 'Consultas', icono: 'ti-file-search', pantallas: [
+          { id: 'cul-finanzas', nombre: 'Finanzas por etapa', icono: 'ti-chart-histogram', descripcion: 'Costos, inversión, ingresos, pagos y cobros por etapa, por lote y por mes.' },
+          { id: 'cul-costos', nombre: 'Costos y ganancia por lote', icono: 'ti-coins', descripcion: 'Costo por etapa y rubro, costo por kg, ventas y ganancia esperada.' },
+          { id: 'cul-trazabilidad', nombre: 'Trazabilidad', icono: 'ti-route', descripcion: 'Historia de cada tarima, de la siembra al embarque.' }
+        ] }
+      ],
+      reportes: [
+        { subgrupo: 'Reportes', icono: 'ti-printer', pantallas: [
+          { id: 'cul-reportes', nombre: 'Reportes del cultivo', icono: 'ti-report-analytics', descripcion: 'Lotes, labores, aplicaciones, clima, fertilización, controles sanitarios, cosecha, gastos, ventas y embarques en PDF y Excel.' }
+        ] }
+      ]
+    },
+    opciones: {
+      ayuda: ['Manual del módulo', 'Preguntas frecuentes']
+    }
+  },
+  {
     id: 'lotificaciones',
     corto: 'Lotificaciones',
     color: 'oliva',
@@ -1642,8 +1729,8 @@ window.MODULOS = [
 // Orden del menú principal de módulos y separadores (debajo de Presupuesto y Flujo, Importaciones y exportaciones,
 // Activos Fijos y Nóminas).
 (function () {
-  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'presupuesto-flujo', 'comercio', 'inventarios', 'activos-fijos', 'nominas', 'distribucion', 'creditos', 'lotificaciones', 'hospital', 'clinicas', 'odontologia'];
+  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'presupuesto-flujo', 'comercio', 'inventarios', 'activos-fijos', 'nominas', 'distribucion', 'cultivo', 'creditos', 'lotificaciones', 'hospital', 'clinicas', 'odontologia'];
   const pos = (m) => { const i = orden.indexOf(m.id); return i < 0 ? 999 : i; };
   window.MODULOS.sort((a, b) => pos(a) - pos(b));
-  window.MODULOS.forEach((m) => { m.separador = ['presupuesto-flujo', 'comercio', 'activos-fijos', 'distribucion', 'lotificaciones'].includes(m.id); });
+  window.MODULOS.forEach((m) => { m.separador = ['presupuesto-flujo', 'comercio', 'activos-fijos', 'cultivo', 'lotificaciones'].includes(m.id); });
 })();

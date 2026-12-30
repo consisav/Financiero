@@ -134,6 +134,10 @@
     creditos: { 'Créditos': ['Loans', 'Kredite'], 'Certificados': ['Certificates', 'Zertifikate'], 'Recibos de pago': ['Payment receipts', 'Zahlungsquittungen'] },
     crm: { Subir: ['Upload', 'Hochladen'], Marcar: ['Dial', 'Wählen'], Nosotros: ['We did', 'Wir'], Equipo: ['Team', 'Team'], Ventas: ['Sales', 'Vertrieb'], Ajustes: ['Settings', 'Einstellungen'], 'Etapas, permisos y API': ['Stages, permissions and API', 'Phasen, Berechtigungen und API'] },
     hospital: { Ingreso: ['Admission', 'Aufnahme'], Ingresos: ['Admissions', 'Aufnahmen'] },
+    cultivo: { Lote: ['Batch', 'Partie'], Lotes: ['Batches', 'Partien'], Local: ['Local', 'Inland'], Color: ['Color', 'Farbe'], Corte: ['Harvest', 'Ernte'], Finca: ['Farm', 'Farm'], Etapa: ['Stage', 'Phase'], Destino: ['Destination', 'Zielland'],
+      'Nuevo lote': ['New batch', 'Neue Partie'], 'Lote guardado': ['Batch saved', 'Partie gespeichert'], Cajas: ['Boxes', 'Kisten'], Forma: ['Payment terms', 'Zahlungsart'], Medio: ['Method', 'Zahlungsmittel'], 'Crédito': ['Credit', 'Auf Ziel'], Diario: ['Daily', 'Täglich'], 'Por vencer': ['Due soon', 'Bald fällig'],
+      'Revisión': ['Check', 'Kontrolle'], 'Envío': ['Shipping', 'Versand'], 'Nutrición': ['Nutrition', 'Düngung'], Enfermedad: ['Disease', 'Krankheit'], 'Aplicación': ['Application', 'Ausbringung'], Controles: ['Controls', 'Kontrollen'], Concepto: ['Item', 'Posten'], Notas: ['Notes', 'Notizen'], Documento: ['Document', 'Dokument'],
+      'Fecha de salida': ['Departure date', 'Versanddatum'], 'Motivo del rechazo': ['Reject reason', 'Ausschussgrund'], 'Operación': ['Operation', 'Vorgang'], 'PERSONAL': ['STAFF', 'PERSONAL'], Personal: ['Staff', 'Personal'], Placa: ['License plate', 'Kennzeichen'], Consultas: ['Queries', 'Abfragen'] },
     lotificaciones: { Lote: ['Lot', 'Grundstück'], Lotes: ['Lots', 'Grundstücke'], LOTE: ['LOT', 'GRUNDSTÜCK'], LOTES: ['LOTS', 'GRUNDSTÜCKE'], CANCELADO: ['PAID OFF', 'ABBEZAHLT'] },
     distribucion: { TARDE: ['LATE', 'ZU SPÄT'], Tarde: ['Late', 'Zu spät'] }
   };
@@ -165,6 +169,15 @@
     if (m && tiene(d, m[1])) { const h = fecha(m[2]) ?? traducir(m[2]); if (h) return `${d[m[1]]} ${aleman ? 'bis' : 'to'} ${h}`; }
     // Fechas largas.
     if (/\d/.test(k)) { const f = fecha(k); if (f) return f; }
+    // Marca o número delante: «✓ Terminada», «● Etapa actual», «5. Floración».
+    m = k.match(/^(✓|●|\d{1,2}\.) (.+)$/);
+    if (m) { const t = traducir(m[2]); if (t != null) return `${m[1]} ${t}`; }
+    // Lista de nombres con su referencia: «Análisis del agua (Finca 1); Pediluvio (Finca 2).».
+    m = k.match(/^(.+?)([.…]?)$/);
+    if (/; |\)[.…]$/.test(k)) {
+      const tr = m[1].split('; ').map((p) => { const t = traducir(p); if (t != null) return t; const q = p.match(/^(.+) \((.+)\)$/), u = q && traducir(q[1]); return u == null ? null : `${u} (${traducir(q[2]) ?? q[2]})`; });
+      if (tr.every((x) => x != null)) return tr.join('; ') + m[2];
+    }
     let sep = k.match(/^· (.+)$/);
     if (sep) { const t = traducir(sep[1]); return t == null ? null : `· ${t}`; }
     sep = k.match(/^(.+) ·$/);

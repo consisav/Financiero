@@ -1,0 +1,95 @@
+/* Cultivo de Tomate: línea de etapas, columnas, calendario, ficha del lote, rangos y gráficas propias. */
+.cul { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.cul-caja { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 12px 14px; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.cul-caja > h3 { font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cul-caja > h3 .der, .cul-der { margin-left: auto; }
+.cul-s { color: var(--suave); font-size: 12.5px; }
+.cul-dos { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 10px; }
+.cul-tres { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px; }
+.cul-tres.i { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cul-kpis { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 10px; }
+.cul-kpi { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 8px 14px; }
+.cul-kpi b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; } .cul-kpi span { color: var(--suave); font-size: 12.5px; }
+.cul-et { display: inline-block; border-radius: 20px; padding: 2px 10px; font-size: 12px; font-weight: 600; background: var(--pizarra-f); color: var(--pizarra-t); white-space: nowrap; }
+.cul-et.v { background: var(--verde-f); color: var(--verde-t); } .cul-et.a { background: var(--ambar-f); color: var(--ambar-t); } .cul-et.r { background: color-mix(in srgb, var(--error) 13%, var(--panel)); color: var(--error); } .cul-et.z { background: var(--acento-fondo); color: var(--acento); }
+.cul-seg { display: inline-flex; border: 1px solid var(--borde); border-radius: 8px; overflow: hidden; }
+.cul-seg button { border: 0; background: var(--panel); color: var(--suave); font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 12px; cursor: pointer; }
+.cul-seg button.on { background: var(--acento); color: #fff; }
+.cul button:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.cul .cre-lista, .cul .cre-tabla { flex: 1 1 0; }
+
+/* Línea de etapas */
+.cul-lote { display: grid; grid-template-columns: 210px minmax(0, 1fr) 132px; gap: 14px; align-items: center; padding: 9px 6px; border: 0; border-top: 1px solid var(--borde); background: none; color: inherit; font: inherit; text-align: left; width: 100%; cursor: pointer; }
+.cul-lote:hover { background: var(--fondo); } .cul-lote b { font-size: 13.5px; }
+.cul-tira { display: grid; gap: 3px; }
+.cul-e { height: 36px; border-radius: 7px; background: var(--pizarra-f); color: var(--pizarra-t); display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 11.5px; font-weight: 600; padding: 0 4px; text-align: center; line-height: 1.1; position: relative; overflow: hidden; }
+.cul-e.h { background: var(--verde-f); color: var(--verde-t); }
+.cul-e.c { background: #1e7a4c; color: #fff; font-size: 12.5px; } .cul-e.c.t { background: #9a570a; }
+.cul-e i.av { position: absolute; left: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .8); }
+@media (max-width: 1500px) { .cul-e:not(.c) span { display: none; } .cul-e:not(.c)::after { content: attr(data-n); } }
+
+/* Alertas */
+.cul-al { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 8px 0; border: 0; border-top: 1px solid var(--borde); width: 100%; background: none; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; min-height: 62px; align-items: start; }
+.cul-al:hover b { color: var(--acento); } .cul-al .cul-et { text-align: center; }
+
+/* Columnas y calendario */
+.cul-kan { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
+.cul-col { background: var(--fondo); border-radius: 9px; padding: 8px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.cul-col h4 { font-size: 12.5px; margin: 0; min-height: 34px; } .cul-col.on { background: var(--verde-f); }
+.cul-tj { background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; padding: 7px 8px; color: inherit; font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
+.cul-tj .cul-et { white-space: normal; }
+.cul-fila-cal { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: center; padding: 4px 0; width: 100%; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.cul-r { position: relative; height: 34px; background: var(--fondo); border-radius: 6px; overflow: hidden; }
+.cul-r > span { position: absolute; top: 3px; bottom: 3px; border-radius: 5px; border: 1px solid var(--panel); font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.cul-r > .hoy { top: 0; bottom: 0; width: 3px; border: 0; background: linear-gradient(var(--error) 7px, transparent 7px 27px, var(--error) 27px); z-index: 2; border-radius: 0; }
+.cul-meses { position: relative; height: 18px; font-size: 12px; color: var(--suave); } .cul-meses span { position: absolute; }
+
+/* Ficha del lote */
+.cul-pasos { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.cul-paso { border: 1px solid var(--borde); background: var(--panel); border-radius: 9px; padding: 8px 10px; color: inherit; font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; min-width: 0; }
+.cul-paso small { display: block; color: var(--suave); font-size: 11.5px; } .cul-paso b { display: block; min-height: 32px; line-height: 1.25; }
+.cul-paso.h { background: var(--verde-f); } .cul-paso.c { background: #1e7a4c; color: #fff; border-color: #1e7a4c; } .cul-paso.c small { color: #dff3e8; } .cul-paso.sel { box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 45%, transparent); }
+.cul-tk { display: flex; gap: 9px; padding: 6px 0; border-top: 1px solid var(--borde); align-items: center; font-size: 13px; min-height: 40px; } .cul-tk > span:first-child { flex: 1; min-width: 0; }
+.cul-tk .icono-boton { width: 28px; height: 28px; flex: none; }
+.cul-med { display: grid; grid-template-columns: 104px minmax(0, 1fr) 82px; gap: 10px; align-items: center; padding: 6px 0; font-size: 13px; } .cul-med b { text-align: right; font-variant-numeric: tabular-nums; } .cul-med b.x { color: var(--error); }
+.cul-ran { position: relative; height: 10px; background: var(--pizarra-f); border-radius: 6px; } .cul-ran u { position: absolute; top: 0; bottom: 0; background: #7cc7a0; border-radius: 6px; }
+.cul-ran em { position: absolute; top: -4px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #1e7a4c; border: 3px solid var(--panel); box-shadow: 0 0 0 1px #1e7a4c; } .cul-ran em.x { background: var(--error); box-shadow: 0 0 0 1px var(--error); }
+.cul-dat { width: 100%; border-collapse: collapse; font-size: 13px; } .cul-dat td { padding: 6px 0; border-top: 1px solid var(--borde); } .cul-dat td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cul-av { border-radius: 9px; padding: 9px 12px; font-size: 13px; background: var(--ambar-f); color: var(--ambar-t); } .cul-av.r { background: color-mix(in srgb, var(--error) 12%, var(--panel)); color: var(--error); } .cul-av.v { background: var(--verde-f); color: var(--verde-t); }
+.cul-tab { flex: 1 1 0; min-height: 0; } .cul-chk { width: 20px; height: 20px; accent-color: #1e7a4c; }
+
+/* Gráfica de cortes y cadena de frío */
+.cul-graf { flex: 1 1 0; min-height: 120px; max-height: 260px; display: flex; align-items: flex-end; gap: 10px; border-bottom: 1px solid var(--suave); padding-top: 20px; } .cul-graf > div { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; position: relative; }
+.cul-graf u { display: block; width: 60%; max-width: 46px; background: var(--acento); border-radius: 4px 4px 0 0; min-height: 2px; } .cul-graf s { position: absolute; width: 80%; max-width: 62px; border-top: 3px solid var(--texto); }
+.cul-eje { display: flex; gap: 10px; font-size: 12px; color: var(--suave); text-align: center; } .cul-eje span { flex: 1; } .cul-eje b { color: var(--texto); }
+.cul-ley { font-size: 12.5px; color: var(--suave); display: flex; gap: 16px; } .cul-ley i { display: inline-block; vertical-align: middle; margin-right: 5px; } .cul-ley .q { width: 12px; height: 12px; border-radius: 3px; background: var(--acento); } .cul-ley .l { width: 16px; border-top: 3px solid var(--texto); }
+.cul-frio { width: 100%; max-height: 190px; } .cul-frio text { font-size: 12px; fill: var(--suave); }
+.cul-graficas { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px; } .cul-graficas > * { min-height: 0; min-width: 0; background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 10px; overflow: hidden; } .cul-graficas svg { width: 100%; height: 100%; max-height: 100%; }
+.cul-ini { margin: auto; max-width: 620px; text-align: center; display: grid; gap: 14px; justify-items: center; } .cul-ini > i { font-size: 46px; color: #1e7a4c; } .cul-ini ol { text-align: left; margin: 0; padding-left: 20px; line-height: 1.8; }
+.cul-traza { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.cul-acc { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cul-emb { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 10px; flex: 1 1 0; min-height: 0; }
+.cre-w4 .cul-vista { width: 100%; border-collapse: collapse; font-size: 12.5px; } .cul-vista :is(td, th) { padding: 3px 8px; border-bottom: 1px solid var(--borde); text-align: left; }
+
+/* Finanzas, fertilización y clima */
+.cul .cre-tabla table { table-layout: auto; } .cul .cre-tabla tbody td { white-space: normal; overflow-wrap: break-word; }
+.nom-cat select[data-c^="cat_"] { min-width: 0; width: 68px; padding-right: 14px !important; } #vista .nom-cat .pc-lineas.af-compacta input.num[data-c="frecuencia_dias"] { width: 48px; min-width: 0; } #vista .nom-cat .pc-lineas.af-compacta input.num[data-c^="limite_"] { width: 56px; min-width: 0; } .cul-emb .cul-tk { padding: 3px 0; min-height: 31px; } .cul .cre-tabla tbody td.num, .cul .cre-tabla .cul-et { white-space: nowrap; overflow-wrap: normal; }
+.cul-z { flex: 1 1 0; min-height: 0; } .cul-fin { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; } .cul-falt:empty { display: none; } .cul-res { margin-bottom: 4px; }
+.cul-nut { display: grid; grid-template-columns: 116px minmax(60px, 1fr) 128px 118px; gap: 10px; align-items: center; padding: 9px 0; font-size: 13px; } .cul-nut > b { text-align: right; font-variant-numeric: tabular-nums; } .cul-nut small { color: var(--suave); } .cul-nut .cul-et { text-align: center; padding: 2px 6px; }
+.cul-barra { height: 12px; border-radius: 6px; background: var(--pizarra-f); overflow: hidden; } .cul-barra i { display: block; height: 100%; border-radius: 6px; background: #1e7a4c; } .cul-barra i.x { background: var(--error); }
+.cul-clima { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px; }
+.cul-cur { flex: 1 1 0; min-height: 0; width: 100%; } .cul-cur text { font-size: 11px; fill: var(--suave); } .cul-cur polyline { fill: none; stroke-width: 2; } .cul-cur circle { stroke: var(--panel); stroke-width: 1.5; }
+.cul-cur polyline.c1 { stroke: #d9731a; } .cul-cur polyline.c2 { stroke: #2f6fd6; } .cul-cur circle.c1 { fill: #d9731a; } .cul-cur circle.c2 { fill: #2f6fd6; } .cul-pt { width: 11px; height: 11px; border-radius: 50%; } .cul-pt.c1 { background: #d9731a; } .cul-pt.c2 { background: #2f6fd6; }
+
+@media (max-width: 1100px) { .cul-kan { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .cul, .cul-caja, .cul-dos, .cul-tres, .cul-emb, .cul-z, .cul-graficas, .cul-fin, .cul-clima, .cul .cre-lista, .cul .cre-tabla { flex: none; }
+  .cul-dos, .cul-clima { grid-template-columns: minmax(0, 1fr) !important; grid-auto-rows: auto; } .cul-cur { height: auto; flex: none; overflow: visible; } .cul-cur text { font-size: 18px; } .cul-z.cre-tabla table { min-width: 1000px; } .cul-caja .cre-tabla table { min-width: 560px; }
+  .cul-nut { grid-template-columns: 1fr auto; } .cul-nut .cul-barra { grid-column: 1 / -1; grid-row: 2; } .cul-kpi { padding: 8px 10px; } .cul-kpi b { font-size: 16px; white-space: nowrap; } .cul-meses span:nth-child(even) { display: none; }
+  .cul-dos, .cul-tres, .cul-tres.i, .cul-emb, .cul-graficas, .cul-kan { grid-template-columns: minmax(0, 1fr); }
+  .cul-graficas { grid-auto-rows: auto; } .cul-graficas > * { height: auto; } .cul-graficas svg { height: auto; } .cul-kpis, .cul-pasos, .cul-traza { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cul-lote { grid-template-columns: minmax(0, 1fr); gap: 6px; } .cul-e { height: 32px; } .cul-e.c { font-size: 11px; }
+  .cul-graf { height: 200px; flex: none; } .cul-col h4 { min-height: 0; } .cul-fila-cal { grid-template-columns: 82px minmax(0, 1fr); } .cul-r > span { font-size: 0; }
+  .cul-seg { width: 100%; } .cul-seg button { flex: 1; padding: 8px 4px; } .cul-tk .icono-boton { width: 38px; height: 38px; }
+  .cul .cre-tabla { overflow-x: auto; }
+}

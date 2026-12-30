@@ -1,0 +1,3885 @@
+{
+ "cul-fincas": {
+  "puntos": [
+   "Guarda los lugares donde se cultiva.",
+   "Cada lote de producción pertenece a una finca, y varios controles sanitarios se revisan por finca."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Fincas y variedades › Fincas y elige la «Empresa».",
+   "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
+   "Pulsa «Nuevo» y escribe el nombre, la ubicación y la altitud.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros de partida sin tocar los que ya existen."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. Si está en uso, desmarca «Activo» en su lugar."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "1",
+      "Número único en la empresa."
+     ],
+     [
+      "Nombre",
+      "Texto",
+      "FINCA EL MIRADOR",
+      "Nombre con el que se ve en lotes y reportes."
+     ],
+     [
+      "Ubicación",
+      "Texto",
+      "JALAPA",
+      "Municipio, aldea o referencia."
+     ],
+     [
+      "Altitud m",
+      "Número",
+      "1400",
+      "Metros sobre el nivel del mar. Orienta el riesgo de frío o de calor."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse sin borrar su historia."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Fincas registradas",
+   "columnas": [
+    "Código",
+    "Nombre",
+    "Ubicación",
+    "Altitud m"
+   ],
+   "filas": [
+    [
+     "1",
+     "FINCA EL MIRADOR",
+     "JALAPA",
+     "1,400"
+    ],
+    [
+     "2",
+     "FINCA LA VEGA",
+     "CHIQUIMULA",
+     "650"
+    ]
+   ]
+  },
+  "nota": "Registra al menos una finca antes de crear el primer lote."
+ },
+ "cul-variedades": {
+  "puntos": [
+   "Reúne las variedades con su densidad, rendimiento y precio.",
+   "Con esos datos cada lote nuevo propone sus plantas, su rendimiento y su precio esperado."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Fincas y variedades › Variedades de tomate y elige la «Empresa».",
+   "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
+   "Ajusta los rendimientos por sistema a tu experiencia.",
+   "Enlaza el «Producto terminado» si quieres que cada corte entre al inventario.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros de partida sin tocar los que ya existen."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. Si está en uso, desmarca «Activo» en su lugar."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "1",
+      "Número único en la empresa."
+     ],
+     [
+      "Nombre",
+      "Texto",
+      "SALADETTE",
+      "Nombre de la variedad."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "Saladette",
+      "Clase comercial de la fruta."
+     ],
+     [
+      "Hábito",
+      "Lista",
+      "Indeterminado",
+      "Forma de crecimiento de la planta."
+     ],
+     [
+      "Plantas por m²",
+      "Número",
+      "2.40",
+      "Densidad de siembra."
+     ],
+     [
+      "Campo abierto, Macrotúnel e Invernadero kg/m²",
+      "Número",
+      "9.00",
+      "Rendimiento esperado en cada sistema."
+     ],
+     [
+      "Precio por kg Q",
+      "Número",
+      "5.10",
+      "Precio que propone el lote."
+     ],
+     [
+      "Producto terminado",
+      "Lista",
+      "{producto}",
+      "Producto del inventario al que entra la cosecha."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse sin borrar su historia."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Rendimiento por sistema",
+   "columnas": [
+    "Variedad",
+    "Plantas por m²",
+    "Macrotúnel kg/m²",
+    "Precio por kg Q"
+   ],
+   "filas": [
+    [
+     "SALADETTE",
+     "2.40",
+     "9.00",
+     "5.10"
+    ]
+   ]
+  },
+  "nota": "Al cerrar lotes, el sistema aprende de tus resultados y los propone en los lotes iguales."
+ },
+ "cul-etapas": {
+  "puntos": [
+   "Define las ocho etapas del cultivo: almácigo, preparación del terreno, trasplante, crecimiento vegetativo, floración, fructificación, cosecha y poscosecha.",
+   "Sus rangos de temperatura, pH y humedad generan las alertas, y el presupuesto por m² propone el de cada lote."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Plantilla del cultivo › Etapas y condiciones y elige la «Empresa».",
+   "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
+   "Revisa el día inicial y el día final de cada etapa. Se cuentan desde el trasplante: los negativos son antes.",
+   "Ajusta los rangos con tu agrónomo.",
+   "Escribe el presupuesto por m² de cada etapa.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros de partida sin tocar los que ya existen."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "No.",
+      "Dato",
+      "5",
+      "Número de la etapa."
+     ],
+     [
+      "Nombre y nombre corto",
+      "Texto",
+      "FLORACIÓN Y CUAJADO",
+      "Nombre completo y el que se ve en el tablero."
+     ],
+     [
+      "Día inicial / Día final",
+      "Número",
+      "35 / 49",
+      "Días desde el trasplante."
+     ],
+     [
+      "Mínima °C / Máxima °C",
+      "Número",
+      "15 / 30",
+      "Rango de temperatura."
+     ],
+     [
+      "pH mínimo / pH máximo",
+      "Número",
+      "6.0 / 6.5",
+      "Rango de pH."
+     ],
+     [
+      "Humedad mín. % / Humedad máx. %",
+      "Número",
+      "60 / 80",
+      "Rango de humedad relativa."
+     ],
+     [
+      "Presupuesto por m² Q",
+      "Número",
+      "5.00",
+      "Costo previsto de la etapa."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Cómo se cuentan los días",
+   "columnas": [
+    "Etapa",
+    "Día inicial",
+    "Día final"
+   ],
+   "filas": [
+    [
+     "Preparación del terreno",
+     "-15",
+     "-1"
+    ],
+    [
+     "Trasplante",
+     "0",
+     "6"
+    ]
+   ]
+  },
+  "nota": "Los cambios valen para todos los lotes, también los que ya están en marcha."
+ },
+ "cul-labores-base": {
+  "puntos": [
+   "Es la plantilla del calendario: cada lote nuevo copia estas labores con su fecha."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Plantilla del cultivo › Labores por etapa y elige la «Empresa».",
+   "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
+   "Escribe la labor, su etapa y el día en que toca, contado desde el trasplante.",
+   "Elige si aplica a semilla, a esqueje o a ambas formas de producción.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros de partida sin tocar los que ya existen."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. Si está en uso, desmarca «Activo» en su lugar."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "1",
+      "Número único en la empresa."
+     ],
+     [
+      "Etapa",
+      "Lista",
+      "4 · Vegetativo",
+      "Etapa a la que pertenece."
+     ],
+     [
+      "Día",
+      "Número",
+      "15",
+      "Día desde el trasplante."
+     ],
+     [
+      "Labor",
+      "Texto",
+      "TUTORAR Y PODAR",
+      "Lo que hay que hacer."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "Labor",
+      "Labor, riego, monitoreo, envío u otro tipo."
+     ],
+     [
+      "Forma de producción",
+      "Lista",
+      "Ambas",
+      "Semilla, esqueje o ambas."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse sin borrar su historia."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Labores de un ciclo",
+   "columnas": [
+    "Etapa",
+    "Día",
+    "Labor"
+   ],
+   "filas": [
+    [
+     "Trasplante",
+     "0",
+     "TRASPLANTE"
+    ],
+    [
+     "Vegetativo",
+     "15",
+     "TUTORAR Y PODAR"
+    ]
+   ]
+  },
+  "nota": "Los cambios valen para los lotes que se creen después; los que ya existen conservan su calendario."
+ },
+ "cul-plagas": {
+  "puntos": [
+   "Lista lo que se revisa en el campo y su límite de acción.",
+   "Cuando un conteo pasa el límite, el tablero avisa que hay que decidir un tratamiento."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Sanidad › Plagas y enfermedades y elige la «Empresa».",
+   "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
+   "Escribe la plaga, su unidad de conteo y su límite.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros de partida sin tocar los que ya existen."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. Si está en uso, desmarca «Activo» en su lugar."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "1",
+      "Número único en la empresa."
+     ],
+     [
+      "Nombre",
+      "Texto",
+      "MOSCA BLANCA",
+      "Plaga o enfermedad."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "Plaga",
+      "Plaga o enfermedad."
+     ],
+     [
+      "Límite",
+      "Número",
+      "4",
+      "Conteo desde el que se avisa."
+     ],
+     [
+      "Unidad",
+      "Texto",
+      "ADULTOS POR PLANTA",
+      "Cómo se cuenta."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse sin borrar su historia."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Límites de acción",
+   "columnas": [
+    "Plaga",
+    "Límite",
+    "Unidad"
+   ],
+   "filas": [
+    [
+     "MOSCA BLANCA",
+     "4",
+     "ADULTOS POR PLANTA"
+    ]
+   ]
+  },
+  "nota": "Los límites iniciales son de referencia: ajústalos con tu agrónomo."
+ },
+ "cul-fitosanitarios": {
+  "puntos": [
+   "Guarda los productos que se aplican, con su registro en el MAGA, su carencia y su reingreso.",
+   "Con la carencia el sistema bloquea el corte hasta que la fruta sea segura."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Sanidad › Productos fitosanitarios y elige la «Empresa».",
+   "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
+   "Copia los datos de la etiqueta del producto registrado.",
+   "Enlaza el «Producto del inventario» para que la cantidad aplicada salga de la bodega.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros de partida sin tocar los que ya existen."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. Si está en uso, desmarca «Activo» en su lugar."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "1",
+      "Número único en la empresa."
+     ],
+     [
+      "Nombre",
+      "Texto",
+      "INSECTICIDA EJEMPLO",
+      "Nombre comercial."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "Insecticida",
+      "Insecticida, fungicida u otro."
+     ],
+     [
+      "Registro MAGA",
+      "Texto",
+      "000-00",
+      "Número de registro de la etiqueta."
+     ],
+     [
+      "Carencia (días)",
+      "Número",
+      "7",
+      "Días que deben pasar entre la aplicación y el corte."
+     ],
+     [
+      "Reingreso (horas)",
+      "Número",
+      "24",
+      "Horas que hay que esperar para entrar al lote."
+     ],
+     [
+      "Dosis",
+      "Texto",
+      "1 CC POR LITRO",
+      "Dosis de la etiqueta."
+     ],
+     [
+      "Producto del inventario",
+      "Lista",
+      "{producto}",
+      "Producto que se descarga al aplicar."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse sin borrar su historia."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Efecto de la carencia",
+   "columnas": [
+    "Aplicación",
+    "Carencia",
+    "Se puede cortar desde"
+   ],
+   "filas": [
+    [
+     "01/03/2027",
+     "7 días",
+     "08/03/2027"
+    ]
+   ]
+  },
+  "nota": "La carencia de la etiqueta manda; si exportas, confirma también el límite del país de destino."
+ },
+ "cul-fertilizantes": {
+  "puntos": [
+   "Guarda los fertilizantes con su porcentaje de nutrientes.",
+   "Con esos porcentajes el sistema calcula cuánto nitrógeno, fósforo, potasio, calcio y magnesio aporta cada fertilización."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Nutrición e inocuidad › Fertilizantes y elige la «Empresa».",
+   "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
+   "Copia los porcentajes de la etiqueta.",
+   "Enlaza el «Producto del inventario» si quieres que salga de la bodega con su costo.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros de partida sin tocar los que ya existen."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. Si está en uso, desmarca «Activo» en su lugar."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "1",
+      "Número único en la empresa."
+     ],
+     [
+      "Nombre",
+      "Texto",
+      "NITRATO DE POTASIO 13-0-46",
+      "Nombre del fertilizante."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "Soluble",
+      "Soluble, granulado, foliar, orgánico o enmienda."
+     ],
+     [
+      "N %, P₂O₅ %, K₂O %, CaO %, MgO %",
+      "Número",
+      "13 / 0 / 46",
+      "Porcentaje de cada nutriente. La suma no puede pasar de 100."
+     ],
+     [
+      "Registro MAGA",
+      "Texto",
+      "000-00",
+      "Número de registro de la etiqueta."
+     ],
+     [
+      "Producto del inventario",
+      "Lista",
+      "{producto}",
+      "Producto que se descarga al fertilizar."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse sin borrar su historia."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Aporte de 10 kg de nitrato de potasio 13-0-46",
+   "columnas": [
+    "Nutriente",
+    "Porcentaje",
+    "Kg que aporta"
+   ],
+   "filas": [
+    [
+     "Nitrógeno",
+     "13 %",
+     "1.3"
+    ],
+    [
+     "Potasio",
+     "46 %",
+     "4.6"
+    ]
+   ]
+  },
+  "nota": "Los fertilizantes iniciales son los más comunes; revisa que coincidan con los que compras."
+ },
+ "cul-plan-nutricion": {
+  "puntos": [
+   "Define los kilos de cada nutriente por hectárea que debe recibir el cultivo en cada etapa, y el rango de conductividad.",
+   "La pantalla «Fertilización por etapa» compara lo aplicado contra este plan."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Nutrición e inocuidad › Plan de nutrición y elige la «Empresa».",
+   "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
+   "Escribe los kilos por hectárea de cada etapa.",
+   "Completa la conductividad mínima y máxima de la solución.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros de partida sin tocar los que ya existen."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Etapa",
+      "Dato",
+      "6 · Fructificación",
+      "Etapa del cultivo."
+     ],
+     [
+      "N, P₂O₅, K₂O, CaO y MgO kg/ha",
+      "Número",
+      "80 / 20 / 170",
+      "Meta de cada nutriente."
+     ],
+     [
+      "CE mínima y CE máxima dS/m",
+      "Número",
+      "2.00 / 3.50",
+      "Rango de conductividad. Una lectura fuera del rango se marca en rojo."
+     ],
+     [
+      "Notas",
+      "Texto",
+      "SEGÚN ANÁLISIS DE SUELO",
+      "Se muestra al pie del comparativo."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Del plan al lote",
+   "columnas": [
+    "Meta por hectárea",
+    "Área del lote",
+    "Meta del lote"
+   ],
+   "filas": [
+    [
+     "80 kg de nitrógeno",
+     "5,000 m²",
+     "40 kg"
+    ]
+   ]
+  },
+  "nota": "Son valores de partida: ajústalos con tu agrónomo y el análisis de suelo y agua."
+ },
+ "cul-controles-base": {
+  "puntos": [
+   "Lista los controles de sanitización e inocuidad, con su frecuencia y su base legal.",
+   "Quién debe cumplir cada uno sale del Acuerdo Gubernativo 72-2003 del MAGA, que clasifica el tomate como hortaliza fresca de alto riesgo y ordena a los productores en cuatro categorías."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Nutrición e inocuidad › Controles sanitarios y elige la «Empresa».",
+   "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
+   "Revisa la frecuencia en días. Con 0 rige la fecha de vencimiento del documento.",
+   "Escribe los límites en los controles que se miden, como el cloro del agua.",
+   "Marca «Exigido» en los que deben detener el despacho de una exportación.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros de partida sin tocar los que ya existen."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. Si está en uso, desmarca «Activo» en su lugar."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Código",
+      "Número",
+      "1",
+      "Número único en la empresa."
+     ],
+     [
+      "Área",
+      "Lista",
+      "Agua",
+      "Licencias, personal, agua, instalaciones, equipo, transporte, laboratorio, plagas, cadena de frío o residuos."
+     ],
+     [
+      "Control",
+      "Texto",
+      "ANÁLISIS DEL AGUA",
+      "Qué se revisa."
+     ],
+     [
+      "Se revisa en",
+      "Lista",
+      "Finca",
+      "Finca, empresa, persona o embarque."
+     ],
+     [
+      "Días",
+      "Número",
+      "180",
+      "Cada cuántos días se repite."
+     ],
+     [
+      "A, B, C y D",
+      "Lista",
+      "Sí",
+      "Si aplica a exportadores (A), hoteles y supermercados (B), mayoreo (C) y pequeños productores (D)."
+     ],
+     [
+      "Unidad, Mín. y Máx.",
+      "Texto y número",
+      "MG/L, 0.50, 1.00",
+      "Rango aceptable cuando el control se mide."
+     ],
+     [
+      "Exigido",
+      "Casilla",
+      "Marcada",
+      "Detiene el despacho de una exportación si no está vigente."
+     ],
+     [
+      "Base legal",
+      "Texto",
+      "A. G. 72-2003, ART. 15",
+      "Artículo que lo pide."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse sin borrar su historia."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Controles y su frecuencia",
+   "columnas": [
+    "Control",
+    "Se revisa en",
+    "Frecuencia"
+   ],
+   "filas": [
+    [
+     "PROVISIÓN DE AGUA POTABLE: CLORO RESIDUAL",
+     "Finca",
+     "Cada 7 días"
+    ],
+    [
+     "LICENCIA SANITARIA DE TRANSPORTE",
+     "Empresa",
+     "Según su vencimiento"
+    ]
+   ]
+  },
+  "nota": "El acuerdo dice qué controlar, no cada cuánto: las frecuencias y los límites son una propuesta. Confírmalos con el MAGA o tu responsable de inocuidad."
+ },
+ "cul-requisitos": {
+  "puntos": [
+   "Lista los documentos y pasos que debe cumplir un embarque según el país al que va.",
+   "Cada embarque nuevo copia los de su destino."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Parámetros › Requisitos por destino y elige la «Empresa».",
+   "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
+   "Escribe el destino, el orden y el documento o paso.",
+   "Para un país nuevo, agrega sus requisitos con ese destino: aparecerá en la lista de los lotes y embarques.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros de partida sin tocar los que ya existen."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. Si está en uso, desmarca «Activo» en su lugar."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Destino",
+      "Texto",
+      "ESTADOS UNIDOS",
+      "País o mercado."
+     ],
+     [
+      "Orden",
+      "Número",
+      "4",
+      "Posición en la lista."
+     ],
+     [
+      "Documento o paso",
+      "Texto",
+      "CERTIFICADO FITOSANITARIO (MAGA)",
+      "Lo que se debe tener listo."
+     ],
+     [
+      "Activo",
+      "Casilla",
+      "Marcada",
+      "Desmárcala para que deje de ofrecerse sin borrar su historia."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Requisitos de un destino",
+   "columnas": [
+    "Orden",
+    "Documento o paso"
+   ],
+   "filas": [
+    [
+     "3",
+     "FACTURA"
+    ],
+    [
+     "4",
+     "CERTIFICADO FITOSANITARIO (MAGA)"
+    ],
+    [
+     "5",
+     "DUCA"
+    ]
+   ]
+  },
+  "nota": "Es una lista de partida: confírmala con el MAGA, tu agente aduanero y el comprador."
+ },
+ "cul-parametros": {
+  "puntos": [
+   "Reúne las reglas generales del cultivo de la empresa.",
+   "Desde aquí se enciende la contabilidad automática y se elige la categoría sanitaria."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Parámetros › Parámetros generales y elige la «Empresa».",
+   "Revisa los días de almácigo con semilla y de enraizamiento del esqueje.",
+   "Escribe el costo por hora y los kilos por caja que se proponen en labores y tarimas.",
+   "Define el rango de la cadena de frío.",
+   "Deja marcada «Contabilizar al guardar» para que cada operación genere su póliza.",
+   "Elige la categoría sanitaria de la empresa.",
+   "Pulsa «Guardar»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Guardar",
+      "Botón",
+      "",
+      "Guarda todos los parámetros."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Días de almácigo con semilla",
+    "Número",
+    "35",
+    "Calcula el trasplante planeado de los lotes de semilla."
+   ],
+   [
+    "Días de enraizamiento del esqueje",
+    "Número",
+    "30",
+    "Calcula el trasplante planeado de los lotes de esqueje."
+   ],
+   [
+    "Días de anticipación de los avisos",
+    "Número",
+    "7",
+    "Desde cuándo se avisa de cosechas y embarques."
+   ],
+   [
+    "Costo por hora de trabajo Q",
+    "Número",
+    "0.00",
+    "Se propone al registrar una labor."
+   ],
+   [
+    "Kg por caja",
+    "Número",
+    "12",
+    "Se propone al agregar tarimas."
+   ],
+   [
+    "Temperatura mínima y máxima °C",
+    "Número",
+    "10 / 13",
+    "Rango de la cadena de frío."
+   ],
+   [
+    "IVA %",
+    "Número",
+    "12",
+    "IVA que se separa en gastos y ventas."
+   ],
+   [
+    "Contabilizar al guardar",
+    "Casilla",
+    "Marcada",
+    "Si se desmarca, las pólizas se generan desde Contabilización."
+   ],
+   [
+    "Categoría del Acuerdo Gubernativo 72-2003",
+    "A, B, C o D",
+    "A · Exportadores",
+    "Decide qué controles sanitarios son obligatorios."
+   ],
+   [
+    "Exigir licencias y controles antes de despachar una exportación",
+    "Casilla",
+    "Marcada",
+    "Detiene el despacho si falta un control exigido."
+   ],
+   [
+    "Avisar helada, viento y lluvia",
+    "Número",
+    "2 °C, 40 km/h y 40 mm",
+    "Límites de los avisos de clima."
+   ]
+  ],
+  "nota": "Solo quien tiene permiso de edición en Cultivo de Tomate puede guardar los cambios."
+ },
+ "cul-cuentas": {
+  "puntos": [
+   "Asigna la cuenta contable de cada concepto del cultivo.",
+   "La cuenta general vale para las ocho etapas; si una etapa necesita la suya, se le asigna aparte.",
+   "Solo un administrador puede cambiarlas."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Parámetros › Cuentas contables y elige la «Empresa».",
+   "Elige el «Grupo»: costos, pagos y cobros, ventas o inversión.",
+   "Con «General, para todas» escribe el código o el nombre de la cuenta y elígela de la lista.",
+   "Si una etapa usa otra cuenta, elige la etapa y escribe solo las que cambian.",
+   "Repite con los cuatro grupos hasta que desaparezca el aviso de cuentas faltantes."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Grupo",
+      "Lista",
+      "Costos",
+      "Costos; pagos, cobros e IVA; ventas y cierre; inversión."
+     ],
+     [
+      "Etapa",
+      "Lista",
+      "General, para todas",
+      "General o una de las ocho etapas."
+     ],
+     [
+      "Cargar catálogos base",
+      "Botón",
+      "",
+      "Agrega los registros de partida sin tocar los que ya existen."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Concepto",
+      "Dato",
+      "Cultivo en proceso",
+      "Concepto contable."
+     ],
+     [
+      "Para qué se usa",
+      "Dato",
+      "Activo donde se acumula el costo de los lotes que producen",
+      "Explica el concepto."
+     ],
+     [
+      "Cuenta contable",
+      "Campo",
+      "{cuenta}",
+      "Cuenta de movimiento. Se guarda al elegirla."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Póliza de un gasto al contado con cheque o transferencia",
+   "columnas": [
+    "Concepto",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "Cultivo en proceso",
+     "100.00",
+     ""
+    ],
+    [
+     "IVA por cobrar",
+     "12.00",
+     ""
+    ],
+    [
+     "Cuenta contable del banco",
+     "",
+     "112.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "112.00",
+    "112.00"
+   ]
+  },
+  "nota": "Define las cuentas con tu contador antes de empezar. Lo que se registre sin cuenta queda pendiente y se contabiliza después."
+ },
+ "cul-tablero": {
+  "puntos": [
+   "Muestra en qué etapa está cada lote, cuánto ha avanzado y qué hay que atender hoy.",
+   "Las alertas se calculan solas con las labores, el clima, las plagas, la carencia, los embarques, la fertilización y los controles sanitarios."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Producción › Producción › Tablero de producción y elige la «Empresa».",
+   "Lee los indicadores: lotes, área, cosecha estimada, costo y alertas urgentes.",
+   "En «Lotes por etapa» la etapa actual se ve en verde, o en naranja si tiene labores atrasadas.",
+   "Cambia a «Columnas» para ver los lotes agrupados por etapa, o a «Calendario» para verlos en el tiempo.",
+   "Atiende primero lo marcado como «Urgente» en «Qué atender hoy».",
+   "Haz clic en un lote o en una alerta para ir a la pantalla donde se resuelve."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Finca",
+      "Lista",
+      "Todas",
+      "Aparece cuando hay más de una finca."
+     ],
+     [
+      "Nuevo lote",
+      "Botón",
+      "",
+      "Abre la ficha para crear un lote."
+     ],
+     [
+      "Ver con lotes de ejemplo",
+      "Botón",
+      "",
+      "Crea ocho lotes ficticios, uno por etapa, para conocer el módulo."
+     ],
+     [
+      "Quitar ejemplo",
+      "Botón",
+      "",
+      "Borra los lotes de ejemplo. Solo lo ve un administrador."
+     ]
+    ]
+   },
+   {
+    "grupo": "Vistas",
+    "filas": [
+     [
+      "Línea de etapas",
+      "Botón",
+      "",
+      "Cada lote con sus ocho etapas y su avance."
+     ],
+     [
+      "Columnas",
+      "Botón",
+      "",
+      "Una columna por etapa."
+     ],
+     [
+      "Calendario",
+      "Botón",
+      "",
+      "Las etapas de cada lote sobre los meses."
+     ]
+    ]
+   },
+   {
+    "grupo": "Alertas",
+    "filas": [
+     [
+      "Urgente",
+      "Aviso",
+      "",
+      "Requiere acción hoy."
+     ],
+     [
+      "Pronto",
+      "Aviso",
+      "",
+      "Hay que resolverlo en los próximos días."
+     ],
+     [
+      "Aviso",
+      "Aviso",
+      "",
+      "Para tener en cuenta."
+     ]
+    ]
+   }
+  ],
+  "resultado": {
+   "titulo": "Alertas de un día",
+   "columnas": [
+    "Prioridad",
+    "Lote",
+    "Qué pasa"
+   ],
+   "filas": [
+    [
+     "Urgente",
+     "EJ-02",
+     "No cortar por carencia de la última aplicación"
+    ],
+    [
+     "Urgente",
+     "EJ-04",
+     "Calor extremo en floración"
+    ],
+    [
+     "Pronto",
+     "EJ-05",
+     "Segunda poda atrasada"
+    ]
+   ],
+   "puntos": [
+    "Cada alerta desaparece sola cuando se registra lo que faltaba."
+   ]
+  },
+  "nota": "Los lotes de ejemplo no se contabilizan y se quitan con «Quitar ejemplo» en el tablero."
+ },
+ "cul-lotes": {
+  "puntos": [
+   "Es la ficha de cada lote: etapas, labores, condiciones, alertas y resumen.",
+   "Al crear un lote se genera su calendario completo de labores."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Producción › Producción › Lotes de producción y elige la «Empresa».",
+   "Pulsa «Nuevo lote» y elige finca, variedad, destino, forma de producción y sistema.",
+   "Escribe el área: plantas, rendimiento y presupuesto se calculan solos y se pueden cambiar.",
+   "Revisa las fechas de cada etapa al pie de la ventana y pulsa «Crear lote».",
+   "Marca cada labor como hecha con su botón de cheque; escribe horas e insumos si los hubo.",
+   "Confirma el trasplante el día que se haga: las fechas siguientes se recalculan.",
+   "Haz clic en una etapa para ver sus labores, su costo y su fertilización.",
+   "Al terminar la cosecha pulsa «Cerrar lote»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Lote",
+      "Lista",
+      "T26-01",
+      "Lote de producción que se ve."
+     ],
+     [
+      "Gasto",
+      "Botón",
+      "",
+      "Registra un gasto del lote."
+     ],
+     [
+      "Medición",
+      "Botón",
+      "",
+      "Registra temperatura, humedad, pH, riego y clima del día."
+     ],
+     [
+      "Agregar labor",
+      "Botón",
+      "",
+      "Agrega una labor que no estaba en la plantilla."
+     ],
+     [
+      "Editar",
+      "Botón",
+      "",
+      "Cambia los datos del lote."
+     ],
+     [
+      "Cerrar lote",
+      "Botón",
+      "",
+      "Termina el lote y traslada su costo al costo de venta."
+     ],
+     [
+      "Reabrir",
+      "Botón",
+      "",
+      "Vuelve a abrir un lote cerrado y anula su póliza de cierre."
+     ],
+     [
+      "Nuevo lote",
+      "Botón",
+      "",
+      "Crea un lote."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ficha",
+    "filas": [
+     [
+      "Etapas",
+      "Botones",
+      "Cosecha",
+      "Terminadas en verde claro, la actual en verde oscuro."
+     ],
+     [
+      "Condiciones",
+      "Indicadores",
+      "25 °C",
+      "Última medición contra el rango de la etapa."
+     ],
+     [
+      "Alertas de este lote",
+      "Lista",
+      "",
+      "Lo que hay que atender."
+     ],
+     [
+      "Resumen",
+      "Tabla",
+      "",
+      "Fechas, rendimiento, costo, presupuesto y venta."
+     ]
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Código del lote",
+    "T26-01",
+    "Se asigna solo si lo dejas vacío."
+   ],
+   [
+    "Finca *",
+    "FINCA EL MIRADOR",
+    "Dónde se cultiva."
+   ],
+   [
+    "Variedad *",
+    "SALADETTE",
+    "Propone densidad, rendimiento y precio."
+   ],
+   [
+    "Destino *",
+    "Mercado local",
+    "Mercado o país. Decide los requisitos del embarque."
+   ],
+   [
+    "Forma de producción *",
+    "Semilla",
+    "Semilla o esqueje. No cambia después."
+   ],
+   [
+    "Sistema *",
+    "Macrotúnel",
+    "Campo abierto, macrotúnel o invernadero."
+   ],
+   [
+    "Área m² *",
+    "5,000",
+    "Área del lote. También reparte los gastos comunes."
+   ],
+   [
+    "Siembra o corte de esqueje *",
+    "{hoy}",
+    "Fecha de inicio."
+   ],
+   [
+    "Trasplante planeado *",
+    "{hoy}",
+    "Se calcula con los días de los parámetros."
+   ],
+   [
+    "Rendimiento, precio y presupuesto",
+    "45,000 kg",
+    "Metas del lote."
+   ]
+  ],
+  "resultado": {
+   "titulo": "Póliza al cerrar un lote",
+   "columnas": [
+    "Concepto",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "Costo de venta",
+     "7,833.33",
+     ""
+    ],
+    [
+     "Producto cosechado",
+     "2,166.67",
+     ""
+    ],
+    [
+     "Cultivo en proceso",
+     "",
+     "10,000.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "10,000.00",
+    "10,000.00"
+   ],
+   "puntos": [
+    "La parte vendida va al costo de venta y la que quedó sin vender, al inventario."
+   ]
+  },
+  "nota": "Un lote cerrado no admite cambios. Reábrelo si falta algo."
+ },
+ "cul-labores": {
+  "puntos": [
+   "Reúne las labores de todos los lotes en una sola lista.",
+   "Sirve para repartir el trabajo del día."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Producción › Producción › Labores de campo y elige la «Empresa».",
+   "En «Mostrar» elige qué labores ver.",
+   "Pulsa el botón de cheque para marcar la labor como hecha y escribe fecha, horas e insumos.",
+   "Si no se hará, usa «Omitir» y escribe el motivo.",
+   "Descarga la lista para entregarla a la cuadrilla."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Mostrar",
+      "Lista",
+      "Por hacer hasta hoy",
+      "Por hacer hasta hoy, próximos 7 días, todas las pendientes o hechas."
+     ],
+     [
+      "Lote",
+      "Lista",
+      "T26-01",
+      "Lote de producción que se ve."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "Todos",
+      "Tipo de labor."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Fecha",
+      "Fecha",
+      "{hoy}",
+      "Fecha planeada o en que se hizo."
+     ],
+     [
+      "Labor",
+      "Texto",
+      "TUTORAR Y PODAR",
+      "Qué se hace."
+     ],
+     [
+      "Responsable",
+      "Texto",
+      "{empleado}",
+      "Quién la hace."
+     ],
+     [
+      "Horas",
+      "Número",
+      "16",
+      "Horas trabajadas."
+     ],
+     [
+      "Estado",
+      "Aviso",
+      "Atrasada",
+      "Situación de la labor."
+     ]
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Fecha en que se hizo *",
+    "{hoy}",
+    "No puede ser futura."
+   ],
+   [
+    "Horas de trabajo",
+    "16",
+    "Horas de toda la cuadrilla."
+   ],
+   [
+    "Costo por hora Q",
+    "15.00",
+    "Con las horas forma el costo de mano de obra de la etapa."
+   ],
+   [
+    "Producto, Bodega y Cantidad",
+    "{producto}",
+    "Insumos que salen del inventario al costo promedio."
+   ]
+  ],
+  "resultado": {
+   "titulo": "Costo de una labor",
+   "columnas": [
+    "Concepto",
+    "Cálculo",
+    "Costo Q"
+   ],
+   "filas": [
+    [
+     "Mano de obra",
+     "16 h × Q 15.00",
+     "240.00"
+    ]
+   ],
+   "puntos": [
+    "El costo entra a la etapa de la labor y genera su póliza."
+   ]
+  },
+  "nota": "Si la planilla ya registró ese salario, usa como cuenta de mano de obra la misma donde lo carga la nómina: así solo se traslada."
+ },
+ "cul-sanidad": {
+  "puntos": [
+   "Registra los conteos de plagas y las aplicaciones de productos.",
+   "Calcula hasta cuándo no se puede cortar ni entrar al lote."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Producción › Producción › Sanidad y carencia y elige la «Empresa».",
+   "Elige el lote.",
+   "Pulsa «Registrar monitoreo» y escribe el conteo de cada plaga; deja vacío lo que no revisaste.",
+   "Si un conteo pasa el límite, decide el tratamiento con tu agrónomo.",
+   "Pulsa «Registrar aplicación», elige el producto y escribe la dosis y la cantidad.",
+   "Respeta la fecha de «Cortar desde»: el sistema no deja registrar cortes antes."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Lote",
+      "Lista",
+      "T26-01",
+      "Lote de producción que se ve."
+     ],
+     [
+      "Registrar monitoreo",
+      "Botón",
+      "",
+      "Guarda los conteos del día."
+     ],
+     [
+      "Registrar aplicación",
+      "Botón",
+      "",
+      "Guarda una aplicación y descarga el producto."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Pide el motivo y anula el registro, su póliza y su movimiento de banco o de inventario."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Último conteo / Límite",
+      "Número",
+      "6 / 4",
+      "Se marca cuando pasa el límite."
+     ],
+     [
+      "Carencia",
+      "Dato",
+      "7 días",
+      "Días de espera antes del corte."
+     ],
+     [
+      "Cortar desde",
+      "Fecha",
+      "{hoy}",
+      "Primer día en que se puede cortar."
+     ]
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Producto *",
+    "INSECTICIDA EJEMPLO",
+    "Del catálogo de productos fitosanitarios."
+   ],
+   [
+    "Motivo",
+    "MOSCA BLANCA",
+    "Plaga que se trata."
+   ],
+   [
+    "Dosis",
+    "1 CC POR LITRO",
+    "La de la etiqueta."
+   ],
+   [
+    "Cantidad usada y bodega de salida",
+    "2",
+    "Se descarga del inventario si el producto está enlazado."
+   ],
+   [
+    "Costo Q",
+    "150.00",
+    "Solo si no sale del inventario."
+   ]
+  ],
+  "nota": "Guarda la etiqueta y la factura de cada producto: respaldan la trazabilidad."
+ },
+ "cul-nutricion": {
+  "puntos": [
+   "Controla los fertilizantes aplicados en cada etapa de cada lote.",
+   "Compara el aporte de nitrógeno, fósforo, potasio, calcio y magnesio contra el plan de nutrición."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Producción › Controles › Fertilización por etapa y elige la «Empresa».",
+   "Elige el lote. Cada etapa muestra el porcentaje cumplido del plan.",
+   "Haz clic en una etapa para ver sus nutrientes y sus fertilizaciones.",
+   "Pulsa «Registrar fertilización», elige el fertilizante, el método y los kilos.",
+   "Lee cuánto aporta y cuánto faltaba antes de guardar.",
+   "Indica el costo: de la bodega, al contado, al crédito o ya registrado.",
+   "Pulsa «Registrar»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Lote",
+      "Lista",
+      "T26-01",
+      "Lote de producción que se ve."
+     ],
+     [
+      "Registrar fertilización",
+      "Botón",
+      "",
+      "Abre la ventana de registro."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Pide el motivo y anula el registro, su póliza y su movimiento de banco o de inventario."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Aporte contra el plan",
+    "filas": [
+     [
+      "Barra de cada nutriente",
+      "Indicador",
+      "35 de 40 kg",
+      "Aplicado contra la meta del lote."
+     ],
+     [
+      "Completo",
+      "Aviso",
+      "",
+      "Se aplicó al menos el 90 % de la meta."
+     ],
+     [
+      "Sobre el plan",
+      "Aviso",
+      "",
+      "Se pasó del 120 % de la meta."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Método",
+      "Texto",
+      "Fertirriego",
+      "Fertirriego, al suelo o foliar."
+     ],
+     [
+      "N-P-K kg",
+      "Texto",
+      "1.3 - 0 - 4.6",
+      "Kilos de nutriente que aportó."
+     ],
+     [
+      "pH y CE",
+      "Número",
+      "6.1 / 2.1",
+      "Lectura de la mezcla. La CE fuera del plan se marca en rojo."
+     ],
+     [
+      "Costo Q",
+      "Número",
+      "300.00",
+      "Costo sin IVA."
+     ]
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Fertilizante *",
+    "NITRATO DE POTASIO 13-0-46",
+    "Del catálogo de fertilizantes."
+   ],
+   [
+    "Kg aplicados *",
+    "10",
+    "Kilos en todo el lote."
+   ],
+   [
+    "Agua (litros), pH de la mezcla y Conductividad",
+    "1,000 / 6.1 / 2.1",
+    "Datos de la solución."
+   ],
+   [
+    "Quién aplicó",
+    "{empleado}",
+    "Responsable."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Comparativo de una etapa en un lote de 5,000 m²",
+   "columnas": [
+    "Nutriente",
+    "Meta kg",
+    "Aplicado kg",
+    "Situación"
+   ],
+   "filas": [
+    [
+     "Nitrógeno",
+     "40",
+     "38",
+     "Completo"
+    ],
+    [
+     "Potasio",
+     "85",
+     "60",
+     "Faltan 25 kg"
+    ]
+   ]
+  },
+  "nota": "El tablero avisa cuando una etapa va avanzada y lleva menos del 60 % del plan."
+ },
+ "cul-clima": {
+  "puntos": [
+   "Sigue la temperatura, la humedad, la lluvia, el viento y el riego de cada lote.",
+   "Avisa del riesgo de helada, de calor o aire seco y del clima favorable para el tizón tardío."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Producción › Controles › Control de clima y elige la «Empresa».",
+   "Elige el lote y el periodo.",
+   "Pulsa «Registrar clima» y escribe las lecturas del día. Basta con una.",
+   "Lee los avisos: dicen qué pasa y qué hacer.",
+   "Compara las líneas con la franja verde, que es el rango recomendado de la etapa.",
+   "Cambia a «Registros» para ver los datos y descargarlos."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Lote",
+      "Lista",
+      "T26-01",
+      "Lote de producción que se ve."
+     ],
+     [
+      "Periodo",
+      "Lista",
+      "Últimos 30 días",
+      "15, 30 o 90 días, o todo el ciclo."
+     ],
+     [
+      "Registrar clima",
+      "Botón",
+      "",
+      "Guarda la medición del día. Si ya existe, la actualiza."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Indicadores",
+    "filas": [
+     [
+      "Déficit de vapor",
+      "Dato",
+      "0.80 kPa",
+      "Qué tan seco está el aire. Entre 0.4 y 1.6 kPa la planta transpira bien."
+     ],
+     [
+      "Grados día acumulados",
+      "Dato",
+      "820",
+      "Calor útil desde el trasplante, con base de 10 °C. Solo cuenta los días con lectura."
+     ],
+     [
+      "Lluvia y riego del periodo",
+      "Dato",
+      "24 mm",
+      "Suma de las lecturas."
+     ]
+    ]
+   }
+  ],
+  "parametros": [
+   [
+    "Helada",
+    "°C",
+    "2",
+    "Aviso urgente cuando la mínima llega a ese valor."
+   ],
+   [
+    "Tizón tardío",
+    "Fijo",
+    "2 de los últimos días",
+    "Aviso urgente con humedad de 90 % o más y mínima de 10 °C o más."
+   ],
+   [
+    "Lluvia",
+    "mm",
+    "40",
+    "Aviso de lluvia fuerte."
+   ],
+   [
+    "Viento",
+    "km/h",
+    "40",
+    "Aviso de viento."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Lecturas de tres días",
+   "columnas": [
+    "Fecha",
+    "Máxima °C",
+    "Mínima °C",
+    "Humedad %"
+   ],
+   "filas": [
+    [
+     "01/03/2027",
+     "27",
+     "16",
+     "70"
+    ],
+    [
+     "02/03/2027",
+     "24",
+     "13",
+     "92"
+    ],
+    [
+     "03/03/2027",
+     "23",
+     "12",
+     "94"
+    ]
+   ],
+   "nota": "Los dos últimos días juntos generan el aviso de tizón tardío."
+  },
+  "nota": "Los avisos orientan la decisión; no sustituyen la visita del agrónomo."
+ },
+ "cul-sanitizacion": {
+  "puntos": [
+   "Es el tablero de los controles que pide el MAGA: licencias, personal, agua, limpieza, laboratorio, transporte, plagas y cadena de frío.",
+   "Cada control se marca al día, por vencer, vencido, sin registro o no cumple.",
+   "Se basa en el Acuerdo Gubernativo 72-2003."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Producción › Controles › Sanitización e inocuidad y elige la «Empresa».",
+   "Lee el porcentaje de cumplimiento de los controles obligatorios de tu categoría.",
+   "Atiende primero «No cumple» y «Vencido».",
+   "Pulsa el botón de cheque de la fila, o «Registrar control».",
+   "Escribe la fecha, el resultado y la referencia de la licencia o del informe.",
+   "Si no cumple, escribe la acción correctiva.",
+   "Si tuvo un costo, marca «Tuvo un costo» y completa el pago: entra al costo de los lotes y genera su póliza.",
+   "Revisa lo registrado en «Historial»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Área",
+      "Lista",
+      "Todas",
+      "Licencias, personal, agua y demás."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "Todos",
+      "Situación del control."
+     ],
+     [
+      "Finca",
+      "Lista",
+      "Todas",
+      "Aparece cuando hay más de una finca."
+     ],
+     [
+      "Registrar control",
+      "Botón",
+      "",
+      "Abre la ventana de registro."
+     ],
+     [
+      "Estado de los controles / Historial",
+      "Botones",
+      "",
+      "Cambia entre la situación actual y todo lo registrado."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Control",
+      "Texto",
+      "LAVADO DE CANASTAS Y EMBALAJES",
+      "Con la marca «Exigido para exportar» si detiene el despacho."
+     ],
+     [
+      "Frecuencia",
+      "Texto",
+      "Cada 7 días",
+      "Cada cuánto se repite."
+     ],
+     [
+      "Vence",
+      "Fecha",
+      "{hoy}",
+      "Hasta cuándo vale el último registro."
+     ],
+     [
+      "Base",
+      "Texto",
+      "A. G. 72-2003, ART. 15",
+      "Artículo que lo pide."
+     ]
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Control *",
+    "Agua: Análisis del agua",
+    "Del catálogo de controles sanitarios."
+   ],
+   [
+    "Finca, Persona o Embarque *",
+    "FINCA EL MIRADOR",
+    "Según dónde se revisa."
+   ],
+   [
+    "Medido",
+    "0.70",
+    "En los controles con límite. Fuera del rango se guarda como «No cumple»."
+   ],
+   [
+    "Resultado *",
+    "Cumple",
+    "Cumple o no cumple."
+   ],
+   [
+    "Vence",
+    "{hoy}",
+    "Obligatorio en licencias y tarjetas."
+   ],
+   [
+    "Producto usado y Dosis o concentración",
+    "CLORO / 200 PPM",
+    "En las desinfecciones."
+   ],
+   [
+    "Acción correctiva",
+    "REPETIR EL LAVADO",
+    "Obligatoria cuando no cumple."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Situación de los controles",
+   "columnas": [
+    "Control",
+    "Vence",
+    "Estado"
+   ],
+   "filas": [
+    [
+     "Pediluvio con desinfectante",
+     "02/03/2027",
+     "Al día"
+    ],
+    [
+     "Análisis del agua",
+     "15/01/2027",
+     "Vencido"
+    ]
+   ]
+  },
+  "nota": "Este tablero ordena la evidencia; las licencias y los certificados los extiende el MAGA."
+ },
+ "cul-cosecha": {
+  "puntos": [
+   "Registra cada corte con la fruta clasificada y las tarimas que salen de él.",
+   "Rechaza cortes mientras dura la carencia de una aplicación."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Cosecha y finanzas › Cosecha y envío › Cosecha y clasificación y elige la «Empresa».",
+   "Elige el lote y pulsa «Registrar corte».",
+   "Escribe los kilos de exportación grande, mediano, mercado local y rechazo.",
+   "Si hubo rechazo, anota el motivo.",
+   "Con la fruta empacada pulsa «Agregar tarimas» y escribe cajas y kilos por tarima.",
+   "Cada tarima recibe su código para seguirla hasta el embarque."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Lote",
+      "Lista",
+      "T26-01",
+      "Lote de producción que se ve."
+     ],
+     [
+      "Registrar corte",
+      "Botón",
+      "",
+      "Guarda un corte."
+     ],
+     [
+      "Agregar tarimas",
+      "Botón",
+      "",
+      "Crea una o varias tarimas iguales del corte elegido."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Pide el motivo y anula el registro, su póliza y su movimiento de banco o de inventario."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "No.",
+      "Número",
+      "3",
+      "Número del corte."
+     ],
+     [
+      "Color",
+      "Texto",
+      "Pintón",
+      "Punto de corte de la fruta."
+     ],
+     [
+      "Tarima",
+      "Texto",
+      "TAR-00007",
+      "Código de la tarima. Haz clic para ver su historia."
+     ],
+     [
+      "Embarque",
+      "Texto",
+      "Embarque 2",
+      "Embarque en el que salió."
+     ]
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Fecha *",
+    "{hoy}",
+    "Día del corte."
+   ],
+   [
+    "Punto de corte *",
+    "Pintón",
+    "Color de la fruta."
+   ],
+   [
+    "Clasificación en kilos",
+    "600",
+    "Exportación grande, exportación mediano, mercado local y rechazo."
+   ],
+   [
+    "Entra a la bodega",
+    "{bodega}",
+    "Aparece si la variedad tiene producto terminado."
+   ],
+   [
+    "Tarimas iguales, Cajas por tarima y Kg por tarima",
+    "1 / 80 / 960",
+    "Datos del empaque."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Clasificación de un corte",
+   "columnas": [
+    "Clase",
+    "Kg",
+    "%"
+   ],
+   "filas": [
+    [
+     "Exportación grande",
+     "600",
+     "60 %"
+    ],
+    [
+     "Mercado local",
+     "350",
+     "35 %"
+    ],
+    [
+     "Rechazo",
+     "50",
+     "5 %"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "1,000",
+    "100 %"
+   ]
+  },
+  "nota": "Las tarimas no pueden sumar más kilos que los del corte."
+ },
+ "cul-embarques": {
+  "puntos": [
+   "Prepara cada envío: requisitos, tarimas y cadena de frío.",
+   "En «Finanzas» se factura la exportación, se cargan sus gastos y se cobra en la moneda de la factura.",
+   "La exportación queda también en Comercio exterior."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Cosecha y finanzas › Cosecha y envío › Empaque y exportación y elige la «Empresa».",
+   "Pulsa «Nuevo embarque», elige la fecha de salida y el destino.",
+   "Pulsa «Elegir tarimas» y marca las que salen.",
+   "Marca cada requisito con su número cuando esté listo.",
+   "Registra los controles sanitarios que se muestran en rojo.",
+   "Cambia a «Finanzas» y pulsa «Facturar»: escribe factura, valor y tipo de cambio.",
+   "Con «Agregar» registra agente aduanal, fletes, seguro y permisos: se reparten entre los lotes según sus kilos.",
+   "Registra las lecturas de temperatura y pulsa «Despachar».",
+   "Cuando pague el cliente usa «Registrar cobro»: la diferencia del tipo de cambio se contabiliza sola."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Nuevo embarque",
+      "Botón",
+      "",
+      "Crea un embarque con los requisitos de su destino."
+     ],
+     [
+      "Preparación / Finanzas",
+      "Botones",
+      "Preparación",
+      "Cambia entre los requisitos y el dinero del embarque."
+     ],
+     [
+      "Elegir tarimas",
+      "Botón",
+      "",
+      "Agrega o quita tarimas. Con la factura vigente quedan fijas."
+     ],
+     [
+      "Despachar",
+      "Botón",
+      "",
+      "Se permite con todos los requisitos listos y los controles exigidos vigentes."
+     ],
+     [
+      "Reabrir",
+      "Botón",
+      "",
+      "Regresa el embarque a preparación."
+     ],
+     [
+      "Lectura",
+      "Botón",
+      "",
+      "Registra la temperatura."
+     ]
+    ]
+   },
+   {
+    "grupo": "Finanzas",
+    "filas": [
+     [
+      "Factura de exportación",
+      "Tabla",
+      "EXP-1",
+      "Datos, saldo y diferencial cambiario."
+     ],
+     [
+      "Costo de la fruta",
+      "Dato",
+      "Q 2,424.09",
+      "Costo de los kilos que salen."
+     ],
+     [
+      "Ganancia del embarque",
+      "Dato",
+      "Q 1,205.91",
+      "Venta menos fruta y gastos."
+     ]
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "No. de factura *",
+    "EXP-1",
+    "Número de la factura de exportación."
+   ],
+   [
+    "Moneda * y Valor",
+    "USD 500.00",
+    "Valor en la moneda de la factura."
+   ],
+   [
+    "Tipo de cambio",
+    "7.70",
+    "Del día de la factura."
+   ],
+   [
+    "Término",
+    "FOB",
+    "Término de entrega."
+   ],
+   [
+    "DUCA",
+    "DUCA-9",
+    "Número de la declaración."
+   ],
+   [
+    "Se contabiliza *",
+    "Aquí, al crédito",
+    "Elige Facturación si la factura ya se registró allá."
+   ]
+  ],
+  "resultado": {
+   "titulo": "Cobro con diferencial cambiario: USD 200.00 facturados a 7.70 y cobrados a 7.60",
+   "columnas": [
+    "Concepto",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "Banco",
+     "1,520.00",
+     ""
+    ],
+    [
+     "Diferencial cambiario",
+     "20.00",
+     ""
+    ],
+    [
+     "Cuentas por cobrar",
+     "",
+     "1,540.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "1,540.00",
+    "1,540.00"
+   ],
+   "puntos": [
+    "La exportación se registra sin IVA."
+   ]
+  },
+  "nota": "Confirma los requisitos vigentes con el MAGA, tu agente aduanero y el comprador antes de cada envío."
+ },
+ "cul-gastos": {
+  "puntos": [
+   "Reúne todos los gastos del cultivo por lote y etapa, con su pago y su póliza.",
+   "Lleva las compras al crédito y sus abonos."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Cosecha y finanzas › Finanzas del cultivo › Gastos y pagos y elige la «Empresa».",
+   "Pulsa «Registrar gasto».",
+   "En «Cargar a» elige un lote, los lotes de una finca o todos los activos: el gasto se reparte por área.",
+   "Deja la etapa vacía para usar la que tenía cada lote en esa fecha.",
+   "Escribe el tipo de gasto, la descripción y el pago.",
+   "Pulsa «Registrar»: entra al costo y genera su póliza.",
+   "Para abonar una compra al crédito abre «Por pagar» y usa el botón de pago.",
+   "Cambia a «Gráficas» para ver el gasto por etapa, tipo, lote y mes."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde / Hasta",
+      "Fechas",
+      "{hoy}",
+      "Periodo que se muestra."
+     ],
+     [
+      "Lote",
+      "Lista",
+      "T26-01",
+      "Lote de producción que se ve."
+     ],
+     [
+      "Etapa",
+      "Lista",
+      "Cosecha",
+      "Una de las ocho etapas del cultivo, o todas."
+     ],
+     [
+      "Tipo de gasto",
+      "Lista",
+      "Fertilizantes",
+      "Clase del gasto."
+     ],
+     [
+      "Registrar gasto",
+      "Botón",
+      "",
+      "Abre la ventana de registro."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Vistas",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Botones",
+      "Registros",
+      "Cambia entre la tabla y las gráficas. En las gráficas puedes elegir barras, círculo o pay."
+     ],
+     [
+      "Todos los gastos",
+      "Botón",
+      "",
+      "Todo lo del periodo."
+     ],
+     [
+      "Por pagar",
+      "Botón",
+      "",
+      "Compras al crédito con saldo."
+     ],
+     [
+      "Pagos hechos",
+      "Botón",
+      "",
+      "Abonos del periodo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Pago",
+      "Texto",
+      "Crédito",
+      "Forma en que se pagó, o de dónde viene el costo."
+     ],
+     [
+      "Saldo Q",
+      "Número",
+      "0.00",
+      "Lo que falta pagar."
+     ],
+     [
+      "Póliza",
+      "Aviso",
+      "12-517/{anio}",
+      "Número de la póliza, o «Pendiente»."
+     ],
+     [
+      "Registrar pago",
+      "Botón",
+      "",
+      "Abona o cancela la compra."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Pide el motivo y anula el registro, su póliza y su movimiento de banco o de inventario."
+     ]
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Cargar a *",
+    "Un lote",
+    "Un lote, una finca o todos los lotes activos."
+   ],
+   [
+    "Etapa",
+    "La que tenía en esa fecha",
+    "Etapa que recibe el costo."
+   ],
+   [
+    "Tipo de gasto *",
+    "Fertilizantes",
+    "Clase del gasto. Decide la cuenta contable."
+   ],
+   [
+    "Forma",
+    "Al contado",
+    "Al contado, al crédito o ya registrado en Compras o Nóminas. En el último caso solo traslada el costo, sin duplicar la compra."
+   ],
+   [
+    "Total Q",
+    "112.00",
+    "Total de la factura con IVA."
+   ],
+   [
+    "Incluye IVA / IVA Q",
+    "12.00",
+    "El IVA se calcula solo y se puede corregir. El costo del lote es el total sin IVA."
+   ],
+   [
+    "Medio",
+    "Transferencia",
+    "Efectivo, cheque o transferencia. Con cheque o transferencia se elige la cuenta y el movimiento entra a Bancos."
+   ],
+   [
+    "Proveedor",
+    "{proveedor}",
+    "Obligatorio en las compras al crédito."
+   ],
+   [
+    "Vence",
+    "{hoy}",
+    "Solo al crédito. Si queda vacía se usan 30 días."
+   ]
+  ],
+  "resultado": {
+   "titulo": "Compra al crédito y su pago",
+   "columnas": [
+    "Póliza",
+    "Concepto",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "Gasto",
+     "Cultivo en proceso",
+     "100.00",
+     ""
+    ],
+    [
+     "Gasto",
+     "IVA por cobrar",
+     "12.00",
+     ""
+    ],
+    [
+     "Gasto",
+     "Cuentas por pagar",
+     "",
+     "112.00"
+    ],
+    [
+     "Pago",
+     "Cuentas por pagar",
+     "112.00",
+     ""
+    ],
+    [
+     "Pago",
+     "Banco",
+     "",
+     "112.00"
+    ]
+   ],
+   "totales": [
+    "",
+    "Total",
+    "224.00",
+    "224.00"
+   ],
+   "puntos": [
+    "Cada operación tiene su propia póliza, con la cuenta de la etapa."
+   ]
+  },
+  "nota": "Lo que ya registraste en Compras o Nóminas va como «Ya registrado»: así no se duplica."
+ },
+ "cul-inversiones": {
+  "puntos": [
+   "Registra túneles, invernaderos, riego y equipo del cultivo.",
+   "Los deprecia cada mes y carga esa depreciación a los lotes, en la etapa que usa cada activo."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Cosecha y finanzas › Finanzas del cultivo › Inversiones y depreciación y elige la «Empresa».",
+   "Pulsa «Registrar inversión» y elige la clase.",
+   "Escribe la descripción, la vida útil en meses y el valor residual.",
+   "Elige la etapa que usa el activo.",
+   "Completa el pago y pulsa «Registrar».",
+   "La depreciación corre sola el primer día de cada mes; usa «Depreciar mes» si necesitas uno que falte."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Clase",
+      "Lista",
+      "Estructuras",
+      "Estructuras, sistema de riego, maquinaria y equipo u otros activos."
+     ],
+     [
+      "Etapa",
+      "Lista",
+      "Cosecha",
+      "Una de las ocho etapas del cultivo, o todas."
+     ],
+     [
+      "Registrar inversión",
+      "Botón",
+      "",
+      "Abre la ventana de registro."
+     ],
+     [
+      "Depreciar mes",
+      "Botón",
+      "",
+      "Calcula solo lo que falte del mes elegido."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Vistas",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Botones",
+      "Registros",
+      "Cambia entre la tabla y las gráficas. En las gráficas puedes elegir barras, círculo o pay."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Depreciado Q",
+      "Número",
+      "833.33",
+      "Lo depreciado hasta hoy."
+     ],
+     [
+      "Valor en libros Q",
+      "Número",
+      "99,166.67",
+      "Costo menos depreciación."
+     ],
+     [
+      "Por pagar Q",
+      "Número",
+      "0.00",
+      "Saldo si se compró al crédito."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Pide el motivo y anula el registro, su póliza y su movimiento de banco o de inventario."
+     ]
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Clase *",
+    "Estructuras",
+    "Propone la vida útil."
+   ],
+   [
+    "Etapa que la usa *",
+    "3. Trasplante",
+    "Etapa que recibe la depreciación."
+   ],
+   [
+    "Vida útil en meses *",
+    "120",
+    "Meses en que se deprecia."
+   ],
+   [
+    "Valor residual Q",
+    "0.00",
+    "Lo que valdrá al final."
+   ],
+   [
+    "Forma",
+    "Al contado",
+    "Al contado, al crédito o ya registrado en Compras o Nóminas. En el último caso solo traslada el costo, sin duplicar la compra."
+   ],
+   [
+    "Total Q",
+    "112.00",
+    "Total de la factura con IVA."
+   ],
+   [
+    "Incluye IVA / IVA Q",
+    "12.00",
+    "El IVA se calcula solo y se puede corregir. El costo del lote es el total sin IVA."
+   ],
+   [
+    "Medio",
+    "Transferencia",
+    "Efectivo, cheque o transferencia. Con cheque o transferencia se elige la cuenta y el movimiento entra a Bancos."
+   ],
+   [
+    "Proveedor",
+    "{proveedor}",
+    "Obligatorio en las compras al crédito."
+   ],
+   [
+    "Vence",
+    "{hoy}",
+    "Solo al crédito. Si queda vacía se usan 30 días."
+   ]
+  ],
+  "ejemplo": {
+   "titulo": "Depreciación mensual",
+   "columnas": [
+    "Activo",
+    "Costo sin IVA",
+    "Meses",
+    "Por mes"
+   ],
+   "filas": [
+    [
+     "INVERNADERO",
+     "100,000.00",
+     "120",
+     "833.33"
+    ]
+   ]
+  },
+  "nota": "No registres aquí un activo que ya se deprecia en Activos Fijos: se duplicaría el gasto."
+ },
+ "cul-ingresos": {
+  "puntos": [
+   "Reúne las ventas locales y las exportaciones, lo que falta cobrar y los cobros."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Cosecha y finanzas › Finanzas del cultivo › Ingresos y cobros y elige la «Empresa».",
+   "Pulsa «Registrar venta» y elige el lote.",
+   "Escribe los kilos, el total y la forma de cobro.",
+   "Si la venta ya está en Facturación, elige «Ya registrada en Facturación»: aquí solo medirá la ganancia del lote.",
+   "Abre «Por cobrar» y usa el botón de cobro cuando pague el cliente.",
+   "Las exportaciones se facturan y se cobran desde su embarque: el botón del camión te lleva allí."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde / Hasta",
+      "Fechas",
+      "{hoy}",
+      "Periodo que se muestra."
+     ],
+     [
+      "Lote",
+      "Lista",
+      "T26-01",
+      "Lote de producción que se ve."
+     ],
+     [
+      "Etapa",
+      "Lista",
+      "Cosecha",
+      "Una de las ocho etapas del cultivo, o todas."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "Todos",
+      "Venta local o exportación."
+     ],
+     [
+      "Registrar venta",
+      "Botón",
+      "",
+      "Registra una venta local."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Vistas",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Botones",
+      "Registros",
+      "Cambia entre la tabla y las gráficas. En las gráficas puedes elegir barras, círculo o pay."
+     ],
+     [
+      "Ventas",
+      "Botón",
+      "",
+      "Todas las del periodo."
+     ],
+     [
+      "Por cobrar",
+      "Botón",
+      "",
+      "Ventas con saldo."
+     ],
+     [
+      "Cobros recibidos",
+      "Botón",
+      "",
+      "Cobros del periodo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Q por kg",
+      "Número",
+      "5.10",
+      "Precio promedio sin IVA."
+     ],
+     [
+      "Saldo Q",
+      "Número",
+      "0.00",
+      "Lo que falta cobrar."
+     ],
+     [
+      "Vence",
+      "Aviso",
+      "{hoy}",
+      "Fecha de vencimiento del crédito."
+     ],
+     [
+      "Diferencial Q",
+      "Número",
+      "-20.00",
+      "Ganancia o pérdida por el tipo de cambio."
+     ]
+    ]
+   }
+  ],
+  "campos": [
+   [
+    "Lote *",
+    "T26-01",
+    "Solo aparecen los que tienen cosecha sin vender."
+   ],
+   [
+    "Cliente",
+    "{cliente}",
+    "Obligatorio en las ventas al crédito."
+   ],
+   [
+    "Kilos *",
+    "200",
+    "No pueden pasar de los que faltan por vender."
+   ],
+   [
+    "Sale de la bodega",
+    "{bodega}",
+    "Descarga el producto terminado."
+   ],
+   [
+    "Forma *",
+    "Al contado",
+    "Al contado, al crédito o ya registrada en Facturación."
+   ],
+   [
+    "Total Q *",
+    "1,120.00",
+    "Total con IVA."
+   ]
+  ],
+  "resultado": {
+   "titulo": "Póliza de una venta al crédito",
+   "columnas": [
+    "Concepto",
+    "Debe",
+    "Haber"
+   ],
+   "filas": [
+    [
+     "Cuentas por cobrar",
+     "1,120.00",
+     ""
+    ],
+    [
+     "Ventas de tomate",
+     "",
+     "1,000.00"
+    ],
+    [
+     "IVA por pagar",
+     "",
+     "120.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "1,120.00",
+    "1,120.00"
+   ],
+   "puntos": [
+    "La venta registrada aquí no emite factura electrónica: esa se certifica en Facturación."
+   ]
+  },
+  "nota": "Para anular una venta con cobros, anula primero los cobros."
+ },
+ "cul-contabilizar": {
+  "puntos": [
+   "Muestra la póliza de cada gasto, pago, inversión, depreciación, venta, cobro, exportación y cierre.",
+   "Normalmente las pólizas se generan al guardar; aquí se completan las que quedaron pendientes."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Procesos › Contabilidad › Contabilización y elige la «Empresa».",
+   "Elige el mes y el año.",
+   "Revisa las que dicen «Pendiente» y lee el motivo: suele faltar una cuenta.",
+   "Asigna la cuenta en Catálogos › Cuentas contables.",
+   "Pulsa «Contabilizar pendientes».",
+   "Haz clic en una operación para ver las cuentas de su póliza por etapa."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Mes y Año",
+      "Listas",
+      "{mes}",
+      "Mes que se revisa."
+     ],
+     [
+      "Operación",
+      "Lista",
+      "Gasto",
+      "Tipo de operación."
+     ],
+     [
+      "Etapa",
+      "Lista",
+      "Cosecha",
+      "Una de las ocho etapas del cultivo, o todas."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Pendiente",
+      "Contabilizada, pendiente, por anular o en otro módulo."
+     ],
+     [
+      "Contabilizar pendientes",
+      "Botón",
+      "",
+      "Genera las pólizas que falten. Solo para administradores."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Situación",
+      "Aviso",
+      "Contabilizada",
+      "Estado de la póliza."
+     ],
+     [
+      "Póliza o motivo",
+      "Texto",
+      "12-517/{anio}",
+      "Número de la póliza o qué falta para generarla."
+     ]
+    ]
+   }
+  ],
+  "resultado": {
+   "titulo": "Operaciones de un mes",
+   "columnas": [
+    "Operación",
+    "Monto Q",
+    "Situación"
+   ],
+   "filas": [
+    [
+     "Gasto",
+     "336.00",
+     "Contabilizada"
+    ],
+    [
+     "Venta",
+     "1,120.00",
+     "Contabilizada"
+    ],
+    [
+     "Gasto",
+     "500.00",
+     "Pendiente"
+    ]
+   ],
+   "puntos": [
+    "«En otro módulo» es lo que ya contabilizó Compras, Nóminas o Facturación."
+   ]
+  },
+  "nota": "Una operación de un mes cerrado queda pendiente hasta que Contabilidad lo reabra."
+ },
+ "cul-finanzas": {
+  "puntos": [
+   "Resume el dinero del cultivo por etapa, por lote y por mes.",
+   "Separa lo pagado, lo que falta pagar, lo cobrado, lo que falta cobrar y la inversión."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Consultas › Consultas › Finanzas por etapa y elige la «Empresa».",
+   "Elige el periodo y, si quieres, un lote.",
+   "Cambia entre «Por etapa», «Por lote» y «Flujo por mes».",
+   "Abre «Gráficas» para comparar costos e ingresos.",
+   "Descarga el resumen en PDF o Excel."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde / Hasta",
+      "Fechas",
+      "{hoy}",
+      "Periodo que se muestra."
+     ],
+     [
+      "Lote",
+      "Lista",
+      "T26-01",
+      "Lote de producción que se ve."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Vistas",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Botones",
+      "Registros",
+      "Cambia entre la tabla y las gráficas. En las gráficas puedes elegir barras, círculo o pay."
+     ],
+     [
+      "Por etapa",
+      "Botón",
+      "",
+      "Una fila por cada etapa."
+     ],
+     [
+      "Por lote",
+      "Botón",
+      "",
+      "Una fila por cada lote."
+     ],
+     [
+      "Flujo por mes",
+      "Botón",
+      "",
+      "Dinero que entró y salió cada mes, con IVA."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Costo Q",
+      "Número",
+      "7,914.28",
+      "Costo sin IVA."
+     ],
+     [
+      "Pagado Q / Por pagar Q",
+      "Número",
+      "300.00",
+      "Parte pagada y pendiente de ese costo."
+     ],
+     [
+      "De otros módulos Q",
+      "Número",
+      "7,714.28",
+      "Lo que se paga en Compras, Nóminas o Inventario."
+     ],
+     [
+      "Inversión Q",
+      "Número",
+      "20,000.00",
+      "Activos de la etapa."
+     ],
+     [
+      "Ingresos, Cobrado y Por cobrar Q",
+      "Número",
+      "3,850.00",
+      "Ventas sin IVA y su cobro."
+     ],
+     [
+      "Resultado Q",
+      "Número",
+      "-4,064.28",
+      "Ingresos menos costos."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Resultado por etapa",
+   "columnas": [
+    "Etapa",
+    "Costo Q",
+    "Ingresos Q",
+    "Resultado Q"
+   ],
+   "filas": [
+    [
+     "Vegetativo",
+     "30,000.00",
+     "0.00",
+     "-30,000.00"
+    ],
+    [
+     "Cosecha",
+     "20,000.00",
+     "90,000.00",
+     "70,000.00"
+    ]
+   ],
+   "totales": [
+    "Total",
+    "50,000.00",
+    "90,000.00",
+    "40,000.00"
+   ]
+  },
+  "nota": "Las primeras etapas siempre salen negativas: gastan antes de vender. El resultado de un lote se conoce al terminar su cosecha."
+ },
+ "cul-costos": {
+  "puntos": [
+   "Compara el costo, la venta y la ganancia esperada de cada lote.",
+   "Calcula el costo por kilo, el dato que dice hasta qué precio conviene vender."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Consultas › Consultas › Costos y ganancia por lote y elige la «Empresa».",
+   "Revisa el margen esperado de cada lote.",
+   "Haz clic en un lote para ver sus costos y sus ventas.",
+   "Registra desde aquí un gasto o una venta del lote.",
+   "Abre «Gráficas» para ver el costo por etapa, rubro y mes."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "Activos",
+      "Lotes activos o cerrados."
+     ],
+     [
+      "Lote",
+      "Lista",
+      "T26-01",
+      "Lote de producción que se ve."
+     ],
+     [
+      "Registrar gasto",
+      "Botón",
+      "",
+      "Registra un gasto del lote."
+     ],
+     [
+      "Registrar venta",
+      "Botón",
+      "",
+      "Registra una venta local."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Vistas",
+    "filas": [
+     [
+      "Registros / Gráficas",
+      "Botones",
+      "Registros",
+      "Cambia entre la tabla y las gráficas. En las gráficas puedes elegir barras, círculo o pay."
+     ],
+     [
+      "Costos / Ventas",
+      "Botones",
+      "Costos",
+      "Aparecen al elegir un lote."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Costo esperado por kg Q",
+      "Número",
+      "4.22",
+      "Costo previsto entre los kilos esperados."
+     ],
+     [
+      "Venta esperada Q",
+      "Número",
+      "227,950.00",
+      "Lo vendido más lo que falta al precio esperado."
+     ],
+     [
+      "Ganancia esperada Q",
+      "Número",
+      "37,950.00",
+      "Venta esperada menos costo previsto."
+     ],
+     [
+      "Margen esperado",
+      "Porcentaje",
+      "16.6 %",
+      "Ganancia entre venta."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Costo por kilo",
+   "columnas": [
+    "Costo previsto",
+    "Kilos esperados",
+    "Costo por kg"
+   ],
+   "filas": [
+    [
+     "Q 190,000.00",
+     "45,000",
+     "Q 4.22"
+    ]
+   ]
+  },
+  "nota": "El costo previsto es el mayor entre el presupuesto y lo que ya se gastó."
+ },
+ "cul-trazabilidad": {
+  "puntos": [
+   "Cuenta la historia completa de una tarima: siembra, labores, aplicaciones, corte, empaque y embarque.",
+   "Es la rastreabilidad que pide el Acuerdo Gubernativo 72-2003 y la que solicitan los compradores del exterior."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Consultas › Consultas › Trazabilidad y elige la «Empresa».",
+   "Busca la tarima por su código o por el lote.",
+   "Lee arriba el lote, la finca, el corte y el embarque.",
+   "Comprueba que el corte fue después de la carencia.",
+   "Descarga la historia para el comprador o la autoridad."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Buscar",
+      "Texto",
+      "TAR-00007",
+      "Código de la tarima o del lote."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Qué se hizo",
+      "Aviso",
+      "Aplicación",
+      "Labor, aplicación, corte, empaque o embarque."
+     ],
+     [
+      "Detalle",
+      "Texto",
+      "Corte 3, pintón",
+      "Datos de la operación."
+     ],
+     [
+      "Responsable",
+      "Texto",
+      "{empleado}",
+      "Quién la hizo."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Historia de una tarima",
+   "columnas": [
+    "Fecha",
+    "Qué se hizo",
+    "Detalle"
+   ],
+   "filas": [
+    [
+     "01/12/2026",
+     "Labor",
+     "Trasplante"
+    ],
+    [
+     "20/02/2027",
+     "Corte",
+     "Corte 1, pintón"
+    ],
+    [
+     "21/02/2027",
+     "Empaque",
+     "TAR-00007: 80 cajas, 960 kg"
+    ]
+   ]
+  },
+  "nota": "La historia es tan completa como los registros: anota responsables y fechas reales."
+ },
+ "cul-reportes": {
+  "puntos": [
+   "Reúne los listados del cultivo para imprimir o llevar a Excel.",
+   "Sirven para la administración, el contador, el MAGA y el comprador."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Reportes del cultivo y elige la «Empresa».",
+   "Elige el «Reporte».",
+   "Elige el lote y el periodo cuando el reporte los use.",
+   "Revisa los datos en pantalla.",
+   "Descárgalos en PDF o Excel."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Reporte",
+      "Lista",
+      "Lotes de producción",
+      "Listado que se quiere ver."
+     ],
+     [
+      "Lote",
+      "Lista",
+      "T26-01",
+      "Lote de producción que se ve."
+     ],
+     [
+      "Desde / Hasta",
+      "Fechas",
+      "{hoy}",
+      "Periodo que se muestra."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Reportes",
+    "filas": [
+     [
+      "Lotes, labores y aplicaciones",
+      "Reporte",
+      "",
+      "Producción y sanidad."
+     ],
+     [
+      "Condiciones y riego, Fertilización por etapa",
+      "Reporte",
+      "",
+      "Clima y nutrición."
+     ],
+     [
+      "Controles sanitarios (MAGA)",
+      "Reporte",
+      "",
+      "Evidencia de licencias, limpieza y análisis."
+     ],
+     [
+      "Cosecha y clasificación, embarques",
+      "Reporte",
+      "",
+      "Fruta cortada y enviada."
+     ],
+     [
+      "Gastos e inversiones, Pagos y cobros, Costos y Ventas",
+      "Reporte",
+      "",
+      "Dinero del cultivo."
+     ]
+    ]
+   }
+  ],
+  "reporte": {
+   "titulo": "Cosecha y clasificación",
+   "columnas": [
+    "Fecha",
+    "Lote",
+    "Grande kg",
+    "Rechazo kg",
+    "Total kg"
+   ],
+   "filas": [
+    [
+     "20/02/2027",
+     "T26-01",
+     "600.00",
+     "50.00",
+     "1,000.00"
+    ]
+   ],
+   "puntos": [
+    "Los reportes con montos llevan su total al pie."
+   ]
+  },
+  "nota": "Los lotes de ejemplo también salen en los reportes: quítalos antes de imprimir."
+ }
+}

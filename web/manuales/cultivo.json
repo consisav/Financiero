@@ -1,0 +1,147 @@
+{
+ "version": "2026.12",
+ "titulo": "Manual del módulo Cultivo de Tomate",
+ "resumen": "Lotes de producción por etapa, labores, sanidad, fertilización, clima, sanitización, cosecha, exportación, finanzas y contabilidad automática del tomate.",
+ "nombresTablas": {
+  "cul_etapas": "Etapas del cultivo",
+  "cul_variedades": "Variedades de tomate",
+  "cul_plagas": "Plagas y enfermedades",
+  "cul_requisitos": "Requisitos por destino",
+  "cul_controles_base": "Controles sanitarios",
+  "cul_plan_nutricion": "Plan de nutrición"
+ },
+ "diapositivas": [
+  {
+   "tipo": "portada",
+   "titulo": "Módulo de Cultivo de Tomate",
+   "subtitulo": "De la semilla al embarque, con el costo de cada etapa",
+   "nota": "CONSISAV Financiero · manual de operación"
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Las ocho etapas",
+   "subtitulo": "El día 0 es el trasplante",
+   "pasos": [
+    "Almácigo o enraizamiento: se produce la planta.",
+    "Preparación del terreno: camas, riego y enmiendas.",
+    "Trasplante: confirma la fecha y recalcula el calendario.",
+    "Crecimiento vegetativo: tutorado, poda y nutrición.",
+    "Floración y cuajado: la etapa más sensible al clima.",
+    "Fructificación y maduración: más potasio y control de plagas.",
+    "Cosecha: cortes, clasificación y venta.",
+    "Poscosecha y envío: frío, empaque, documentos y despacho."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Preparar el módulo",
+   "subtitulo": "Cultivo de Tomate › Catálogos",
+   "pasos": [
+    "En cualquier catálogo usa «Cargar catálogos base».",
+    "Registra las fincas y revisa las variedades.",
+    "Ajusta etapas, plagas, plan de nutrición y controles sanitarios con tu agrónomo.",
+    "En «Cuentas contables» asigna las cuentas con tu contador.",
+    "En «Parámetros generales» elige la categoría sanitaria y la contabilidad automática.",
+    "Si quieres practicar, carga los lotes de ejemplo desde el tablero."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Crear un lote",
+   "subtitulo": "Producción › Producción › Lotes de producción",
+   "pasos": [
+    "Pulsa «Nuevo lote».",
+    "Elige finca, variedad, destino, forma de producción y sistema.",
+    "Escribe el área y revisa las metas propuestas.",
+    "Revisa las fechas de las etapas y pulsa «Crear lote»."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "El trabajo de cada día",
+   "subtitulo": "Producción › Producción › Tablero de producción",
+   "pasos": [
+    "Abre el tablero y lee «Qué atender hoy».",
+    "Marca las labores hechas, con horas e insumos.",
+    "Registra el clima del día.",
+    "Registra los conteos de plagas y las aplicaciones.",
+    "Registra la fertilización y los controles sanitarios."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Sanitización e inocuidad",
+   "subtitulo": "Acuerdo Gubernativo 72-2003 del MAGA",
+   "pasos": [
+    "El tomate es hortaliza fresca de alto riesgo.",
+    "La categoría A es para exportadores; B, C y D para los demás mercados.",
+    "El tablero muestra qué está al día, por vencer o vencido.",
+    "Lo que no cumple pide una acción correctiva.",
+    "Una exportación no se despacha si falta un control exigido."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Cosechar y exportar",
+   "subtitulo": "Cosecha y finanzas › Cosecha y envío",
+   "pasos": [
+    "Registra el corte cuando haya pasado la carencia.",
+    "Agrega las tarimas.",
+    "Crea el embarque y elige sus tarimas.",
+    "Completa requisitos y controles sanitarios.",
+    "Factura, carga los gastos de exportación y despacha.",
+    "Registra los cobros."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "El dinero de cada etapa",
+   "subtitulo": "Finanzas del cultivo y contabilización",
+   "pasos": [
+    "Todo gasto entra a la etapa en que estaba el lote.",
+    "Las inversiones se deprecian cada mes en la etapa que las usa.",
+    "Ventas, exportaciones y cobros generan su póliza.",
+    "Lo que ya registraste en Compras, Nóminas o Facturación no se duplica.",
+    "Al cerrar el lote, su costo pasa al costo de venta."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Cerrar un lote",
+   "subtitulo": "Producción › Producción › Lotes de producción",
+   "pasos": [
+    "Registra los últimos cortes, gastos y ventas.",
+    "Revisa la ganancia en «Costos y ganancia por lote».",
+    "Pulsa «Cerrar lote».",
+    "Comprueba su póliza en «Contabilización»."
+   ]
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Cosecha",
+   "p": "¿Por qué no me deja registrar un corte?",
+   "r": "Porque una aplicación reciente sigue en carencia. La fecha permitida está en Sanidad y carencia, en la columna «Cortar desde»."
+  },
+  {
+   "tema": "Contabilidad",
+   "p": "¿Por qué un gasto quedó pendiente de contabilizar?",
+   "r": "Porque falta una cuenta o el mes está cerrado. El motivo se ve en Contabilización; al corregirlo pulsa «Contabilizar pendientes»."
+  },
+  {
+   "tema": "Gastos",
+   "p": "¿Cómo evito duplicar una compra que ya está en Compras?",
+   "r": "Regístrala como «Ya registrado en Compras o Nóminas». Solo traslada el costo al lote."
+  },
+  {
+   "tema": "Inocuidad",
+   "p": "¿Los límites, las dosis y los requisitos son oficiales?",
+   "r": "La lista de controles sanitarios sale del Acuerdo Gubernativo 72-2003. Las frecuencias, los límites, el plan de nutrición y los presupuestos son valores de partida que debes confirmar con tu agrónomo, el MAGA y tu agente aduanero."
+  },
+  {
+   "tema": "Ejemplo",
+   "p": "¿Puedo practicar sin afectar la contabilidad?",
+   "r": "Sí. Carga los lotes de ejemplo: no generan pólizas y se quitan con un botón."
+  }
+ ]
+}
