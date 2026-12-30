@@ -22,5 +22,22 @@
  "Imprimir parte {*} de {*}": "Print part {*} of {*}",
  "Generando {*} de {*}…": "Generating {*} of {*}…",
  "Página anterior": "Previous page",
- "Página siguiente": "Next page"
+ "Página siguiente": "Next page",
+ "Cantidad de etiquetas": "Number of labels",
+ "Por cada producto": "For each product",
+ "Por cada activo": "For each asset",
+ "Cambiar solo el producto": "Change only product",
+ "Cambiar solo el activo": "Change only asset",
+ "Etiquetas por cada producto": "Labels for each product",
+ "Etiquetas por cada activo": "Labels for each asset",
+ "Producto que lleva otra cantidad": "Product with a different quantity",
+ "Activo que lleva otra cantidad": "Asset with a different quantity",
+ "Etiquetas de ese producto": "Labels for that product",
+ "1 con otra cantidad:": "1 with a different quantity:",
+ "{*} con otra cantidad:": "{*} with a different quantity:",
+ "Volver a {*}": "Back to {*}",
+ "Quitar todos": "Remove all",
+ "Tantas etiquetas como unidades tiene cada producto": "As many labels as units of each product",
+ "Ese producto no tiene código de barras: no se imprime": "That product has no barcode: it is not printed",
+ "Código o nombre": "Code or name"
 }

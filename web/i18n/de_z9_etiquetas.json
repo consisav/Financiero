@@ -22,5 +22,22 @@
  "Imprimir parte {*} de {*}": "Teil {*} von {*} drucken",
  "Generando {*} de {*}…": "{*} von {*} wird erzeugt…",
  "Página anterior": "Vorherige Seite",
- "Página siguiente": "Nächste Seite"
+ "Página siguiente": "Nächste Seite",
+ "Cantidad de etiquetas": "Anzahl der Etiketten",
+ "Por cada producto": "Je Produkt",
+ "Por cada activo": "Je Anlage",
+ "Cambiar solo el producto": "Nur dieses Produkt ändern",
+ "Cambiar solo el activo": "Nur diese Anlage ändern",
+ "Etiquetas por cada producto": "Etiketten je Produkt",
+ "Etiquetas por cada activo": "Etiketten je Anlage",
+ "Producto que lleva otra cantidad": "Produkt mit anderer Anzahl",
+ "Activo que lleva otra cantidad": "Anlage mit anderer Anzahl",
+ "Etiquetas de ese producto": "Etiketten für dieses Produkt",
+ "1 con otra cantidad:": "1 mit anderer Anzahl:",
+ "{*} con otra cantidad:": "{*} mit anderer Anzahl:",
+ "Volver a {*}": "Zurück auf {*}",
+ "Quitar todos": "Alle entfernen",
+ "Tantas etiquetas como unidades tiene cada producto": "So viele Etiketten wie Einheiten je Produkt",
+ "Ese producto no tiene código de barras: no se imprime": "Dieses Produkt hat keinen Barcode: es wird nicht gedruckt",
+ "Código o nombre": "Code oder Name"
 }

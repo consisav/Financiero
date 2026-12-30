@@ -12588,3 +12588,14 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion] { field-sizi
   .sm-cred tr.sm-suc td:first-child { padding-left: 26px; }
   .sm-cred tr.sm-act > td { background: color-mix(in srgb, var(--acento) 6%, var(--panel)); }
 }
+
+/* Etiquetas: cantidad de cada producto antes de imprimir. */
+.etq-cant { margin: 10px 14px 0; padding: 9px 12px; border: 1px solid color-mix(in srgb, var(--acento) 35%, var(--borde)); border-radius: 10px; background: color-mix(in srgb, var(--acento) 5%, transparent); font-size: 12.5px; }
+.etq-cant-f { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .etq-cant-f > b { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.etq-uno { display: inline-flex; flex: 1 1 380px; flex-wrap: wrap; align-items: center; gap: 8px; } .etq-uno label { display: inline-flex; align-items: center; gap: 6px; } .etq-uno label:first-child { flex: 1 1 260px; white-space: nowrap; }
+.etq-uno input { box-sizing: border-box; height: 30px; padding: 0 8px; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel, #fff); color: inherit; font: inherit; } .etq-uno [data-uno] { flex: 1 1 140px; min-width: 0; width: 100%; } .etq-uno [data-uno-n] { width: 70px; text-align: right; }
+.etq-cambios { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-height: 92px; margin-top: 8px; overflow: auto; } .etq-cambios:empty { display: none; }
+.etq-cambios button { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 2px 8px; border: 1px solid var(--borde); border-radius: 14px; background: var(--panel, #fff); color: inherit; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.etq-cambios em { padding: 0 7px; border-radius: 9px; background: var(--acento); color: #fff; font-style: normal; font-weight: 600; } .etq-cambios .etq-limpia { border-style: dashed; }
+.etq-cod { color: var(--suave); font-variant-numeric: tabular-nums; } .etq-tabla input.cambiada { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); font-weight: 700; }
+@media (max-width: 800px) { .etq-cuerpo:not(.etq-partes) { grid-template-rows: max-content max-content; align-content: start; } .etq-cuerpo:not(.etq-partes) .etq-izq { min-height: max-content; } .etq-cambios { max-height: 130px; } .etq-uno label:first-child { flex-basis: 100%; flex-wrap: wrap; white-space: normal; } }

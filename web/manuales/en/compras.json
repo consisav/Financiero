@@ -2884,5 +2884,15 @@
  "Si abriste el proveedor desde la ficha de un artículo, «Volver al artículo» te regresa a ella.": "If you opened the supplier from an item's record, «Back to item» takes you back to it.",
  "Aparece cuando el proveedor se abrió desde un artículo.": "Appears when the supplier was opened from an item.",
  "Revisa los indicadores y la vista previa. La tabla está en la paleta «Registros» y las gráficas en «Gráficas», donde eliges su forma: «Barras», «Círculo» o «Pay». La vista muestra hasta 1,500 renglones, o 6,000 con productos.": "Check the indicators and the preview. The table is in the «Records» palette and the charts in «Charts», where you choose their shape: «Bars», «Ring» or «Pie». The preview shows up to 1,500 rows, or 6,000 with products.",
- "Consultas": "Queries"
+ "Consultas": "Queries",
+ "Cantidad de etiquetas · Por cada producto": "Number of labels · For each product",
+ "Etiquetas que salen de cada producto. Empieza en 1 y, al cambiarla, cambia a todos los que no tengan cantidad propia.": "Labels printed for each product. It starts at 1 and, when changed, applies to every product without its own quantity.",
+ "Cantidad de etiquetas · Cambiar solo el producto": "Number of labels · Change only product",
+ "Código y cantidad": "Code and quantity",
+ "10 a 4": "10 to 4",
+ "Da otra cantidad a un producto: escribe su código o nombre, la cantidad y «Aplicar»; repite con el siguiente (10 a 4, 15 a 3). Los cambios quedan a la vista y se quitan con la ✕. También puedes escribir la cantidad en la columna «Etiquetas».": "Gives one product a different quantity: type its code or name, the quantity and “Apply”; repeat with the next one (10 to 4, 15 to 3). Changes stay visible and are removed with the ✕. You can also type the quantity in the “Labels” column.",
+ "Pone a cada producto tantas etiquetas como unidades tiene en la lista.": "Gives each product as many labels as units it has in the list.",
+ "Una por unidad": "One per unit",
+ "Abre la ventana de etiquetas con el producto de la línea; desactivado si no tiene código de barras. El botón del pie la abre con todos los productos y ahí eliges cuántas de cada uno.": "Opens the label window with the product of the line; disabled if it has no barcode. The button at the bottom opens it with all products, and there you choose how many of each.",
+ "Imprime las etiquetas del producto de la línea; «Imprimir etiquetas» abre la ventana con todos para elegir cuántas de cada uno.": "Prints the labels of the product of the line; “Print labels” opens the window with all of them to choose how many of each."
 }

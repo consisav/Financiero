@@ -2009,5 +2009,15 @@
  "Elige la empresa 1-01 y las fechas de los ejemplos.": "Wählen Sie das Unternehmen 1-01 und den Zeitraum der Beispiele.",
  "Filtra un lote PRUEBA y después una bodega.": "Filtern Sie eine PRUEBA-Partie und danach ein Lager.",
  "Cambia entre detalle y resumen, y abre las gráficas.": "Wechseln Sie zwischen Detail und Zusammenfassung und öffnen Sie die Diagramme.",
- "Imprime el PDF o descarga el Excel.": "Drucken Sie das PDF oder laden Sie die Excel-Datei herunter."
+ "Imprime el PDF o descarga el Excel.": "Drucken Sie das PDF oder laden Sie die Excel-Datei herunter.",
+ "Cantidad de etiquetas · Por cada producto": "Anzahl der Etiketten · Je Produkt",
+ "Etiquetas que salen de cada producto. Empieza en 1 y, al cambiarla, cambia a todos los que no tengan cantidad propia.": "Etiketten, die je Produkt gedruckt werden. Beginnt bei 1; eine Änderung gilt für alle Produkte ohne eigene Anzahl.",
+ "Cantidad de etiquetas · Cambiar solo el producto": "Anzahl der Etiketten · Nur dieses Produkt ändern",
+ "Código y cantidad": "Code und Anzahl",
+ "10 a 4": "10 auf 4",
+ "Da otra cantidad a un producto: escribe su código o nombre, la cantidad y «Aplicar»; repite con el siguiente (10 a 4, 15 a 3). Los cambios quedan a la vista y se quitan con la ✕. También puedes escribir la cantidad en la columna «Etiquetas».": "Gibt einem Produkt eine andere Anzahl: Code oder Name und Anzahl eingeben und «Anwenden»; mit dem nächsten wiederholen (10 auf 4, 15 auf 3). Die Änderungen bleiben sichtbar und werden mit ✕ entfernt. Die Anzahl lässt sich auch in der Spalte «Etiketten» eingeben.",
+ "Pone a cada producto tantas etiquetas como unidades tiene en la lista.": "Gibt jedem Produkt so viele Etiketten, wie es Einheiten in der Liste hat.",
+ "Una por unidad": "Eines je Einheit",
+ "Abre la ventana de etiquetas con el producto de la línea; desactivado si no tiene código de barras. El botón del pie la abre con todos los productos y ahí eliges cuántas de cada uno.": "Öffnet das Etikettenfenster mit dem Produkt der Zeile; deaktiviert, wenn es keinen Barcode hat. Die Schaltfläche unten öffnet es mit allen Produkten; dort wählst du, wie viele von jedem.",
+ "Imprime las etiquetas del producto de la línea; «Imprimir etiquetas» abre la ventana con todos para elegir cuántas de cada uno.": "Druckt die Etiketten des Produkts der Zeile; «Etiketten drucken» öffnet das Fenster mit allen, um die Anzahl je Produkt zu wählen."
 }
