@@ -7,7 +7,12 @@
   "bodegas": "Bodegas",
   "existencias": "Existencias por bodega",
   "tomas_fisicas": "Tomas físicas",
-  "cierres_inventario": "Cierres de inventario"
+  "cierres_inventario": "Cierres de inventario",
+  "cul_insumos": "Productos de cultivo",
+  "cul_insumo_tipos": "Tipos de productos de cultivo",
+  "cul_bodegas": "Bodegas del cultivo",
+  "cul_inventario_mov": "Movimientos del inventario de cultivo",
+  "cul_fotos": "Fotografías del cultivo"
  },
  "diapositivas": [
   {
@@ -25,6 +30,7 @@
     "Registros › Traslados y ajustes: traslados, ajustes por lote y por producto, devoluciones y reingresos",
     "Mantenimientos › Kardex (sin costos / con costos), Análisis de costos, Mínimos y máximos, Costos",
     "Procesos › Toma física, Recalcular costo promedio y Cierre de inventario",
+    "Catálogos y Mantenimientos › Inventario de cultivo, en las empresas que lo usan",
     "Reportes › Existencias, Kardex por producto, Valuación de inventario y Rotación"
    ]
   },
@@ -434,6 +440,53 @@
    ]
   },
   {
+   "tipo": "concepto",
+   "titulo": "Inventario de cultivo",
+   "subtitulo": "Solo en las empresas que usan Cultivo de Tomate",
+   "pasos": [
+    "Es un inventario aparte: no comparte productos, bodegas ni movimientos con el inventario general.",
+    "Las plantas se administran por invernadero, cada uno con las fases que recibe.",
+    "Seis bodegas de insumos guardan fertilizantes, fitosanitarios, semilla y sustrato, empaque, sanitización y materiales de riego y clima.",
+    "Todo se valora al costo promedio y genera sus pólizas."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Catálogo de productos de cultivo",
+   "subtitulo": "Inventarios › Catálogos › Inventario de cultivo",
+   "pasos": [
+    "Pulsa una clasificación para ver sus productos y sus tipos.",
+    "Abre un producto para ver sus fotografías, sus características y su existencia.",
+    "Pulsa «+ Producto», elige el tipo y llena lo que pide.",
+    "Agrega las fotografías desde la ficha, con la cámara o desde tus archivos.",
+    "En «Variedades» registra las variedades de tomate con sus fotografías."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Entradas, consumos y ajustes del cultivo",
+   "subtitulo": "Inventarios › Mantenimientos › Inventario de cultivo",
+   "pasos": [
+    "Pulsa «Entrada» y elige si la compra es al contado, al crédito o existencia inicial.",
+    "Escribe cada producto con su bodega, cantidad, valor, lote y vencimiento.",
+    "Pulsa «Consumo» para cargar un producto a un lote.",
+    "Pulsa «Ajuste» y escribe lo contado: la diferencia se calcula sola.",
+    "Revisa los avisos de mínimo y de vencimiento en «Bodegas de insumos»."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Kardex de cultivo",
+   "subtitulo": "Con costos y sin costos",
+   "pasos": [
+    "Elige la versión con costos o la versión sin costos en Inventarios › Mantenimientos.",
+    "Escribe el periodo y elige «Insumos y materiales», «Plantas por invernadero» o «Producción por lote».",
+    "Filtra por tipo de cultivo, invernadero, lote o etapa.",
+    "Registra, mueve o anula desde los botones de cada grupo y renglón.",
+    "Saca el PDF o el Excel."
+   ]
+  },
+  {
    "tipo": "consejos",
    "titulo": "Buenas prácticas",
    "puntos": [
@@ -734,6 +787,30 @@
    "p": "La etiqueta sale cortada o el lector no la lee, ¿qué hago?",
    "r": "Imprime sin márgenes y a escala 100 %, y revisa que la medida de «Parámetros módulo › Etiquetas» sea la de tu papel. Si la ventana avisa que el código es largo para esa medida, usa una etiqueta más ancha.",
    "pantalla": "parametros-compras"
+  },
+  {
+   "tema": "Inventario de cultivo",
+   "p": "¿Por qué no veo el Inventario de cultivo?",
+   "r": "Solo aparece en las empresas que usan el módulo Cultivo de Tomate y a quienes tienen permiso para verlo. Se activa al cargar los catálogos base del cultivo.",
+   "pantalla": "inventario-cultivo"
+  },
+  {
+   "tema": "Inventario de cultivo",
+   "p": "¿Los productos del cultivo se mezclan con los del inventario general?",
+   "r": "No. Tienen su propio catálogo, sus bodegas y sus movimientos. No aparecen en compras, ventas, kardex ni existencias del inventario general.",
+   "pantalla": "catalogo-cultivo"
+  },
+  {
+   "tema": "Inventario de cultivo",
+   "p": "¿Cómo dejo que alguien vea el kardex del cultivo sin ver los costos?",
+   "r": "Los permisos se dan por módulo, así que quien entra a Inventarios ve también las pantallas con costos. Para bodega o campo, saca el PDF o el Excel de «Kardex de cultivo sin costos» y entrégalo.",
+   "pantalla": "kardex-cultivo-sin-costos"
+  },
+  {
+   "tema": "Inventario de cultivo",
+   "p": "¿Dónde saco los reportes del inventario de cultivo?",
+   "r": "En Inventarios › Reportes, por fechas, tipo de cultivo, invernadero, etapa o lote, con costos o sin ellos.",
+   "pantalla": "reportes-cultivo"
   }
  ]
 }

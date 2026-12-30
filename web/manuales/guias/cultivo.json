@@ -122,7 +122,7 @@
    "Entra a Cultivo de Tomate › Catálogos › Fincas y variedades › Variedades de tomate y elige la «Empresa».",
    "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
    "Ajusta los rendimientos por sistema a tu experiencia.",
-   "Enlaza el «Producto terminado» si quieres que cada corte entre al inventario.",
+   "Agrega sus fotografías en Inventarios › Catálogos › Catálogo de productos de cultivo.",
    "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
   ],
   "elementos": [
@@ -211,12 +211,6 @@
       "Número",
       "5.10",
       "Precio que propone el lote."
-     ],
-     [
-      "Producto terminado",
-      "Lista",
-      "{producto}",
-      "Producto del inventario al que entra la cosecha."
      ],
      [
       "Activo",
@@ -484,14 +478,16 @@
  },
  "cul-plagas": {
   "puntos": [
-   "Lista lo que se revisa en el campo y su límite de acción.",
-   "Cuando un conteo pasa el límite, el tablero avisa que hay que decidir un tratamiento."
+   "Reúne los tipos de enfermedades y plagas del tomate, agrupados por su causa.",
+   "Cada ficha dice qué partes afecta, sus síntomas, lo que la favorece, cómo se revisa y cómo se maneja.",
+   "«Muestras por proceso» define qué se toma en cada fase, cuánto y cada cuántos días."
   ],
   "pasos": [
    "Entra a Cultivo de Tomate › Catálogos › Sanidad › Plagas y enfermedades y elige la «Empresa».",
-   "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
-   "Escribe la plaga, su unidad de conteo y su límite.",
-   "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
+   "Pulsa una tarjeta para abrir su ficha y ver sus fotografías.",
+   "Pulsa «Agregar fotografías» para guardar imágenes propias de esa enfermedad.",
+   "Pulsa «Editar» para cambiar los datos, las fases en que aparece y su límite de acción.",
+   "Abre «Muestras por proceso» para ajustar la muestra, la cantidad y la frecuencia de cada fase."
   ],
   "elementos": [
    {
@@ -504,22 +500,34 @@
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
      ],
      [
-      "Cargar catálogos base",
-      "Botón",
-      "",
-      "Agrega los registros de partida sin tocar los que ya existen."
+      "Tipo",
+      "Lista",
+      "Virus",
+      "Hongos, bacterias, virus, nematodos, insectos, ácaros o daños fisiológicos."
      ],
      [
-      "Nuevo",
-      "Botón",
-      "",
-      "Agrega una fila con el código siguiente, que ya queda guardada."
+      "Fase",
+      "Lista",
+      "5. Floración",
+      "Solo lo que aparece en esa fase."
      ],
      [
-      "Quitar",
+      "Enfermedad",
       "Botón",
       "",
-      "Borra la fila después de confirmar. Si está en uso, desmarca «Activo» en su lugar."
+      "Agrega una enfermedad o plaga al catálogo."
+     ],
+     [
+      "Muestra",
+      "Botón",
+      "",
+      "Agrega una muestra a una fase."
+     ],
+     [
+      "Contarla en cada monitoreo",
+      "Casilla",
+      "Marcada",
+      "Si se marca, el conteo de campo la pide siempre."
      ],
      [
       "PDF",
@@ -536,63 +544,41 @@
     ]
    },
    {
-    "grupo": "Columnas",
+    "grupo": "Paletas",
     "filas": [
      [
-      "Código",
-      "Número",
-      "1",
-      "Número único en la empresa."
+      "Tipos de enfermedades y plagas",
+      "Paleta",
+      "",
+      "Tarjetas con fotografía o ilustración, síntomas y límite de acción."
      ],
      [
-      "Nombre",
-      "Texto",
-      "MOSCA BLANCA",
-      "Plaga o enfermedad."
-     ],
-     [
-      "Tipo",
-      "Lista",
-      "Plaga",
-      "Plaga o enfermedad."
-     ],
-     [
-      "Límite",
-      "Número",
-      "4",
-      "Conteo desde el que se avisa."
-     ],
-     [
-      "Unidad",
-      "Texto",
-      "ADULTOS POR PLANTA",
-      "Cómo se cuenta."
-     ],
-     [
-      "Activo",
-      "Casilla",
-      "Marcada",
-      "Desmárcala para que deje de ofrecerse sin borrar su historia."
+      "Muestras por proceso",
+      "Paleta",
+      "",
+      "Qué se toma en cada fase y cada cuánto."
      ]
     ]
    }
   ],
   "ejemplo": {
-   "titulo": "Límites de acción",
+   "titulo": "Muestras de una fase",
    "columnas": [
-    "Plaga",
-    "Límite",
-    "Unidad"
+    "Fase",
+    "Muestra",
+    "Cantidad",
+    "Frecuencia"
    ],
    "filas": [
     [
-     "MOSCA BLANCA",
-     "4",
-     "ADULTOS POR PLANTA"
+     "4. Vegetativo",
+     "Hojas con manchas",
+     "20 plantas",
+     "Cada 7 días"
     ]
    ]
   },
-  "nota": "Los límites iniciales son de referencia: ajústalos con tu agrónomo."
+  "consejo": "Los límites iniciales son de referencia: ajústalos con tu agrónomo."
  },
  "cul-fitosanitarios": {
   "puntos": [
@@ -603,7 +589,7 @@
    "Entra a Cultivo de Tomate › Catálogos › Sanidad › Productos fitosanitarios y elige la «Empresa».",
    "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
    "Copia los datos de la etiqueta del producto registrado.",
-   "Enlaza el «Producto del inventario» para que la cantidad aplicada salga de la bodega.",
+   "Enlaza el «Producto del inventario de cultivo» para que la cantidad aplicada salga de la bodega.",
    "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
   ],
   "elementos": [
@@ -694,7 +680,7 @@
       "Dosis de la etiqueta."
      ],
      [
-      "Producto del inventario",
+      "Producto del inventario de cultivo",
       "Lista",
       "{producto}",
       "Producto que se descarga al aplicar."
@@ -734,7 +720,7 @@
    "Entra a Cultivo de Tomate › Catálogos › Nutrición e inocuidad › Fertilizantes y elige la «Empresa».",
    "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
    "Copia los porcentajes de la etiqueta.",
-   "Enlaza el «Producto del inventario» si quieres que salga de la bodega con su costo.",
+   "Enlaza el «Producto del inventario de cultivo» si quieres que salga de la bodega con su costo.",
    "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
   ],
   "elementos": [
@@ -813,7 +799,7 @@
       "Número de registro de la etiqueta."
      ],
      [
-      "Producto del inventario",
+      "Producto del inventario de cultivo",
       "Lista",
       "{producto}",
       "Producto que se descarga al fertilizar."
@@ -1883,7 +1869,7 @@
    [
     "Producto, Bodega y Cantidad",
     "{producto}",
-    "Insumos que salen del inventario al costo promedio."
+    "Insumos que salen de las bodegas del cultivo al costo promedio."
    ]
   ],
   "resultado": {
@@ -1998,12 +1984,12 @@
    [
     "Cantidad usada y bodega de salida",
     "2",
-    "Se descarga del inventario si el producto está enlazado."
+    "Sale de las bodegas del cultivo si el producto está enlazado."
    ],
    [
     "Costo Q",
     "150.00",
-    "Solo si no sale del inventario."
+    "Solo si no sale de una bodega del cultivo."
    ]
   ],
   "nota": "Guarda la etiqueta y la factura de cada producto: respaldan la trazabilidad."
@@ -2556,11 +2542,6 @@
     "Exportación grande, exportación mediano, mercado local y rechazo."
    ],
    [
-    "Entra a la bodega",
-    "{bodega}",
-    "Aparece si la variedad tiene producto terminado."
-   ],
-   [
     "Tarimas iguales, Cajas por tarima y Kg por tarima",
     "1 / 80 / 960",
     "Datos del empaque."
@@ -2789,7 +2770,8 @@
  "cul-gastos": {
   "puntos": [
    "Reúne todos los gastos del cultivo por lote y etapa, con su pago y su póliza.",
-   "Lleva las compras al crédito y sus abonos."
+   "Lleva las compras al crédito y sus abonos.",
+   "Las compras de productos se registran en Inventarios › Inventario de cultivo y se ven en «Compras a bodega»: son inventario hasta que se consumen."
   ],
   "pasos": [
    "Entra a Cultivo de Tomate › Cosecha y finanzas › Finanzas del cultivo › Gastos y pagos y elige la «Empresa».",
@@ -3334,11 +3316,6 @@
     "No pueden pasar de los que faltan por vender."
    ],
    [
-    "Sale de la bodega",
-    "{bodega}",
-    "Descarga el producto terminado."
-   ],
-   [
     "Forma *",
     "Al contado",
     "Al contado, al crédito o ya registrada en Facturación."
@@ -3868,14 +3845,16 @@
  },
  "cul-reportes": {
   "puntos": [
-   "Reúne los listados del cultivo para imprimir o llevar a Excel.",
+   "Reúne los reportes del cultivo entre dos fechas, por clase: producción, enfermedades, ventas y calidad.",
+   "«Producción consolidada» junta costos, labores, cosecha y ventas de cada lote.",
    "Sirven para la administración, el contador, el MAGA y el comprador."
   ],
   "pasos": [
    "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Reportes del cultivo y elige la «Empresa».",
-   "Elige el «Reporte».",
-   "Elige el lote y el periodo cuando el reporte los use.",
-   "Revisa los datos en pantalla.",
+   "Elige la «Clase» y el «Reporte».",
+   "Escribe la fecha inicial y la fecha final.",
+   "Limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
+   "Elige «Agrupar por» para obtener subtotales y revisa «Resumen» y «Gráfica».",
    "Descárgalos en PDF o Excel."
   ],
   "elementos": [
@@ -3889,22 +3868,52 @@
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
      ],
      [
+      "Clase",
+      "Lista",
+      "Producción",
+      "Limita la lista de reportes."
+     ],
+     [
       "Reporte",
       "Lista",
-      "Lotes de producción",
-      "Listado que se quiere ver."
+      "Producción consolidada",
+      "Reporte que se quiere ver."
      ],
      [
-      "Lote",
-      "Lista",
-      "T26-01",
-      "Lote de producción que se ve."
-     ],
-     [
-      "Desde / Hasta",
+      "Fecha inicial / Fecha final",
       "Fechas",
-      "{hoy}",
-      "Periodo que se muestra."
+      "01/12/2026 – 31/12/2026",
+      "Periodo del reporte."
+     ],
+     [
+      "Tipo de cultivo / Variedad",
+      "Listas",
+      "Todos",
+      "Limitan los lotes por tipo de tomate y variedad."
+     ],
+     [
+      "Finca / Invernadero",
+      "Listas",
+      "Todos",
+      "Limitan el lugar."
+     ],
+     [
+      "Etapa de producción / Lote de producción",
+      "Listas",
+      "Todos",
+      "Una etapa o un lote."
+     ],
+     [
+      "Agrupar por",
+      "Lista",
+      "Invernadero",
+      "Separa el reporte en grupos con su subtotal."
+     ],
+     [
+      "Quitar filtros",
+      "Botón",
+      "",
+      "Vuelve a mostrar todo el periodo."
      ],
      [
       "PDF",
@@ -3917,6 +3926,29 @@
       "Botón",
       "",
       "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Detalle",
+      "Paleta",
+      "",
+      "Un renglón por registro, con subtotales por grupo."
+     ],
+     [
+      "Resumen",
+      "Paleta",
+      "",
+      "Un renglón por grupo."
+     ],
+     [
+      "Gráfica",
+      "Paleta",
+      "",
+      "Compara los grupos."
      ]
     ]
    },
@@ -4299,5 +4331,901 @@
    ]
   },
   "nota": "Los límites de los formatos marcados «Práctica recomendada» no salen de una ley: confírmalos con tu agrónomo antes de usarlos. Los documentos ya emitidos conservan los puntos con que se llenaron."
+ },
+ "cul-enfermedades": {
+  "puntos": [
+   "Registra las muestras de cada revisión y las plantas enfermas de cada lote, en la fase en que ocurrió.",
+   "La incidencia se calcula sola: plantas enfermas entre plantas revisadas.",
+   "Cada registro se une al monitoreo de plagas y puede llevar fotografías.",
+   "«Toca revisar» compara lo que pide el catálogo con la última muestra de cada lote."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Mantenimientos › Controles › Enfermedades y muestras.",
+   "Abre «Toca revisar» y pulsa el botón de agregar en la muestra que vas a tomar.",
+   "Escribe la cantidad, el lugar y el resultado. Si va al laboratorio, deja el resultado pendiente y complétalo después.",
+   "Si la muestra sale enferma, el sistema abre el registro de plantas enfermas.",
+   "Elige la enfermedad, escribe las plantas revisadas, enfermas y eliminadas, y lo que se hizo.",
+   "Pulsa la cámara del renglón para agregar las fotografías.",
+   "Cuando el problema termine, edita el registro y cámbialo a «Controlada».",
+   "Pulsa «Reportes» para abrir los reportes de enfermedades."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Plantas enfermas",
+      "Botón",
+      "",
+      "Registra una enfermedad o plaga encontrada en un lote."
+     ],
+     [
+      "Muestra",
+      "Botón",
+      "",
+      "Registra una muestra tomada."
+     ],
+     [
+      "Lote",
+      "Lista",
+      "T27-01",
+      "Un lote o todos."
+     ],
+     [
+      "Fase",
+      "Lista",
+      "5. Floración",
+      "Una de las ocho fases, o todas."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "En tratamiento",
+      "En observación, en tratamiento o controlada."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Plantas enfermas",
+      "Paleta",
+      "",
+      "Todos los registros con su incidencia, severidad y estado."
+     ],
+     [
+      "Por lote y fase",
+      "Paleta",
+      "",
+      "Cuadro de lotes contra fases con la incidencia más alta."
+     ],
+     [
+      "Muestras",
+      "Paleta",
+      "",
+      "Todas las muestras y su resultado."
+     ],
+     [
+      "Toca revisar",
+      "Paleta",
+      "",
+      "Muestras que tocan hoy o están atrasadas."
+     ],
+     [
+      "Gráficas",
+      "Paleta",
+      "",
+      "Incidencia por enfermedad, plantas enfermas por fase y eliminadas por lote."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Un registro",
+   "columnas": [
+    "Lote",
+    "Enfermedad",
+    "Revisadas",
+    "Enfermas",
+    "Incidencia"
+   ],
+   "filas": [
+    [
+     "T27-01",
+     "Tizón temprano",
+     "50",
+     "2",
+     "4 %"
+    ]
+   ]
+  },
+  "consejo": "La marca ▲ indica que la incidencia pasó el límite del catálogo."
+ },
+ "cul-invernaderos": {
+  "puntos": [
+   "Guarda cada invernadero, clasificado por tipo, con su área, su capacidad y las fases que recibe.",
+   "Cada tipo propone fases, plantas por m² y microclima. Puedes crear los tipos que uses.",
+   "«Dónde va cada etapa» define el invernadero de las plantas, la bodega de los materiales y la bodega de la fruta de cada etapa.",
+   "Los registros, el inventario y los Kardex proponen esos lugares.",
+   "Su división espacial separa el área interna, donde crece la planta, y el área externa, con riego, bodega, empaque, desechos y barreras."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Fincas y variedades › Invernaderos.",
+   "Abre «Tipos» y pulsa «Tipo de invernadero» para crear uno, o pulsa una tarjeta para cambiarlo.",
+   "Pulsa «Invernadero» y elige su tipo: las fases, la capacidad y el microclima se proponen solos.",
+   "Abre «Dónde va cada etapa» y pulsa una etapa: marca los invernaderos que la reciben, el principal y sus bodegas.",
+   "Abre la ficha de un invernadero y agrega sus fotografías.",
+   "Pulsa cada equipo de la lista para anotar su cantidad y si está en uso, por instalar o por reparar."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Invernadero",
+      "Botón",
+      "",
+      "Agrega un invernadero con su lista de equipos."
+     ],
+     [
+      "Tipo de invernadero",
+      "Botón",
+      "",
+      "Crea un tipo con sus fases, sus plantas por m² y su microclima."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "Macrotúnel",
+      "Solo los de ese tipo."
+     ],
+     [
+      "Recibe la fase",
+      "Lista",
+      "3. Trasplante",
+      "Solo los que aceptan esa fase."
+     ],
+     [
+      "Equipo o espacio",
+      "Botón",
+      "",
+      "Agrega un renglón al área interna o externa."
+     ],
+     [
+      "Estado",
+      "Lista",
+      "En servicio",
+      "En servicio, en mantenimiento o fuera de servicio."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Invernaderos por tipo",
+      "Paleta",
+      "",
+      "Tarjetas agrupadas por tipo, con fotografía, ocupación y microclima."
+     ],
+     [
+      "Tipos",
+      "Paleta",
+      "",
+      "Los tipos de invernadero y lo que proponen."
+     ],
+     [
+      "Dónde va cada etapa",
+      "Paleta",
+      "",
+      "El lugar de las plantas, los materiales y la fruta de cada etapa."
+     ],
+     [
+      "Área interna y externa",
+      "Paleta",
+      "",
+      "Todos los equipos y espacios, con su función y su estado."
+     ]
+    ]
+   },
+   {
+    "grupo": "Dónde va la etapa",
+    "filas": [
+     [
+      "Invernaderos que reciben sus plantas",
+      "Casillas",
+      "NAVE 03",
+      "Solo en ellos se pueden ubicar plantas de esa etapa."
+     ],
+     [
+      "Invernadero principal",
+      "Lista",
+      "NAVE 03",
+      "Es el primero que se propone al ubicar."
+     ],
+     [
+      "Bodega de materiales",
+      "Lista",
+      "P1 · Bodega de bandejas",
+      "De ahí sale lo que se consume, si tiene existencia."
+     ],
+     [
+      "Bodega de la fruta",
+      "Lista",
+      "P8 · Cuarto frío y embarques",
+      "Se pide desde la cosecha."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Un invernadero",
+   "columnas": [
+    "Nombre",
+    "Área m²",
+    "Caben",
+    "Ocupación"
+   ],
+   "filas": [
+    [
+     "NAVE 1",
+     "1,000",
+     "2,500 plantas",
+     "80 %"
+    ]
+   ]
+  },
+  "consejo": "Pon el invernadero en mantenimiento para que no se ofrezca al ubicar plantas."
+ },
+ "cul-ubicaciones": {
+  "puntos": [
+   "Dice en qué invernadero está cada lote, cuántas plantas hay y cuánto espacio queda.",
+   "El sistema solo ofrece los invernaderos que reciben la fase del lote y no deja pasar de su capacidad.",
+   "Compara la última medición de clima de los lotes con el microclima del invernadero.",
+   "Al cerrar un lote, su espacio queda libre."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Mantenimientos › Producción › Ubicación de plantas.",
+   "En «Por ubicar» pulsa «Ubicar», elige el invernadero, las plantas y las camas.",
+   "Cuando el lote cambie de fase y aparezca «Toca mover», pulsa el botón de mover y elige el nuevo invernadero.",
+   "Usa el botón de retirar cuando se eliminen plantas, y escribe el motivo.",
+   "Abre «Historial» para ver las entradas y salidas de cada lote.",
+   "Abre «Procesos por invernadero» para ver todo lo que se hizo en cada uno: labores, clima, fertilización, sanidad y cortes."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Ubicar plantas",
+      "Botón",
+      "",
+      "Pone las plantas de un lote en un invernadero."
+     ],
+     [
+      "Mover",
+      "Botón",
+      "",
+      "Pasa todas las plantas, o una parte, a otro invernadero."
+     ],
+     [
+      "Retirar",
+      "Botón",
+      "",
+      "Saca plantas con su motivo."
+     ],
+     [
+      "Anular",
+      "Botón",
+      "",
+      "Deshace una ubicación equivocada y devuelve las plantas a donde estaban."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Mapa",
+      "Paleta",
+      "",
+      "Un bloque por invernadero con sus lotes, su ocupación y su clima."
+     ],
+     [
+      "Procesos por invernadero",
+      "Paleta",
+      "",
+      "Todo lo registrado en cada invernadero, en la fase de ese día."
+     ],
+     [
+      "Historial",
+      "Paleta",
+      "",
+      "Todas las entradas y salidas."
+     ],
+     [
+      "Gráficas",
+      "Paleta",
+      "",
+      "Ocupación, plantas por fase y por lote, y espacio libre."
+     ]
+    ]
+   }
+  ],
+  "consejo": "La marca ▲ señala una temperatura o humedad fuera del microclima del invernadero."
+ },
+ "cul-fotografias": {
+  "puntos": [
+   "Guarda la imagen de cada fase y proceso de cada lote de producción.",
+   "Cada fotografía lleva lo que muestra, su fecha y una nota.",
+   "También reúne las fotografías de las muestras y de las plantas enfermas."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Mantenimientos › Producción › Fotografías por fase y lote.",
+   "Pulsa la casilla del lote y la fase.",
+   "Elige lo que muestran las nuevas y pulsa «Agregar fotografías». Puedes subir varias a la vez.",
+   "Pulsa «Datos» para cambiar la fecha o la nota.",
+   "Pulsa «Usar como principal» en la que quieras ver en el cuadro.",
+   "Abre «Galería» para buscar por lote, fase o proceso."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Agregar fotografías",
+      "Botón",
+      "",
+      "Abre la cámara del teléfono o los archivos de la computadora."
+     ],
+     [
+      "Muestra",
+      "Lista",
+      "Cosecha",
+      "Plantas, terreno, labores, riego, clima, plagas, muestras, calidad, cosecha, empaque u otro."
+     ],
+     [
+      "Usar como principal",
+      "Botón",
+      "",
+      "Pone esa imagen en el cuadro."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fotografía después de confirmar."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Por lote y fase",
+      "Paleta",
+      "",
+      "Cuadro de lotes contra las ocho fases con su imagen principal."
+     ],
+     [
+      "Galería",
+      "Paleta",
+      "",
+      "Todas las fotografías con filtros."
+     ]
+    ]
+   }
+  ],
+  "consejo": "En la ficha del lote, la pestaña «Fotografías» muestra las de la fase elegida."
+ },
+ "cul-procesos": {
+  "puntos": [
+   "Define qué se hace en el área externa y en las etapas A a D del área interna.",
+   "Cada proceso dice desde qué día toca, cada cuánto y qué datos se anotan, con su rango.",
+   "El catálogo trae diecinueve procesos: piloneo, agua, fertirriego, esclusas, desechos, acopio, suelo, trasplante, tutoreo, poda, ventilación, polinización, raleo, deshoje, corte y descuelgue, entre otros."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Plantilla del cultivo › Procesos internos y externos.",
+   "Pulsa el lápiz de un proceso para cambiar sus días, su frecuencia o sus rangos.",
+   "Pulsa «Proceso» para agregar uno propio de tu finca.",
+   "En «Lo que se anota» escribe cada dato, su tipo, su mínimo y su máximo.",
+   "Quita la marca «Activo» si tu finca no hace ese proceso."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Área o etapa",
+      "Lista",
+      "B · Desarrollo vegetativo",
+      "Área externa o una de las cuatro etapas internas."
+     ],
+     [
+      "Proceso",
+      "Botón",
+      "",
+      "Agrega un proceso propio."
+     ],
+     [
+      "Se lleva por",
+      "Lista",
+      "Lote",
+      "Por lote de producción o por finca."
+     ],
+     [
+      "Cada cuántos días",
+      "Número",
+      "7",
+      "Cero significa una sola vez."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Un proceso",
+   "columnas": [
+    "Proceso",
+    "Cuándo",
+    "Frecuencia",
+    "Dato"
+   ],
+   "filas": [
+    [
+     "Trasplante",
+     "Día 0 a 15",
+     "Una vez",
+     "Altura del pilón: 12 a 15 cm"
+    ]
+   ]
+  },
+  "consejo": "Los rangos son de partida: confírmalos con tu agrónomo antes de usarlos."
+ },
+ "cul-viveros": {
+  "puntos": [
+   "Lista los viveros que venden pilones, con su certificado y su vencimiento.",
+   "Se elige al crear un lote con pilones comprados y al registrar el piloneo."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Catálogos › Fincas y variedades › Piloneras.",
+   "Pulsa «Nuevo» y escribe el nombre y el registro.",
+   "Marca «Certificada» y escribe la fecha en que vence.",
+   "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Nuevo",
+      "Botón",
+      "",
+      "Agrega una fila con el código siguiente, que ya queda guardada."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Borra la fila después de confirmar. Si está en uso, desmarca «Activo» en su lugar."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Registro o certificado",
+      "Texto",
+      "",
+      "Número que da la autoridad o el laboratorio."
+     ],
+     [
+      "Certificada",
+      "Casilla",
+      "Marcada",
+      "Indica que sus pilones tienen certificado sanitario."
+     ],
+     [
+      "Vence",
+      "Fecha",
+      "",
+      "Último día de vigencia del certificado."
+     ]
+    ]
+   }
+  ],
+  "consejo": "Si el certificado venció, la recepción de pilones queda marcada fuera de rango."
+ },
+ "cul-bitacora": {
+  "puntos": [
+   "Es el registro diario de los procesos del área externa y de las etapas A a D.",
+   "El tablero dice qué toca, qué está atrasado y qué quedó fuera de rango, por lote y por finca.",
+   "Cada registro pasa por supervisión: se aprueba o se pide corregirlo.",
+   "El corte escalonado toma sus datos de Cosecha y clasificación."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Mantenimientos › Controles › Procesos por área.",
+   "En «Tablero» pulsa una casilla para registrar ese proceso.",
+   "Llena lo que se revisa. Cada número muestra su rango.",
+   "Abre «Supervisión» y pulsa el ojo de un registro para revisarlo.",
+   "Pulsa «Aprobar», o «Pedir corrección» y escribe qué se debe corregir.",
+   "Quien corrige abre el registro, cambia los datos y lo guarda: vuelve a supervisión.",
+   "Abre «Gráficas» para ver el cumplimiento por área."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Registrar",
+      "Botón",
+      "",
+      "Elige un proceso y registra lo que se hizo."
+     ],
+     [
+      "Área o etapa",
+      "Lista",
+      "C · Floración y cuajado",
+      "Área externa o una de las cuatro etapas internas."
+     ],
+     [
+      "Supervisión",
+      "Lista",
+      "Por corregir",
+      "Por supervisar, conforme, por corregir o corregido."
+     ],
+     [
+      "Resultado",
+      "Lista",
+      "Fuera de rango",
+      "Registros con algún dato fuera de su rango."
+     ],
+     [
+      "Aprobar",
+      "Botón",
+      "",
+      "Cierra el registro: ya no se puede cambiar."
+     ],
+     [
+      "Pedir corrección",
+      "Botón",
+      "",
+      "Lo devuelve con una nota y avisa en el tablero de producción."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Tablero",
+      "Paleta",
+      "",
+      "Procesos contra lotes y fincas, con lo que toca hoy."
+     ],
+     [
+      "Registros",
+      "Paleta",
+      "",
+      "Todo lo registrado."
+     ],
+     [
+      "Supervisión",
+      "Paleta",
+      "",
+      "Lo que falta revisar o corregir."
+     ],
+     [
+      "Gráficas",
+      "Paleta",
+      "",
+      "Cumplimiento por área, pendientes y datos fuera de rango."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Un registro",
+   "columnas": [
+    "Proceso",
+    "Lo registrado",
+    "Fuera de rango",
+    "Supervisión"
+   ],
+   "filas": [
+    [
+     "Ventilación y manejo de cortinas",
+     "Humedad: 84 %",
+     "Humedad",
+     "Por corregir"
+    ]
+   ]
+  },
+  "consejo": "El PDF del tablero sirve como hoja de cumplimiento para una auditoría."
+ },
+ "cul-rep-enfermedades": {
+  "puntos": [
+   "Reúne los reportes de los registros y consultas de enfermedades.",
+   "La incidencia son las plantas enfermas de cada cien revisadas; en los totales se calcula de nuevo.",
+   "«Tratamientos por enfermedad» compara el conteo anterior y el siguiente a cada aplicación."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Reportes de enfermedades, o pulsa «Reportes» en Enfermedades y muestras.",
+   "Elige el «Reporte» y el periodo.",
+   "Limita por enfermedad, causa, severidad o estado, y por tipo de cultivo, invernadero, etapa o lote.",
+   "Elige «Agrupar por» para obtener subtotales.",
+   "Pulsa «PDF» o «Excel»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Reporte",
+      "Lista",
+      "Incidencia de enfermedades",
+      "Reporte que se quiere ver."
+     ],
+     [
+      "Fecha inicial / Fecha final",
+      "Fechas",
+      "01/12/2026 – 31/12/2026",
+      "Periodo del reporte."
+     ],
+     [
+      "Tipo de cultivo / Variedad",
+      "Listas",
+      "Todos",
+      "Limitan los lotes por tipo de tomate y variedad."
+     ],
+     [
+      "Finca / Invernadero",
+      "Listas",
+      "Todos",
+      "Limitan el lugar."
+     ],
+     [
+      "Etapa de producción / Lote de producción",
+      "Listas",
+      "Todos",
+      "Una etapa o un lote."
+     ],
+     [
+      "Agrupar por",
+      "Lista",
+      "Invernadero",
+      "Separa el reporte en grupos con su subtotal."
+     ],
+     [
+      "Quitar filtros",
+      "Botón",
+      "",
+      "Vuelve a mostrar todo el periodo."
+     ],
+     [
+      "Enfermedad / Causa / Severidad / Estado",
+      "Listas",
+      "Todos",
+      "Cambian según el reporte."
+     ],
+     [
+      "Registros",
+      "Botón",
+      "",
+      "Abre Enfermedades y muestras."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Detalle",
+      "Paleta",
+      "",
+      "Un renglón por registro, con subtotales por grupo."
+     ],
+     [
+      "Resumen",
+      "Paleta",
+      "",
+      "Un renglón por grupo."
+     ],
+     [
+      "Gráfica",
+      "Paleta",
+      "",
+      "Compara los grupos."
+     ]
+    ]
+   },
+   {
+    "grupo": "Reportes",
+    "filas": [
+     [
+      "Registro de plantas enfermas",
+      "Reporte",
+      "",
+      "Cada caso con su enfermedad, plantas, severidad y lo que se hizo."
+     ],
+     [
+      "Incidencia de enfermedades",
+      "Reporte",
+      "",
+      "Plantas enfermas de cada cien revisadas."
+     ],
+     [
+      "Enfermedades sin controlar",
+      "Reporte",
+      "",
+      "Casos abiertos, sus días y sus aplicaciones."
+     ],
+     [
+      "Muestras de sanidad",
+      "Reporte",
+      "",
+      "Muestras tomadas y su resultado."
+     ],
+     [
+      "Revisiones de plagas y enfermedades",
+      "Reporte",
+      "",
+      "Conteos contra su límite."
+     ],
+     [
+      "Tratamientos por enfermedad, Aplicaciones fitosanitarias",
+      "Reporte",
+      "",
+      "Lo aplicado y su efecto."
+     ]
+    ]
+   }
+  ],
+  "consejo": "Revisa cada semana «Enfermedades sin controlar» antes de planear las aplicaciones."
  }
 }

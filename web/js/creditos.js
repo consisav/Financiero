@@ -280,7 +280,7 @@
       const t = e.target.closest('.cre-tj'); if (t && ctx.pMae.contains(t)) { f.sel = Number(t.dataset.id); return ctx.pintar(true); }
       op.clic?.(e, ctx, f);
     });
-    (async () => { if (await ctx.cargarBase()) { ctx.nombreCuentaBancaria ||= (b) => b.nombre; await ctx.recargar(); } })();
+    (async () => { if (await ctx.cargarBase()) { ctx.nombreCuentaBancaria ||= (b) => b.nombre; await op.base?.(ctx); await ctx.recargar(); } })();
     return ctx;
   }
   const fSel = (k, t, op, { leer, todos } = {}) => `<label class="campo"><span>${t}</span><select data-f="${k}" ${leer ? 'data-leer' : ''}>${todos ? `<option value="">${todos}</option>` : ''}${lista2(op).map(([a, x]) => `<option value="${esc(String(a))}">${esc(x)}</option>`).join('')}</select></label>`;

@@ -696,5 +696,7 @@ begin
     if f.proname !~ '_int$' and f.proname not in ('cul_exige', 'cul_fecha', 'cul_etapa_de') then execute format('grant execute on function %s to authenticated', f.firma); end if;
   end loop;
 end $$;
+-- Si el inventario propio del cultivo (736) ya está instalado, lo que este script vuelve a crear se deja como él lo necesita.
+do $$ begin if to_regprocedure('public.cul_inventario_propio_int()') is not null then perform public.cul_inventario_propio_int(); end if; end $$;
 notify pgrst, 'reload schema';
 select 'Cultivo de Tomate: contabilidad automática por etapa instalada. Asigna las cuentas en Catálogos › Cuentas contables.' resultado;

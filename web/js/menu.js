@@ -593,7 +593,16 @@ window.MODULOS = [
     // Catálogos (script 143): los grupos Generales y Proveedores de Compras y el grupo Productos de
     // Facturación/Ventas, con las mismas pantallas y tablas (se llenan al final de este archivo).
     subgrupos: {
-      catalogos: [],
+      catalogos: [
+        {
+          subgrupo: 'Inventario de cultivo',
+          soloCultivo: true,
+          icono: 'ti-plant-2',
+          pantallas: [
+            { id: 'catalogo-cultivo', nombre: 'Catálogo de productos de cultivo', icono: 'ti-books', destacado: true, soloCultivo: true, descripcion: 'Semillas, sustratos, riego, control de clima, fertilizantes, fitosanitarios y empaque del cultivo, con sus tipos, características, variedades, bodegas y fotografías. Es aparte del catálogo de productos. PDF y Excel.' }
+          ]
+        }
+      ],
       registros: [
         {
           subgrupo: 'Movimientos',
@@ -645,6 +654,16 @@ window.MODULOS = [
             { id: 'minimos-y-maximos', nombre: 'Mínimos y máximos', icono: 'ti-arrows-vertical', descripcion: 'Existencia contra puntos mínimos y máximos por producto y bodega: estado, cantidad y valor a pedir; mínimos y máximos editables.' },
             { id: 'costos', nombre: 'Costos', icono: 'ti-coin', descripcion: 'Costo del catálogo contra el último costo y el promedio ponderado de compras, con la diferencia; actualización del costo.' }
           ]
+        },
+        {
+          subgrupo: 'Inventario de cultivo',
+          soloCultivo: true,
+          icono: 'ti-plant-2',
+          pantallas: [
+            { id: 'inventario-cultivo', nombre: 'Inventario de cultivo', icono: 'ti-plant-2', destacado: true, soloCultivo: true, descripcion: 'Lo que hay en las bodegas de cada una de las ocho fases del tomate y en las de insumos: plantas, fruta, tarimas, fertilizantes y materiales, con entradas, consumos, traslados y ajustes. Es aparte del inventario de productos. PDF y Excel.' },
+            { id: 'kardex-cultivo-con-costos', nombre: 'Kardex de cultivo con costos', icono: 'ti-report-money', soloCultivo: true, descripcion: 'Entradas, salidas y saldo de cada producto del cultivo —fertilizantes, fitosanitarios, riego, control de clima, semilla y empaque— y de las plantas y la fruta de cada lote, con costo unitario, valores y costo promedio. PDF y Excel.' },
+            { id: 'kardex-cultivo-sin-costos', nombre: 'Kardex de cultivo sin costos', icono: 'ti-list-numbers', soloCultivo: true, descripcion: 'El mismo kardex solo con cantidades, para el personal de bodega y de campo: productos del cultivo, plantas y fruta, con su lote, su fase y su saldo. PDF y Excel.' }
+          ]
         }
       ],
       procesos: [
@@ -668,6 +687,14 @@ window.MODULOS = [
             { id: 'valuacion-de-inventario', nombre: 'Valuación de inventario', icono: 'ti-report-money', descripcion: 'Existencia a una fecha valuada al costo promedio ponderado, con el porcentaje de cada producto. PDF y Excel.' },
             { id: 'valuacion-metodos', nombre: 'Valuación por método', icono: 'ti-stack-2', destacado: true, descripcion: 'La existencia al costo promedio, PEPS y UEPS, con la diferencia de cada producto. PDF y Excel.' },
             { id: 'rotacion-de-inventario', nombre: 'Rotación', icono: 'ti-refresh', descripcion: 'Rotación y días de inventario del 1 de enero a la fecha; clasificación alta, media, baja y sin movimiento. PDF y Excel.' }
+          ]
+        },
+        {
+          subgrupo: 'Inventario de cultivo',
+          icono: 'ti-plant-2',
+          soloCultivo: true,
+          pantallas: [
+            { id: 'reportes-cultivo', nombre: 'Reportes de inventario de cultivo', icono: 'ti-report-analytics', destacado: true, soloCultivo: true, descripcion: 'Kardex, existencias, consumos, fruta y costos del cultivo entre dos fechas, por tipo de cultivo, variedad, finca, invernadero, etapa y lote de producción. Producción por un lado; materiales e insumos por otro. PDF y Excel.' }
           ]
         }
       ]
@@ -1055,14 +1082,17 @@ window.MODULOS = [
       catalogos: [
         { subgrupo: 'Fincas y variedades', icono: 'ti-map-pin', pantallas: [
           { id: 'cul-fincas', nombre: 'Fincas', icono: 'ti-map-pin', descripcion: 'Lugares donde se cultiva, con su ubicación y altitud.' },
-          { id: 'cul-variedades', nombre: 'Variedades de tomate', icono: 'ti-seeding', descripcion: 'Tipo, hábito, densidad, rendimiento y precio de cada variedad.' }
+          { id: 'cul-variedades', nombre: 'Variedades de tomate', icono: 'ti-seeding', descripcion: 'Tipo, hábito, densidad, rendimiento y precio de cada variedad.' },
+          { id: 'cul-invernaderos', nombre: 'Invernaderos', icono: 'ti-building-tunnel', descripcion: 'Área interna y externa, capacidad, microclima, fases que recibe y fotografías.' },
+          { id: 'cul-viveros', nombre: 'Piloneras', icono: 'ti-plant', descripcion: 'Viveros que venden pilones, con su certificado y vencimiento.' }
         ] },
         { subgrupo: 'Plantilla del cultivo', icono: 'ti-timeline', pantallas: [
           { id: 'cul-etapas', nombre: 'Etapas y condiciones', icono: 'ti-timeline', descripcion: 'Días de cada etapa y rangos de temperatura, pH y humedad que generan alertas.' },
-          { id: 'cul-labores-base', nombre: 'Labores por etapa', icono: 'ti-list-check', descripcion: 'Labores que forman el calendario de cada lote nuevo.' }
+          { id: 'cul-labores-base', nombre: 'Labores por etapa', icono: 'ti-list-check', descripcion: 'Labores que forman el calendario de cada lote nuevo.' },
+          { id: 'cul-procesos', nombre: 'Procesos internos y externos', icono: 'ti-layout-grid', descripcion: 'Qué se hace en cada área y etapa, cada cuánto y qué se anota.' }
         ] },
         { subgrupo: 'Sanidad', icono: 'ti-bug', pantallas: [
-          { id: 'cul-plagas', nombre: 'Plagas y enfermedades', icono: 'ti-bug', descripcion: 'Qué se revisa en el campo y su límite de acción.' },
+          { id: 'cul-plagas', nombre: 'Plagas y enfermedades', icono: 'ti-bug', descripcion: 'Tipos de enfermedades, síntomas, manejo, fotografías y muestras de cada proceso.' },
           { id: 'cul-fitosanitarios', nombre: 'Productos fitosanitarios', icono: 'ti-spray', descripcion: 'Registro MAGA, carencia, reingreso y dosis de cada producto.' }
         ] },
         { subgrupo: 'Nutrición e inocuidad', icono: 'ti-shield-check', pantallas: [
@@ -1082,12 +1112,16 @@ window.MODULOS = [
           { id: 'cul-tablero', nombre: 'Tablero de producción', icono: 'ti-layout-dashboard', descripcion: 'Etapa de cada lote, avance, cosecha estimada y lo que hay que atender hoy.' },
           { id: 'cul-lotes', nombre: 'Lotes de producción', icono: 'ti-plant-2', descripcion: 'Ficha de cada lote: labores, clima, fertilización y calidad de cada etapa.' },
           { id: 'cul-labores', nombre: 'Labores de campo', icono: 'ti-checklist', descripcion: 'Labores pendientes y hechas de todos los lotes.' },
-          { id: 'cul-sanidad', nombre: 'Sanidad y carencia', icono: 'ti-bug', descripcion: 'Monitoreo de plagas, aplicaciones y fecha en que se puede cortar.' }
+          { id: 'cul-sanidad', nombre: 'Sanidad y carencia', icono: 'ti-bug', descripcion: 'Monitoreo de plagas, aplicaciones y fecha en que se puede cortar.' },
+          { id: 'cul-ubicaciones', nombre: 'Ubicación de plantas', icono: 'ti-map-pin', descripcion: 'En qué invernadero está cada lote, cuánto espacio queda y qué toca mover.' },
+          { id: 'cul-fotografias', nombre: 'Fotografías por fase y lote', icono: 'ti-camera', descripcion: 'Imágenes de cada fase y proceso de cada lote de producción.' }
         ] },
         { subgrupo: 'Controles', icono: 'ti-shield-check', pantallas: [
           { id: 'cul-nutricion', nombre: 'Fertilización por etapa', icono: 'ti-droplet-half-2', descripcion: 'Fertilizantes aplicados y su aporte contra el plan de cada etapa.' },
           { id: 'cul-clima', nombre: 'Control de clima', icono: 'ti-cloud-rain', descripcion: 'Temperatura, humedad, lluvia y viento, con avisos de helada y tizón tardío.' },
           { id: 'cul-sanitizacion', nombre: 'Sanitización e inocuidad', icono: 'ti-shield-check', descripcion: 'Licencias, limpieza, análisis y demás controles que pide el MAGA.' },
+          { id: 'cul-bitacora', nombre: 'Procesos por área', icono: 'ti-clipboard-data', descripcion: 'Registro y supervisión del área externa y de las etapas A a D.' },
+          { id: 'cul-enfermedades', nombre: 'Enfermedades y muestras', icono: 'ti-virus-search', descripcion: 'Muestras de cada revisión y plantas enfermas por lote y fase.' },
           { id: 'cul-calidad', nombre: 'Documentos de calidad', icono: 'ti-file-check', descripcion: 'Control de calidad de cada etapa: llenar, emitir, firmar y corregir.' }
         ] }
       ],
@@ -1116,7 +1150,8 @@ window.MODULOS = [
       ],
       reportes: [
         { subgrupo: 'Reportes', icono: 'ti-printer', pantallas: [
-          { id: 'cul-reportes', nombre: 'Reportes del cultivo', icono: 'ti-report-analytics', descripcion: 'Lotes, labores, aplicaciones, clima, fertilización, controles sanitarios, cosecha, gastos, ventas y embarques en PDF y Excel.' }
+          { id: 'cul-reportes', nombre: 'Reportes del cultivo', icono: 'ti-report-analytics', descripcion: 'Producción consolidada, lotes, labores, clima, fertilización, sanidad, procesos, cosecha, costos y ventas entre dos fechas, por tipo de cultivo, variedad, finca, invernadero, etapa y lote de producción. PDF y Excel.' },
+          { id: 'cul-rep-enfermedades', nombre: 'Reportes de enfermedades', icono: 'ti-virus-search', descripcion: 'Plantas enfermas, incidencia, casos sin controlar, muestras y resultados, revisiones y tratamientos, por fechas, enfermedad, tipo de cultivo, invernadero, etapa y lote de producción. PDF y Excel.' }
         ] }
       ]
     },

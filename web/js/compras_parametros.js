@@ -71,6 +71,16 @@
     const cambiosGen = () => CAMPOS.some((k) => String(valorDe(k)) !== String((guardado || vacio)[k] ?? ''));
     const cambios = () => cambiosGen() || cambiosEt();
     const enSeccion = () => (seccion === 'ETIQUETAS' ? etFila : guardado);
+    // Lo que resulta de «Por hoja» con la medida: columnas y filas, tope y aviso si lo escrito no cabía.
+    let etTope = {};
+    const hojaEt = (t, f, c) => (etTope[t] ? `<b class="etq-ojo">No caben ${etTope[t]} de ${f.ancho} × ${f.alto} mm: el máximo es ${c.max}.</b>` : `${c.c} × ${c.r} en la hoja · caben hasta ${c.max}${c.n > c.normal ? ' · con menos separación' : ''}`);
+    // «Por hoja» nunca pasa de lo que admite la medida: se baja al tope y se avisa. La cantidad normal no se guarda (sigue a la medida).
+    function ajustarHoja(t, tj, k) {
+      const f = et.formatos[t], c = E.cabida(f), p = Number(f.por_hoja) || 0; etTope[t] = p > c.max ? p : 0;
+      if (p > c.max) f.por_hoja = c.max; if (Number(f.por_hoja) === c.normal) delete f.por_hoja;
+      const i = tj.querySelector('[data-ef=por_hoja]'), x = tj.querySelector('[data-hoja]'); if (!i) return;
+      i.max = c.max; i.title = `Caben hasta ${c.max} de ${f.ancho} × ${f.alto} mm en una hoja carta`; if (k !== 'por_hoja') i.value = c.n; x.innerHTML = hojaEt(t, f, c);
+    }
     // Tarjeta de cada etiqueta: muestra a escala, medida, papel y datos.
     function tarjetaEt(t) {
       const f = et.formatos[t], x = E.TIPOS[t], est = E.MEDIDAS.some(([a, b]) => a === Number(f.ancho) && b === Number(f.alto)), dE = ed && !etFalta ? '' : 'disabled', c = E.cabida(f);
@@ -79,7 +89,8 @@
         <div class="pcm-et-m"><label class="campo"><span>Medida (mm)</span><select data-ef="medida" ${dE}>${E.MEDIDAS.map(([a, b]) => `<option value="${a}x${b}" ${a === Number(f.ancho) && b === Number(f.alto) ? 'selected' : ''}>${a} × ${b}</option>`).join('')}<option value="" ${est ? '' : 'selected'}>Otra medida</option></select></label>
           <label class="campo"><span>Ancho</span><input type="number" min="25" max="200" data-ef="ancho" value="${f.ancho}" ${dE}></label><label class="campo"><span>Alto</span><input type="number" min="20" max="250" data-ef="alto" value="${f.alto}" ${dE}></label>
           <label class="campo"><span>Papel</span><select data-ef="papel" ${dE}><option value="ROLLO" ${f.papel === 'ROLLO' ? 'selected' : ''}>Rollo</option><option value="CARTA" ${f.papel === 'CARTA' ? 'selected' : ''}>Carta</option></select></label>
-          ${f.papel === 'ROLLO' ? `<label class="campo"><span>Por fila</span><select data-ef="columnas" ${dE}>${[1, 2, 3, 4].map((n) => `<option ${n === Number(f.columnas) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : `<label class="campo"><span>Por hoja</span><input value="${c.c * c.r}" disabled></label>`}</div>
+          ${f.papel === 'ROLLO' ? `<label class="campo"><span>Por fila</span><select data-ef="columnas" ${dE}>${[1, 2, 3, 4].map((n) => `<option ${n === Number(f.columnas) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : `<label class="campo"><span>Por hoja</span><input type="number" min="1" max="${c.max}" data-ef="por_hoja" value="${c.n}" title="${`Caben hasta ${c.max} de ${f.ancho} × ${f.alto} mm en una hoja carta`}" ${dE}></label>`}</div>
+        ${f.papel === 'CARTA' ? `<p class="pcm-ayuda pcm-et-h" data-hoja>${hojaEt(t, f, c)}</p>` : ''}
         <div class="pcm-et-d" role="group" aria-label="Datos de la etiqueta">${Object.entries(E.DATOS[t]).map(([k, n]) => `<label><input type="checkbox" data-ed="${k}" ${f.datos.includes(k) ? 'checked' : ''} ${dE}> ${n}</label>`).join('')}</div></section>`;
     }
     function muestraEt(t) {
@@ -182,7 +193,9 @@
         if (d) f.datos = Object.keys(E.DATOS[t]).filter((x) => (x === d ? e.target.checked : f.datos.includes(x)));
         else if (k === 'medida') { if (!e.target.value) return tj.querySelector('[data-ef=ancho]').focus(); [f.ancho, f.alto] = e.target.value.split('x').map(Number); }
         else if (k === 'ancho' || k === 'alto') { const v = Number(e.target.value), [a, b] = k === 'ancho' ? [25, 200] : [20, 250]; e.target.setCustomValidity(v >= a && v <= b ? '' : `De ${a} a ${b} mm`); if (!e.target.reportValidity()) return; f[k] = v; tj.querySelector('[data-ef=medida]').value = E.MEDIDAS.some(([x, y]) => x === Number(f.ancho) && y === Number(f.alto)) ? `${f.ancho}x${f.alto}` : ''; }
+        else if (k === 'por_hoja') { const v = Math.floor(Number(e.target.value)); if (e.target.value === '') { delete f.por_hoja; etTope[t] = 0; } else if (!(v >= 1)) { e.target.setCustomValidity('Al menos 1 por hoja'); e.target.reportValidity(); return; } else f.por_hoja = v; e.target.setCustomValidity(''); }
         else if (k === 'columnas') f.columnas = Number(e.target.value); else if (k === 'papel') f.papel = e.target.value;
+        if (['medida', 'papel', 'ancho', 'alto', 'por_hoja'].includes(k)) ajustarHoja(t, tj, k);
         if (k === 'medida' || k === 'papel') return repintarEt(`[data-et="${t}"] [data-ef=${k}]`);
         muestraEt(t); return estadoBotones();
       }
@@ -199,9 +212,11 @@
       estadoBotones();
     });
     panel.addEventListener('change', async (e) => {
+      if (e.target.dataset.ef === 'por_hoja') { const t = e.target.closest('[data-et]').dataset.et; e.target.value = E.cabida(et.formatos[t]).n; return; }
       if (!e.target.matches('[data-empresa]')) return;
       if (cambios() && !confirm('Hay cambios sin guardar en esta empresa. ¿Cambiar de empresa y descartarlos?')) { e.target.value = String(elegida); return; }
       elegida = Number(e.target.value);
+      etTope = {};
       if (await cargar()) pintar();
     });
     panel.addEventListener('click', async (e) => {
@@ -210,7 +225,7 @@
       if (gi) { if (gi.dataset.giro === et.giro) return; const p = E.propuesta(gi.dataset.giro); if (cambiosEt() && !confirm('¿Reemplazar las medidas y los datos por la propuesta de este giro?')) return; et = { ...et, giro: gi.dataset.giro, formatos: p }; return repintarEt(`[data-giro=${et.giro}]`); }
       const a = e.target.closest('[data-accion]');
       if (!a) return;
-      if (a.dataset.accion === 'descartar') { datos = { ...vacio, ...(guardado || {}) }; const y = JSON.parse(etG); et = { giro: y.g, tipo_precio_id: y.p, formatos: y.f }; pintar(); return; }
+      if (a.dataset.accion === 'descartar') { datos = { ...vacio, ...(guardado || {}) }; const y = JSON.parse(etG); et = { giro: y.g, tipo_precio_id: y.p, formatos: y.f }; etTope = {}; pintar(); return; }
       if (a.dataset.accion !== 'guardar') return;
       const err = panel.querySelector('.pcm-error');
       const malos = ['avisos_cotizado', 'avisos_autorizado'].flatMap((k) => String(datos[k] || '').split(/[,;\s]+/).filter(Boolean).filter((c) => !correoValido(c)));

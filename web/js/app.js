@@ -17,6 +17,7 @@
   let roles = [];
   let rolesCache = [];
   const CLAVE_EMPRESA = 'fin.empresa_elegida'; // en esta pestaña ya se eligió la empresa de la sesión
+  let cultivo = [];       // empresas que usan el cultivo de tomate [{ id, organizacion_id }] (script 736)
   let modulosEmpresa = null; // módulos habilitados a la empresa conectada (Acceso Sistemas); null = todos
   let empresas = null;    // empresas del usuario [{ id, codigo, nombre_comercial, organizacion_id, rol_id }]; null = todas (Super Administrador o sin script 96)
 
@@ -35,6 +36,8 @@
     urlSitio,
     // Empresas (localidades) a las que entra el usuario; null = todas.
     empresas: () => empresas,
+    // La empresa conectada usa el cultivo de tomate; el Super Administrador Global trabaja con todas las de su organización.
+    usaCultivo: () => cultivo.some((x) => !perfil?.localidad_id || x.id === perfil.localidad_id || (perfil.es_global && x.organizacion_id === perfil.organizacion_id)),
     // Debe coincidir con public.puede_editar_catalogos() en Supabase
     puedeEditarCatalogos: () => !!perfil && perfil.activo && ['superadministrador', 'administrador'].includes(perfil.rol_id),
     // Permiso del rol en un módulo (Ayuda: «Ir a la pantalla» en modo consulta u operación).
@@ -299,8 +302,9 @@
     rolesCache = rs || [];
     if (await elegirEmpresa()) return;
     modulosEmpresa = null;
-    if (perfil.localidad_id && !perfil.es_global) {
-      const ma = await sb.rpc('modulos_permitidos', { p_localidad: perfil.localidad_id });
+    const [cu, ma] = await Promise.all([permisos.inventarios?.puede_ver ? sb.rpc('cul_inventario_empresas') : { data: [] }, perfil.localidad_id && !perfil.es_global ? sb.rpc('modulos_permitidos', { p_localidad: perfil.localidad_id }) : null]);
+    cultivo = !cu.error && Array.isArray(cu.data) ? cu.data : [];
+    if (ma) {
       if (!ma.error && Array.isArray(ma.data)) modulosEmpresa = ma.data;
     }
     aplicarAlcance();
@@ -696,12 +700,13 @@
   // Subgrupos desplegables de un grupo: los comunes (solo en Catálogos del módulo con «comunes»,
   // Administración) y los propios del módulo.
   function subgruposDe(m, grupo) {
-    return [...(grupo === 'catalogos' && m.comunes ? CATALOGOS_COMUNES : []), ...((m.subgrupos || {})[grupo] || [])];
+    return [...(grupo === 'catalogos' && m.comunes ? CATALOGOS_COMUNES : []), ...((m.subgrupos || {})[grupo] || [])].filter(permitida);
   }
   const pantallasDe = (m) => gruposDe(m).flatMap((g) => subgruposDe(m, g.id)).flatMap((s) => hojas(s).map((h) => h.p));
 
   // Pantallas solo del Super Administrador Global («soloGlobal», p. ej. Acceso Sistemas): no aparecen ni se abren para los demás.
-  const permitida = (p) => !p.soloGlobal || window.FIN.esGlobal();
+  // «soloCultivo»: solo si la empresa conectada usa el cultivo de tomate (script 736).
+  const permitida = (p) => (!p.soloGlobal || window.FIN.esGlobal()) && (!p.soloCultivo || window.FIN.usaCultivo());
   // Pantallas de un subgrupo con su ruta, también las de sus subgrupos anidados.
   function hojas(s, ruta = s.subgrupo) {
     return s.pantallas.filter(permitida).flatMap((p) => p.pantallas ? hojas(p, `${ruta} · ${p.subgrupo}`) : [{ p, ruta }]);

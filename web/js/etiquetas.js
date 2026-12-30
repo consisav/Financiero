@@ -8,7 +8,7 @@
 (function () {
   const { esc } = window.UI;
   const SEP = 3; // separación entre etiquetas del rollo y de la hoja (mm)
-  const HOJA = { ancho: 215.9, alto: 279.4, margen: 8 };
+  const HOJA = { ancho: 215.9, alto: 279.4, margen: 8, minimo: 5 };
   const MAX = 99999;     // por renglón; el total no tiene límite
   // Por envío a la impresora (con más, se imprimen por partes seguidas): el navegador tarda mucho más con cada página que se agrega.
   const TANDA = { ROLLO: 1500, CARTA: 100 }; // filas del rollo u hojas carta
@@ -19,8 +19,8 @@
     BULTO: { t: 'Cajas y bultos', icono: 'ti-box', ayuda: 'Una por caja recibida, con su cantidad y la compra.' }
   };
   const DATOS = {
-    PRODUCTO: { empresa: 'Empresa', marca: 'Marca', codigo: 'Código', lote: 'Lote o serie', fabricacion: 'Fabricación', vence: 'Vencimiento', precio: 'Precio', ubicacion: 'Ubicación', dato: 'Dato del artículo' },
-    ACTIVO: { empresa: 'Empresa', serie: 'Serie', marca: 'Marca y modelo', ubicacion: 'Ubicación', responsable: 'Responsable' },
+    PRODUCTO: { empresa: 'Empresa', marca: 'Marca', codigo: 'Código', lote: 'Lote o serie', fabricacion: 'Fabricación', vence: 'Vencimiento', precio: 'Precio', ubicacion: 'Ubicación', dato: 'Dato del artículo', proveedor: 'Proveedor' },
+    ACTIVO: { empresa: 'Empresa', serie: 'Serie', marca: 'Marca y modelo', ubicacion: 'Ubicación', responsable: 'Responsable', proveedor: 'Proveedor' },
     BULTO: { empresa: 'Empresa', codigo: 'Código', lote: 'Lote o serie', vence: 'Vencimiento', cantidad: 'Cantidad', documento: 'Compra', proveedor: 'Proveedor' }
   };
   const MEDIDAS = [[32, 25], [38, 25], [50, 25], [50, 30], [60, 30], [60, 40], [40, 60], [70, 40], [80, 50], [100, 50], [100, 70], [100, 100], [100, 150]];
@@ -93,7 +93,7 @@
       const precio = tipo === 'PRODUCTO' && hay('precio') && Number(d.precio) > 0 ? plata(d.precio) : '';
       marca = une([hay('empresa') && d.empresa, hay('marca') && d.marca]);
       detalle = une([hay('dato') && d.dato, hay('fabricacion') && d.fabricacion && `Elab. ${dia(d.fabricacion)}`, hay('codigo') && d.articulo && d.articulo !== cod && `Cód. ${d.articulo}`, hay('ubicacion') && d.ubicacion && `Ubic. ${d.ubicacion}`,
-        tipo === 'BULTO' && hay('documento') && d.documento, tipo === 'BULTO' && hay('proveedor') && d.proveedor]);
+        tipo === 'BULTO' && hay('documento') && d.documento]);
       if (tipo === 'BULTO') pieD = hay('cantidad') ? `${cant(d.cantidad)} u.` : '';
       else if (lote || vence) pieD = precio;
       // La franja lleva el lote y el vencimiento; si el producto no los tiene, el precio o la caja.
@@ -101,23 +101,28 @@
       if (tipo === 'BULTO' && d.de >= 1) { if (!vence) zD = `CAJA ${d.n} DE ${d.de}`; else marca = une([`Caja ${d.n} de ${d.de}`, marca]); }
       if (!zI && zD) { zI = zD.startsWith('VENCE') ? 'VENCE' : ''; if (zI) zD = zD.slice(6); }
     }
-    const fN = 2.9 * s, fS = Math.max(1.9, 2.05 * s), fP = Math.max(2, 2.3 * s), hN = fN * 1.12, hS = fS * 1.2, hP = fP * 1.3, hZ = 4.3 * s;
+    let fN = 2.9 * s; const fS = Math.max(1.9, 2.05 * s), fP = Math.max(2, 2.3 * s), hN = 2.9 * s * 1.12, hS = fS * 1.2, hP = fP * 1.3, hZ = 4.3 * s;
     const b = barras(cod, tipo === 'ACTIVO', W - pad * 2);
     // Alto que queda para las barras: si es poco se quita primero la empresa y la marca, después el segundo renglón del nombre.
     const porRenglon = Math.max(8, Math.floor((W - pad * 2) / (fN * 0.6)));
+    // El proveedor va junto a los demás datos si caben en un renglón; si no, en el suyo. Los renglones largos reducen su letra.
+    const largo = (t) => [...String(t)].reduce((n, x) => n + (/[A-ZÁÉÍÓÚÑ0-9]/.test(x) ? 0.68 : 0.5), 0) * fS, util = W - pad * 2, letra = (t) => n1(Math.max(Math.min(fS, 1.5), Math.min(fS, (fS * util) / Math.max(1, largo(t))))), prov = hay('proveedor') ? String(d.proveedor || '').trim().replace(/[,\s]+sociedad an[óo]nima\.?$/i, ', S.A.') : '';
+    // Un nombre que ni con la letra más chica cabe en un renglón se parte en dos.
+    const parte = (t) => { if (largo(t) * Math.min(1, 1.5 / fS) <= util) return [t]; const p = t.split(' '); let i = p.length - 1; while (i > 1 && largo(p.slice(0, i).join(' ')) > largo(p.slice(i).join(' ')) * 1.15) i--; return [p.slice(0, i).join(' '), p.slice(i).join(' ')]; };
+    let det = !prov ? [detalle] : largo(une([detalle, prov])) <= util ? [une([detalle, prov])] : [detalle, ...parte(prov)]; det = det.filter(Boolean);
     let reng = Math.min(H >= 45 ? 3 : 2, Math.ceil(String(d.nombre || '').length / porRenglon) || 1);
-    const queda = () => H - hZ - pad * 1.7 - hP - reng * hN - (marca ? hS : 0) - (detalle ? hS : 0) - 0.8 * s;
-    const minimo = b ? Math.min(6.5, 5 * s) : 0;
+    const queda = () => H - hZ - pad * 1.7 - hP - reng * hN - (marca ? hS : 0) - det.length * hS - 0.8 * s;
+    const minimo = b ? Math.min(6.5, (det.length > 1 ? 4.4 : 5) * s) : 0;
     if (queda() < minimo) marca = '';
-    if (queda() < minimo && reng > 1) reng = 1;
-    if (queda() < minimo - 1.5) detalle = '';
+    if (queda() < minimo && reng > 1) { reng = 1; fN = Math.max(1.9, Math.min(fN, util / Math.max(1, [...String(d.nombre || '')].reduce((n, x) => n + (/[A-ZÁÉÍÓÚÑ]/.test(x) ? 0.73 : 0.56), 0)))); }
+    while (det.length && queda() < minimo - 1.5) det.shift(); // el proveedor es lo último que se quita
     const hB = Math.max(3, Math.min(queda(), H * 0.42));
     const fZ = Math.min(2.6 * s, (W - pad * 2 - 1.5) / Math.max(1, (`${zI}${zD}`.length) * 0.62));
     return {
       estrecha: !!b && b.mod < 0.19,
       html: `<div class="etq" style="width:${W}mm;height:${H}mm"><div class="c" style="padding:${n1(pad * 0.9)}mm ${n1(pad)}mm ${n1(pad * 0.5)}mm">
         ${marca ? `<p style="font-size:${n1(fS)}mm">${esc(marca)}</p>` : ''}<p class="n" style="font-size:${n1(fN)}mm;-webkit-line-clamp:${reng};max-height:${n1(reng * hN + 0.2)}mm">${esc(d.nombre || '')}</p>
-        ${detalle ? `<p style="font-size:${n1(fS)}mm">${esc(detalle)}</p>` : ''}
+        ${det.map((t) => `<p style="font-size:${letra(t)}mm">${esc(t)}</p>`).join('')}
         ${b ? `<div class="b">${b.html(hB)}</div>` : ''}<div class="f"><p style="font-size:${n1(fP)}mm">${esc(pieI)}</p>${pieD ? `<p style="font-size:${n1(fP * 1.25)}mm">${esc(pieD)}</p>` : ''}</div></div>
         <div class="z" style="height:${n1(hZ)}mm;padding:0 ${n1(pad)}mm;font-size:${n1(fZ)}mm"><p>${esc(zI)}</p>${zD ? `<p>${esc(zD)}</p>` : ''}</div></div>`
     };
@@ -130,23 +135,32 @@
     return x;
   }
   const EJEMPLO = {
-    PRODUCTO: { empresa: 'Empresa demo', nombre: 'Producto de ejemplo 500 mg caja x 100', codigo: '2010100000017', articulo: 'P-0017', marca: 'Marca', lote: 'L2406', fabricacion: '2026-06-15', vence: '2028-06-30', precio: 45, ubicacion: 'A-2-4', dato: '' },
-    ACTIVO: { empresa: 'Empresa demo', nombre: 'Computadora portátil 14 pulgadas', codigo: 'EQC-0004', serie: '5CD1234', marca: 'Marca X200', ubicacion: 'Contabilidad', responsable: 'Ana Ruiz' },
+    PRODUCTO: { empresa: 'Empresa demo', nombre: 'Producto de ejemplo 500 mg caja x 100', codigo: '2010100000017', articulo: 'P-0017', marca: 'Marca', lote: 'L2406', fabricacion: '2026-06-15', vence: '2028-06-30', precio: 45, ubicacion: 'A-2-4', dato: '', proveedor: 'Proveedor demo' },
+    ACTIVO: { empresa: 'Empresa demo', nombre: 'Computadora portátil 14 pulgadas', codigo: 'EQC-0004', serie: '5CD1234', marca: 'Marca X200', ubicacion: 'Contabilidad', responsable: 'Ana Ruiz', proveedor: 'Proveedor demo' },
     BULTO: { empresa: 'Empresa demo', nombre: 'Producto de ejemplo 500 mg caja x 100', codigo: '2010100000017', articulo: 'P-0017', lote: 'L2406', vence: '2028-06-30', cantidad: 24, documento: 'Compra 1250', proveedor: 'Proveedor demo', n: 1, de: 4 }
   };
   const ejemplo = (tipo, giro) => (tipo === 'PRODUCTO' ? { ...EJEMPLO.PRODUCTO, dato: GIROS[giro]?.dato || '', esSerie: giro === 'TECNOLOGIA' } : EJEMPLO[tipo]);
 
-  // Cuántas etiquetas caben en la hoja carta.
-  const cabida = (f) => ({ c: Math.max(1, Math.floor((HOJA.ancho - 2 * HOJA.margen + SEP) / (f.ancho + SEP))), r: Math.max(1, Math.floor((HOJA.alto - 2 * HOJA.margen + SEP) / (f.alto + SEP))) });
+  // Reparto de la hoja carta: c columnas, r filas y n etiquetas por hoja. Sin «por_hoja» caben las que permite la separación
+  // normal; con más, se juntan hasta tocarse (max es el tope que admite la medida).
+  function cabida(f) {
+    const w = Number(f.ancho), h = Number(f.alto), W = HOJA.ancho, H = HOJA.alto - 1, en = (L, x, m, s) => Math.max(1, Math.floor((L - 2 * m + s) / (x + s) + 1e-6));
+    const c = en(HOJA.ancho, w, HOJA.margen, SEP), r = en(HOJA.alto, h, HOJA.margen, SEP), cM = Math.max(c, en(W, w, HOJA.minimo, 0)), rM = Math.max(r, en(H, h, HOJA.minimo, 0));
+    const max = cM * rM, n = Math.min(max, Math.max(1, Math.floor(Number(f.por_hoja)) || c * r));
+    if (n <= c * r) return { c, r: Math.ceil(n / c), n, normal: c * r, max, sx: SEP, sy: SEP, m: HOJA.margen };
+    let k = c; while (k < cM && Math.ceil(n / k) > rM) k++;
+    const q = Math.ceil(n / k), sep = (L, x, t) => (t > 1 ? Math.max(0, Math.min(SEP, Math.floor(((L - 2 * HOJA.minimo - t * x) / (t - 1)) * 10) / 10)) : 0);
+    return { c: k, r: q, n, normal: c * r, max, sx: sep(W, w, k), sy: sep(H, h, q), m: HOJA.minimo };
+  }
   // Devuelve una promesa que se cumple al cerrar la ventana de impresión del navegador.
   function imprimir(tipo, f, xs, { desde = 1, titulo = 'Etiquetas' } = {}) {
     const hs = xs.map((d) => dibujar(tipo, f, d).html), { v, imprimirYa } = window.FIN_IMPRESION();
     let pagina, cuerpo;
     if (f.papel === 'CARTA') {
-      const { c, r } = cabida(f), todas = Array(Math.max(0, Math.min(c * r, desde) - 1)).fill('<div></div>').concat(hs.map((h) => h.replace('class="etq"', 'class="etq corte"'))), hojas = [];
-      for (let i = 0; i < todas.length; i += c * r) hojas.push(`<section class="hoja">${todas.slice(i, i + c * r).join('')}</section>`);
+      const { c, n, sx, sy, m } = cabida(f), todas = Array(Math.max(0, Math.min(n, desde) - 1)).fill('<div></div>').concat(hs.map((h) => h.replace('class="etq"', 'class="etq corte"'))), hojas = [];
+      for (let i = 0; i < todas.length; i += n) hojas.push(`<section class="hoja">${todas.slice(i, i + n).join('')}</section>`);
       pagina = '@page{size:letter portrait;margin:0}';
-      cuerpo = `<style>.hoja{display:grid;grid-template-columns:repeat(${c},${f.ancho}mm);grid-auto-rows:${f.alto}mm;gap:${SEP}mm;align-content:start;padding:${HOJA.margen}mm;height:${HOJA.alto - 0.5}mm;overflow:hidden;break-after:page}.hoja:last-child{break-after:auto}.corte{outline:.15mm dashed #999}</style>${hojas.join('')}`;
+      cuerpo = `<style>.hoja{display:grid;grid-template-columns:repeat(${c},${f.ancho}mm);grid-auto-rows:${f.alto}mm;gap:${sy}mm ${sx}mm;align-content:start;padding:${m}mm;height:${HOJA.alto - 0.5}mm;overflow:hidden;break-after:page}.hoja:last-child{break-after:auto}.corte{outline:.15mm dashed #999}</style>${hojas.join('')}`;
     } else {
       const c = Math.max(1, Number(f.columnas) || 1), filas = [];
       for (let i = 0; i < hs.length; i += c) filas.push(`<section class="fila">${hs.slice(i, i + c).join('')}</section>`);
@@ -176,16 +190,18 @@
     if (!window.PRODUCTO_BARRAS) return window.FIN.aviso('No se pudo dibujar el código de barras: recarga la página');
     if (!articulos.length && !activos.length) return window.FIN.aviso('No hay artículos ni activos para etiquetar');
     if (articulos.length + activos.length > 1000) window.FIN.aviso(`Preparando ${cant(articulos.length + activos.length)} etiquetas…`);
-    const P = await parametros(loc), empresa = P.empresa?.nombre_comercial || ''; let leido;
+    const P = await parametros(loc), empresa = P.empresa?.nombre_comercial || ''; let leido, proveedores = [];
     try { leido = await Promise.all([
       porIds('productos', '*', articulos.map((a) => a.producto_id)),
       porIds('producto_precios', 'producto_id, tipo_precio_id, precio, estado', articulos.map((a) => a.producto_id), 'producto_id', 60),
       porIds('af_ubicaciones', 'id, nombre', activos.map((a) => a.ubicacion_id)),
       porIds('af_responsables', 'id, nombre', activos.map((a) => a.responsable_id))
-    ]); } catch (err) { return window.FIN.aviso(window.UI.traducirError(err)); }
+    ]); proveedores = await porIds('proveedores', 'id, nombre_comercial, razon_social', leido[0].map((p) => p.proveedor_id)).catch(() => []); } catch (err) { return window.FIN.aviso(window.UI.traducirError(err)); }
     const [ps, pr, ub, re] = leido, precios = new Map(); pr.forEach((x) => { if (x.estado !== 'INACTIVO' && Number(x.precio) > 0) precios.set(x.producto_id, [...(precios.get(x.producto_id) || []), x]); });
     const prod = new Map(ps.map((p) => [p.id, p])), nom = (xs, id) => xs.find((x) => x.id === id)?.nombre || '';
     const precioDe = (id) => { const xs = precios.get(id) || []; return Number((P.tipo_precio_id ? xs.find((x) => x.tipo_precio_id === P.tipo_precio_id) : xs.sort((a, b) => a.tipo_precio_id - b.tipo_precio_id)[0])?.precio) || 0; };
+    // En una compra es el proveedor de la compra; en lo demás, el que tiene asignado el producto o el activo.
+    const pv = new Map(proveedores.map((x) => [x.id, x.nombre_comercial || x.razon_social || ''])), provDe = (p) => proveedor || pv.get(p.proveedor_id) || '';
     const hayInv = articulos.some((a) => !a.omitir), hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guatemala' });
     const F = {
       ART: articulos.filter((a) => prod.has(a.producto_id)).map((a) => { const p = a.barras ? Object.assign(prod.get(a.producto_id), { codigo_barras: a.barras }) : prod.get(a.producto_id), u = Math.min(MAX, Math.max(1, Math.ceil(Number(a.cantidad) || 1))); return { p, a, u, si: !hayInv || !a.omitir, n: u, caja: u, dato: p.dato_etiqueta || '' }; }),
@@ -206,9 +222,9 @@
     const hallar = (txt, ultimo) => { const q = txt.trim().toLowerCase(), xs = ultimo ? [...filas()].reverse() : filas(); if (!q) return null; return xs.find((r) => rotulo(r).toLowerCase() === q) || xs.find((r) => (tipo === 'ACTIVO' ? [r.x.codigo, r.x.codigo_barras] : [r.p.codigo, r.p.codigo_producto, r.p.codigo_barras]).some((x) => String(x ?? '').toLowerCase() === q)) || filas().find((r) => textoDe(r).includes(q)) || null; };
     const total = () => filas().reduce((t, r) => t + cuantas(r), 0);
     const datosDe = (r, i = 0) => (tipo === 'ACTIVO'
-      ? { empresa, nombre: r.x.descripcion, codigo: codigo(r), serie: r.x.serie, marca: [r.x.marca, r.x.modelo].filter(Boolean).join(' '), ubicacion: nom(ub, r.x.ubicacion_id), responsable: nom(re, r.x.responsable_id) }
+      ? { empresa, nombre: r.x.descripcion, codigo: codigo(r), serie: r.x.serie, marca: [r.x.marca, r.x.modelo].filter(Boolean).join(' '), ubicacion: nom(ub, r.x.ubicacion_id), responsable: nom(re, r.x.responsable_id), proveedor: r.x.proveedor_nombre || proveedor }
       : { empresa, nombre: r.p.nombre, codigo: codigo(r), articulo: r.p.codigo_producto || String(r.p.codigo ?? ''), marca: r.p.marca, lote: r.a.lote, esSerie: r.a.esSerie, fabricacion: r.a.fabricacion, vence: r.a.vence, precio: precioDe(r.p.id),
-        ubicacion: [r.p.estante, r.p.fila, r.p.bloque].filter(Boolean).join('-'), dato: r.dato, documento, proveedor, n: i + 1, de: Math.ceil(r.u / Math.max(1, r.caja)), cantidad: Math.min(r.caja, r.u - i * r.caja) });
+        ubicacion: [r.p.estante, r.p.fila, r.p.bloque].filter(Boolean).join('-'), dato: r.dato, documento, proveedor: provDe(r.p), n: i + 1, de: Math.ceil(r.u / Math.max(1, r.caja)), cantidad: Math.min(r.caja, r.u - i * r.caja) });
 
     const fondo = document.createElement('div'); fondo.className = 'etq-fondo';
     document.body.append(fondo);
@@ -233,8 +249,8 @@
             ${sin ? `<span class="etq-ojo">${sin} sin código de barras: no se imprimen</span>` : ''}${art && sinCatalogo ? `<span class="etq-ojo">${sinCatalogo} línea(s) sin producto del catálogo quedan fuera</span>` : ''}</div>
           <div class="etq-tabla"></div><div class="etq-pag"></div></div>
           <aside><b>Vista previa</b><div class="etq-lienzo"><div data-muestra></div></div><p class="etq-ojo" data-estrecha></p>
-            <dl><dt>Medida (mm)</dt><dd>${f.ancho} × ${f.alto}</dd><dt>Papel</dt><dd>${f.papel === 'CARTA' ? `Hoja carta · ${cabida(f).c * cabida(f).r} por hoja` : `Rollo térmico${f.columnas > 1 ? ` · ${f.columnas} por fila` : ''}`}</dd></dl>
-            ${f.papel === 'CARTA' ? `<label class="campo"><span>Empezar en la etiqueta</span><input type="number" min="1" max="${cabida(f).c * cabida(f).r}" data-desde value="${desde}" title="Para aprovechar una hoja ya empezada"></label>` : ''}
+            <dl><dt>Medida (mm)</dt><dd>${f.ancho} × ${f.alto}</dd><dt>Papel</dt><dd>${f.papel === 'CARTA' ? `Hoja carta · ${cabida(f).n} por hoja` : `Rollo térmico${f.columnas > 1 ? ` · ${f.columnas} por fila` : ''}`}</dd></dl>
+            ${f.papel === 'CARTA' ? `<label class="campo"><span>Empezar en la etiqueta</span><input type="number" min="1" max="${cabida(f).n}" data-desde value="${desde}" title="Para aprovechar una hoja ya empezada"></label>` : ''}
             <p class="etq-nota">Al imprimir elige la impresora, sin márgenes y a escala 100 %. La medida se cambia en Inventarios › Catálogos › Parámetros módulo.</p>${P.falta ? '<p class="etq-nota">Se usa la medida propuesta: falta ejecutar en Supabase el script 612.</p>' : ''}</aside></div>
         <footer><span data-total aria-live="polite"></span><button type="button" class="boton secundario-sm" data-x>Cancelar</button><button type="button" class="boton primario-sm" data-imprimir><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button></footer></div>`;
       pintarTabla(); refrescar();
@@ -252,12 +268,12 @@
     function refrescar() {
       const r = filas()[sel], f = formato(), t = total(), c = f.papel === 'CARTA' ? cabida(f) : null;
       if (r) { const x = muestra(fondo.querySelector('[data-muestra]'), tipo, f, datosDe(r), 250, 200); fondo.querySelector('[data-estrecha]').textContent = x.estrecha ? 'El código es largo para esta medida: usa una etiqueta más ancha para que el lector lo lea.' : ''; }
-      fondo.querySelector('[data-total]').innerHTML = `<b>${cant(t)}</b> etiqueta(s)${c && t ? ` · ${cant(Math.ceil((t + desde - 1) / (c.c * c.r)))} hoja(s)` : ''}${partes(t).length > 1 ? ` · en ${partes(t).length} partes` : ''}`;
+      fondo.querySelector('[data-total]').innerHTML = `<b>${cant(t)}</b> etiqueta(s)${c && t ? ` · ${cant(Math.ceil((t + desde - 1) / c.n))} hoja(s)` : ''}${partes(t).length > 1 ? ` · en ${partes(t).length} partes` : ''}`;
       fondo.querySelector('[data-imprimir]').disabled = !t;
     }
     // Muchas etiquetas se mandan por partes seguidas (hojas y filas completas), para que el navegador y la impresora no se detengan.
     function partes(t = total()) {
-      const f = formato(), c = f.papel === 'CARTA' ? cabida(f) : null, grupo = c ? c.c * c.r : Math.max(1, Number(f.columnas) || 1), n = (c ? TANDA.CARTA : TANDA.ROLLO) * grupo, r = [];
+      const f = formato(), c = f.papel === 'CARTA' ? cabida(f) : null, grupo = c ? c.n : Math.max(1, Number(f.columnas) || 1), n = (c ? TANDA.CARTA : TANDA.ROLLO) * grupo, r = [];
       for (let a = 0; a < t;) { const b = Math.min(t, a + n - (a || !c ? 0 : desde - 1)); r.push([a, b]); a = b; }
       return r;
     }

@@ -17,10 +17,10 @@
   // ---------------- Datos del menú ----------------
   const ruta = () => { const [m, p] = location.hash.replace(/^#\/?/, '').split('/'); return { m: m || '', p: p || '' }; };
   const modulos = () => { const con = new Set([...document.querySelectorAll('#nav-modulos a')].map((a) => a.dataset.ruta || (a.getAttribute('href') || '').replace(/^#\//, ''))); return (window.MODULOS || []).filter((m) => m.enlace || con.has(m.id) || !con.size); };
-  const permitida = (p) => !p.soloGlobal || window.FIN?.esGlobal?.();
+  const permitida = (p) => (!p.soloGlobal || window.FIN?.esGlobal?.()) && (!p.soloCultivo || window.FIN?.usaCultivo?.());
   const hojas = (l) => l.filter(permitida).flatMap((p) => (p.pantallas ? hojas(p.pantallas) : [p]));
   const gruposDe = (m) => m.grupos || window.GRUPOS || [];
-  const subgrupos = (m, g) => [...(g === 'catalogos' && m.comunes ? window.CATALOGOS_COMUNES || [] : []), ...((m.subgrupos || {})[g] || [])];
+  const subgrupos = (m, g) => [...(g === 'catalogos' && m.comunes ? window.CATALOGOS_COMUNES || [] : []), ...((m.subgrupos || {})[g] || [])].filter(permitida);
   const pantallasDe = (m, g) => hojas(subgrupos(m, g).flatMap((s) => s.pantallas || []));
   const actual = () => { const r = ruta(), m = (window.MODULOS || []).find((x) => x.id === r.m); if (!m) return {}; for (const g of gruposDe(m)) { const p = pantallasDe(m, g.id).find((x) => x.id === r.p); if (p) return { m, g, p }; } return { m }; };
 

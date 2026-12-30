@@ -1685,7 +1685,7 @@
    "En «Avisos por correo» escribe los correos de «Orden cotizada» y «Orden autorizada», separados por coma.",
    "Presiona «Guardar» («Descartar» deshace los cambios).",
    "Abre la pestaña «Etiquetas» y toca el «Giro del negocio»: se proponen la medida y los datos de cada etiqueta. Por ejemplo, medicamentos usa 50 × 25 mm con lote, vencimiento y precio, y ropa usa 40 × 60 mm con talla, color y precio.",
-   "En cada etiqueta (Productos o artículos, Activos fijos, Cajas y bultos) ajusta «Medida (mm)» o escribe «Ancho» (25 a 200) y «Alto» (20 a 250). Elige el «Papel»: Rollo, con hasta cuatro etiquetas «Por fila», o Carta, que indica cuántas caben «Por hoja». Marca los datos que lleva; la muestra cambia al momento.",
+   "En cada etiqueta (Productos o artículos, Activos fijos, Cajas y bultos) ajusta «Medida (mm)» o escribe «Ancho» (25 a 200) y «Alto» (20 a 250). Elige el «Papel»: Rollo, con hasta cuatro etiquetas «Por fila», o Carta, donde escribes cuántas quieres «Por hoja»: el sistema valida que quepan con esa medida y, si no, pone el máximo y lo avisa. Marca los datos que lleva; la muestra cambia al momento. «Proveedor» se puede imprimir en las tres: en una compra es el de la compra; en las demás pantallas, el asignado al producto o al activo.",
    "En «Precio que se imprime» elige el tipo de precio de la etiqueta y presiona «Guardar». Las etiquetas de Compras, Productos y servicios, Activos Fijos, Importaciones, Exportaciones y Armar productos usan esta configuración."
   ],
   "elementos": [
@@ -1830,13 +1830,13 @@
       "Por fila",
       "Lista",
       "1",
-      "Cuántas etiquetas trae el rollo a lo ancho; en hoja carta se calcula cuántas caben."
+      "Cuántas etiquetas trae el rollo a lo ancho; en hoja carta se propone cuántas caben y puedes cambiarlo hasta el máximo que admite la medida."
      ],
      [
       "Datos de la etiqueta",
       "Casillas",
       "Lote, vencimiento, precio",
-      "Lo que se imprime. El lote y el vencimiento van en la franja negra; si el producto no los tiene, van el código y el precio."
+      "Lo que se imprime. El lote y el vencimiento van en la franja negra; si el producto no los tiene, van el código y el precio. «Proveedor» está en las tres etiquetas; si el espacio es poco, primero se quita el renglón de la empresa."
      ],
      [
       "Ancho / Alto",
@@ -10778,5 +10778,807 @@
   },
   "voz": "La existencia vale trescientos diez quetzales al costo promedio, trescientos veinte con PEPS y trescientos con UEPS.",
   "nota": "Los traslados entre bodegas no cuentan como entradas. Un producto sin entradas suficientes se valúa al costo promedio en la parte que falta."
+ },
+ "inventario-cultivo": {
+  "puntos": [
+   "Es un inventario aparte del de productos: tiene sus propias bodegas, sus propios productos y sus propios movimientos.",
+   "Las plantas se administran por invernadero, cada uno con las fases que recibe.",
+   "Los insumos y materiales se guardan en bodegas: fertilizantes, fitosanitarios, semilla, empaque, sanitización, riego y clima.",
+   "Solo aparece en las empresas que usan el módulo Cultivo de Tomate."
+  ],
+  "pasos": [
+   "Entra a Inventarios › Mantenimientos › Inventario de cultivo y elige la «Empresa».",
+   "En «Plantas por invernadero» pulsa un invernadero para ver solo sus lotes. Vuelve a pulsarlo para ver todos.",
+   "Pulsa «Ubicar plantas» para poner un lote en su invernadero. Con los botones del renglón registras un proceso, mueves plantas o las retiras.",
+   "Usa «Bloques por fase» para comparar las ocho fases al mismo tiempo.",
+   "Abre «Bodegas de insumos» y pulsa «Entrada» para registrar una compra o la existencia inicial.",
+   "Pulsa «Consumo» para cargar un producto a un lote: propone la bodega definida para su etapa y entra al costo de esa fase.",
+   "Usa «Traslado» para pasar producto de una bodega a otra y «Ajuste» para corregir la existencia después de contar.",
+   "En «Movimientos» revisa todo lo que entró y salió de invernaderos y bodegas.",
+   "Abre «Gráficas» para ver plantas, ocupación y valor."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Solo aparecen las que usan el cultivo."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Muestra lo que hay en un solo invernadero."
+     ],
+     [
+      "Bodega",
+      "Lista",
+      "I1 · Bodega de fertilizantes",
+      "Muestra lo que hay en una sola bodega."
+     ],
+     [
+      "Mostrar",
+      "Lista",
+      "Por vencer",
+      "Todos los productos, solo los que tienen existencia, los que están bajo el mínimo o los que vencen en 60 días o menos."
+     ],
+     [
+      "Fase",
+      "Lista",
+      "5. Floración y cuajado",
+      "Una de las ocho fases, o todas."
+     ],
+     [
+      "Finca / Variedad",
+      "Listas",
+      "Todas",
+      "Limitan los lotes que se muestran."
+     ],
+     [
+      "Ubicar plantas",
+      "Botón",
+      "",
+      "Pone las plantas de un lote en un invernadero."
+     ],
+     [
+      "Entrada",
+      "Botón",
+      "",
+      "Registra una compra de hasta seis productos, o la existencia inicial."
+     ],
+     [
+      "Consumo",
+      "Botón",
+      "",
+      "Carga un producto a un lote de producción."
+     ],
+     [
+      "Traslado",
+      "Botón",
+      "",
+      "Pasa producto de una bodega a otra del cultivo."
+     ],
+     [
+      "Ajuste",
+      "Botón",
+      "",
+      "Compara lo contado con la existencia y registra la diferencia."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Plantas por invernadero",
+      "Paleta",
+      "",
+      "Tarjetas de los invernaderos y la tabla de sus lotes, con fase, plantas y valor."
+     ],
+     [
+      "Bloques por fase",
+      "Paleta",
+      "",
+      "Un bloque por fase con sus lotes, su avance y su valor."
+     ],
+     [
+      "Bodegas de insumos",
+      "Paleta",
+      "",
+      "Existencia, consumo por fase, situación, costo y valor de cada producto."
+     ],
+     [
+      "Movimientos",
+      "Paleta",
+      "",
+      "Todas las entradas y salidas del último año."
+     ],
+     [
+      "Gráficas",
+      "Paleta",
+      "",
+      "Plantas y ocupación por invernadero, y valor por fase, variedad y lote."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Bodega de fertilizantes",
+   "columnas": [
+    "Producto",
+    "Existencia",
+    "Situación",
+    "Valor"
+   ],
+   "filas": [
+    [
+     "NITRATO DE CALCIO",
+     "25 kg",
+     "Disponible",
+     "Q 312.50"
+    ],
+    [
+     "SULFATO DE MAGNESIO",
+     "4 kg",
+     "Bajo el mínimo",
+     "Q 38.00"
+    ]
+   ]
+  },
+  "resultado": {
+   "titulo": "Qué contabiliza",
+   "puntos": [
+    "Una compra carga la cuenta del inventario según el tipo de producto, separa el IVA y abona caja, banco o proveedores.",
+    "Un consumo pasa el costo promedio del inventario al costo del lote.",
+    "Un ajuste lleva la diferencia a otros gastos o a otros ingresos. Un traslado no genera póliza."
+   ]
+  },
+  "consejo": "Escribe el lote del fabricante y la fecha en que vence en cada entrada: así el sistema avisa a tiempo."
+ },
+ "catalogo-cultivo": {
+  "puntos": [
+   "Es el catálogo propio del cultivo, distinto del catálogo de productos del sistema.",
+   "Cada producto pertenece a un tipo, y cada tipo a una de siete clasificaciones: semillas, sustratos, suelo y riego, control de clima, fertilizantes, fitosanitarios y empaque.",
+   "El tipo define qué características se piden: una semilla pide su hábito y sus resistencias; un insecticida, su carencia y su dosis.",
+   "Mientras no haya fotografías se ve una ilustración de ejemplo."
+  ],
+  "pasos": [
+   "Entra a Inventarios › Catálogos › Inventario de cultivo › Catálogo de productos de cultivo.",
+   "Pulsa una clasificación para ver solo sus productos, o busca por nombre, ingrediente activo o plaga.",
+   "Pulsa un producto para abrir su ficha con fotografías, características y existencia.",
+   "En la ficha pulsa «Agregar fotografías»: en el teléfono abre la cámara y en la computadora tus archivos.",
+   "Pulsa «+ Producto», elige su tipo y llena las características que se piden.",
+   "En «Tipos y clasificaciones» crea un tipo nuevo o cambia sus características: se escriben una por renglón.",
+   "En «Variedades» agrega las variedades de tomate con su tipo de fruto, su hábito, su rendimiento y sus fotografías.",
+   "En «Bodegas» cambia el nombre o el responsable de cada bodega, o crea otra de insumos."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Solo aparecen las que usan el cultivo."
+     ],
+     [
+      "Clasificación",
+      "Botones",
+      "Fertilizantes y enmiendas",
+      "Limita los productos y los tipos a una de las siete clasificaciones."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "Insecticida",
+      "Tipo de producto."
+     ],
+     [
+      "Se usa en",
+      "Lista",
+      "Floración",
+      "Fase del cultivo en que se usa."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Activos",
+      "Activos o inactivos."
+     ],
+     [
+      "+ Producto",
+      "Botón",
+      "",
+      "Crea un producto, un tipo, una variedad o una bodega, según la paleta abierta."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ficha del producto",
+    "filas": [
+     [
+      "Agregar fotografías",
+      "Botón",
+      "",
+      "Sube una o varias. Se reducen solas para que carguen rápido."
+     ],
+     [
+      "Usar como principal",
+      "Botón",
+      "",
+      "Es la que se ve en la tarjeta y en el inventario."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Pide confirmar y borra la fotografía."
+     ],
+     [
+      "Editar",
+      "Botón",
+      "",
+      "Cambia los datos y las características."
+     ],
+     [
+      "Entrada, Consumo, Traslado y Ajuste",
+      "Botones",
+      "",
+      "Registran un movimiento de ese producto sin salir de su ficha."
+     ]
+    ]
+   },
+   {
+    "grupo": "Datos del producto",
+    "filas": [
+     [
+      "Tipo",
+      "Lista",
+      "Insecticida",
+      "Define la clasificación, la cuenta contable y las características."
+     ],
+     [
+      "Unidad de inventario",
+      "Texto",
+      "LITRO",
+      "Ya no se cambia cuando el producto tiene movimientos."
+     ],
+     [
+      "Ingrediente activo",
+      "Texto",
+      "SPINOSAD",
+      "Sirve para rotar los productos."
+     ],
+     [
+      "Registro MAGA",
+      "Texto",
+      "",
+      "Número de registro de la etiqueta."
+     ],
+     [
+      "Existencia mínima y máxima",
+      "Números",
+      "5 y 40",
+      "Con ellas avisa cuándo comprar."
+     ],
+     [
+      "Características",
+      "Varios",
+      "Carencia (días): 7",
+      "Las que define el tipo."
+     ],
+     [
+      "Fases en que se usa",
+      "Casillas",
+      "Floración",
+      "Filtra el producto por fase."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Características de un tipo",
+   "columnas": [
+    "Renglón",
+    "Qué se anota"
+   ],
+   "filas": [
+    [
+     "Casa semillera: texto",
+     "Cualquier texto"
+    ],
+    [
+     "Germinación %: número",
+     "Solo un número"
+    ],
+    [
+     "Color: NEGRO, GRIS, BLANCO",
+     "Se elige de la lista"
+    ]
+   ]
+  },
+  "resultado": {
+   "titulo": "Qué se enlaza solo",
+   "puntos": [
+    "Un fertilizante con sus porcentajes queda listo para registrar fertilizaciones.",
+    "Un fitosanitario con su carencia queda listo para registrar aplicaciones y bloquear el corte. Sin carencia solo se maneja en bodega."
+   ]
+  },
+  "consejo": "Los productos de partida son una guía. Confirma el registro, la dosis y la carencia en la etiqueta de tu producto antes de usarlo."
+ },
+ "kardex-cultivo-con-costos": {
+  "puntos": [
+   "Muestra cada entrada, salida y saldo del cultivo con su costo unitario, su valor y su costo promedio.",
+   "«Insumos y materiales» reúne fertilizantes, fitosanitarios, riego, control de clima, semilla, sustrato y empaque.",
+   "«Plantas por invernadero» sigue las plantas que entran, se mueven y se retiran de cada invernadero.",
+   "«Producción por lote» sigue las plantas y la fruta de cada lote, de la siembra a la venta.",
+   "Es aparte del kardex del inventario general."
+  ],
+  "pasos": [
+   "Entra a Inventarios › Mantenimientos › Kardex de cultivo con costos y elige la «Empresa».",
+   "Escribe el periodo en «Desde» y «Hasta».",
+   "Elige «Insumos y materiales», «Plantas por invernadero» o «Producción por lote».",
+   "Limita por tipo de cultivo, invernadero, lote o etapa. En insumos, también por clasificación, tipo y bodega.",
+   "Lee cada grupo: arriba está su saldo inicial y su saldo final, y abajo sus movimientos con el saldo corrido.",
+   "Administra desde aquí: los botones de cada grupo y de cada renglón registran, mueven, retiran o anulan movimientos.",
+   "Abre «Resumen» para ver un renglón por producto, invernadero o lote, y «Gráficas» para compararlos.",
+   "Pulsa «PDF» o «Excel» para sacar lo que ves."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Solo aparecen las que usan el cultivo."
+     ],
+     [
+      "Desde / Hasta",
+      "Fechas",
+      "01/12/2026 – 31/12/2026",
+      "Periodo. Lo anterior queda en el saldo inicial."
+     ],
+     [
+      "Tipo de cultivo",
+      "Lista",
+      "Todos",
+      "Limita por tipo de tomate."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo que pasó en ese invernadero."
+     ],
+     [
+      "Lote / Etapa",
+      "Listas",
+      "Todos",
+      "Solo los movimientos de ese lote o esa etapa. El saldo sigue contando todos."
+     ],
+     [
+      "Clasificación / Tipo",
+      "Listas",
+      "Control de clima y estructuras",
+      "Limitan los productos."
+     ],
+     [
+      "Bodega",
+      "Lista",
+      "I6 · Bodega de riego, clima y materiales",
+      "Con una bodega elegida, el saldo es el de esa bodega."
+     ],
+     [
+      "Entrada, Consumo, Traslado y Ajuste",
+      "Botones",
+      "",
+      "En «Insumos y materiales», registran un movimiento."
+     ],
+     [
+      "Ubicar plantas",
+      "Botón",
+      "",
+      "En «Plantas por invernadero», pone un lote en un invernadero."
+     ],
+     [
+      "Registrar proceso",
+      "Botón",
+      "",
+      "En «Producción por lote», registra un proceso del lote."
+     ],
+     [
+      "Registrar gasto",
+      "Botón",
+      "",
+      "En «Producción por lote», carga un gasto al lote."
+     ],
+     [
+      "Actualizar",
+      "Botón",
+      "",
+      "Vuelve a leer los movimientos."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Movimiento",
+      "Etiqueta",
+      "Consumo",
+      "Entrada, consumo, traslado o ajuste. En producción: siembra, trasplante, corte, rechazo, empaque, venta y cierre."
+     ],
+     [
+      "Lote de cultivo",
+      "Texto",
+      "EJ-05",
+      "Lote al que se cargó el producto."
+     ],
+     [
+      "Entra / Sale / Saldo",
+      "Números",
+      "3 / — / 12",
+      "Cantidades y saldo corrido."
+     ],
+     [
+      "Costo unitario Q",
+      "Número",
+      "22.3217",
+      "Costo con que se hizo el movimiento."
+     ],
+     [
+      "Entra Q / Sale Q / Saldo Q",
+      "Montos",
+      "",
+      "Valores y saldo corrido."
+     ],
+     [
+      "Costo promedio Q",
+      "Número",
+      "22.3217",
+      "Saldo en quetzales entre el saldo en cantidad."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Un producto con costos",
+   "columnas": [
+    "Movimiento",
+    "Entra",
+    "Sale",
+    "Saldo",
+    "Saldo Q"
+   ],
+   "filas": [
+    [
+     "Entrada",
+     "10",
+     "",
+     "10",
+     "Q 200.00"
+    ],
+    [
+     "Consumo",
+     "",
+     "3",
+     "7",
+     "Q 140.00"
+    ]
+   ]
+  },
+  "consejo": "El saldo final en quetzales debe coincidir con el valor en «Inventario de cultivo»."
+ },
+ "kardex-cultivo-sin-costos": {
+  "puntos": [
+   "Muestra cada entrada, salida y saldo del cultivo solo con cantidades, para el personal de bodega y de campo.",
+   "«Insumos y materiales» reúne fertilizantes, fitosanitarios, riego, control de clima, semilla, sustrato y empaque.",
+   "«Plantas por invernadero» sigue las plantas que entran, se mueven y se retiran de cada invernadero.",
+   "«Producción por lote» sigue las plantas y la fruta de cada lote, de la siembra a la venta.",
+   "El sistema no envía ningún valor a esta pantalla: su PDF y su Excel salen solo con cantidades."
+  ],
+  "pasos": [
+   "Entra a Inventarios › Mantenimientos › Kardex de cultivo sin costos y elige la «Empresa».",
+   "Escribe el periodo en «Desde» y «Hasta».",
+   "Elige «Insumos y materiales», «Plantas por invernadero» o «Producción por lote».",
+   "Limita por tipo de cultivo, invernadero, lote o etapa. En insumos, también por clasificación, tipo y bodega.",
+   "Lee cada grupo: arriba está su saldo inicial y su saldo final, y abajo sus movimientos con el saldo corrido.",
+   "Administra desde aquí: los botones de cada grupo y de cada renglón registran, mueven, retiran o anulan movimientos.",
+   "Abre «Resumen» para ver un renglón por producto, invernadero o lote, y «Gráficas» para compararlos.",
+   "Pulsa «PDF» o «Excel» para sacar lo que ves."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Solo aparecen las que usan el cultivo."
+     ],
+     [
+      "Desde / Hasta",
+      "Fechas",
+      "01/12/2026 – 31/12/2026",
+      "Periodo. Lo anterior queda en el saldo inicial."
+     ],
+     [
+      "Tipo de cultivo",
+      "Lista",
+      "Todos",
+      "Limita por tipo de tomate."
+     ],
+     [
+      "Invernadero",
+      "Lista",
+      "Todos",
+      "Solo lo que pasó en ese invernadero."
+     ],
+     [
+      "Lote / Etapa",
+      "Listas",
+      "Todos",
+      "Solo los movimientos de ese lote o esa etapa. El saldo sigue contando todos."
+     ],
+     [
+      "Clasificación / Tipo",
+      "Listas",
+      "Control de clima y estructuras",
+      "Limitan los productos."
+     ],
+     [
+      "Bodega",
+      "Lista",
+      "I6 · Bodega de riego, clima y materiales",
+      "Con una bodega elegida, el saldo es el de esa bodega."
+     ],
+     [
+      "Entrada, Consumo, Traslado y Ajuste",
+      "Botones",
+      "",
+      "En «Insumos y materiales», registran un movimiento."
+     ],
+     [
+      "Ubicar plantas",
+      "Botón",
+      "",
+      "En «Plantas por invernadero», pone un lote en un invernadero."
+     ],
+     [
+      "Registrar proceso",
+      "Botón",
+      "",
+      "En «Producción por lote», registra un proceso del lote."
+     ],
+     [
+      "Actualizar",
+      "Botón",
+      "",
+      "Vuelve a leer los movimientos."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Columnas",
+    "filas": [
+     [
+      "Movimiento",
+      "Etiqueta",
+      "Consumo",
+      "Entrada, consumo, traslado o ajuste. En producción: siembra, trasplante, corte, rechazo, empaque, venta y cierre."
+     ],
+     [
+      "Lote de cultivo",
+      "Texto",
+      "EJ-05",
+      "Lote al que se cargó el producto."
+     ],
+     [
+      "Entra / Sale / Saldo",
+      "Números",
+      "3 / — / 12",
+      "Cantidades y saldo corrido."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Un producto sin costos",
+   "columnas": [
+    "Movimiento",
+    "Entra",
+    "Sale",
+    "Saldo"
+   ],
+   "filas": [
+    [
+     "Entrada",
+     "10",
+     "",
+     "10"
+    ],
+    [
+     "Consumo",
+     "",
+     "3",
+     "7"
+    ]
+   ]
+  },
+  "consejo": "Imprime el kardex de una bodega antes de contar y anota al lado lo que encuentras."
+ },
+ "reportes-cultivo": {
+  "puntos": [
+   "Reúne los reportes del inventario de cultivo entre dos fechas.",
+   "«Producción» lleva plantas, Kardex, fruta y costos. «Materiales e insumos» lleva existencias, Kardex, consumos y compras.",
+   "La lista «Costos» muestra u oculta los valores."
+  ],
+  "pasos": [
+   "Entra a Inventarios › Reportes y gráficas › Inventario de cultivo › Reportes de inventario de cultivo.",
+   "Elige el «Inventario» y el «Reporte».",
+   "Escribe la fecha inicial y la fecha final.",
+   "Limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
+   "Elige «Agrupar por» para obtener subtotales.",
+   "Pulsa «PDF» o «Excel»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Solo aparecen las que usan el cultivo."
+     ],
+     [
+      "Inventario",
+      "Lista",
+      "Producción",
+      "Producción, o materiales e insumos."
+     ],
+     [
+      "Reporte",
+      "Lista",
+      "Kardex de plantas por invernadero",
+      "Reporte que se quiere ver."
+     ],
+     [
+      "Costos",
+      "Lista",
+      "Con costos",
+      "Con costos o sin costos."
+     ],
+     [
+      "Fecha inicial / Fecha final",
+      "Fechas",
+      "01/12/2026 – 31/12/2026",
+      "Periodo del reporte."
+     ],
+     [
+      "Tipo de cultivo / Variedad",
+      "Listas",
+      "Todos",
+      "Limitan los lotes por tipo de tomate y variedad."
+     ],
+     [
+      "Finca / Invernadero",
+      "Listas",
+      "Todos",
+      "Limitan el lugar."
+     ],
+     [
+      "Etapa de producción / Lote de producción",
+      "Listas",
+      "Todos",
+      "Una etapa o un lote."
+     ],
+     [
+      "Agrupar por",
+      "Lista",
+      "Invernadero",
+      "Separa el reporte en grupos con su subtotal."
+     ],
+     [
+      "Quitar filtros",
+      "Botón",
+      "",
+      "Vuelve a mostrar todo el periodo."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Detalle",
+      "Paleta",
+      "",
+      "Un renglón por registro, con subtotales por grupo."
+     ],
+     [
+      "Resumen",
+      "Paleta",
+      "",
+      "Un renglón por grupo."
+     ],
+     [
+      "Gráfica",
+      "Paleta",
+      "",
+      "Compara los grupos."
+     ]
+    ]
+   }
+  ],
+  "consejo": "Para bodega o campo, elige «Sin costos» antes de sacar el PDF."
  }
 }

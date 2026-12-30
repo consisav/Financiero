@@ -11,7 +11,20 @@
   "cul_plan_nutricion": "Plan de nutrición",
   "cul_calidad_formatos": "Formatos de calidad",
   "cul_calidad_documentos": "Documentos de calidad",
-  "cul_calidad_archivos": "Copias de los documentos de calidad"
+  "cul_calidad_archivos": "Copias de los documentos de calidad",
+  "cul_invernaderos": "Invernaderos",
+  "cul_invernadero_areas": "Área interna y externa de cada invernadero",
+  "cul_ubicaciones": "Ubicación de plantas",
+  "cul_fotos": "Fotografías del cultivo",
+  "cul_casos": "Plantas enfermas",
+  "cul_muestras": "Muestras de sanidad",
+  "cul_muestras_base": "Muestras de cada proceso",
+  "cul_procesos": "Procesos internos y externos",
+  "cul_registros": "Registros de procesos",
+  "cul_viveros": "Piloneras",
+  "cul_lote_ciclo": "Procedencia y duración de cada lote",
+  "cul_invernadero_tipos": "Tipos de invernadero",
+  "cul_etapa_lugares": "Lugares de cada etapa"
  },
  "diapositivas": [
   {
@@ -140,7 +153,44 @@
     "Las inversiones se deprecian cada mes en la etapa que las usa.",
     "Ventas, exportaciones y cobros generan su póliza.",
     "Lo que ya registraste en Compras, Nóminas o Facturación no se duplica.",
-    "Al cerrar el lote, su costo pasa al costo de venta."
+    "Al cerrar el lote, su costo pasa al costo de venta.",
+    "Los fertilizantes, fitosanitarios y materiales tienen su propio inventario en Inventarios › Inventario de cultivo."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "División del proyecto",
+   "subtitulo": "Área externa y área interna",
+   "pasos": [
+    "Área externa: piloneras, agua, fertirriego, esclusas, desechos y centro de acopio.",
+    "Etapa A, días 0 a 15: suelo, camellones, acolchado y trasplante.",
+    "Etapa B, días 15 a 45: tutoreo, poda y ventilación.",
+    "Etapa C, días 45 a 75: polinización, raleo y deshoje.",
+    "Etapa D, desde el día 75: corte escalonado y descuelgue, hasta completar de 8 a 11 meses."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Del registro a la supervisión",
+   "subtitulo": "Procesos por área",
+   "pasos": [
+    "El catálogo dice qué toca y cada cuánto.",
+    "El encargado registra en el tablero.",
+    "El sistema marca lo que quedó fuera de rango.",
+    "El supervisor aprueba o pide corregir.",
+    "El reporte muestra el cumplimiento de cada área."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Invernaderos, sanidad y fotografías",
+   "subtitulo": "Dónde está cada planta y cómo está",
+   "pasos": [
+    "Crea los tipos y los invernaderos con su microclima y sus fases.",
+    "Define dónde va cada etapa: su invernadero principal y sus bodegas.",
+    "Ubica las plantas de cada lote y muévelas cuando cambien de fase.",
+    "Toma las muestras que tocan y registra las plantas enfermas.",
+    "Guarda la imagen de cada fase de cada lote."
    ]
   },
   {
@@ -190,6 +240,43 @@
    "tema": "Exportación",
    "p": "¿Por qué el packing list dice que hay que emitirlo otra vez?",
    "r": "Porque después de emitirlo cambió una tarima, un peso o un dato del embarque. Revisa los datos y emítelo de nuevo."
+  },
+  {
+   "tema": "Procesos por área",
+   "p": "¿Cómo llevo un lote de ocho a once meses?",
+   "r": "Al crear o editar el lote elige «Duración desde el trasplante». La cosecha se alarga y las labores de poscosecha se corren a la nueva fecha."
+  },
+  {
+   "tema": "Procesos por área",
+   "p": "¿Por qué no puedo cambiar un registro?",
+   "r": "Porque el supervisor ya lo aprobó. Si está mal, anúlalo con su motivo y registra otro."
+  },
+  {
+   "tema": "Invernaderos",
+   "p": "¿Por qué no aparece mi invernadero al ubicar plantas?",
+   "r": "Debe estar en servicio y tener marcada la fase del lote, o la fase que sigue. Revísalo en Catálogos › Invernaderos."
+  },
+  {
+   "tema": "Sanidad",
+   "p": "¿Cómo agrego la fotografía de una planta enferma?",
+   "r": "En «Enfermedades y muestras» pulsa la cámara del renglón. La imagen queda también en las fotografías de ese lote y fase."
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Dónde están los reportes de los procesos?",
+   "r": "En Cultivo de Tomate › Reportes elige procesos, plantas enfermas, muestras o ubicación en invernaderos."
+  },
+  {
+   "tema": "Invernaderos",
+   "p": "¿Cómo defino dónde se guarda cada etapa?",
+   "r": "En Catálogos › Invernaderos abre «Dónde va cada etapa» y pulsa la etapa. Los registros nuevos proponen ese lugar; los anteriores no cambian.",
+   "pantalla": "cul-invernaderos"
+  },
+  {
+   "tema": "Reportes",
+   "p": "¿Dónde están los reportes de enfermedades?",
+   "r": "En Cultivo de Tomate › Reportes › Reportes de enfermedades, o con el botón «Reportes» de Enfermedades y muestras.",
+   "pantalla": "cul-rep-enfermedades"
   }
  ]
 }
