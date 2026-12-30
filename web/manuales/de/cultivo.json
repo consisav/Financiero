@@ -18,7 +18,6 @@
  "En cualquier catálogo usa «Cargar catálogos base».": "Verwenden Sie in beliebigen Stammdaten «Basis-Stammdaten laden».",
  "Registra las fincas y revisa las variedades.": "Erfassen Sie die Farmen und prüfen Sie die Sorten.",
  "Ajusta etapas, plagas, plan de nutrición y controles sanitarios con tu agrónomo.": "Passen Sie Phasen, Schädlinge, Nährstoffplan und Hygienekontrollen mit Ihrem Agronomen an.",
- "En «Cuentas contables» asigna las cuentas con tu contador.": "Weisen Sie unter «Sachkonten» die Konten mit Ihrem Buchhalter zu.",
  "En «Parámetros generales» elige la categoría sanitaria y la contabilidad automática.": "Wählen Sie unter «Allgemeine Parameter» die Hygienekategorie und die automatische Buchung.",
  "Si quieres practicar, carga los lotes de ejemplo desde el tablero.": "Wenn Sie üben möchten, laden Sie die Beispielpartien über das Dashboard.",
  "Crear un lote": "Eine Partie anlegen",
@@ -778,5 +777,11 @@
  "Le asigna número. Si después cambia una tarima, avisa que hay que emitirlo otra vez.": "Vergibt eine Nummer. Ändert sich später eine Palette, erscheint der Hinweis, sie erneut auszustellen.",
  "Lote, variedad, finca, cosecha, calibre, cajas, pesos, volumen y temperatura de la pulpa.": "Partie, Sorte, Farm, Ernte, Größe, Kisten, Gewichte, Volumen und Fruchtfleischtemperatur.",
  "Tarimas de cada embarque con calibre, cajas y pesos.": "Paletten jeder Sendung mit Größe, Kisten und Gewichten.",
- "Documentos emitidos, su resultado y su acción correctiva.": "Ausgestellte Dokumente, ihr Ergebnis und ihre Korrekturmaßnahme."
+ "Documentos emitidos, su resultado y su acción correctiva.": "Ausgestellte Dokumente, ihr Ergebnis und ihre Korrekturmaßnahme.",
+ "«Proponer cuentas» llena los conceptos vacíos con las cuentas parecidas del catálogo de la empresa.": "«Konten vorschlagen» füllt leere Positionen mit ähnlichen Konten aus dem Kontenplan der Firma.",
+ "Pulsa «Proponer cuentas». Lo que ya tenías asignado no cambia.": "Klicke auf «Konten vorschlagen». Bereits zugewiesene Konten ändern sich nicht.",
+ "Revisa con tu contador las que dicen «Por revisar», cambia las que no correspondan y pulsa «Confirmar cuentas».": "Prüfe mit deinem Buchhalter die mit «Zu prüfen» markierten Konten, ändere unpassende und klicke auf «Konten bestätigen».",
+ "Busca en el catálogo de la empresa una cuenta para cada concepto vacío. No crea cuentas nuevas.": "Sucht im Kontenplan der Firma ein Konto für jede leere Position. Es werden keine neuen Konten angelegt.",
+ "Quita la marca «Por revisar» de todas las cuentas propuestas.": "Entfernt die Markierung «Zu prüfen» von allen vorgeschlagenen Konten.",
+ "En «Cuentas contables» pulsa «Proponer cuentas» y confírmalas con tu contador.": "Klicke unter «Sachkonten» auf «Konten vorschlagen» und bestätige sie mit deinem Buchhalter."
 }

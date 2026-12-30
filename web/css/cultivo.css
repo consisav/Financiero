@@ -110,3 +110,4 @@
   .cul-llena .cre-tabla table { min-width: 980px; } .cul-vd table { min-width: 620px; } .cul-arch li { flex-wrap: wrap; } .cul-arch li > span { flex: 1 1 60%; }
 }
 .cul-pkb { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.cul-rev { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 9px; font-size: 11.5px; white-space: nowrap; background: var(--ambar-f); color: var(--ambar-t); }

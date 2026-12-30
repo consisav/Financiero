@@ -18,7 +18,6 @@
  "En cualquier catálogo usa «Cargar catálogos base».": "In any catalog, use «Load base catalogs».",
  "Registra las fincas y revisa las variedades.": "Record the farms and review the varieties.",
  "Ajusta etapas, plagas, plan de nutrición y controles sanitarios con tu agrónomo.": "Adjust stages, pests, the nutrition plan and sanitary controls with your agronomist.",
- "En «Cuentas contables» asigna las cuentas con tu contador.": "In «Ledger accounts», assign the accounts with your accountant.",
  "En «Parámetros generales» elige la categoría sanitaria y la contabilidad automática.": "In «General settings», choose the sanitary category and automatic accounting.",
  "Si quieres practicar, carga los lotes de ejemplo desde el tablero.": "If you want to practice, load the sample batches from the dashboard.",
  "Crear un lote": "Create a batch",
@@ -778,5 +777,11 @@
  "Le asigna número. Si después cambia una tarima, avisa que hay que emitirlo otra vez.": "Assigns it a number. If a pallet changes later, it warns that it must be issued again.",
  "Lote, variedad, finca, cosecha, calibre, cajas, pesos, volumen y temperatura de la pulpa.": "Batch, variety, farm, harvest, size, boxes, weights, volume and pulp temperature.",
  "Tarimas de cada embarque con calibre, cajas y pesos.": "Pallets of each shipment with size, boxes and weights.",
- "Documentos emitidos, su resultado y su acción correctiva.": "Issued documents, their result and their corrective action."
+ "Documentos emitidos, su resultado y su acción correctiva.": "Issued documents, their result and their corrective action.",
+ "«Proponer cuentas» llena los conceptos vacíos con las cuentas parecidas del catálogo de la empresa.": "«Suggest accounts» fills the empty items with similar accounts from the company’s chart of accounts.",
+ "Pulsa «Proponer cuentas». Lo que ya tenías asignado no cambia.": "Press «Suggest accounts». Whatever you had already assigned does not change.",
+ "Revisa con tu contador las que dicen «Por revisar», cambia las que no correspondan y pulsa «Confirmar cuentas».": "Review with your accountant the ones marked «To review», change those that do not fit and press «Confirm accounts».",
+ "Busca en el catálogo de la empresa una cuenta para cada concepto vacío. No crea cuentas nuevas.": "Searches the company’s chart of accounts for an account for each empty item. It does not create new accounts.",
+ "Quita la marca «Por revisar» de todas las cuentas propuestas.": "Removes the «To review» mark from all suggested accounts.",
+ "En «Cuentas contables» pulsa «Proponer cuentas» y confírmalas con tu contador.": "In «Ledger accounts», press «Suggest accounts» and confirm them with your accountant."
 }

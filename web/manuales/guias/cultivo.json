@@ -1313,14 +1313,17 @@
   "puntos": [
    "Asigna la cuenta contable de cada concepto del cultivo.",
    "La cuenta general vale para las ocho etapas; si una etapa necesita la suya, se le asigna aparte.",
+   "«Proponer cuentas» llena los conceptos vacíos con las cuentas parecidas del catálogo de la empresa.",
    "Solo un administrador puede cambiarlas."
   ],
   "pasos": [
    "Entra a Cultivo de Tomate › Catálogos › Parámetros › Cuentas contables y elige la «Empresa».",
+   "Pulsa «Proponer cuentas». Lo que ya tenías asignado no cambia.",
    "Elige el «Grupo»: costos, pagos y cobros, ventas o inversión.",
    "Con «General, para todas» escribe el código o el nombre de la cuenta y elígela de la lista.",
    "Si una etapa usa otra cuenta, elige la etapa y escribe solo las que cambian.",
-   "Repite con los cuatro grupos hasta que desaparezca el aviso de cuentas faltantes."
+   "Repite con los cuatro grupos hasta que desaparezca el aviso de cuentas faltantes.",
+   "Revisa con tu contador las que dicen «Por revisar», cambia las que no correspondan y pulsa «Confirmar cuentas»."
   ],
   "elementos": [
    {
@@ -1343,6 +1346,18 @@
       "Lista",
       "General, para todas",
       "General o una de las ocho etapas."
+     ],
+     [
+      "Proponer cuentas",
+      "Botón",
+      "",
+      "Busca en el catálogo de la empresa una cuenta para cada concepto vacío. No crea cuentas nuevas."
+     ],
+     [
+      "Confirmar cuentas",
+      "Botón",
+      "",
+      "Quita la marca «Por revisar» de todas las cuentas propuestas."
      ],
      [
       "Cargar catálogos base",
