@@ -14,6 +14,7 @@ begin
   pn := pn || coalesce((select array_agg(p.id) from public.nom_planillas l join public.partidas p on p.id = l.partida_id where l.id = any (np)), '{}');
   if exists (select 1 from public.partidas p where p.id = any (pn) and (p.definitiva or public.periodo_cerrado(p.localidad_id, p.anio, p.mes))) then raise exception 'Las pólizas de las nóminas de ejemplo están en un mes cerrado: ábrelo antes de retirarlas.'; end if;
   perform set_config('fin.nomina', 'si', true);
+  delete from public.avi_fotos where localidad_id = 1 and es_ejemplo; -- los archivos quedan en el almacén avicola-fotos
   n := public.avi_ejemplo(1, true);
   delete from public.partidas_generadas where partida_id = any (pn);
   update public.nom_novedades set planilla_id = null where empleado_id = any (ep);
