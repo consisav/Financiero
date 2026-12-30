@@ -3852,5 +3852,10 @@
  "Sin costos en el periodo.": "No costs in the period.",
  "Cálculo de costos · {*}": "Cost calculation · {*}",
  "Insumo": "Supply",
- "Costo por planta": "Cost per plant"
+ "Costo por planta": "Cost per plant",
+ "SALARIO PENDIENTE (YA PAGADO EN LA NÓMINA {*})": "PENDING SALARY (ALREADY PAID IN PAYROLL {*})",
+ "SALARIO PENDIENTE (MENOS LO PAGADO EN LA NÓMINA {*})": "PENDING SALARY (LESS WHAT WAS PAID IN PAYROLL {*})",
+ "BONIFICACIÓN INCENTIVO PENDIENTE (YA PAGADO EN LA NÓMINA {*})": "PENDING INCENTIVE BONUS (ALREADY PAID IN PAYROLL {*})",
+ "BONIFICACIÓN INCENTIVO PENDIENTE (MENOS LO PAGADO EN LA NÓMINA {*})": "PENDING INCENTIVE BONUS (LESS WHAT WAS PAID IN PAYROLL {*})",
+ "No se pudo revisar si la nómina del mes ya pagó estos días. Revísalo antes de guardar.": "Could not check whether this month’s payroll already paid these days. Check it before saving."
 }

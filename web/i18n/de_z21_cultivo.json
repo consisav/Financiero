@@ -3852,5 +3852,10 @@
  "Sin costos en el periodo.": "Keine Kosten im Zeitraum.",
  "Cálculo de costos · {*}": "Kostenberechnung · {*}",
  "Insumo": "Betriebsmittel",
- "Costo por planta": "Kosten pro Pflanze"
+ "Costo por planta": "Kosten pro Pflanze",
+ "SALARIO PENDIENTE (YA PAGADO EN LA NÓMINA {*})": "OFFENES GEHALT (BEREITS IN LOHNABRECHNUNG {*} BEZAHLT)",
+ "SALARIO PENDIENTE (MENOS LO PAGADO EN LA NÓMINA {*})": "OFFENES GEHALT (ABZÜGLICH LOHNABRECHNUNG {*})",
+ "BONIFICACIÓN INCENTIVO PENDIENTE (YA PAGADO EN LA NÓMINA {*})": "OFFENE LEISTUNGSZULAGE (BEREITS IN LOHNABRECHNUNG {*} BEZAHLT)",
+ "BONIFICACIÓN INCENTIVO PENDIENTE (MENOS LO PAGADO EN LA NÓMINA {*})": "OFFENE LEISTUNGSZULAGE (ABZÜGLICH LOHNABRECHNUNG {*})",
+ "No se pudo revisar si la nómina del mes ya pagó estos días. Revísalo antes de guardar.": "Es konnte nicht geprüft werden, ob die Lohnabrechnung des Monats diese Tage bereits bezahlt hat. Bitte vor dem Speichern prüfen."
 }

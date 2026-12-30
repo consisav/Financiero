@@ -211,10 +211,19 @@
     const d = Math.min(365, dias(desde, hasta)), monto = num(e.salario_base) * d / 365;
     return { empleado_id: e.id, departamento_id: e.departamento_id, dias: d, salario: 0, horas_extra: 0, monto_horas_extra: 0, bonificacion: 0, otros_ingresos: 0, prestaciones: r2(monto), total_ingresos: r2(monto), igss_laboral: 0, isr: 0, prestamos: 0, otros_descuentos: 0, total_descuentos: 0, liquido: r2(monto), igss_patronal: 0, detalle: { periodo: `${a} al ${b}`, desde, hasta } };
   }
-  function calcularLiquidacion(e, par, baja, motivo, gozadas, prest) {
+  // Lo que las nóminas ordinarias del mes de la baja ya le pagaron: la liquidación no lo vuelve a pagar.
+  window.NOM_PAGADO = async (sb, loc, empleado, baja) => {
+    const nada = { dias: 0, salario: 0, bono: 0, nums: [] }; if (!empleado || !baja) return nada;
+    const p = await sb.from('nom_planillas').select('id, numero').eq('localidad_id', loc).eq('tipo', 'ORDINARIA').eq('anio', Number(baja.slice(0, 4))).eq('mes', Number(baja.slice(5, 7))).neq('estado', 'ANULADA').order('numero');
+    const l = p.error || !p.data.length ? p : await sb.from('nom_planilla_lineas').select('planilla_id, dias, salario, bonificacion').eq('empleado_id', empleado).in('planilla_id', p.data.map((x) => x.id));
+    if (l.error) { window.FIN.aviso('No se pudo revisar si la nómina del mes ya pagó estos días. Revísalo antes de guardar.'); return nada; }
+    if (!p.data.length || !l.data.length) return nada;
+    return { dias: sum(l.data.map((x) => num(x.dias))), salario: r2(sum(l.data.map((x) => num(x.salario)))), bono: r2(sum(l.data.map((x) => num(x.bonificacion)))), nums: p.data.filter((x) => l.data.some((y) => y.planilla_id === x.id)).map((x) => x.numero) };
+  };
+  function calcularLiquidacion(e, par, baja, motivo, gozadas, prest, pag = { dias: 0, salario: 0, bono: 0, nums: [] }) {
     const base = num(e.salario_base), anios = dias(e.fecha_ingreso, baja) / 365;
-    const iniMes = `${baja.slice(0, 7)}-01`, dMes = Math.min(30, dias(maxF(iniMes, e.fecha_ingreso), baja));
-    const salario = base * dMes / 30, bono = num(e.bonificacion) * dMes / 30;
+    const iniMes = `${baja.slice(0, 7)}-01`, dTot = Math.min(30, dias(maxF(iniMes, e.fecha_ingreso), baja)), dMes = Math.max(0, dTot - pag.dias);
+    const salario = Math.max(0, r2(base * dTot / 30 - pag.salario)), bono = Math.max(0, r2(num(e.bonificacion) * dTot / 30 - pag.bono));
     const indem = motivo === 'DESPIDO INJUSTIFICADO' ? (base + base / 6 + base / 6) * anios : 0;
     const y = Number(baja.slice(0, 4)), m = Number(baja.slice(5, 7));
     const iniAg = m === 12 ? `${y}-12-01` : `${y - 1}-12-01`, iniB14 = m >= 7 ? `${y}-07-01` : `${y - 1}-07-01`;
@@ -224,7 +233,7 @@
     const pres = sum(prest.filter((p) => p.empleado_id === e.id && p.estado === 'ACTIVO').map((p) => num(p.saldo)));
     const prestaciones = indem + aguin + b14 + vac, ti = salario + bono + prestaciones, td = igss + pres;
     return { linea: { empleado_id: e.id, departamento_id: e.departamento_id, dias: dMes, salario: r2(salario), horas_extra: 0, monto_horas_extra: 0, bonificacion: r2(bono), otros_ingresos: 0, prestaciones: r2(prestaciones), total_ingresos: r2(ti), igss_laboral: r2(igss), isr: 0, prestamos: r2(pres), otros_descuentos: 0, total_descuentos: r2(td), liquido: r2(ti - td), igss_patronal: r2(patronal),
-      detalle: { motivo, baja, anios: r2(anios), indemnizacion: r2(indem), aguinaldo: r2(aguin), bono14: r2(b14), vacaciones_dias: r2(pend), vacaciones: r2(vac) } }, partes: [['Salario pendiente', salario, `${dMes} día(s) de ${MES[m - 1]}`], ['Bonificación incentivo pendiente', bono, ''], ['Indemnización', indem, motivo === 'DESPIDO INJUSTIFICADO' ? `${anios.toFixed(2)} año(s) × (salario + 1/6 aguinaldo + 1/6 Bono 14)` : 'No aplica por el motivo'], ['Aguinaldo proporcional', aguin, `desde ${fmt.fechaDia(maxF(iniAg, e.fecha_ingreso))}`], ['Bono 14 proporcional', b14, `desde ${fmt.fechaDia(maxF(iniB14, e.fecha_ingreso))}`], ['Vacaciones pendientes', vac, `${pend.toFixed(2)} día(s) (ganadas ${ganadas.toFixed(2)}, gozadas ${gozadas})`], ['(−) IGSS laboral sobre salario', -igss, ''], ['(−) Saldo de préstamos y anticipos', -pres, '']], liquido: r2(ti - td) };
+      detalle: { motivo, baja, anios: r2(anios), indemnizacion: r2(indem), aguinaldo: r2(aguin), bono14: r2(b14), vacaciones_dias: r2(pend), vacaciones: r2(vac) } }, partes: [['Salario pendiente', salario, `${dMes} día(s) de ${MES[m - 1]}${pag.nums.length ? ` · ya pagado en la nómina ${pag.nums.join(', ')}: ${pag.dias} día(s)` : ''}`], ['Bonificación incentivo pendiente', bono, ''], ['Indemnización', indem, motivo === 'DESPIDO INJUSTIFICADO' ? `${anios.toFixed(2)} año(s) × (salario + 1/6 aguinaldo + 1/6 Bono 14)` : 'No aplica por el motivo'], ['Aguinaldo proporcional', aguin, `desde ${fmt.fechaDia(maxF(iniAg, e.fecha_ingreso))}`], ['Bono 14 proporcional', b14, `desde ${fmt.fechaDia(maxF(iniB14, e.fecha_ingreso))}`], ['Vacaciones pendientes', vac, `${pend.toFixed(2)} día(s) (ganadas ${ganadas.toFixed(2)}, gozadas ${gozadas})`], ['(−) IGSS laboral sobre salario', -igss, ''], ['(−) Saldo de préstamos y anticipos', -pres, '']], liquido: r2(ti - td) };
   }
 
   // Datos del período para el motor (si falta el script 400, quedan vacíos y la planilla se calcula como antes).
@@ -647,7 +656,9 @@
     const ctx = montar(cont, { titulo: 'Liquidación laboral', icono: 'ti-user-minus', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Nóminas · Procesos' });
     const { sb } = ctx;
     const f = { empleado: '', baja: fmt.hoy(), motivo: 'RENUNCIA' };
-    let B = null, vac = [], prest = [], R = null;
+    let B = null, vac = [], prest = [], R = null, pag, turno = 0;
+    // Antes de mostrarla se revisa lo que la nómina del mes ya pagó; solo vale la última consulta.
+    const mostrar = async () => { const n = ++turno, p = await window.NOM_PAGADO(sb, ctx.sel.loc, Number(f.empleado), f.baja); if (n === turno) { pag = p; pintar(); } };
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-user-minus'); return; }
@@ -658,12 +669,12 @@
       ctx.filtros(`<label class="campo"><span>Empleado</span><select name="empleado">${act.map((e) => `<option value="${e.id}" ${String(f.empleado) === String(e.id) ? 'selected' : ''}>${e.codigo} · ${esc(nombre(e))}</option>`).join('') || '<option value="">Sin empleados</option>'}</select></label>
         <label class="campo"><span>Fecha de baja</span><input type="date" name="baja" value="${f.baja}"></label><label class="campo"><span>Motivo</span><select name="motivo">${['RENUNCIA', 'DESPIDO INJUSTIFICADO', 'DESPIDO JUSTIFICADO', 'FIN DE CONTRATO', 'MUTUO ACUERDO'].map((x) => `<option ${f.motivo === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`,
         `${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="guardar"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar liquidación</button>' : ''}${botonesExp}`);
-      pintar();
+      await mostrar();
     }
     const emp = () => B.empleados.find((e) => String(e.id) === String(f.empleado));
     function cfg() {
       const e = emp(); if (!e) return { columnas: [col('Concepto', 'texto')], filas: [], vacio: 'Elige un empleado.' };
-      R = calcularLiquidacion(e, B.par, f.baja, f.motivo, sum(vac.filter((v) => v.empleado_id === e.id).map((v) => v.dias)), prest);
+      R = calcularLiquidacion(e, B.par, f.baja, f.motivo, sum(vac.filter((v) => v.empleado_id === e.id).map((v) => v.dias)), prest, pag);
       return { titulo: `Liquidación laboral · ${nombre(e)}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Liquidacion', archivo: `liquidacion_${e.codigo}`, firmas: ['Trabajador (recibí conforme)', 'Patrono / Representante legal'],
         parametros: [`Empresa: ${empresaDe(ctx)}`, `Empleado ${e.codigo} · DPI ${e.dpi || '—'}`, `Ingreso ${fmt.fechaDia(e.fecha_ingreso)} · baja ${fmt.fechaDia(f.baja)}`, `Motivo: ${f.motivo}`, `Salario base ${q(e.salario_base)}`],
         columnas: [col('Concepto', 'texto', 40), col('Detalle', 'texto', 50), col('Monto Q', 'monto', 16)], filas: [...R.partes.map(([t, v, d]) => ({ valores: [t, d, r2(v)] })), { valores: ['LÍQUIDO A PAGAR', '', R.liquido], tipo: 'total', det: dLiq() }] };
@@ -678,7 +689,7 @@
         <p class="pr-guia"><i class="ti ti-info-circle" aria-hidden="true"></i> Indemnización solo por despido injustificado (Código de Trabajo art. 82): un salario por año, más 1/6 de aguinaldo y 1/6 de Bono 14. Aguinaldo y Bono 14 proporcionales; vacaciones pendientes a razón de 15 días por año menos lo gozado. Al pagar la planilla de liquidación el empleado queda de baja.</p>${tabla(c, false)}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont);
     }
-    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(); if (['empleado', 'baja', 'motivo'].includes(e.target.name)) { f[e.target.name] = e.target.value; pintar(); } });
+    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(); if (['empleado', 'baja', 'motivo'].includes(e.target.name)) { f[e.target.name] = e.target.value; mostrar(); } });
     cont.addEventListener('click', async (e) => {
       const ex = e.target.closest('[data-exp]'); if (ex) return exportar(cfg(), ex.dataset.exp, false);
       if (!e.target.closest('[data-accion="guardar"]') || !R) return;

@@ -321,7 +321,8 @@
       if (linea && actual?.estado !== 'CALCULADA') { R = { ...linea.detalle, guardado: true }; return pintar(); }
       const baja = form.baja, y = Number(baja.slice(0, 4)), m = Number(baja.slice(5, 7));
       const mot = motivos().find((z) => z.nombre === form.motivo), indemniza = !!mot?.indemniza;
-      const iniMes = `${baja.slice(0, 7)}-01`, dMes = Math.min(30, diasEntre(maxF(iniMes, e.fecha_ingreso), baja));
+      const iniMes = `${baja.slice(0, 7)}-01`, dTot = Math.min(30, diasEntre(maxF(iniMes, e.fecha_ingreso), baja));
+      const pag = await window.NOM_PAGADO(sb, ctx.sel.loc, e.id, baja), dMes = Math.max(0, dTot - pag.dias);
       const iniAg = m === 12 ? `${y}-12-01` : `${y - 1}-12-01`, iniB14 = m >= 7 ? `${y}-07-01` : `${y - 1}-07-01`;
       const i6 = sumaMeses(iniMes, -6), i3 = sumaMeses(iniMes, -3), desdeH = [i6, iniAg, iniB14, maxF(e.fecha_ingreso, i6)].sort()[0];
       const H = await historial(sb, ctx.sel.loc, e, maxF(desdeH, e.fecha_ingreso.slice(0, 8) + '01'), sumaDias(iniMes, -1));
@@ -338,12 +339,14 @@
       // Solo se pagan las vacaciones de los últimos 5 años (art. 136: prescriben las anteriores).
       const ganados = r2(num(e.dias_vacaciones || 15) * diasTot / 365), pend = Math.min(5 * num(e.dias_vacaciones || 15), Math.max(0, r2(ganados - gozados)));
       const vac = r2(pVac / 30 * pend);
-      const salario = r2(base * dMes / 30), bono = r2(num(e.bonificacion) * dMes / 30);
+      // Se descuenta lo que la nómina del mes ya pagó.
+      const salario = Math.max(0, r2(r2(base * dTot / 30) - pag.salario)), bono = Math.max(0, r2(r2(num(e.bonificacion) * dTot / 30) - pag.bono));
+      const ya = pag.nums.length ? ` (${dMes ? 'MENOS LO PAGADO' : 'YA PAGADO'} EN LA NÓMINA ${pag.nums.join(', ')})` : '';
       const igss = r2(salario * num(B.par.igss_laboral) / 100), patronal = r2(salario * num(B.par.igss_patronal) / 100);
       const pres = r2(sum(prest.filter((p) => p.empleado_id === e.id).map((p) => num(p.saldo))));
       const ops = [
-        { op: 1, concepto: 'SALARIO PENDIENTE', ini: maxF(iniMes, e.fecha_ingreso), fin: baja, dias: dMes, promedio: base, valor: salario, signo: 1 },
-        { op: 2, concepto: 'BONIFICACIÓN INCENTIVO PENDIENTE', ini: maxF(iniMes, e.fecha_ingreso), fin: baja, dias: dMes, promedio: num(e.bonificacion), valor: bono, signo: 1 },
+        { op: 1, concepto: `SALARIO PENDIENTE${ya}`, ini: maxF(iniMes, e.fecha_ingreso), fin: baja, dias: dMes, promedio: base, valor: salario, signo: 1 },
+        { op: 2, concepto: `BONIFICACIÓN INCENTIVO PENDIENTE${ya}`, ini: maxF(iniMes, e.fecha_ingreso), fin: baja, dias: dMes, promedio: num(e.bonificacion), valor: bono, signo: 1 },
         { op: 3, concepto: `INDEMNIZACIÓN${indemniza ? '' : ' (NO APLICA POR EL MOTIVO)'}`, ini: e.fecha_ingreso, fin: baja, dias: diasTot, promedio: pInd, valor: indem, signo: 1, tab: 'indemnizacion' },
         { op: 4, concepto: 'AGUINALDO PROPORCIONAL', ini: maxF(iniAg, e.fecha_ingreso), fin: baja, dias: dAg, promedio: pAg, valor: aguin, signo: 1, tab: 'aguinaldo' },
         { op: 5, concepto: 'BONO 14 PROPORCIONAL', ini: maxF(iniB14, e.fecha_ingreso), fin: baja, dias: dB, promedio: pB, valor: b14, signo: 1, tab: 'bono14' },
