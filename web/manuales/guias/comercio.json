@@ -1962,6 +1962,12 @@
       "Imprime toda la lista o solo del producto inicial al final que escribas."
      ],
      [
+      "Solo con existencia mayor a cero",
+      "Casilla",
+      "Marcada",
+      "Deja en la lista e imprime solo los artículos que tienen existencia. Se combina con «Todos» o con el rango, y con cualquier cantidad de etiquetas."
+     ],
+     [
       "Cantidad de etiquetas",
       "Lista",
       "Según existencias",

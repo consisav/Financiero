@@ -1641,5 +1641,11 @@
  "Preparando {*} artículos…": "{*} Artikel werden vorbereitet…",
  "Según existencias: cada producto trae tantas etiquetas como unidades hay en todas las bodegas, sin escribir nada; el que no tiene existencia queda en 0. En una compra, importación o exportación empieza «Según el documento», con las unidades recibidas o enviadas. «La misma para todos» pide un solo número.": "Nach Bestand: Jedes Produkt erhält so viele Etiketten wie Einheiten in allen Lagern, ohne Eingabe; Produkte ohne Bestand bleiben bei 0. Bei Einkauf, Import oder Export beginnt es «Nach Beleg» mit den empfangenen oder versandten Einheiten. «Für alle gleich» fragt nach einer einzigen Zahl.",
  "Unidades del producto en todas las bodegas de la empresa, para comparar con las etiquetas que se imprimirán.": "Einheiten des Produkts in allen Lagern der Firma, zum Vergleich mit den zu druckenden Etiketten.",
- "Etiqueta para el producto o el estante, o una por caja con su cantidad y el número de caja.": "Etikett für das Produkt oder Regal, oder eines je Karton mit Menge und Kartonnummer."
+ "Etiqueta para el producto o el estante, o una por caja con su cantidad y el número de caja.": "Etikett für das Produkt oder Regal, oder eines je Karton mit Menge und Kartonnummer.",
+ "Solo con existencia mayor a cero": "Nur mit Bestand über null",
+ "Nada coincide": "Keine Treffer",
+ "Ese producto no tiene existencia: quita «Solo con existencia mayor a cero» para imprimirlo": "Dieses Produkt hat keinen Bestand: «Nur mit Bestand über null» abwählen, um es zu drucken",
+ "Casilla": "Kontrollkästchen",
+ "Marcada": "Markiert",
+ "Deja en la lista e imprime solo los artículos que tienen existencia. Se combina con «Todos» o con el rango, y con cualquier cantidad de etiquetas.": "Zeigt und druckt nur Artikel mit Bestand. Kombinierbar mit «Alle» oder dem Bereich und mit jeder Etikettenzahl."
 }
