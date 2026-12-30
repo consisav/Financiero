@@ -328,7 +328,7 @@
           const r = await sb.from('nom_vacaciones').select('*').eq('empleado_id', e.id).order('desde', { ascending: false }); if (r.error) throw r.error;
           const ls = r.data || [], hasta = e.fecha_baja || fmt.hoy();
           const anios = Math.max(0, dias(e.fecha_ingreso, hasta) / 365), porAnio = num(e.dias_vacaciones) || 15;
-          const ganadas = r2(anios * porAnio), gozadas = sum(ls.map((x) => x.dias));
+          const ganadas = r2(anios * porAnio), gozadas = sum(ls.filter((x) => x.estado !== 'ANULADA').map((x) => x.dias));
           return `<div class="ec-kpis">${kpi('Años de servicio', anios.toFixed(2))}${kpi(`Ganadas (${porAnio} por año)`, ganadas.toFixed(2))}${kpi('Gozadas', gozadas)}${kpi('Pendientes', r2(ganadas - gozadas).toFixed(2), 'ec-fin')}</div>
             ${tablaHtml([['Desde'], ['Hasta'], ['Días', 'num'], ['Período'], ['Observaciones'], ['Estado'], ['']], ls.map((x) => `<tr data-vac="${x.id}">${td(fmt.fechaDia(x.desde))}${td(fmt.fechaDia(x.hasta))}${td(x.dias, 'num')}${td(x.periodo)}${td(x.observaciones)}${td(x.estado || 'REGISTRADA')}<td>${ctx.admin && (!x.estado || x.estado === 'REGISTRADA') ? '<button type="button" class="icono-boton rp-peligro" data-accion="quitar-vac" title="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>' : ''}</td></tr>`), 'Sin vacaciones gozadas.')}
             ${ctx.admin ? `<div class="ne-add"><b><i class="ti ti-plus" aria-hidden="true"></i> Nuevo goce de vacaciones</b>

@@ -1449,5 +1449,539 @@
     ]
    }
   ]
+ },
+ "avi-calidad": {
+  "puntos": [
+   "Muestra, etapa por etapa, qué documento de calidad toca llenar en cada parvada, nave o despacho.",
+   "Al llenar un documento ya vienen los datos registrados: ambiente, mortalidad, vacunas, agua, huevo roto y días en bodega.",
+   "Compara cada respuesta con su límite y decide si cumple. Si falla, pide la acción correctiva."
+  ],
+  "pasos": [
+   "Entra a Avícola › Granja y aves › Naves avícolas › Documentos de calidad avícola y elige la «Empresa».",
+   "Toca una etapa para ver solo sus documentos.",
+   "Pulsa «Llenar» en el renglón, revisa lo que ya viene y completa lo que falta.",
+   "Imprime el documento, fírmalo y adjunta la copia desde «Ver».",
+   "Cierra la acción correctiva cuando el problema esté resuelto."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ],
+  "nota": "Los límites son una referencia: confírmalos con tu veterinario y con el MAGA."
+ },
+ "avi-formatos": {
+  "puntos": [
+   "Guarda los formatos de calidad con sus puntos, límites, frecuencia y a qué se aplican."
+  ],
+  "pasos": [
+   "Entra a Avícola › Catálogos › Alimento y sanidad › Formatos de calidad avícola y elige la «Empresa».",
+   "Pulsa «Cargar los de partida» si la lista está vacía.",
+   "Agrega puntos de sí o no, número, texto, fecha o lista, y su límite.",
+   "Desactiva el formato que no uses: lo emitido se conserva."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-requisitos": {
+  "puntos": [
+   "Lista los papeles que pide cada destino: mercado local, Centroamérica u otro país."
+  ],
+  "pasos": [
+   "Entra a Avícola › Catálogos › Venta y contabilidad › Requisitos por destino y elige la «Empresa».",
+   "Pulsa «Nuevo», elige el destino, escribe el documento y quién lo emite.",
+   "Marca «Obligatorio» si sin ese papel no puede salir el despacho."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ],
+  "nota": "Antes de exportar huevo confirma los requisitos vigentes con el MAGA y con el comprador."
+ },
+ "avi-despachos": {
+  "puntos": [
+   "Prepara la guía de cada venta de huevo con cajas, cartones, peso neto y bruto, transporte y papeles.",
+   "La guía se imprime en español e inglés e indica de qué nave y parvada salió el huevo.",
+   "No mueve existencias: el huevo sale de la bodega con la venta."
+  ],
+  "pasos": [
+   "Entra a Avícola › Alimento y ventas › Ventas › Empaque y despacho y elige la «Empresa».",
+   "En «Ventas por despachar» elige la venta y pulsa «Crear el despacho».",
+   "Completa el transporte y marca los papeles del destino.",
+   "Pulsa «Despachar» cuando salga y «Registrar entrega» cuando llegue."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-ubicaciones": {
+  "puntos": [
+   "Muestra dónde está cada parvada, cuántas aves tiene y qué tan llena está la nave.",
+   "Guarda los movimientos y el historial de cada nave, con sus días de descanso."
+  ],
+  "pasos": [
+   "Entra a Avícola › Granja y aves › Naves avícolas › Ubicación y traslado de aves y elige la «Empresa».",
+   "Pulsa «Trasladar o descartar», elige la nave y escribe cuántas aves se mueven.",
+   "Revisa «Historial por nave» antes de recibir otra parvada."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-calculo": {
+  "puntos": [
+   "Explica en qué se gastó cada quetzal: por parvada, nave o etapa, y por alimento, medicinas, insumos, nóminas y otros gastos.",
+   "Las cifras son las mismas de Costos de producción y de la póliza del mes."
+  ],
+  "pasos": [
+   "Entra a Avícola › Procesos › Costos y ganancia › Cálculo de costos avícolas y elige la «Empresa».",
+   "Elige las fechas y toca una tarjeta de arriba.",
+   "Cambia entre «Resumido», «Detallado» y «Gráficas».",
+   "Elige una nave o parvada para ver solo su costo, con su parte de lo general."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ],
+  "nota": "Las aves muertas se muestran como control: su valor ya está en el desgaste de las aves."
+ },
+ "avi-finanzas": {
+  "puntos": [
+   "Compara costo, ingreso y resultado de cada etapa, nave y parvada.",
+   "El flujo por mes muestra lo cobrado y lo pagado de verdad, con IVA."
+  ],
+  "pasos": [
+   "Entra a Avícola › Procesos › Costos y ganancia › Finanzas por etapa y elige la «Empresa».",
+   "Elige las fechas y la vista que quieres comparar.",
+   "Pulsa «Gráficas» para ver dónde se gasta más."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-inversiones": {
+  "puntos": [
+   "Lleva naves, jaulas, silos y equipo, con su depreciación y valor en libros.",
+   "La depreciación y el desgaste de las parvadas entran solos al costo."
+  ],
+  "pasos": [
+   "Entra a Avícola › Procesos › Costos y ganancia › Inversiones y depreciación y elige la «Empresa».",
+   "Pulsa «Registrar inversión», escribe el costo y los meses de vida.",
+   "Toca un renglón para ver su documento."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-rep-costos": {
+  "puntos": [
+   "Reúne los reportes de dinero: costo por nave, resumen por mes, compras y cuentas."
+  ],
+  "pasos": [
+   "Entra a Avícola › Reportes y gráficas › Reportes por tema › Reportes de costos avícolas y elige la «Empresa».",
+   "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-rep-materiales": {
+  "puntos": [
+   "Reúne consumo, mezclas, existencia de bodega y compras de alimento y materiales."
+  ],
+  "pasos": [
+   "Entra a Avícola › Reportes y gráficas › Reportes por tema › Reportes de alimento y materiales y elige la «Empresa».",
+   "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-rep-procesos": {
+  "puntos": [
+   "Reúne producción, bitácora, procesos que tocan y horas del personal."
+  ],
+  "pasos": [
+   "Entra a Avícola › Reportes y gráficas › Reportes por tema › Reportes de producción y procesos y elige la «Empresa».",
+   "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-rep-naves": {
+  "puntos": [
+   "Reúne ocupación, descanso, producción por nave y salida de aves."
+  ],
+  "pasos": [
+   "Entra a Avícola › Reportes y gráficas › Reportes por tema › Reportes de naves y aves y elige la «Empresa».",
+   "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-rep-sanidad": {
+  "puntos": [
+   "Reúne vacunas, enfermedades, muestras y mortalidad."
+  ],
+  "pasos": [
+   "Entra a Avícola › Reportes y gráficas › Reportes por tema › Reportes de sanidad y elige la «Empresa».",
+   "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-rep-ventas": {
+  "puntos": [
+   "Reúne clasificación, existencia de huevo, ventas y cobros."
+  ],
+  "pasos": [
+   "Entra a Avícola › Reportes y gráficas › Reportes por tema › Reportes de huevo y ventas y elige la «Empresa».",
+   "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-rep-calidad": {
+  "puntos": [
+   "Reúne documentos emitidos y por llenar, acciones correctivas y despachos."
+  ],
+  "pasos": [
+   "Entra a Avícola › Reportes y gráficas › Reportes por tema › Reportes de calidad y despacho y elige la «Empresa».",
+   "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
  }
 }

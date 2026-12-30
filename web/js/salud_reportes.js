@@ -135,7 +135,7 @@
     } });
 
   // ===================== Quirúrgicos y de apoyo =====================
-  window.PANTALLAS['med-rep-cirugias'] = (cont) => reporte(cont, { titulo: 'Cirugías y uso de salas', icono: 'ti-scalpel', archivo: 'cirugias', f: { por: 'CIRUJANO' }, repintar: ['por'],
+  window.PANTALLAS['med-rep-cirugias'] = (cont) => reporte(cont, { titulo: 'Cirugías y uso de salas', icono: 'ti-slice', archivo: 'cirugias', f: { por: 'CIRUJANO' }, repintar: ['por'],
     filtros: (f) => `<label class="campo"><span>Agrupar por</span><select name="por">${[['CIRUJANO', 'Cirujano'], ['PROCEDIMIENTO', 'Procedimiento'], ['SALA', 'Sala'], ['ANESTESIA', 'Tipo de anestesia']].map(([x, t]) => `<option value="${x}" ${f.por === x ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`,
     ayuda: 'Cirugías del período con duración (incisión a cierre), horas de sala (ingreso a salida), urgencias, complicaciones, suspendidas y cumplimiento completo de la lista de verificación de cirugía segura de la OMS.',
     leer: async (ctx, f) => { const { data, error } = await sb(ctx).from('hos_cirugias').select('*').eq('localidad_id', ctx.sel.loc).gte('fecha', f.desde).lte('fecha', f.hasta).order('fecha'); if (error) throw error; return data || []; },

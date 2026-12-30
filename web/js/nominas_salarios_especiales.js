@@ -208,6 +208,7 @@
       const ya = plas.find((p) => p.anio === nueva.anio && p.mes === nueva.mes && p.quincena === qn && p.estado !== 'ANULADA' && ((p.area || 'GENERAL') === nueva.area || nueva.area === 'GENERAL' || (p.area || 'GENERAL') === 'GENERAL'));
       if (ya) return window.FIN.aviso(`Ya existe la nómina ${ya.numero} de ese período (${ya.estado.toLowerCase()}): elígela o revérsala`);
       if (!confirm(`¿Generar la nómina ${tp.nombre} de ${MES[nueva.mes - 1]} ${nueva.anio}${qn ? ` (${qn}.ª quincena)` : ''}${nueva.area === 'GENERAL' ? '' : ` · ${N.areaTxt(nueva.area)}`}?`)) return;
+      if (!(await window.NOM_REPETIDA(sb, ctx.sel.loc, { anio: nueva.anio, mes: nueva.mes, quincena: qn, empleados: activos({ anio: nueva.anio, mes: nueva.mes, quincena: qn, area: N.conArea(B) ? nueva.area : undefined }).map((e) => e.id) }))) return;
       const r = await sb.from('nom_planillas').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero: 0, tipo: 'ORDINARIA', anio: nueva.anio, mes: nueva.mes, quincena: qn, fecha_pago: nueva.fecha_pago, tipo_planilla_id: tp.id, forma_pago: nueva.forma_pago, ...(N.conArea(B) ? { area: nueva.area } : {}) }).select('*').single();
       if (r.error) { window.FIN.aviso(err(r.error)); return false; }
       actual = r.data;

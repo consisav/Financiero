@@ -5,7 +5,7 @@
   const C = window.CRE, { esc, fmt, num, r2, Q, icono, boton, marca, aviso, hoy, sumaDias, diasEntre } = C;
   const G = 'Cultivo de Tomate', MOD = 'cultivo';
   const dia = (f) => (f ? fmt.fechaDia(String(f).slice(0, 10)) : ''), ent = (n) => Math.round(num(n)).toLocaleString('es-GT'), dec = (n, d = 2) => num(n).toLocaleString('es-GT', { maximumFractionDigits: d });
-  const SIGLAS = [['maga', 'MAGA'], ['duca', 'DUCA'], ['ph', 'pH'], ['cm', 'cm'], ['°c', '°C'], ['cc', 'cc'], ['ej', 'EJ'], ['iva', 'IVA'], ['bpa', 'BPA'], ['pipaa', 'PIPAA'], ['ee. uu.', 'EE. UU.'], ['cfr', 'CFR'], ['aphis', 'APHIS'], ['cao', 'CaO'], ['mgo', 'MgO'], ['usd', 'USD'], ['a. g.', 'A. G.'], ['estados unidos', 'Estados Unidos'], ['el salvador', 'El Salvador']];
+  const SIGLAS = [['maga', 'MAGA'], ['duca', 'DUCA'], ['ph', 'pH'], ['cm', 'cm'], ['°c', '°C'], ['cc', 'cc'], ['ej', 'EJ'], ['iva', 'IVA'], ['bpa', 'BPA'], ['pipaa', 'PIPAA'], ['ee. uu.', 'EE. UU.'], ['cfr', 'CFR'], ['aphis', 'APHIS'], ['cao', 'CaO'], ['mgo', 'MgO'], ['usd', 'USD'], ['a. g.', 'A. G.'], ['estados unidos', 'Estados Unidos'], ['el salvador', 'El Salvador'], ['guatemala', 'Guatemala']];
   // Los datos se guardan en mayúsculas; en la pantalla se leen mejor como oración.
   const cap = (s) => { let t = String(s || ''); if (t !== t.toUpperCase()) return t; t = t.toLowerCase(); t = t.charAt(0).toUpperCase() + t.slice(1); SIGLAS.forEach(([a, b]) => { t = t.replace(new RegExp(`(^|[^a-záéíóúñ°])${a}(?![a-záéíóúñ])`, 'gi'), (m, x) => x + b); }); return t.replace(/ · [a-záéíóúñ]/g, (m) => m.toUpperCase()).replace(/(^|[^a-záéíóúñ])[a-z]{1,4}\d{0,4}-\d/g, (m) => m.toUpperCase()); };
   // Lugares: cada palabra con mayúscula inicial.

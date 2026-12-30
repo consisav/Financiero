@@ -131,12 +131,12 @@ begin
   if tg_op = 'UPDATE' and new.localidad_id <> old.localidad_id then raise exception 'El registro no se puede cambiar de empresa.'; end if;
   new.organizacion_id := v_org; if tg_op = 'UPDATE' then new.es_ejemplo := old.es_ejemplo; end if; j := to_jsonb(new);
   for x in select * from (values ('galpon_id', 'avi_galpones'), ('raza_id', 'avi_razas'), ('fase_id', 'avi_fases'), ('tamano_id', 'avi_tamanos'), ('insumo_id', 'avi_insumos'), ('alimento_id', 'avi_insumos'), ('formula_id', 'avi_formulas'), ('lote_id', 'avi_lotes'), ('documento_id', 'avi_documentos'), ('venta_id', 'avi_ventas'), ('equipo_id', 'avi_equipos'), ('plan_id', 'avi_plan'),
-    ('granja_id', 'avi_granjas'), ('proceso_id', 'avi_procesos'), ('enfermedad_id', 'avi_enfermedades'), ('caso_id', 'avi_casos'), ('muestra_id', 'avi_muestras'), ('registro_id', 'avi_registros'), ('reparto_id', 'avi_nomina_repartos')) as r(k, t) loop
+    ('granja_id', 'avi_granjas'), ('proceso_id', 'avi_procesos'), ('enfermedad_id', 'avi_enfermedades'), ('caso_id', 'avi_casos'), ('muestra_id', 'avi_muestras'), ('registro_id', 'avi_registros'), ('reparto_id', 'avi_nomina_repartos'), ('despacho_id', 'avi_despachos'), ('formato_id', 'avi_calidad_formatos'), ('control_id', 'avi_calidad_documentos')) as r(k, t) loop
     continue when j->>x.k is null;
     v_e := null; execute format('select es_ejemplo from public.%I where id = $1 and localidad_id = $2', x.t) into v_e using (j->>x.k)::bigint, new.localidad_id;
     if v_e is null then raise exception 'El registro elegido no es de la empresa (%).', x.k; end if;
     -- Lo que se anota sobre un ejemplo también es ejemplo: no llega a Contabilidad ni a Bancos.
-    if v_e and x.t in ('avi_galpones', 'avi_insumos', 'avi_formulas', 'avi_lotes', 'avi_documentos', 'avi_ventas', 'avi_granjas', 'avi_casos', 'avi_muestras', 'avi_registros') then new.es_ejemplo := true; end if;
+    if v_e and x.t in ('avi_galpones', 'avi_insumos', 'avi_formulas', 'avi_lotes', 'avi_documentos', 'avi_ventas', 'avi_granjas', 'avi_casos', 'avi_muestras', 'avi_registros', 'avi_despachos', 'avi_calidad_documentos') then new.es_ejemplo := true; end if;
   end loop;
   return new;
 end;

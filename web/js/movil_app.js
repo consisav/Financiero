@@ -17,7 +17,7 @@
   // ---------------- Datos del menú ----------------
   const ruta = () => { const [m, p] = location.hash.replace(/^#\/?/, '').split('/'); return { m: m || '', p: p || '' }; };
   const modulos = () => { const con = new Set([...document.querySelectorAll('#nav-modulos a')].map((a) => a.dataset.ruta || (a.getAttribute('href') || '').replace(/^#\//, ''))); return (window.MODULOS || []).filter((m) => m.enlace || con.has(m.id) || !con.size); };
-  const permitida = (p) => (!p.soloGlobal || window.FIN?.esGlobal?.()) && (!p.soloCultivo || window.FIN?.usaCultivo?.());
+  const permitida = (p) => (!p.soloGlobal || window.FIN?.esGlobal?.()) && (!p.soloCultivo || window.FIN?.usaCultivo?.()) && (!p.soloAvicola || window.FIN?.usaAvicola?.());
   const hojas = (l) => l.filter(permitida).flatMap((p) => (p.pantallas ? hojas(p.pantallas) : [p]));
   const gruposDe = (m) => m.grupos || window.GRUPOS || [];
   const subgrupos = (m, g) => [...(g === 'catalogos' && m.comunes ? window.CATALOGOS_COMUNES || [] : []), ...((m.subgrupos || {})[g] || [])].filter(permitida);

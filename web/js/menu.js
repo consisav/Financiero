@@ -601,6 +601,14 @@ window.MODULOS = [
           pantallas: [
             { id: 'catalogo-cultivo', nombre: 'Catálogo de productos de cultivo', icono: 'ti-books', destacado: true, soloCultivo: true, descripcion: 'Semillas, sustratos, riego, control de clima, fertilizantes, fitosanitarios y empaque del cultivo, con sus tipos, características, variedades, bodegas y fotografías. Es aparte del catálogo de productos. PDF y Excel.' }
           ]
+        },
+        {
+          subgrupo: 'Inventario avícola',
+          icono: 'ti-egg',
+          soloAvicola: true,
+          pantallas: [
+            { id: 'catalogo-avicola', nombre: 'Catálogo de productos avícolas', icono: 'ti-books', soloAvicola: true, descripcion: 'Materias primas, alimento, medicinas, empaque y tamaños de huevo, con su costo y último proveedor.' }
+          ]
         }
       ],
       registros: [
@@ -664,6 +672,16 @@ window.MODULOS = [
             { id: 'kardex-cultivo-con-costos', nombre: 'Kardex de cultivo con costos', icono: 'ti-report-money', soloCultivo: true, descripcion: 'Entradas, salidas y saldo de cada producto del cultivo —fertilizantes, fitosanitarios, riego, control de clima, semilla y empaque— y de las plantas y la fruta de cada lote, con costo unitario, valores y costo promedio. PDF y Excel.' },
             { id: 'kardex-cultivo-sin-costos', nombre: 'Kardex de cultivo sin costos', icono: 'ti-list-numbers', soloCultivo: true, descripcion: 'El mismo kardex solo con cantidades, para el personal de bodega y de campo: productos del cultivo, plantas y fruta, con su lote, su fase y su saldo. PDF y Excel.' }
           ]
+        },
+        {
+          subgrupo: 'Inventario avícola',
+          icono: 'ti-egg',
+          soloAvicola: true,
+          pantallas: [
+            { id: 'inventario-avicola', nombre: 'Inventario avícola', icono: 'ti-egg', destacado: true, soloAvicola: true, descripcion: 'Bodega de la granja, huevo por tamaño y aves por nave, aparte del inventario general.' },
+            { id: 'kardex-avicola-con-costos', nombre: 'Kardex avícola con costos', icono: 'ti-report-money', soloAvicola: true, descripcion: 'Entradas, salidas y saldo de productos, huevo y aves, con su valor.' },
+            { id: 'kardex-avicola-sin-costos', nombre: 'Kardex avícola sin costos', icono: 'ti-list-numbers', soloAvicola: true, descripcion: 'El mismo kardex solo con cantidades, para el personal de bodega.' }
+          ]
         }
       ],
       procesos: [
@@ -695,6 +713,14 @@ window.MODULOS = [
           soloCultivo: true,
           pantallas: [
             { id: 'reportes-cultivo', nombre: 'Reportes de inventario de cultivo', icono: 'ti-report-analytics', destacado: true, soloCultivo: true, descripcion: 'Kardex, existencias, consumos, fruta y costos del cultivo entre dos fechas, por tipo de cultivo, variedad, finca, invernadero, etapa y lote de producción. Producción por un lado; materiales e insumos por otro. PDF y Excel.' }
+          ]
+        },
+        {
+          subgrupo: 'Inventario avícola',
+          icono: 'ti-egg',
+          soloAvicola: true,
+          pantallas: [
+            { id: 'reportes-avicola', nombre: 'Reportes de inventario avícola', icono: 'ti-report-analytics', soloAvicola: true, descripcion: 'Existencias, consumos, mezclas, compras, clasificación y salida de aves.' }
           ]
         }
       ]
@@ -1182,7 +1208,7 @@ window.MODULOS = [
     grupos: [
       window.GRUPOS[0],
       { id: 'mantenimientos', nombre: 'Granja y aves', icono: 'ti-egg' },
-      { id: 'servicios', nombre: 'Alimento y ventas', icono: 'ti-wheat' },
+      { id: 'servicios', nombre: 'Alimento y ventas', icono: 'ti-grain' },
       window.GRUPOS.find((g) => g.id === 'procesos'),
       { id: 'consultas', nombre: 'Análisis', icono: 'ti-chart-bar' },
       window.GRUPOS.find((g) => g.id === 'reportes'),
@@ -1198,14 +1224,16 @@ window.MODULOS = [
           { id: 'avi-curva', nombre: 'Curva de postura', icono: 'ti-chart-line', descripcion: 'Meta semanal de postura, alimento y peso del huevo.' },
           { id: 'avi-equipos', nombre: 'Equipos y sensores', icono: 'ti-cpu', descripcion: 'Sensores, ventiladores y comederos, con su próximo servicio.' }
         ] },
-        { subgrupo: 'Alimento y sanidad', icono: 'ti-wheat', pantallas: [
-          { id: 'avi-insumos', nombre: 'Materias primas e insumos', icono: 'ti-wheat', descripcion: 'Maíz fino, maíz quebrado, soya, núcleo, medicinas y empaque.' },
+        { subgrupo: 'Alimento y sanidad', icono: 'ti-grain', pantallas: [
+          { id: 'avi-insumos', nombre: 'Materias primas e insumos', icono: 'ti-grain', descripcion: 'Maíz fino, maíz quebrado, soya, núcleo, medicinas y empaque.' },
           { id: 'avi-fases', nombre: 'Etapas de alimentación', icono: 'ti-stairs-up', descripcion: 'Semanas de cada etapa y lo mínimo que necesita su alimento.' },
           { id: 'avi-plan', nombre: 'Plan sanitario', icono: 'ti-vaccine', descripcion: 'Vacunas y visitas que se programan a cada parvada.' },
-          { id: 'avi-enfermedades-base', nombre: 'Enfermedades de las aves', icono: 'ti-virus', descripcion: 'Guía de signos, prevención y qué hacer con cada enfermedad.' }
+          { id: 'avi-enfermedades-base', nombre: 'Enfermedades de las aves', icono: 'ti-virus', descripcion: 'Guía de signos, prevención y qué hacer con cada enfermedad.' },
+          { id: 'avi-formatos', nombre: 'Formatos de calidad avícola', icono: 'ti-clipboard-list', descripcion: 'Puntos, límites y frecuencia de cada documento de calidad.' }
         ] },
         { subgrupo: 'Venta y contabilidad', icono: 'ti-adjustments', pantallas: [
           { id: 'avi-tamanos', nombre: 'Tamaños de huevo', icono: 'ti-ruler-measure', descripcion: 'Mini, pequeño, mediano, grande y jumbo según su peso, con su precio.' },
+          { id: 'avi-requisitos', nombre: 'Requisitos por destino', icono: 'ti-world-check', descripcion: 'Papeles que pide el mercado local, Centroamérica u otro país.' },
           { id: 'avi-parametros', nombre: 'Parámetros generales', icono: 'ti-adjustments', descripcion: 'Reglas de la granja y límites que generan avisos.' },
           { id: 'avi-cuentas', nombre: 'Cuentas contables', icono: 'ti-list-numbers', descripcion: 'Cuenta de cada concepto para generar las pólizas.' }
         ] }
@@ -1219,8 +1247,10 @@ window.MODULOS = [
         ] },
         { subgrupo: 'Naves avícolas', icono: 'ti-building-warehouse', pantallas: [
           { id: 'avi-naves', nombre: 'Naves avícolas', icono: 'ti-building-warehouse', destacado: true, descripcion: 'Cada nave con sus aves, descanso, procesos, sanidad, ambiente, costos y fotografías.' },
+          { id: 'avi-ubicaciones', nombre: 'Ubicación y traslado de aves', icono: 'ti-arrows-transfer-down', descripcion: 'Dónde está cada parvada, ocupación, traslados e historial por nave.' },
           { id: 'avi-bitacora', nombre: 'Bitácora de procesos', icono: 'ti-clipboard-check', destacado: true, descripcion: 'Qué toca en cada nave, registro por puntos y cumplimiento.' },
           { id: 'avi-inocuidad', nombre: 'Bioseguridad y calidad', icono: 'ti-shield-check', descripcion: 'Limpieza, bioseguridad, laboratorio, no conformidades y retiros.' },
+          { id: 'avi-calidad', nombre: 'Documentos de calidad avícola', icono: 'ti-file-check', descripcion: 'Documentos de cada etapa que se llenan solos, su copia firmada y acciones correctivas.' },
           { id: 'avi-personal', nombre: 'Personal de las naves', icono: 'ti-users-group', descripcion: 'Horas en cada nave y nómina cargada a su costo.' },
           { id: 'avi-fotografias', nombre: 'Fotografías de las naves', icono: 'ti-camera', descripcion: 'Galería de naves, aves, equipos y sanidad.' }
         ] },
@@ -1231,19 +1261,23 @@ window.MODULOS = [
         ] }
       ],
       servicios: [
-        { subgrupo: 'Alimento', icono: 'ti-wheat', pantallas: [
+        { subgrupo: 'Alimento', icono: 'ti-grain', pantallas: [
           { id: 'avi-compras', nombre: 'Compras y gastos', icono: 'ti-shopping-cart', descripcion: 'Materias primas, aves, gastos e inversión de la granja.' },
           { id: 'avi-formulas', nombre: 'Fórmulas y mezclas', icono: 'ti-flask-2', descripcion: 'Alimento propio de cada etapa, su costo por quintal y su mezcla.' },
           { id: 'avi-inventario', nombre: 'Existencias y Kardex', icono: 'ti-packages', descripcion: 'Lo que hay en bodega, cuántos días alcanza y su Kardex.' }
         ] },
         { subgrupo: 'Ventas', icono: 'ti-cash-register', pantallas: [
           { id: 'avi-ventas', nombre: 'Ventas', icono: 'ti-cash-register', descripcion: 'Huevos por tamaño y tipo, gallinas, materias primas y gallinaza.' },
+          { id: 'avi-despachos', nombre: 'Empaque y despacho', icono: 'ti-truck-delivery', descripcion: 'Guía de despacho en español e inglés, con cajas, pesos, transporte y papeles.' },
           { id: 'avi-saldos', nombre: 'Cobros y pagos', icono: 'ti-cash', descripcion: 'Lo que deben los clientes y lo que se debe a proveedores.' }
         ] }
       ],
       procesos: [
         { subgrupo: 'Costos y ganancia', icono: 'ti-calculator', pantallas: [
           { id: 'avi-costos', nombre: 'Costos de producción', icono: 'ti-calculator', destacado: true, descripcion: 'Costo por nave, concepto, tamaño de huevo y mes.' },
+          { id: 'avi-calculo', nombre: 'Cálculo de costos avícolas', icono: 'ti-calculator', destacado: true, descripcion: 'Costo por parvada, nave, etapa, alimento, medicinas, insumos, nóminas y otros gastos.' },
+          { id: 'avi-finanzas', nombre: 'Finanzas por etapa', icono: 'ti-chart-histogram', descripcion: 'Costo, ingreso y resultado por etapa, nave y parvada, y flujo por mes.' },
+          { id: 'avi-inversiones', nombre: 'Inversiones y depreciación', icono: 'ti-building-warehouse', descripcion: 'Naves, equipo y parvadas: costo, depreciación y valor en libros.' },
           { id: 'avi-ganancia', nombre: 'Ganancia neta avícola', icono: 'ti-trending-up', destacado: true, descripcion: 'De la venta a la ganancia neta: por nave, ave, mes y escenario.' },
           { id: 'avi-calculo-ventas', nombre: 'Cálculo de ventas avícolas', icono: 'ti-cash-register', descripcion: 'Ventas por tamaño, nave, cliente y mes, y calculadora de una venta.' },
           { id: 'avi-compras-ventas', nombre: 'Compras contra ventas avícolas', icono: 'ti-scale', descripcion: 'Lo comprado y lo vendido por mes, proveedor, producto y nave.' }
@@ -1262,6 +1296,15 @@ window.MODULOS = [
       reportes: [
         { subgrupo: 'Reportes', icono: 'ti-printer', pantallas: [
           { id: 'avi-reportes', nombre: 'Reportes avícolas', icono: 'ti-report', descripcion: 'Producción, naves, procesos, sanidad, personal, existencias, ventas y costos.' }
+        ] },
+        { subgrupo: 'Reportes por tema', icono: 'ti-report-analytics', pantallas: [
+          { id: 'avi-rep-costos', nombre: 'Reportes de costos avícolas', icono: 'ti-report-money', descripcion: 'Costo por nave, resumen por mes, compras y cuentas por cobrar.' },
+          { id: 'avi-rep-materiales', nombre: 'Reportes de alimento y materiales', icono: 'ti-grain', descripcion: 'Consumo, mezclas, existencia de bodega y compras.' },
+          { id: 'avi-rep-procesos', nombre: 'Reportes de producción y procesos', icono: 'ti-clipboard-data', descripcion: 'Producción, bitácora, procesos que tocan y horas del personal.' },
+          { id: 'avi-rep-naves', nombre: 'Reportes de naves y aves', icono: 'ti-building-warehouse', descripcion: 'Ocupación, descanso, producción por nave y salida de aves.' },
+          { id: 'avi-rep-sanidad', nombre: 'Reportes de sanidad', icono: 'ti-vaccine', descripcion: 'Vacunas, enfermedades, muestras y mortalidad.' },
+          { id: 'avi-rep-ventas', nombre: 'Reportes de huevo y ventas', icono: 'ti-cash-register', descripcion: 'Clasificación, existencia de huevo, ventas y cobros.' },
+          { id: 'avi-rep-calidad', nombre: 'Reportes de calidad y despacho', icono: 'ti-file-check', descripcion: 'Documentos emitidos, por llenar, acciones correctivas y despachos.' }
         ] }
       ]
     },
@@ -1787,7 +1830,7 @@ window.MODULOS = [
 (function () {
   const mod = (id) => window.MODULOS.find((m) => m.id === id);
   const p = (id, nombre, icono, descripcion) => ({ id, nombre, icono, descripcion });
-  const PROC = p('med-procedimientos', 'Procedimientos, paquetes y kits', 'ti-scalpel', 'Procedimientos CIE-9-MC, paquetes quirúrgicos de precio cerrado y kits de insumos por procedimiento.');
+  const PROC = p('med-procedimientos', 'Procedimientos, paquetes y kits', 'ti-slice', 'Procedimientos CIE-9-MC, paquetes quirúrgicos de precio cerrado y kits de insumos por procedimiento.');
   const LAB = p('med-laboratorio', 'Pruebas de laboratorio e imagen', 'ti-microscope', 'Pruebas y perfiles con valores de referencia y críticos; estudios de imagen con preparación y plantilla.');
   const CONV = p('med-convenios', 'Planes, convenios y referentes', 'ti-file-certificate', 'Planes de aseguradoras, empresas con convenio y médicos referentes con su comisión.');
   const RLAB = p('med-resultados-lab', 'Resultados de laboratorio', 'ti-test-pipe', 'Órdenes con sus pruebas, resultados con alerta bajo, alto o crítico, validación e informe impreso.');
@@ -1798,13 +1841,13 @@ window.MODULOS = [
   const h = mod('hospital');
   if (h) {
     h.subgrupos.catalogos = [...(h.subgrupos.catalogos || []),
-      { subgrupo: 'Procedimientos y apoyo', icono: 'ti-scalpel', pantallas: [PROC, LAB, CONV] },
+      { subgrupo: 'Procedimientos y apoyo', icono: 'ti-slice', pantallas: [PROC, LAB, CONV] },
       { subgrupo: 'Recursos del hospital', icono: 'ti-building-hospital', pantallas: [p('hos-recursos', 'Formulario, dietas, salas y personal', 'ti-building-hospital', 'Formulario terapéutico y controlados, dietas, salas de operaciones y partos, personal de enfermería y apoyo.')] }];
     h.subgrupos.registros = [...(h.subgrupos.registros || []),
       { subgrupo: 'Atención clínica', icono: 'ti-heartbeat', pantallas: [p('hos-triaje', 'Emergencia y triaje', 'ti-ambulance', 'Clasificación por prioridad, tiempos de espera, atención, diagnóstico y destino del paciente de emergencia.'),
         p('hos-notas', 'Notas de evolución y enfermería', 'ti-notes', 'Notas por turno con signos vitales, ingesta y excreta, dieta e interconsultas.'), p('hos-kardex', 'Kardex de medicamentos', 'ti-pill', 'Dosis programadas y administradas por paciente con responsable; dosis vencidas resaltadas.')] },
       { subgrupo: 'Apoyo diagnóstico', icono: 'ti-microscope', pantallas: [RLAB, RIMG] },
-      { subgrupo: 'Quirófano y obstetricia', icono: 'ti-scalpel', pantallas: [p('hos-hoja-quirurgica', 'Hoja quirúrgica', 'ti-scalpel', 'Equipo, anestesia, tiempos, lista de verificación de cirugía segura OMS, protocolo operatorio y conteo.'),
+      { subgrupo: 'Quirófano y obstetricia', icono: 'ti-slice', pantallas: [p('hos-hoja-quirurgica', 'Hoja quirúrgica', 'ti-slice', 'Equipo, anestesia, tiempos, lista de verificación de cirugía segura OMS, protocolo operatorio y conteo.'),
         p('hos-partos', 'Partos y recién nacidos', 'ti-baby-carriage', 'Partos y cesáreas con datos del recién nacido y APGAR; constancia de nacimiento para el RENAP.')] },
       { subgrupo: 'Documentos clínicos', icono: 'ti-file-text', pantallas: [CONS, p('hos-epicrisis', 'Epicrisis', 'ti-file-text', 'Resumen de egreso con diagnósticos, procedimientos, condición, tratamiento y recomendaciones.'),
         p('hos-defunciones', 'Defunciones', 'ti-cross', 'Fallecimientos con su cadena de causas CIE-10, mortalidad antes y después de 48 horas y certificado.')] },
@@ -1812,7 +1855,7 @@ window.MODULOS = [
   }
   const c = mod('clinicas');
   if (c) {
-    c.subgrupos.catalogos = [...(c.subgrupos.catalogos || []), { subgrupo: 'Procedimientos y apoyo', icono: 'ti-scalpel', pantallas: [PROC, LAB, CONV, p('cli-vacunas', 'Esquema de vacunación', 'ti-vaccine-bottle', 'Vacunas por edad con dosis, vía, producto y precio.')] }];
+    c.subgrupos.catalogos = [...(c.subgrupos.catalogos || []), { subgrupo: 'Procedimientos y apoyo', icono: 'ti-slice', pantallas: [PROC, LAB, CONV, p('cli-vacunas', 'Esquema de vacunación', 'ti-vaccine-bottle', 'Vacunas por edad con dosis, vía, producto y precio.')] }];
     c.subgrupos.registros = [...(c.subgrupos.registros || []),
       { subgrupo: 'Apoyo diagnóstico', icono: 'ti-microscope', pantallas: [RLAB, RIMG] },
       { subgrupo: 'Programas y documentos', icono: 'ti-heart-handshake', pantallas: [p('cli-controles', 'Control prenatal y niño sano', 'ti-heart-handshake', 'Controles del embarazo, del niño sano y de crónicos con alertas y próximo control.'),
@@ -1861,7 +1904,7 @@ window.MODULOS = [
       { subgrupo: 'Reportes clínicos', icono: 'ti-report-medical', pantallas: [p('med-rep-egresos', 'Morbilidad de egresos y estancia', 'ti-report-medical', 'Egresos por diagnóstico con estancia, edad, sexo y fallecidos. PDF y Excel.'),
         p('med-rep-mortalidad', 'Mortalidad hospitalaria', 'ti-heart-broken', 'Tasa bruta y neta por mes y por causa básica. PDF y Excel.'), p('med-rep-obstetricia', 'Partos y cesáreas', 'ti-baby-carriage', 'Nacimientos, % de cesárea, bajo peso, prematuros y APGAR bajo por mes. PDF y Excel.'),
         p('med-rep-emergencia', 'Emergencia y triaje', 'ti-ambulance', 'Pacientes por prioridad, espera contra la meta y destino. PDF y Excel.')] },
-      { subgrupo: 'Reportes quirúrgicos y de apoyo', icono: 'ti-scalpel', pantallas: [p('med-rep-cirugias', 'Cirugías y uso de salas', 'ti-scalpel', 'Cirugías por cirujano, procedimiento, sala o anestesia con tiempos, complicaciones y lista OMS. PDF y Excel.'), APO,
+      { subgrupo: 'Reportes quirúrgicos y de apoyo', icono: 'ti-slice', pantallas: [p('med-rep-cirugias', 'Cirugías y uso de salas', 'ti-slice', 'Cirugías por cirujano, procedimiento, sala o anestesia con tiempos, complicaciones y lista OMS. PDF y Excel.'), APO,
         p('med-rep-farmacia', 'Consumo de farmacia', 'ti-pill', 'Despachos a pacientes con venta, costo y margen por producto, paciente o mes. PDF y Excel.')] },
       { subgrupo: 'Reportes financieros', icono: 'ti-report-money', pantallas: [REN, ASE, RET, p('hos-rep-personal', 'Personal por área y turno', 'ti-users-group', 'Personal por área, cargo y turno con su enlace a Nóminas. PDF y Excel.')] },
       { subgrupo: 'Tablero', icono: 'ti-gauge', pantallas: [TAB] }];

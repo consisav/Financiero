@@ -69,7 +69,7 @@
   const fotoDe = (B, k, id) => (B.fotos || []).filter((x) => x[k] === id).sort(ordF)[0], nFotos = (B, k, id) => (B.fotos || []).filter((x) => x[k] === id).length;
   // A qué nave pertenece una fotografía, aunque sea de un caso, una muestra o un registro.
   const naveFoto = (B, x) => x.galpon_id || B.casos?.find((c) => c.id === x.caso_id)?.galpon_id || B.muestras?.find((c) => c.id === x.muestra_id)?.galpon_id || B.registros?.find((c) => c.id === x.registro_id)?.galpon_id || null;
-  Object.assign(A, { estadoNave, tocan, cuando, cuandoT, figura, pintaFotos, galeria, fotoDe, nFotos, naveFoto });
+  Object.assign(A, { estancias, estadoNave, tocan, cuando, cuandoT, figura, pintaFotos, galeria, fotoDe, nFotos, naveFoto });
 
   // ================= Naves avícolas: tarjetas, ocupación y ficha =================
   const DAT = ['granjas', 'diario', 'clasificaciones', 'huevos', 'movs', 'documentos', 'ventas', 'venta_lineas', 'sanidad', 'equipos', 'lecturas', 'procesos', 'registros', 'enfermedades', 'casos', 'muestras', 'fotos', 'jornadas'];
@@ -176,8 +176,8 @@
   A.cat('avi-enfermedades-base', { titulo: 'Enfermedades de las aves', icono: 'ti-virus', tabla: 'avi_enfermedades', ayuda: 'Guía de consulta para reconocerlas a tiempo. El diagnóstico y los medicamentos los decide tu veterinario. Marca las que deben avisarse a la autoridad de sanidad animal.', nuevo: (f) => ({ nombre: `NUEVA ENFERMEDAD ${f.length + 1}`, clase: 'VIRAL' }), campos: [NOM, { k: 'clase', titulo: 'Clase', opciones: ['VIRAL', 'BACTERIANA', 'PARASITARIA', 'HONGOS', 'NUTRICIONAL', 'AMBIENTAL O MANEJO'] }, { k: 'signos', titulo: 'Signos', ancho: 50 }, { k: 'prevencion', titulo: 'Prevención', ancho: 40 }, { k: 'manejo', titulo: 'Qué hacer', ancho: 40 }, { k: 'notificable', titulo: 'Avisar', tipo: 'check' }, ACT] });
 
   // ================= Reportes que se suman a Reportes de la granja =================
-  A.REP_DAT = ['granjas', 'procesos', 'registros', 'enfermedades', 'casos', 'muestras', 'jornadas'];
-  A.REP_TIT = [['nav', 'Naves y ocupación'], ['ocu', 'Parvadas por nave y descanso'], ['bit', 'Bitácora de procesos'], ['toc', 'Procesos que tocan'], ['noc', 'No conformidades'], ['enf', 'Casos de enfermedad'], ['mue', 'Muestras de laboratorio'], ['hor', 'Horas del personal por nave']];
+  A.REP_DAT = ['granjas', 'procesos', 'registros', 'enfermedades', 'casos', 'muestras', 'jornadas', 'calidad_formatos', 'calidad_documentos', 'calidad_archivos', 'despachos', 'despacho_lineas'];
+  A.REP_TIT = [['nav', 'Naves y ocupación'], ['ocu', 'Parvadas por nave y descanso'], ['bit', 'Bitácora de procesos'], ['toc', 'Procesos que tocan'], ['noc', 'No conformidades'], ['enf', 'Casos de enfermedad'], ['mue', 'Muestras de laboratorio'], ['hor', 'Horas del personal por nave'], ['cdo', 'Documentos de calidad emitidos'], ['cpe', 'Documentos de calidad por llenar'], ['cac', 'Acciones correctivas de calidad'], ['des', 'Despachos de huevo'], ['del', 'Despachos por tamaño']];
   A.repCarga = async (ctx, B) => { B.emp = new Map(((await A.rpc(ctx, 'avi_personal', { p_loc: ctx.sel.loc })).empleados || []).map((e) => [e.id, e.nombre])); };
   const proc = (B) => ['Proceso', 'texto', (x) => cap(B.procesos.find((p) => p.id === x.proceso_id)?.nombre || '')], nomE = (s) => cap(s).replace(/\b(gumboro|marek|newcastle)\b/g, (c) => c[0].toUpperCase() + c.slice(1)), enfN = (B, x) => nomE(B.enfermedades.find((e) => e.id === x.enfermedad_id)?.nombre || 'Sin diagnóstico'), malos = (x) => x.puntos.filter((p) => p.ok === false).map((p) => cap(p.t)).join('; ');
   A.malos = malos; A.enfN = enfN; A.nomE = nomE;

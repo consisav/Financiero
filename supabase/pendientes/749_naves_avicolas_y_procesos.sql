@@ -59,12 +59,12 @@ begin
   if tg_op = 'UPDATE' and new.localidad_id <> old.localidad_id then raise exception 'El registro no se puede cambiar de empresa.'; end if;
   new.organizacion_id := v_org; if tg_op = 'UPDATE' then new.es_ejemplo := old.es_ejemplo; end if; j := to_jsonb(new);
   for x in select * from (values ('galpon_id', 'avi_galpones'), ('raza_id', 'avi_razas'), ('fase_id', 'avi_fases'), ('tamano_id', 'avi_tamanos'), ('insumo_id', 'avi_insumos'), ('alimento_id', 'avi_insumos'), ('formula_id', 'avi_formulas'), ('lote_id', 'avi_lotes'), ('documento_id', 'avi_documentos'), ('venta_id', 'avi_ventas'), ('equipo_id', 'avi_equipos'), ('plan_id', 'avi_plan'),
-    ('granja_id', 'avi_granjas'), ('proceso_id', 'avi_procesos'), ('enfermedad_id', 'avi_enfermedades'), ('caso_id', 'avi_casos'), ('muestra_id', 'avi_muestras'), ('registro_id', 'avi_registros'), ('reparto_id', 'avi_nomina_repartos')) as r(k, t) loop
+    ('granja_id', 'avi_granjas'), ('proceso_id', 'avi_procesos'), ('enfermedad_id', 'avi_enfermedades'), ('caso_id', 'avi_casos'), ('muestra_id', 'avi_muestras'), ('registro_id', 'avi_registros'), ('reparto_id', 'avi_nomina_repartos'), ('despacho_id', 'avi_despachos'), ('formato_id', 'avi_calidad_formatos'), ('control_id', 'avi_calidad_documentos')) as r(k, t) loop
     continue when j->>x.k is null;
     v_e := null; execute format('select es_ejemplo from public.%I where id = $1 and localidad_id = $2', x.t) into v_e using (j->>x.k)::bigint, new.localidad_id;
     if v_e is null then raise exception 'El registro elegido no es de la empresa (%).', x.k; end if;
     -- Lo que se anota sobre un ejemplo también es ejemplo: no llega a Contabilidad ni a Bancos.
-    if v_e and x.t in ('avi_galpones', 'avi_insumos', 'avi_formulas', 'avi_lotes', 'avi_documentos', 'avi_ventas', 'avi_granjas', 'avi_casos', 'avi_muestras', 'avi_registros') then new.es_ejemplo := true; end if;
+    if v_e and x.t in ('avi_galpones', 'avi_insumos', 'avi_formulas', 'avi_lotes', 'avi_documentos', 'avi_ventas', 'avi_granjas', 'avi_casos', 'avi_muestras', 'avi_registros', 'avi_despachos', 'avi_calidad_documentos') then new.es_ejemplo := true; end if;
   end loop;
   return new;
 end;
@@ -393,6 +393,7 @@ declare v_org bigint := public.avi_loc_int(p_loc); h date := public.avi_hoy(); t
 begin
   if not public.puede_editar_catalogos() then raise exception 'Solo un administrador puede usar los datos de ejemplo.'; end if;
   if p_quitar then
+    if to_regprocedure('public.avi_ejemplo_calidad(bigint,boolean)') is not null then n := public.avi_ejemplo_calidad(p_loc, true); end if;
     if exists (select 1 from public.avi_fotos where localidad_id = p_loc and es_ejemplo) then raise exception 'Quita primero las fotografías que agregaste a los datos de ejemplo.'; end if;
     foreach t in array array['avi_jornadas', 'avi_muestras', 'avi_casos', 'avi_registros'] loop execute format('delete from public.%I where localidad_id = $1 and es_ejemplo', t) using p_loc; get diagnostics k = row_count; n := n + k; end loop; return n;
   end if;
@@ -418,6 +419,7 @@ begin
   select v_org, p_loc, g[2], (select lote_id from public.avi_aves where galpon_id = g[2] limit 1), (select id from public.avi_enfermedades where localidad_id = p_loc and nombre = 'ÁCARO ROJO'), h - 48, 'LEVE', 'CONFIRMADO', 300, 'AVES INQUIETAS Y MANCHAS EN EL HUEVO', 'LIMPIEZA DE JAULAS Y PRODUCTO AUTORIZADO', 'VETERINARIO DE EJEMPLO', 'CERRADO', h - 30, 'SIN ÁCAROS EN DOS REVISIONES SEGUIDAS';
   perform public.avi_muestra_guardar(p_loc, null, jsonb_build_object('tipo', 'AGUA', 'analisis', 'COLIFORMES Y DUREZA', 'laboratorio', 'LABORATORIO DE EJEMPLO', 'fecha', h - 40, 'fecha_resultado', h - 34, 'resultado', 'SIN COLIFORMES FECALES', 'conforme', 'SI', 'valor', 480));
   perform public.avi_muestra_guardar(p_loc, null, jsonb_build_object('galpon_id', g[1], 'tipo', 'HISOPADO', 'analisis', 'SALMONELA', 'laboratorio', 'LABORATORIO DE EJEMPLO', 'fecha', h - 25, 'fecha_resultado', h - 19, 'resultado', 'NEGATIVO', 'conforme', 'SI', 'valor', 520));
+  if to_regprocedure('public.avi_ejemplo_calidad(bigint,boolean)') is not null then n := n + public.avi_ejemplo_calidad(p_loc, false); end if;
   return n + 6;
 end;
 $f$;

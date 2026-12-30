@@ -811,6 +811,12 @@
    "p": "¿Dónde saco los reportes del inventario de cultivo?",
    "r": "En Inventarios › Reportes, por fechas, tipo de cultivo, invernadero, etapa o lote, con costos o sin ellos.",
    "pantalla": "reportes-cultivo"
+  },
+  {
+   "tema": "Inventario avícola",
+   "p": "¿Por qué no veo el Inventario avícola?",
+   "r": "Solo aparece en las empresas que llevan una granja en Administración Avícola y a quienes tienen permiso de Inventarios.",
+   "pantalla": "inventario-avicola"
   }
  ]
 }

@@ -11767,5 +11767,182 @@
     "Imprime el PDF o descarga el Excel."
    ]
   }
+ },
+ "catalogo-avicola": {
+  "puntos": [
+   "Reúne los productos de la granja: materias primas, alimento, medicinas, empaque y limpieza, y el huevo por tamaño.",
+   "Es un catálogo aparte del general y solo aparece en las empresas que llevan una granja avícola."
+  ],
+  "pasos": [
+   "Entra a Inventarios › Catálogos › Catálogo de productos avícolas y elige la «Empresa».",
+   "Busca por nombre, clase o proveedor.",
+   "Pulsa «Editar productos» para cambiar precios, mínimos o agregar uno nuevo.",
+   "Pulsa «Etiquetas» para imprimir las de los productos que ves."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "inventario-avicola": {
+  "puntos": [
+   "Muestra lo que hay en la bodega de la granja, el huevo por tamaño y las aves de cada nave.",
+   "Avisa qué está por debajo del mínimo y para cuántos días alcanza."
+  ],
+  "pasos": [
+   "Entra a Inventarios › Mantenimientos › Inventario avícola y elige la «Empresa».",
+   "Pulsa el botón del renglón para ver el Kardex del producto.",
+   "Pulsa «Conteo y uso» para corregir una existencia o registrar un uso."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "kardex-avicola-con-costos": {
+  "puntos": [
+   "Muestra entradas, salidas y saldo de cada producto, del huevo y de las aves, con su valor.",
+   "El huevo y las aves se llevan en cantidades; su costo está en Cálculo de costos avícolas."
+  ],
+  "pasos": [
+   "Entra a Inventarios › Mantenimientos › Kardex avícola con costos y elige la «Empresa».",
+   "Elige fechas, clase, producto o proveedor.",
+   "Toca un producto del resumen para ver sus movimientos."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "kardex-avicola-sin-costos": {
+  "puntos": [
+   "Es el mismo kardex, solo con cantidades, para entregarlo al personal de bodega."
+  ],
+  "pasos": [
+   "Entra a Inventarios › Mantenimientos › Kardex avícola sin costos y elige la «Empresa».",
+   "Elige las fechas y pulsa «PDF» o «Excel»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "reportes-avicola": {
+  "puntos": [
+   "Reúne existencias, consumos, mezclas, compras, clasificación del huevo y salida de aves."
+  ],
+  "pasos": [
+   "Entra a Inventarios › Reportes › Reportes de inventario avícola y elige la «Empresa».",
+   "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
  }
 }

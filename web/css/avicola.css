@@ -29,3 +29,6 @@ button.avi-g { cursor: pointer; } button.avi-g:hover { border-color: var(--acent
 @media (max-width: 1500px) { .avi-res { grid-template-columns: minmax(240px, 1fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); } .avi-nv { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); } }
 @media (max-width: 900px) { .avi-nv, .avi-res { overflow: visible; } .avi-res { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } .avi-rf, .avi-rg { grid-row: auto; grid-column: auto; } .avi-cd, .avi-rg2 { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 900px) { .cul-seg.mv-desliza > button { flex: 0 0 auto; width: auto; white-space: nowrap; } }
+/* Documentos de calidad por etapa (script 750) */
+.cul-pasos.n8 { grid-template-columns: repeat(8, minmax(0, 1fr)); flex: none; } .avi-cal { display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1; } .avi-cal > .cul-t { flex: 1; min-height: 0; }
+@media (max-width: 900px) { .cul-pasos.n8 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .avi-cal, .avi-cal > .cul-t { flex: none; } }
