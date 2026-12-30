@@ -3845,17 +3845,17 @@
  },
  "cul-reportes": {
   "puntos": [
-   "Reúne los reportes del cultivo entre dos fechas, por clase: producción, enfermedades, ventas y calidad.",
-   "«Producción consolidada» junta costos, labores, cosecha y ventas de cada lote.",
+   "Reúne todos los reportes del cultivo en siete áreas: costos, materiales, procesos, invernaderos, enfermedades, cosecha y calidad.",
+   "Cada reporte se ve detallado, resumido, en gráficas o completo.",
    "Sirven para la administración, el contador, el MAGA y el comprador."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Reportes del cultivo y elige la «Empresa».",
-   "Elige la «Clase» y el «Reporte».",
-   "Escribe la fecha inicial y la fecha final.",
-   "Limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
-   "Elige «Agrupar por» para obtener subtotales y revisa «Resumen» y «Gráfica».",
-   "Descárgalos en PDF o Excel."
+   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Centro de reportes y elige la «Empresa».",
+   "Toca el nombre de un reporte, o uno de sus iconos para abrirlo ya detallado, resumido, en gráficas o completo.",
+   "Escribe las fechas y limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
+   "Elige «Agrupar por» para obtener subtotales.",
+   "Cambia de vista con «Detallado», «Resumido», «Gráficas» y «Completo».",
+   "Descárgalo en PDF o Excel; «Todos los reportes» regresa al índice."
   ],
   "elementos": [
    {
@@ -3868,15 +3868,15 @@
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
      ],
      [
-      "Clase",
+      "Área",
       "Lista",
-      "Producción",
-      "Limita la lista de reportes."
+      "Costos y finanzas",
+      "Limita la lista de reportes a un área del cultivo."
      ],
      [
       "Reporte",
       "Lista",
-      "Producción consolidada",
+      "Todos los reportes",
       "Reporte que se quiere ver."
      ],
      [
@@ -3910,6 +3910,12 @@
       "Separa el reporte en grupos con su subtotal."
      ],
      [
+      "Todos los reportes",
+      "Botón",
+      "",
+      "Regresa al índice."
+     ],
+     [
       "Quitar filtros",
       "Botón",
       "",
@@ -3933,22 +3939,28 @@
     "grupo": "Paletas",
     "filas": [
      [
-      "Detalle",
+      "Detallado",
       "Paleta",
       "",
       "Un renglón por registro, con subtotales por grupo."
      ],
      [
-      "Resumen",
+      "Resumido",
       "Paleta",
       "",
-      "Un renglón por grupo."
+      "Un renglón por grupo, con sus totales."
      ],
      [
-      "Gráfica",
+      "Gráficas",
       "Paleta",
       "",
-      "Compara los grupos."
+      "Compara los grupos y muestra el movimiento por mes, en barras, círculo o pay."
+     ],
+     [
+      "Completo",
+      "Paleta",
+      "",
+      "Gráficas, resumen y detalle en una sola vista."
      ]
     ]
    },
@@ -5165,22 +5177,28 @@
     "grupo": "Paletas",
     "filas": [
      [
-      "Detalle",
+      "Detallado",
       "Paleta",
       "",
       "Un renglón por registro, con subtotales por grupo."
      ],
      [
-      "Resumen",
+      "Resumido",
       "Paleta",
       "",
-      "Un renglón por grupo."
+      "Un renglón por grupo, con sus totales."
      ],
      [
-      "Gráfica",
+      "Gráficas",
       "Paleta",
       "",
-      "Compara los grupos."
+      "Compara los grupos y muestra el movimiento por mes, en barras, círculo o pay."
+     ],
+     [
+      "Completo",
+      "Paleta",
+      "",
+      "Gráficas, resumen y detalle en una sola vista."
      ]
     ]
    },
@@ -5227,5 +5245,706 @@
    }
   ],
   "consejo": "Revisa cada semana «Enfermedades sin controlar» antes de planear las aplicaciones."
+ },
+ "cul-rep-costos": {
+  "puntos": [
+   "«Costos, ventas y ganancia por lote» muestra el margen, el costo por kg, por planta y por m².",
+   "«Presupuesto contra costo real» reparte el presupuesto del lote según el presupuesto por m² de cada etapa.",
+   "«Cuentas por pagar y por cobrar» separa lo vencido de lo que está por vencer."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Costos y finanzas y elige la «Empresa».",
+   "Toca el nombre de un reporte, o uno de sus iconos para abrirlo ya detallado, resumido, en gráficas o completo.",
+   "Escribe las fechas y limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
+   "Elige «Agrupar por» para obtener subtotales.",
+   "Cambia de vista con «Detallado», «Resumido», «Gráficas» y «Completo».",
+   "Descárgalo en PDF o Excel; «Todos los reportes» regresa al índice."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Reporte",
+      "Lista",
+      "Todos los reportes",
+      "Reporte que se quiere ver."
+     ],
+     [
+      "Fecha inicial / Fecha final",
+      "Fechas",
+      "01/12/2026 – 31/12/2026",
+      "Periodo del reporte."
+     ],
+     [
+      "Tipo de cultivo / Variedad",
+      "Listas",
+      "Todos",
+      "Limitan los lotes por tipo de tomate y variedad."
+     ],
+     [
+      "Finca / Invernadero",
+      "Listas",
+      "Todos",
+      "Limitan el lugar."
+     ],
+     [
+      "Etapa de producción / Lote de producción",
+      "Listas",
+      "Todos",
+      "Una etapa o un lote."
+     ],
+     [
+      "Agrupar por",
+      "Lista",
+      "Invernadero",
+      "Separa el reporte en grupos con su subtotal."
+     ],
+     [
+      "Todos los reportes",
+      "Botón",
+      "",
+      "Regresa al índice."
+     ],
+     [
+      "Quitar filtros",
+      "Botón",
+      "",
+      "Vuelve a mostrar todo el periodo."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Detallado",
+      "Paleta",
+      "",
+      "Un renglón por registro, con subtotales por grupo."
+     ],
+     [
+      "Resumido",
+      "Paleta",
+      "",
+      "Un renglón por grupo, con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Paleta",
+      "",
+      "Compara los grupos y muestra el movimiento por mes, en barras, círculo o pay."
+     ],
+     [
+      "Completo",
+      "Paleta",
+      "",
+      "Gráficas, resumen y detalle en una sola vista."
+     ]
+    ]
+   }
+  ]
+ },
+ "cul-rep-materiales": {
+  "puntos": [
+   "«Movimiento consolidado de materiales» muestra saldo inicial, entradas, consumo y saldo final de cada producto.",
+   "«Mínimos, vencimientos y por comprar» sugiere la cantidad para llegar al máximo.",
+   "Todos se pueden ver con costos o sin costos."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Materiales e insumos y elige la «Empresa».",
+   "Toca el nombre de un reporte, o uno de sus iconos para abrirlo ya detallado, resumido, en gráficas o completo.",
+   "Escribe las fechas y limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
+   "Elige «Agrupar por» para obtener subtotales.",
+   "Cambia de vista con «Detallado», «Resumido», «Gráficas» y «Completo».",
+   "Descárgalo en PDF o Excel; «Todos los reportes» regresa al índice."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Reporte",
+      "Lista",
+      "Todos los reportes",
+      "Reporte que se quiere ver."
+     ],
+     [
+      "Fecha inicial / Fecha final",
+      "Fechas",
+      "01/12/2026 – 31/12/2026",
+      "Periodo del reporte."
+     ],
+     [
+      "Tipo de cultivo / Variedad",
+      "Listas",
+      "Todos",
+      "Limitan los lotes por tipo de tomate y variedad."
+     ],
+     [
+      "Finca / Invernadero",
+      "Listas",
+      "Todos",
+      "Limitan el lugar."
+     ],
+     [
+      "Etapa de producción / Lote de producción",
+      "Listas",
+      "Todos",
+      "Una etapa o un lote."
+     ],
+     [
+      "Agrupar por",
+      "Lista",
+      "Invernadero",
+      "Separa el reporte en grupos con su subtotal."
+     ],
+     [
+      "Todos los reportes",
+      "Botón",
+      "",
+      "Regresa al índice."
+     ],
+     [
+      "Quitar filtros",
+      "Botón",
+      "",
+      "Vuelve a mostrar todo el periodo."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Detallado",
+      "Paleta",
+      "",
+      "Un renglón por registro, con subtotales por grupo."
+     ],
+     [
+      "Resumido",
+      "Paleta",
+      "",
+      "Un renglón por grupo, con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Paleta",
+      "",
+      "Compara los grupos y muestra el movimiento por mes, en barras, círculo o pay."
+     ],
+     [
+      "Completo",
+      "Paleta",
+      "",
+      "Gráficas, resumen y detalle en una sola vista."
+     ]
+    ]
+   }
+  ]
+ },
+ "cul-rep-procesos": {
+  "puntos": [
+   "«Avance de los lotes» compara las labores programadas con las hechas.",
+   "«Labores programadas y atrasadas» muestra los días de atraso.",
+   "«Fertilización contra el plan» dice cuánto falta de cada nutriente por etapa."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Producción y procesos y elige la «Empresa».",
+   "Toca el nombre de un reporte, o uno de sus iconos para abrirlo ya detallado, resumido, en gráficas o completo.",
+   "Escribe las fechas y limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
+   "Elige «Agrupar por» para obtener subtotales.",
+   "Cambia de vista con «Detallado», «Resumido», «Gráficas» y «Completo».",
+   "Descárgalo en PDF o Excel; «Todos los reportes» regresa al índice."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Reporte",
+      "Lista",
+      "Todos los reportes",
+      "Reporte que se quiere ver."
+     ],
+     [
+      "Fecha inicial / Fecha final",
+      "Fechas",
+      "01/12/2026 – 31/12/2026",
+      "Periodo del reporte."
+     ],
+     [
+      "Tipo de cultivo / Variedad",
+      "Listas",
+      "Todos",
+      "Limitan los lotes por tipo de tomate y variedad."
+     ],
+     [
+      "Finca / Invernadero",
+      "Listas",
+      "Todos",
+      "Limitan el lugar."
+     ],
+     [
+      "Etapa de producción / Lote de producción",
+      "Listas",
+      "Todos",
+      "Una etapa o un lote."
+     ],
+     [
+      "Agrupar por",
+      "Lista",
+      "Invernadero",
+      "Separa el reporte en grupos con su subtotal."
+     ],
+     [
+      "Todos los reportes",
+      "Botón",
+      "",
+      "Regresa al índice."
+     ],
+     [
+      "Quitar filtros",
+      "Botón",
+      "",
+      "Vuelve a mostrar todo el periodo."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Detallado",
+      "Paleta",
+      "",
+      "Un renglón por registro, con subtotales por grupo."
+     ],
+     [
+      "Resumido",
+      "Paleta",
+      "",
+      "Un renglón por grupo, con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Paleta",
+      "",
+      "Compara los grupos y muestra el movimiento por mes, en barras, círculo o pay."
+     ],
+     [
+      "Completo",
+      "Paleta",
+      "",
+      "Gráficas, resumen y detalle en una sola vista."
+     ]
+    ]
+   }
+  ]
+ },
+ "cul-rep-invernaderos": {
+  "puntos": [
+   "«Ocupación, costo y rendimiento por invernadero» reparte el costo y la cosecha según las plantas de cada invernadero.",
+   "«Condiciones fuera de rango» compara cada medición con el rango de su etapa.",
+   "El Kardex de plantas muestra las entradas y salidas de cada invernadero."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Invernaderos, plantas y clima y elige la «Empresa».",
+   "Toca el nombre de un reporte, o uno de sus iconos para abrirlo ya detallado, resumido, en gráficas o completo.",
+   "Escribe las fechas y limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
+   "Elige «Agrupar por» para obtener subtotales.",
+   "Cambia de vista con «Detallado», «Resumido», «Gráficas» y «Completo».",
+   "Descárgalo en PDF o Excel; «Todos los reportes» regresa al índice."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Reporte",
+      "Lista",
+      "Todos los reportes",
+      "Reporte que se quiere ver."
+     ],
+     [
+      "Fecha inicial / Fecha final",
+      "Fechas",
+      "01/12/2026 – 31/12/2026",
+      "Periodo del reporte."
+     ],
+     [
+      "Tipo de cultivo / Variedad",
+      "Listas",
+      "Todos",
+      "Limitan los lotes por tipo de tomate y variedad."
+     ],
+     [
+      "Finca / Invernadero",
+      "Listas",
+      "Todos",
+      "Limitan el lugar."
+     ],
+     [
+      "Etapa de producción / Lote de producción",
+      "Listas",
+      "Todos",
+      "Una etapa o un lote."
+     ],
+     [
+      "Agrupar por",
+      "Lista",
+      "Invernadero",
+      "Separa el reporte en grupos con su subtotal."
+     ],
+     [
+      "Todos los reportes",
+      "Botón",
+      "",
+      "Regresa al índice."
+     ],
+     [
+      "Quitar filtros",
+      "Botón",
+      "",
+      "Vuelve a mostrar todo el periodo."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Detallado",
+      "Paleta",
+      "",
+      "Un renglón por registro, con subtotales por grupo."
+     ],
+     [
+      "Resumido",
+      "Paleta",
+      "",
+      "Un renglón por grupo, con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Paleta",
+      "",
+      "Compara los grupos y muestra el movimiento por mes, en barras, círculo o pay."
+     ],
+     [
+      "Completo",
+      "Paleta",
+      "",
+      "Gráficas, resumen y detalle en una sola vista."
+     ]
+    ]
+   }
+  ]
+ },
+ "cul-rep-cosecha": {
+  "puntos": [
+   "«Rendimiento esperado contra cosechado» muestra el porcentaje alcanzado y los kg por planta y por m².",
+   "«Movimiento de la fruta» sigue la fruta desde el corte hasta la venta o el embarque.",
+   "Los embarques y packing lists salen con su cliente y su peso."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Cosecha, fruta y ventas y elige la «Empresa».",
+   "Toca el nombre de un reporte, o uno de sus iconos para abrirlo ya detallado, resumido, en gráficas o completo.",
+   "Escribe las fechas y limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
+   "Elige «Agrupar por» para obtener subtotales.",
+   "Cambia de vista con «Detallado», «Resumido», «Gráficas» y «Completo».",
+   "Descárgalo en PDF o Excel; «Todos los reportes» regresa al índice."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Reporte",
+      "Lista",
+      "Todos los reportes",
+      "Reporte que se quiere ver."
+     ],
+     [
+      "Fecha inicial / Fecha final",
+      "Fechas",
+      "01/12/2026 – 31/12/2026",
+      "Periodo del reporte."
+     ],
+     [
+      "Tipo de cultivo / Variedad",
+      "Listas",
+      "Todos",
+      "Limitan los lotes por tipo de tomate y variedad."
+     ],
+     [
+      "Finca / Invernadero",
+      "Listas",
+      "Todos",
+      "Limitan el lugar."
+     ],
+     [
+      "Etapa de producción / Lote de producción",
+      "Listas",
+      "Todos",
+      "Una etapa o un lote."
+     ],
+     [
+      "Agrupar por",
+      "Lista",
+      "Invernadero",
+      "Separa el reporte en grupos con su subtotal."
+     ],
+     [
+      "Todos los reportes",
+      "Botón",
+      "",
+      "Regresa al índice."
+     ],
+     [
+      "Quitar filtros",
+      "Botón",
+      "",
+      "Vuelve a mostrar todo el periodo."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Detallado",
+      "Paleta",
+      "",
+      "Un renglón por registro, con subtotales por grupo."
+     ],
+     [
+      "Resumido",
+      "Paleta",
+      "",
+      "Un renglón por grupo, con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Paleta",
+      "",
+      "Compara los grupos y muestra el movimiento por mes, en barras, círculo o pay."
+     ],
+     [
+      "Completo",
+      "Paleta",
+      "",
+      "Gráficas, resumen y detalle en una sola vista."
+     ]
+    ]
+   }
+  ]
+ },
+ "cul-rep-calidad": {
+  "puntos": [
+   "Muestra los controles sanitarios y los documentos de calidad de cada etapa.",
+   "Sirve para una inspección del MAGA o una auditoría del comprador."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Controles y calidad y elige la «Empresa».",
+   "Toca el nombre de un reporte, o uno de sus iconos para abrirlo ya detallado, resumido, en gráficas o completo.",
+   "Escribe las fechas y limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
+   "Elige «Agrupar por» para obtener subtotales.",
+   "Cambia de vista con «Detallado», «Resumido», «Gráficas» y «Completo».",
+   "Descárgalo en PDF o Excel; «Todos los reportes» regresa al índice."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Reporte",
+      "Lista",
+      "Todos los reportes",
+      "Reporte que se quiere ver."
+     ],
+     [
+      "Fecha inicial / Fecha final",
+      "Fechas",
+      "01/12/2026 – 31/12/2026",
+      "Periodo del reporte."
+     ],
+     [
+      "Tipo de cultivo / Variedad",
+      "Listas",
+      "Todos",
+      "Limitan los lotes por tipo de tomate y variedad."
+     ],
+     [
+      "Finca / Invernadero",
+      "Listas",
+      "Todos",
+      "Limitan el lugar."
+     ],
+     [
+      "Etapa de producción / Lote de producción",
+      "Listas",
+      "Todos",
+      "Una etapa o un lote."
+     ],
+     [
+      "Agrupar por",
+      "Lista",
+      "Invernadero",
+      "Separa el reporte en grupos con su subtotal."
+     ],
+     [
+      "Todos los reportes",
+      "Botón",
+      "",
+      "Regresa al índice."
+     ],
+     [
+      "Quitar filtros",
+      "Botón",
+      "",
+      "Vuelve a mostrar todo el periodo."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   },
+   {
+    "grupo": "Paletas",
+    "filas": [
+     [
+      "Detallado",
+      "Paleta",
+      "",
+      "Un renglón por registro, con subtotales por grupo."
+     ],
+     [
+      "Resumido",
+      "Paleta",
+      "",
+      "Un renglón por grupo, con sus totales."
+     ],
+     [
+      "Gráficas",
+      "Paleta",
+      "",
+      "Compara los grupos y muestra el movimiento por mes, en barras, círculo o pay."
+     ],
+     [
+      "Completo",
+      "Paleta",
+      "",
+      "Gráficas, resumen y detalle en una sola vista."
+     ]
+    ]
+   }
+  ]
  }
 }

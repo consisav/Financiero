@@ -1150,8 +1150,14 @@ window.MODULOS = [
       ],
       reportes: [
         { subgrupo: 'Reportes', icono: 'ti-printer', pantallas: [
-          { id: 'cul-reportes', nombre: 'Reportes del cultivo', icono: 'ti-report-analytics', descripcion: 'Producción consolidada, lotes, labores, clima, fertilización, sanidad, procesos, cosecha, costos y ventas entre dos fechas, por tipo de cultivo, variedad, finca, invernadero, etapa y lote de producción. PDF y Excel.' },
-          { id: 'cul-rep-enfermedades', nombre: 'Reportes de enfermedades', icono: 'ti-virus-search', descripcion: 'Plantas enfermas, incidencia, casos sin controlar, muestras y resultados, revisiones y tratamientos, por fechas, enfermedad, tipo de cultivo, invernadero, etapa y lote de producción. PDF y Excel.' }
+          { id: 'cul-reportes', nombre: 'Centro de reportes', icono: 'ti-report-analytics', descripcion: 'Todos los reportes del cultivo por área: costos, materiales, procesos, invernaderos, enfermedades, cosecha y calidad. Cada uno detallado, resumido y con gráficas; en PDF y Excel.' },
+          { id: 'cul-rep-costos', nombre: 'Costos y finanzas', icono: 'ti-coins', descripcion: 'Ganancia por lote, presupuesto contra costo real, costos por rubro y etapa, compras y gastos, saldos por pagar y cobrar, pagos e inversiones.' },
+          { id: 'cul-rep-materiales', nombre: 'Materiales e insumos', icono: 'ti-packages', descripcion: 'Movimiento consolidado, existencias, mínimos y vencimientos, Kardex con y sin costo, compras, consumos, traslados y mermas.' },
+          { id: 'cul-rep-procesos', nombre: 'Producción y procesos', icono: 'ti-plant-2', descripcion: 'Producción consolidada, lotes, avance, labores hechas y atrasadas, procesos registrados y fertilización contra el plan.' },
+          { id: 'cul-rep-invernaderos', nombre: 'Invernaderos, plantas y clima', icono: 'ti-building-tunnel', descripcion: 'Ocupación, costo y rendimiento por invernadero, plantas y su Kardex, traslados, salidas, clima fuera de rango y equipo.' },
+          { id: 'cul-rep-enfermedades', nombre: 'Reportes de enfermedades', icono: 'ti-virus-search', descripcion: 'Plantas enfermas, incidencia, casos sin controlar, muestras y resultados, revisiones y tratamientos, por fechas, enfermedad, tipo de cultivo, invernadero, etapa y lote de producción. PDF y Excel.' },
+          { id: 'cul-rep-cosecha', nombre: 'Cosecha, fruta y ventas', icono: 'ti-basket', descripcion: 'Rendimiento esperado y cosechado, cortes, existencia y Kardex de fruta, ventas, embarques y packing list.' },
+          { id: 'cul-rep-calidad', nombre: 'Controles y calidad', icono: 'ti-checklist', descripcion: 'Controles de cada etapa y documentos de calidad, por fechas, etapa y lote.' }
         ] }
       ]
     },

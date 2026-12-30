@@ -11559,22 +11559,28 @@
     "grupo": "Paletas",
     "filas": [
      [
-      "Detalle",
+      "Detallado",
       "Paleta",
       "",
       "Un renglón por registro, con subtotales por grupo."
      ],
      [
-      "Resumen",
+      "Resumido",
       "Paleta",
       "",
-      "Un renglón por grupo."
+      "Un renglón por grupo, con sus totales."
      ],
      [
-      "Gráfica",
+      "Gráficas",
       "Paleta",
       "",
-      "Compara los grupos."
+      "Compara los grupos y muestra el movimiento por mes, en barras, círculo o pay."
+     ],
+     [
+      "Completo",
+      "Paleta",
+      "",
+      "Gráficas, resumen y detalle en una sola vista."
      ]
     ]
    }

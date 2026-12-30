@@ -14,16 +14,18 @@
   const rango = `${C.fFecha('desde', 'Desde')}${C.fFecha('hasta', 'Hasta')}`;
 
   // Todo el dinero del cultivo: documentos con su saldo, costos por lote y etapa, ventas, embarques facturados y pagos.
-  async function dinero(ctx) {
+  async function dinero(ctx, al) {
+    const vig = (q) => { const y = q.eq('estado', 'VIGENTE'); return al ? y.lte('fecha', al) : y; };
     const [B, docs, costos, ventas, pagos] = await Promise.all([U.base(ctx, { cerrados: true }), leer(ctx, 'cul_documentos', 'fecha', vig), leer(ctx, 'cul_costos_resumen', 'fecha', vig), leer(ctx, 'cul_ventas', 'fecha', vig), leer(ctx, 'cul_pagos', 'fecha', vig)]);
     await U.destinos(ctx, B);
     const cod = (id) => B.lotes.find((l) => l.id === id)?.codigo || '';
     docs.forEach((d) => { d.pagado = d.forma === 'CRÉDITO' ? suma(pagos.filter((p) => p.documento_id === d.id), (p) => p.valor) : num(d.total); d.saldo = d.forma === 'CRÉDITO' ? r2(num(d.total) - d.pagado) : 0; d.cs = costos.filter((c) => c.documento_id === d.id && c.origen === 'MANUAL'); });
     ventas.forEach((v) => { v.etapa ||= 7; v.lote = cod(v.lote_id); v.total = r2(num(v.valor) + num(v.iva)); });
-    const embs = B.emb.filter((e) => e.factura_estado === 'VIGENTE').map((e) => { const ps = pagos.filter((p) => p.embarque_id === e.id), vs = ventas.filter((v) => v.embarque_id === e.id), cr = e.factura_forma === 'CRÉDITO'; return { ...e, vs, cobrado: suma(ps, (p) => p.valor), saldo: cr ? r2(num(e.valor_q) - suma(ps, (p) => p.aplicado)) : 0 }; });
+    const embs = B.emb.filter((e) => e.factura_estado === 'VIGENTE' && (!al || !e.factura_fecha || e.factura_fecha <= al)).map((e) => { const ps = pagos.filter((p) => p.embarque_id === e.id), vs = ventas.filter((v) => v.embarque_id === e.id), cr = e.factura_forma === 'CRÉDITO'; return { ...e, vs, cobrado: suma(ps, (p) => p.valor), saldo: cr ? r2(num(e.valor_q) - suma(ps, (p) => p.aplicado)) : 0 }; });
     ventas.forEach((v) => { if (v.embarque_id) { const e = embs.find((x) => x.id === v.embarque_id), r = e && num(e.valor_q) ? e.saldo / num(e.valor_q) : 0; v.saldo = v.forma === 'CRÉDITO' ? r2(v.total * r) : 0; } else v.saldo = v.forma === 'CRÉDITO' ? r2(v.total - suma(pagos.filter((p) => p.venta_id === v.id), (p) => p.valor)) : 0; });
     return { B, docs, costos, ventas, pagos, embs, cod };
   }
+  U.dinero = dinero;
   const unir = (xs) => { const u = [...new Set(xs)]; return u.length > 2 ? `${u.length} lotes` : u.join(', '); };
 
   // ================= Gastos y pagos =================
