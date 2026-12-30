@@ -138,16 +138,16 @@
             <span class="pr-guardado tk-tenue" data-guardado></span>
           </div>
           <div class="pc-lineas cx-tabla iv-tabla pr-lineas pr-toma"><table>
-            <thead><tr><th class="num">#</th><th>Código</th><th>Producto</th><th>Proveedor</th><th>Lote</th><th>Vence</th>${ciego ? '' : '<th class="num">Sistema</th>'}<th class="num">Conteo físico</th>${ciego ? '' : '<th class="num">Diferencia</th>'}<th class="num">Costo</th>${ciego ? '' : '<th class="num">Valor diferencia</th>'}<th>Observaciones</th></tr></thead>
+            <thead><tr><th class="num">#</th><th>Código</th><th>Producto</th><th>Proveedor</th><th>Lote</th>${ciego ? '' : '<th class="num">Sistema</th>'}<th class="num">Conteo físico</th>${ciego ? '' : '<th class="num">Diferencia</th>'}<th class="num">Costo</th>${ciego ? '' : '<th class="num">Valor diferencia</th>'}<th>Observaciones</th></tr></thead>
             <tbody>${ls.map((l) => { const p = productos.get(l.producto_id); const d = Number(l.diferencia), pv = provDe(l.producto_id); return `<tr data-l="${l.id}" class="${l.conteo == null ? 'pr-pend' : ''}">
               <td class="num tk-tenue">${p?.codigo ?? ''}</td><td class="fuerte">${esc(p?.codigo_producto || '')}${p?.codigo_barras ? `<small class="lb-barras">${esc(p.codigo_barras)}</small>` : ''}</td><td class="iv-nom iv-prod" title="${esc(p?.nombre || '')}"><div>${esc(p?.nombre || '')}${l.agregada ? ' <span class="pc-marca pendiente">agregado</span>' : ''}</div></td>
               <td class="pr-prov">${pv ? `<button type="button" data-prov="${pv.id}" title="Ver los datos del proveedor">${esc(pv.nombre_comercial)}</button>` : '—'}</td>
-              <td>${esc(l.lote || '—')}</td><td>${esc(fmt.fechaDia(l.fecha_vencimiento))}</td>${ciego ? '' : `<td class="num"${window.DETALLE.attr(Number(l.existencia_sistema) ? detSistema(l) : null)}>${cant(l.existencia_sistema)}</td>`}
+              <td>${esc(l.lote || '—')}</td>${ciego ? '' : `<td class="num"${window.DETALLE.attr(Number(l.existencia_sistema) ? detSistema(l) : null)}>${cant(l.existencia_sistema)}</td>`}
               <td class="num"><input type="number" min="0" step="0.0001" data-c="conteo" value="${l.conteo ?? ''}" ${ed ? '' : 'disabled'} aria-label="Conteo físico"></td>
               ${ciego ? '' : `<td class="num ${d > 0 ? 'kx-ent' : d < 0 ? 'pc-rojo' : 'tk-tenue'}">${l.conteo == null ? '—' : `${d > 0 ? '+' : ''}${cant(d)}`}</td>`}
               <td class="num">${fmt.monto(l.costo_unitario)}</td>${ciego ? '' : `<td class="num ${d < 0 ? 'pc-rojo' : ''}">${l.conteo == null || !d ? '' : fmt.monto(l.valor_diferencia)}</td>`}
               <td><input data-c="observaciones" value="${esc(l.observaciones || '')}" maxlength="200" ${ed ? '' : 'disabled'} aria-label="Observaciones"></td></tr>`; }).join('')
-              || `<tr><td colspan="12" class="tk-vacio">${lineas.length ? 'Ningún producto con ese filtro.' : 'La bodega no tenía existencias a la fecha de corte: agrega lo que encuentres en el conteo.'}</td></tr>`}</tbody>
+              || `<tr><td colspan="11" class="tk-vacio">${lineas.length ? 'Ningún producto con ese filtro.' : 'La bodega no tenía existencias a la fecha de corte: agrega lo que encuentres en el conteo.'}</td></tr>`}</tbody>
           </table></div>
           <datalist id="pr-prods">${[...productos.values()].filter((p) => p.estado === 'ACTIVO').map((p) => `<option value="${esc(`${p.nombre} — ${p.codigo_producto || p.codigo}`)}"></option>`).join('')}</datalist>
         </div>`;

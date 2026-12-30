@@ -8496,10 +8496,10 @@
       "Quien provee el producto: el proveedor principal de su definición o, si no tiene, el de su última compra. Al presionarlo se abre su ficha en Proveedores; «Volver a la toma física» regresa a la misma toma, con el filtro y la búsqueda que tenía. También sale en la hoja de conteo y en el acta (PDF y Excel)."
      ],
      [
-      "Lote / Vence",
+      "Lote",
       "Columna",
-      "L2406 · 30/06/2027",
-      "Lote y vencimiento."
+      "L2406",
+      "Lote del producto. Su vencimiento sale en la hoja de conteo y en el acta."
      ],
      [
       "Sistema",

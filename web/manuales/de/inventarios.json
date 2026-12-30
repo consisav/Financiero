@@ -2044,5 +2044,7 @@
  "Etiquetas": "Etiketten",
  "Quien provee el producto: el proveedor principal de su definición o, si no tiene, el de su última compra. Al presionarlo se abre su ficha en Proveedores; «Volver a la toma física» regresa a la misma toma, con el filtro y la búsqueda que tenía. También sale en la hoja de conteo y en el acta (PDF y Excel).": "Wer das Produkt liefert: der Hauptlieferant aus der Artikeldefinition oder, falls keiner hinterlegt ist, der des letzten Einkaufs. Ein Klick öffnet den Datensatz unter Lieferanten; „Zurück zur Inventur“ führt zur selben Inventur mit Filter und Suche zurück. Er steht auch auf dem Zählblatt und im Protokoll (PDF und Excel).",
  "Presiona el «Proveedor» de una línea para ver los datos de su ficha; con «Volver a la toma física» regresas a la misma toma.": "Auf den „Lieferanten“ einer Zeile klicken, um seinen Datensatz zu sehen; „Zurück zur Inventur“ führt zur selben Inventur zurück.",
- "Proveedor": "Lieferant"
+ "Proveedor": "Lieferant",
+ "Lote del producto. Su vencimiento sale en la hoja de conteo y en el acta.": "Charge des Produkts. Das Verfallsdatum steht auf dem Zählblatt und im Protokoll.",
+ "Lote": "Charge"
 }
