@@ -67,6 +67,8 @@
   // Fotografía principal o, si no hay, la ilustración del tipo.
   const enlaces = new Map(), fotoDe = (D, k, id) => D.fotos.find((x) => x[k] === id);
   const fotoIns = (D, x) => fotoDe(D, 'insumo_id', x.id) || (x.variedad_id && fotoDe(D, 'variedad_id', x.variedad_id)) || fotoDe(D, 'tipo_id', x.tipo_id);
+  // Autor, licencia y enlace de una fotografía tomada de Wikimedia Commons (van en su nota).
+  const credito = (f) => { const m = /^(.+) · (https:\/\/commons\.wikimedia\.org\/\S+)$/.exec(f?.nota || ''); return m ? `<p class="cul-s cca-cr"><span>Foto:</span> <span data-no-traducir>${esc(m[1])}</span> · <a href="${esc(m[2])}" target="_blank" rel="noopener" data-no-traducir>Wikimedia Commons</a></p>` : ''; };
   const figura = (f, dib, alt, cls = '') => `<span class="ivc-foto ${cls} ${f ? '' : 'dib'}">${f ? `<img data-ruta="${esc(f.ruta)}" alt="${esc(alt)}" loading="lazy">` : U.DIBUJOS.svg(dib)}</span>`;
   async function fotos(ctx, caja) {
     const im = [...caja.querySelectorAll('img[data-ruta]')], falta = [...new Set(im.map((i) => i.dataset.ruta))].filter((r) => !(enlaces.get(r)?.h > Date.now()));
@@ -106,7 +108,7 @@
     return C.ventana({ titulo: 'Ajuste por conteo', sub: 'Escribe lo que contaste: la diferencia se calcula sola y genera su póliza', textoBoton: 'Ajustar', valor: { fecha: hoy, producto_id: p0, bodega_id: donde(D, de(p0)), motivo: 'CONTEO FÍSICO', contado: null }, campos: [P, { ...F, ancho: 2 }, dB('bodega_id', 'Bodega'), inf('bodega_id'), { k: 'contado', t: 'Cantidad contada', tipo: 'num', nulo: 1, req: true, ancho: 2 }, { k: 'motivo', t: 'Motivo', tipo: 'sel', op: ['CONTEO FÍSICO', 'MERMA O DERRAME', 'VENCIDO', 'DAÑADO', 'OTRO'].map((y) => [y, cap(y)]), req: true, ancho: 2 }, { k: 'observaciones', t: 'Observaciones', ancho: 4 }], cambio: (k, v) => { if (k === 'producto_id') v.bodega_id = donde(D, de(v.producto_id)); return k === 'producto_id'; }, guardar: async (v) => { await U.rpc(ctx, 'cul_insumo_ajuste', { p_loc: ctx.sel.loc, p: v }); await listo('Ajuste registrado'); } });
   }
   const MOVS = [['entrada', 'Entrada', 'ti-arrow-bar-to-down'], ['consumo', 'Consumo', 'ti-plant-2'], ['traslado', 'Traslado', 'ti-arrows-exchange'], ['ajuste', 'Ajuste', 'ti-adjustments']];
-  U.INV = { conPlantas, estuvo, nomV, vis, base, leer, estado, fotoDe, fotoIns, figura, fotos, movimiento, RUBROS, icoB, MOVS, enB };
+  U.INV = { conPlantas, estuvo, nomV, vis, base, leer, estado, fotoDe, fotoIns, figura, credito, fotos, movimiento, RUBROS, icoB, MOVS, enB };
 
   // Todos los movimientos en un mismo formato: los del proceso (plantas y fruta) y los de insumos.
   function unirMov(D) {
