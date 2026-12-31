@@ -1,5 +1,5 @@
 {
- "version": "2026.12e",
+ "version": "2026.12f",
  "titulo": "Manual del módulo Nóminas",
  "resumen": "Personal, novedades, movimientos de personal, órdenes de trabajo y comisiones del departamento técnico, planillas, prestaciones, tablas legales, cierre y reportes laborales de Guatemala.",
  "nombresTablas": {
@@ -501,6 +501,18 @@
    "p": "¿Dónde defino los tipos de actividades de la avícola y del cultivo?",
    "r": "En Tipos de actividades por negocio. Ahí están por grupo y puedes agregar otros o un negocio nuevo; luego eliges el tipo en cada actividad.",
    "pantalla": "nom-tareas-tipos"
+  },
+  {
+   "tema": "Kardex de actividades",
+   "p": "¿Por qué el costo dice «Estimado»?",
+   "r": "Porque la nómina de esa fecha todavía no se carga a la nave o al lote. Al cargarla, el costo real reemplaza al estimado.",
+   "pantalla": "nom-kardex-actividades"
+  },
+  {
+   "tema": "Kardex de actividades",
+   "p": "¿Cómo marca una persona su inicio y su salida?",
+   "r": "Al ingresar se abre «Mi planificación de hoy» con sus actividades. También la abre con el botón de Inicio, con «Mis actividades» del encabezado o con su enlace de marcaje del celular.",
+   "pantalla": "nom-kardex-actividades"
   }
  ]
 }

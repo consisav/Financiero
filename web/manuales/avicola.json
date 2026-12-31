@@ -1,5 +1,5 @@
 {
- "version": "2026.12e",
+ "version": "2026.12f",
  "titulo": "Manual del módulo Administración Avícola",
  "resumen": "Naves, parvadas, alimento propio, clasificación del huevo, procesos, sanidad, personal, ventas, costos, ganancia y trazabilidad de la granja.",
  "nombresTablas": {
@@ -100,6 +100,18 @@
    "tema": "Contabilidad",
    "p": "¿Por qué una compra quedó pendiente de contabilizar?",
    "r": "Porque falta una cuenta o el mes está cerrado. El motivo se ve en Contabilización avícola."
+  },
+  {
+   "tema": "Kardex de actividades",
+   "p": "¿Por qué el costo dice «Estimado»?",
+   "r": "Porque la nómina de esa fecha todavía no se carga a la nave o al lote. Al cargarla, el costo real reemplaza al estimado.",
+   "pantalla": "avi-kardex-actividades"
+  },
+  {
+   "tema": "Kardex de actividades",
+   "p": "¿Cómo marca una persona su inicio y su salida?",
+   "r": "Al ingresar se abre «Mi planificación de hoy» con sus actividades. También la abre con el botón de Inicio, con «Mis actividades» del encabezado o con su enlace de marcaje del celular.",
+   "pantalla": "avi-kardex-actividades"
   }
  ]
 }

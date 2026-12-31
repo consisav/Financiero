@@ -484,5 +484,17 @@
  "Muestra los tipos de actividades de este sistema en paletas por grupo: qué comprende cada uno y qué actividades lo usan.": "It shows this system's activity types in palettes by group: what each one covers and which activities use it.",
  "En Catálogos › Tareas y actividades abre los tipos de actividades y elige {empresa}.": "In Catalogs › Tasks and activities open the activity types and choose {empresa}.",
  "Toca una paleta para ver solo ese grupo con sus actividades; con «Nuevo tipo» agregas otro.": "Tap a palette to see only that group with its activities; with “New type” you add another.",
- "Es el mismo catálogo de Nóminas: lo que cambies aquí se ve también allá.": "It is the same catalog as in Payroll: what you change here is also seen there."
+ "Es el mismo catálogo de Nóminas: lo que cambies aquí se ve también allá.": "It is the same catalog as in Payroll: what you change here is also seen there.",
+ "El Kardex de actividades lleva cada tipo de actividad como si fuera un producto: a la izquierda están los tipos y a la derecha, por fecha, los empleados asignados con su hora de inicio, su hora de salida, las horas y su acumulado.": "The Activity ledger treats each activity type like a product: the types are on the left and, on the right, by date, the assigned employees with their start time, end time, hours and running total.",
+ "En Avícola se asigna a una nave y su lote; en Cultivo, a un invernadero y su lote. En los dos se indica el área de trabajo.": "In Poultry it is assigned to a house and its batch; in Crop, to a greenhouse and its batch. Both require the work area.",
+ "Presiona «Asignar actividad»: elige el tipo, la fecha, el lugar, el lote, el área y los empleados.": "Click “Assign activity”: choose the type, date, location, batch, area and employees.",
+ "En la ficha escribe la hora de inicio y la de salida, o deja que cada persona las marque desde «Mis actividades».": "In the record, enter the start and end times, or let each person record them from “My activities”.",
+ "En «Recursos asignados» agrega los productos, equipos y herramientas. Al descontar un producto sale de las existencias de ese sistema.": "Under “Assigned resources” add products, equipment and tools. Deducting a product takes it out of that system's stock.",
+ "Revisa «Costos» (materiales y nómina de producción) y «Contabilización» (las pólizas de los dos).": "Review “Costs” (materials and production payroll) and “Posting” (the entries for both).",
+ "Las horas terminadas pasan solas a las horas del personal de la nave o del lote y con ellas se reparte la nómina. Si la nómina de esa fecha ya estaba cargada, la ficha lo avisa.": "Finished hours go automatically to the staff hours of the house or batch, which are used to distribute payroll. If the payroll for that date was already loaded, the record says so.",
+ "Kardex de actividades": "Kardex de actividades",
+ "¿Por qué el costo dice «Estimado»?": "Why does the cost say “Estimated”?",
+ "Porque la nómina de esa fecha todavía no se carga a la nave o al lote. Al cargarla, el costo real reemplaza al estimado.": "Because the payroll for that date has not been loaded to the house or batch yet. Once loaded, the actual cost replaces the estimate.",
+ "¿Cómo marca una persona su inicio y su salida?": "How does a person record their start and end?",
+ "Al ingresar se abre «Mi planificación de hoy» con sus actividades. También la abre con el botón de Inicio, con «Mis actividades» del encabezado o con su enlace de marcaje del celular.": "When they sign in, “My plan for today” opens with their activities. They can also open it with the Home button, “My activities” in the header or their mobile clock-in link."
 }

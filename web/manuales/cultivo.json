@@ -1,5 +1,5 @@
 {
- "version": "2026.12e",
+ "version": "2026.12f",
  "titulo": "Manual del módulo Cultivo de Tomate",
  "resumen": "Lotes de producción por etapa, labores, sanidad, clima, fertilización, documentos de calidad, cosecha, packing list, exportación, finanzas y contabilidad automática del tomate.",
  "nombresTablas": {
@@ -9265,6 +9265,18 @@
    "p": "¿Dónde están los reportes de enfermedades?",
    "r": "En Cultivo de Tomate › Reportes › Reportes de enfermedades, o con el botón «Reportes» de Enfermedades y muestras.",
    "pantalla": "cul-rep-enfermedades"
+  },
+  {
+   "tema": "Kardex de actividades",
+   "p": "¿Por qué el costo dice «Estimado»?",
+   "r": "Porque la nómina de esa fecha todavía no se carga a la nave o al lote. Al cargarla, el costo real reemplaza al estimado.",
+   "pantalla": "cul-kardex-actividades"
+  },
+  {
+   "tema": "Kardex de actividades",
+   "p": "¿Cómo marca una persona su inicio y su salida?",
+   "r": "Al ingresar se abre «Mi planificación de hoy» con sus actividades. También la abre con el botón de Inicio, con «Mis actividades» del encabezado o con su enlace de marcaje del celular.",
+   "pantalla": "cul-kardex-actividades"
   }
  ]
 }

@@ -599,6 +599,7 @@
     const lista = visibles();
     setTimeout(pintarConexion, 0); // después de pintar el panel
     setTimeout(vigilarIndicadores, 0);
+    setTimeout(() => window.MIS_TAREAS?.inicio(), 0); // sus actividades asignadas (script 779)
     vista.innerHTML = `
       <div class="titulo">
         <div>
@@ -607,6 +608,7 @@
         </div>
       </div>
       <section class="conexion" data-conexion hidden></section>
+      <section class="mt-inicio" data-mis-inicio hidden></section>
 
       <div class="indicadores" data-indicadores>
         ${INDICADORES.map((k) => `

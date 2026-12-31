@@ -208,6 +208,8 @@
       const tr = k.replace(/([.!?]) (?=[A-ZÁÉÍÓÚÑ¿¡0-9])/g, '$1|~|').split('|~|').map((x) => traducir(x));
       if (tr.every((x) => x != null)) return tr.join(' ');
     }
+    m = k.match(/^([\d,.]+) a ([\d,.]+) de ([\d,.]+)$/); // paginación: «1 a 8 de 20»
+    if (m) return aleman ? `${m[1]} bis ${m[2]} von ${m[3]}` : `${m[1]} to ${m[2]} of ${m[3]}`;
     const t = plantilla(k);
     if (t != null) return t;
     // Rangos «01/01/2026 al 31/12/2026» y contadores «1–20 de 45».

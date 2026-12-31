@@ -38,9 +38,11 @@
   // Se leen aparte: si fallan o la empresa no las usa, el marcaje sigue igual. No se redibujan mientras el empleado escribe en ellas.
   let acts = null, leyendo = false;
   async function leerActs() {
-    if (leyendo || !window.MIS_TAREAS || $('acts').contains(document.activeElement)) return; leyendo = true;
-    try { acts = await llamar('nom_tareas_mias', {}); } catch (_) { /* se queda lo que había */ } leyendo = false;
-    const hay = !!acts?.ok && (acts.tareas.length || acts.proximas.length); $('actividades').hidden = !hay; if (!hay || $('acts').contains(document.activeElement)) return;
+    if (leyendo || !window.MIS_TAREAS || $('actividades').contains(document.activeElement)) return; leyendo = true;
+    try { acts = await llamar('nom_tareas_mias', {}); } catch (_) { /* se queda lo que había */ }
+    try { const a = await llamar('nom_asig_mias', {}); if (a?.ok) { acts = acts?.ok ? acts : { ok: true, dia: a.dia, tareas: [], proximas: [], motivos: [] }; acts.asignaciones = a.asignaciones; } } catch (_) { /* se queda lo que había */ } leyendo = false;
+    const hay = !!acts?.ok && (acts.tareas.length || acts.proximas.length || acts.asignaciones?.length); $('actividades').hidden = !hay; if (!hay || $('actividades').contains(document.activeElement)) return;
+    window.MIS_TAREAS.pintarAsig($('asigs'), acts, { marcar: (id, accion, obs) => llamar('nom_asig_marcar', { p_id: id, p_accion: accion, p_observacion: obs }) });
     window.MIS_TAREAS.pintar($('acts'), acts, { marcar: (id, estado, motivo, obs) => llamar('nom_tarea_marcar', { p_id: id, p_estado: estado, p_motivo: motivo, p_observacion: obs }) });
   }
 
