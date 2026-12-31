@@ -44,6 +44,9 @@
     // Debe coincidir con public.puede_editar_catalogos() en Supabase
     puedeEditarCatalogos: () => !!perfil && perfil.activo && ['superadministrador', 'administrador'].includes(perfil.rol_id),
     // Permiso del rol en un módulo (Ayuda: «Ir a la pantalla» en modo consulta u operación).
+    // «Ver» del rol, soloGlobal, soloCultivo y soloAvicola: la app móvil usa la misma regla que el menú de la computadora.
+    pantallaPermitida: (p) => permitida(p),
+    ayudasDe: (m, g) => ayudasDe(m, g),
     puedeVerModulo: (id) => !!permisos[id]?.puede_ver && !vacio(id),
     puedeEditarModulo: (id) => !!permisos[id]?.puede_editar
   };
@@ -767,7 +770,9 @@
     // La pantalla no llegó completa: se vuelve a pedir y se abre sola; si no se puede, se dice cómo seguir.
     const caja = $('pantalla'), hay = () => window.PANTALLAS[`${m.id}/${p.id}`] || window.PANTALLAS[p.id];
     caja.innerHTML = '<section class="panel"><p class="vacio">Abriendo la pantalla…</p></section>';
-    Promise.resolve(window.RECUPERAR?.()).then(() => {
+    // Con señal lenta los archivos todavía vienen en camino: se espera a que termine la carga antes de darla por incompleta.
+    const llega = new Promise((ok) => { const ver = () => (hay() || !caja.isConnected || document.readyState === 'complete' ? ok() : setTimeout(ver, 250)); ver(); });
+    llega.then(() => (hay() ? null : window.RECUPERAR?.())).then(() => {
       if (!caja.isConnected) return; const f = hay(); if (f) { caja.innerHTML = ''; return f(caja, m, extra); }
       caja.innerHTML = `<section class="panel"><p class="vacio">${esc(p.nombre)}: la pantalla no terminó de cargar.</p><p class="vacio"><button type="button" class="boton primario" data-recargar>Volver a cargar</button></p></section>`;
       caja.querySelector('[data-recargar]').onclick = async () => { try { await fetch(location.pathname, { cache: 'reload' }); } catch (_) { /* sin red */ } location.reload(); };

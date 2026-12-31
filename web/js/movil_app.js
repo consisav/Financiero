@@ -17,7 +17,8 @@
   // ---------------- Datos del menú ----------------
   const ruta = () => { const [m, p] = location.hash.replace(/^#\/?/, '').split('/'); return { m: m || '', p: p || '' }; };
   const modulos = () => { const con = new Set([...document.querySelectorAll('#nav-modulos a')].map((a) => a.dataset.ruta || (a.getAttribute('href') || '').replace(/^#\//, ''))); return (window.MODULOS || []).filter((m) => m.enlace || con.has(m.id) || !con.size); };
-  const permitida = (p) => (!p.soloGlobal || window.FIN?.esGlobal?.()) && (!p.soloCultivo || window.FIN?.usaCultivo?.()) && (!p.soloAvicola || window.FIN?.usaAvicola?.());
+  const permitida = (p) => (window.FIN?.pantallaPermitida ? window.FIN.pantallaPermitida(p) : !p.soloGlobal && !p.soloCultivo && !p.soloAvicola);
+  const sueltasDe = (m, g) => (window.FIN?.ayudasDe ? window.FIN.ayudasDe(m, g) : m.opciones?.[g] || []);
   const hojas = (l) => l.filter(permitida).flatMap((p) => (p.pantallas ? hojas(p.pantallas) : [p]));
   const gruposDe = (m) => m.grupos || window.GRUPOS || [];
   const subgrupos = (m, g) => [...(g === 'catalogos' && m.comunes ? window.CATALOGOS_COMUNES || [] : []), ...((m.subgrupos || {})[g] || [])].filter(permitida);
@@ -41,12 +42,12 @@
 
   function verOpciones(grupo) {
     const { m, g, p } = actual(); if (!m || m.enlace) { verModulos(); return; }
-    const gs = gruposDe(m).filter((x) => pantallasDe(m, x.id).length || (m.opciones?.[x.id] || []).length);
+    const gs = gruposDe(m).filter((x) => pantallasDe(m, x.id).length || sueltasDe(m, x.id).length);
     const h = abrir('opciones', m.corto || m.nombre, `<div class="mb-grupos" role="tablist">${gs.map((x) => `<button type="button" role="tab" data-g="${x.id}">${ico(x.icono)}<span>${esc(x.nombre)}</span></button>`).join('')}</div><div class="mb-lista"></div>`, m.color);
     if (!h) return;
     const poner = (id) => {
       h.querySelectorAll('[data-g]').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.g === id)); if (b.dataset.g === id) b.scrollIntoView({ block: 'nearest', inline: 'center' }); });
-      const ss = subgrupos(m, id), sueltas = m.opciones?.[id] || [];
+      const ss = subgrupos(m, id), sueltas = sueltasDe(m, id);
       h.querySelector('.mb-lista').innerHTML = ss.map((s) => `${s.plano || ss.length === 1 ? '' : `<h3>${ico(s.icono || 'ti-folder')} ${esc(s.subgrupo)}</h3>`}<ul>${lista(m, s.pantallas || [], p)}</ul>`).join('') + (sueltas.length ? `<ul>${sueltas.map((o) => `<li><button type="button" class="mb-op" data-suelta="${esc(o)}" data-de="${id}"><span class="mb-op-i">${ico(id === 'ayuda' ? 'ti-help' : 'ti-point')}</span><span>${esc(o)}</span>${ico('ti-chevron-right')}</button></li>`).join('')}</ul>` : '');
       h.querySelector('.mb-cuerpo').scrollTop = 0;
     };
@@ -119,7 +120,7 @@
   function portada(v) {
     const po = v.querySelector('.portada'), { m } = actual(); if (!po || !m || m.enlace || v.querySelector('.mb-tejas')) return;
     const d = document.createElement('div'); d.className = 'mb-tejas'; d.dataset.color = m.color;
-    d.innerHTML = gruposDe(m).map((g) => { const n = pantallasDe(m, g.id).length || (m.opciones?.[g.id] || []).length; return n ? `<button type="button" data-teja="${g.id}"><span class="mb-op-i">${ico(g.icono)}</span><b>${esc(g.nombre)}</b><small>${n} ${n === 1 ? 'opción' : 'opciones'}</small></button>` : ''; }).join('');
+    d.innerHTML = gruposDe(m).map((g) => { const n = pantallasDe(m, g.id).length || sueltasDe(m, g.id).length; return n ? `<button type="button" data-teja="${g.id}"><span class="mb-op-i">${ico(g.icono)}</span><b>${esc(g.nombre)}</b><small>${n} ${n === 1 ? 'opción' : 'opciones'}</small></button>` : ''; }).join('');
     d.addEventListener('click', (e) => { const b = e.target.closest('[data-teja]'); if (b) verOpciones(b.dataset.teja); }); po.after(d);
   }
   const CAMPO = 'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]), select';
