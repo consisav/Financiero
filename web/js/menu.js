@@ -1220,6 +1220,7 @@ window.MODULOS = [
           { id: 'cul-asignacion-invernadero', nombre: 'Asignación por invernadero', icono: 'ti-plant-2', destacado: true, descripcion: 'Primero el invernadero con su lote y sus áreas, después la actividad y al final el personal. Muestra quién está asignado en cada invernadero.' }
         ] },
         { subgrupo: 'Cosecha y envío', icono: 'ti-truck-delivery', pantallas: [
+          { id: 'cul-registrar-actividades', nombre: 'Registrar actividades', icono: 'ti-clipboard-check', destacado: true, descripcion: 'Actividades asignadas entre dos fechas, para registrar lo que se hizo con los valores que pide cada una.' },
           { id: 'cul-cosecha', nombre: 'Cosecha y clasificación', icono: 'ti-basket', descripcion: 'Cortes de cada lote, clasificación de la fruta y tarimas.' },
           { id: 'cul-embarques', nombre: 'Empaque y exportación', icono: 'ti-truck-delivery', descripcion: 'Requisitos, tarimas, cadena de frío, factura, gastos y cobros de cada embarque.' }
         ] },

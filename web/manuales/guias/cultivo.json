@@ -3185,6 +3185,19 @@
    ]
   }
  },
+ "cul-registrar-actividades": {
+  "puntos": [
+   "«Registrar actividades» (Cosecha y finanzas › Cosecha y envío) muestra las actividades asignadas entre la fecha inicial y la fecha final. Al entrar muestra las de hoy.",
+   "Cada actividad pide sus propios valores: el riego, agua y pH; las podas, plantas podadas; el corte, cajas y kilos. Unos son de la actividad completa y otros de cada persona."
+  ],
+  "pasos": [
+   "Elige la fecha inicial y la fecha final, y presiona una actividad de la lista.",
+   "Escribe los valores de la actividad y, de cada persona, su hora de inicio, su hora final y lo que hizo.",
+   "Si alguien no la hizo, marca «No realizada» y escribe el motivo en la observación.",
+   "Presiona «Guardar registro». En «Lo registrado» puedes consultarlo, imprimirlo en PDF o llevarlo a Excel."
+  ],
+  "nota": "Las horas son las mismas del Kardex de actividades y pasan a la nómina de producción. Los kilos del corte no crean el corte en «Cosecha y clasificación»: ese se registra en su pantalla."
+ },
  "cul-cosecha": {
   "puntos": [
    "Registra cada corte con la fruta clasificada y las tarimas que salen de él.",
