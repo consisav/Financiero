@@ -1519,5 +1519,7 @@
  "Con «Barras», «Círculo» o «Pay» cambia la forma de las dos gráficas; el PDF sale con la que elijas.": "With «Bars», «Ring» or «Pie» you change the shape of both charts; the PDF comes out with the one you choose.",
  "Barras · Círculo · Pay": "Bars · Ring · Pie",
  "Cambia la forma de las dos gráficas en la pantalla y en el PDF.": "Changes the shape of both charts on screen and in the PDF.",
- "Consultas": "Queries"
+ "Consultas": "Queries",
+ "Una pantalla sin «Ver» no aparece cuando el usuario se conecta: ni en el menú, ni en el panel, ni por un enlace directo; un módulo sin ninguna pantalla con «Ver» tampoco aparece. El cambio se nota la próxima vez que el usuario entra o recarga la página.": "A screen without «View» does not appear when the user signs in: not in the menu, on the dashboard or through a direct link; a module with no screen marked «View» does not appear either. The change takes effect the next time the user signs in or reloads the page.",
+ "Vale para los usuarios que tienen un rol asignado aquí. Quien no tiene ninguno ve los módulos de su tipo de usuario; el Super Administrador Global siempre ve todo. Con varios roles se ve lo que permita cualquiera de ellos, y con el rol suspendido o vencido no se ve ninguna pantalla.": "This applies to users with a role assigned here. Users with none see the modules of their user type; the Global Super Administrator always sees everything. With several roles, whatever any of them allows is shown, and with a suspended or expired role no screen is shown."
 }

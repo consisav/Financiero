@@ -263,7 +263,7 @@
               ${estado.roles.filter((x) => x.id !== rol.id).map((x) => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('')}
             </select></label>` : ''}
           <p class="rm-ayuda">${estado.modo === 'rol'
-            ? (rol.acceso_total ? `<b>${esc(rol.nombre)}</b> tiene <b>acceso total</b>, también a las pantallas nuevas. Para limitarlo, quita «Acceso total» en Modificar rol.` : `Lo que marques lo heredan todos los usuarios con el rol <b>${esc(rol.nombre)}</b>.`)
+            ? (rol.acceso_total ? `<b>${esc(rol.nombre)}</b> tiene <b>acceso total</b>, también a las pantallas nuevas. Para limitarlo, quita «Acceso total» en Modificar rol.` : `Lo que marques lo heredan todos los usuarios con el rol <b>${esc(rol.nombre)}</b>. Sin «Ver», la pantalla no aparece cuando se conectan.`)
             : `Accesos finales de <b>${esc(usuario(estado.asig.perfil_id).nombre)}</b>: los del rol más sus excepciones (<span class="excepcion-muestra">resaltadas</span>). Si quedan igual que el rol, vuelven a heredarse.`}</p>
         </div>`;
     }

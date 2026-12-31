@@ -20,6 +20,7 @@
   let cultivo = [];       // empresas que usan el cultivo de tomate [{ id, organizacion_id }] (script 736)
   let avicola = [];       // empresas que llevan una granja avícola [{ id, organizacion_id }] (script 750)
   let modulosEmpresa = null; // módulos habilitados a la empresa conectada (Acceso Sistemas); null = todos
+  let vedadas = new Set(); // pantallas y ayudas sin «Ver» en Roles módulos (script 770): no aparecen ni se abren
   let empresas = null;    // empresas del usuario [{ id, codigo, nombre_comercial, organizacion_id, rol_id }]; null = todas (Super Administrador o sin script 96)
 
   // Lo que necesitan las pantallas de catálogos (js/geografia.js, js/organizaciones.js…)
@@ -43,7 +44,7 @@
     // Debe coincidir con public.puede_editar_catalogos() en Supabase
     puedeEditarCatalogos: () => !!perfil && perfil.activo && ['superadministrador', 'administrador'].includes(perfil.rol_id),
     // Permiso del rol en un módulo (Ayuda: «Ir a la pantalla» en modo consulta u operación).
-    puedeVerModulo: (id) => !!permisos[id]?.puede_ver,
+    puedeVerModulo: (id) => !!permisos[id]?.puede_ver && !vacio(id),
     puedeEditarModulo: (id) => !!permisos[id]?.puede_editar
   };
 
@@ -280,10 +281,12 @@
       return mensaje('Tu clave venció o es temporal. Crea una clave nueva para continuar.', true);
     }
 
-    const [{ data: pm }, { data: rs }] = await Promise.all([
+    const [{ data: pm }, { data: rs }, mp] = await Promise.all([
       sb.from('rol_modulos').select('modulo, puede_ver, puede_editar').eq('rol_id', perfil.rol_id),
-      sb.from('roles').select('*')
+      sb.from('roles').select('*'),
+      misPantallas()
     ]);
+    aplicarVer(mp);
     permisos = Object.fromEntries((pm || []).map((x) => [x.modulo, x]));
     // Un módulo nuevo sin permisos propios todavía (falta su script) usa los del módulo que indica "hereda".
     MODULOS.forEach((m) => { if (m.hereda && !permisos[m.id] && permisos[m.hereda]) permisos[m.id] = permisos[m.hereda]; });
@@ -322,10 +325,37 @@
     if (window.FIN.esAdmin() && window.BACKUP_AUTO) setTimeout(() => { window.BACKUP_AUTO.copiarPendientes({ soloPequenos: window.FIN.perfil()?.rol_id !== 'superadministrador' }).then((n) => { if (n) aviso(n === 1 ? 'Se copió 1 backup automático a la carpeta de respaldos' : `Se copiaron ${n} backups automáticos a la carpeta de respaldos`); }).catch(() => {}); }, 5000);
   }
 
+  // ---------- «Ver» de Roles módulos (script 770) ----------
+  // Lo que el rol del usuario no tiene marcado con «Ver» no se activa: ni en el menú, ni en el panel, ni por un enlace directo.
+  // Quien no tiene un rol asignado en esa pantalla, y el Super Administrador Global, ven lo mismo que antes.
+  const SIGLAS = { administracion: 'ADM', contabilidad: 'CON', 'caja-bancos': 'CYB', facturacion: 'FAC', compras: 'COM', sat: 'SAT', 'presupuesto-flujo': 'PFE', comercio: 'IMP', inventarios: 'INV', 'activos-fijos': 'ACT', nominas: 'NOM', distribucion: 'DYR', cultivo: 'CUL', avicola: 'AVI', creditos: 'CRE', lotificaciones: 'LOT', hospital: 'HOS', clinicas: 'CLI' };
+  async function misPantallas() {
+    let r = await sb.rpc('mis_pantallas'); if (r.error && !/mis_pantallas/.test(r.error.message || '')) r = await sb.rpc('mis_pantallas');
+    return r.error ? null : r.data;
+  }
+  const ayudaId = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  function aplicarVer(d) {
+    vedadas = new Set(); if (!d?.aplica) return;
+    const si = new Set(d.si), no = new Set(d.no), en = (xs, id) => [...xs].some((k) => k.endsWith(`/${id}`));
+    // La opción de su módulo; si está registrada en otro (cambió de lugar), la de ese.
+    const falta = (m, id) => { const k = `${SIGLAS[m.id]}/${id}`; return si.has(k) ? false : no.has(k) || (en(no, id) && !en(si, id)); };
+    MODULOS.forEach((m) => {
+      // Dos módulos pueden compartir una pantalla: cada uno queda con la suya para verla en uno y no en el otro.
+      if (!m.propias && m.subgrupos) { const copia = (p) => (p.pantallas ? { ...p, pantallas: p.pantallas.map(copia) } : { ...p }); m.subgrupos = Object.fromEntries(Object.entries(m.subgrupos).map(([g, xs]) => [g, xs.map(copia)])); m.propias = true; }
+      const ver = (p) => (p.pantallas ? p.pantallas.forEach(ver) : falta(m, p.id) && vedadas.add(p));
+      [...(m.comunes ? CATALOGOS_COMUNES : []), ...Object.values(m.subgrupos || {}).flat()].forEach(ver);
+      // De las que todavía no tienen pantalla solo queda la ayuda, y lo que el rol tenga marcado.
+      Object.values(m.opciones || {}).flat().forEach((t) => { const k = `${SIGLAS[m.id]}/${ayudaId(t)}`; if (!si.has(k) && (no.has(k) || !/^(Manual del módulo|Preguntas frecuentes)$/.test(t))) vedadas.add(`${m.id}/${t}`); });
+    });
+  }
+  const ayudasDe = (m, g) => (m.opciones?.[g] || []).filter((t) => !vedadas.has(`${m.id}/${t}`));
+  // Un módulo sin ninguna pantalla que ver no aparece.
+  function vacio(id) { const m = vedadas.size && MODULOS.find((x) => x.id === id); return !!m && !m.enlace && !pantallasDe(m).length; }
+
   // ---------- Barra lateral ----------
   // Además del rol, los módulos que la empresa conectada tiene habilitados (Acceso Sistemas, script 170);
   // Administración siempre, y el Super Administrador Global los ve todos.
-  const visibles = () => MODULOS.filter((m) => permisos[m.id] && permisos[m.id].puede_ver &&
+  const visibles = () => MODULOS.filter((m) => permisos[m.id] && permisos[m.id].puede_ver && !vacio(m.id) &&
     (!modulosEmpresa || m.id === 'administracion' || modulosEmpresa.includes(m.id)));
   const nombreRol = () => perfil.es_global ? 'Super Administrador Global' : (roles.find((r) => r.id === perfil.rol_id) || {}).nombre || perfil.rol_id;
   const primerNombre = () => (perfil.nombre || perfil.correo).split(/[\s@]/)[0];
@@ -333,7 +363,7 @@
   function pintarLateral() {
     $('nav-modulos').innerHTML = visibles().map((m) =>
       `<a ${m.enlace ? `href="${esc(m.enlace)}" target="_blank" rel="noopener"` : `href="#/${m.id}"`} data-ruta="${m.id}"><i class="ti ${m.icono}" aria-hidden="true"></i> ${esc(m.corto)}${m.enlace ? ' <i class="ti ti-external-link" aria-hidden="true"></i>' : ''}</a>${m.separador ? '<hr class="nav-separador" aria-hidden="true">' : ''}`).join('');
-    $('nav-admin').hidden = !window.FIN.esAdmin();
+    $('nav-admin').hidden = !window.FIN.esAdmin() || !visibles().some((m) => pantallasDe(m).some((p) => p.id === 'usuarios'));
     const nombre = perfil.nombre || perfil.correo;
     $('quien-nombre').textContent = nombre;
     $('quien-rol').textContent = nombreRol();
@@ -620,7 +650,7 @@
                   ${listaOpciones(m, s.pantallas, actual)}
                 </details>`).join('')}
               <ul class="menu-opciones">
-                ${(m.opciones[g.id] || []).map((o) => `
+                ${ayudasDe(m, g.id).map((o) => `
                   <li><button type="button" data-opcion="${esc(o)}" data-grupo="${esc(g.nombre)}">${esc(o)}<i class="ti ti-chevron-right" aria-hidden="true"></i></button></li>`).join('')}
               </ul>
             </div>
@@ -698,7 +728,7 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarMenus(); });
 
   // Grupos del menú: los propios del módulo (p. ej. Caja y Bancos) o los 6 generales.
-  const gruposDe = (m) => m.grupos || GRUPOS;
+  const gruposDe = (m) => { const gs = m.grupos || GRUPOS; return vedadas.size ? gs.filter((g) => subgruposDe(m, g.id).length || ayudasDe(m, g.id).length) : gs; };
 
   // Subgrupos desplegables de un grupo: los comunes (solo en Catálogos del módulo con «comunes»,
   // Administración) y los propios del módulo.
@@ -709,7 +739,7 @@
 
   // Pantallas solo del Super Administrador Global («soloGlobal», p. ej. Acceso Sistemas): no aparecen ni se abren para los demás.
   // «soloCultivo»: solo si la empresa conectada usa el cultivo de tomate (script 736); «soloAvicola», si lleva una granja avícola (script 750).
-  const permitida = (p) => (!p.soloGlobal || window.FIN.esGlobal()) && (!p.soloCultivo || window.FIN.usaCultivo()) && (!p.soloAvicola || window.FIN.usaAvicola());
+  const permitida = (p) => !vedadas.has(p) && (!p.pantallas || p.pantallas.some(permitida)) && (!p.soloGlobal || window.FIN.esGlobal()) && (!p.soloCultivo || window.FIN.usaCultivo()) && (!p.soloAvicola || window.FIN.usaAvicola());
   // Pantallas de un subgrupo con su ruta, también las de sus subgrupos anidados.
   function hojas(s, ruta = s.subgrupo) {
     return s.pantallas.filter(permitida).flatMap((p) => p.pantallas ? hojas(p, `${ruta} · ${p.subgrupo}`) : [{ p, ruta }]);
@@ -717,7 +747,7 @@
   const contiene = (s, actual) => !!actual && hojas(s).some((h) => h.p === actual);
   // Grupos, subgrupos y pantallas del módulo con su descripción (para el manual del módulo).
   const estructuraModulo = (m) => gruposDe(m).filter((g) => g.id !== 'ayuda').map((g) => ({
-    id: g.id, grupo: g.nombre, icono: g.icono || '', opciones: (m.opciones || {})[g.id] || [],
+    id: g.id, grupo: g.nombre, icono: g.icono || '', opciones: ayudasDe(m, g.id),
     subgrupos: subgruposDe(m, g.id).map((s) => ({ subgrupo: s.subgrupo, pantallas: hojas(s).map((h) => ({ id: h.p.id, nombre: h.p.nombre, descripcion: h.p.descripcion || '', ruta: h.ruta })) }))
   })).filter((g) => g.subgrupos.length || g.opciones.length);
 
@@ -760,6 +790,7 @@
       // Administración) se abre en el nuevo.
       const otro = m && sub && !p && visibles().find((x) => pantallasDe(x).some((q) => q.id === sub));
       if (otro) { location.replace(`#/${otro.id}/${sub}${extra ? `/${extra}` : ''}`); return; }
+      if (sub && !p && vedadas.size) aviso('Tu rol no tiene acceso a esa pantalla.');
       if (m && p) pantalla(m, p, extra);
       else if (m) modulo(m);
       else inicio();

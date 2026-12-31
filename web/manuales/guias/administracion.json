@@ -849,7 +849,9 @@
  "roles-modulos": {
   "puntos": [
    "Roles a la izquierda; a la derecha el rol con sus usuarios, el navegador de módulos y la matriz de accesos del módulo elegido: ver, crear, modificar, anular e imprimir.",
-   "Cada usuario puede tener excepciones a los permisos de su rol."
+   "Cada usuario puede tener excepciones a los permisos de su rol.",
+   "Una pantalla sin «Ver» no aparece cuando el usuario se conecta: ni en el menú, ni en el panel, ni por un enlace directo; un módulo sin ninguna pantalla con «Ver» tampoco aparece. El cambio se nota la próxima vez que el usuario entra o recarga la página.",
+   "Vale para los usuarios que tienen un rol asignado aquí. Quien no tiene ninguno ve los módulos de su tipo de usuario; el Super Administrador Global siempre ve todo. Con varios roles se ve lo que permita cualquiera de ellos, y con el rol suspendido o vencido no se ve ninguna pantalla."
   ],
   "pasos": [
    "Entra a Administración › Catálogos › Módulos › Roles módulos.",

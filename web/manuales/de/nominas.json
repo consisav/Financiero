@@ -3893,5 +3893,6 @@
  "Se le paga": "Bezahlung",
  "Quincenal": "Halbmonatlich",
  "Según la empresa, mensual o quincenal. Decide en qué planilla ordinaria entra el empleado.": "Wie die Firma, monatlich oder halbmonatlich. Bestimmt, in welcher Lohnliste der Mitarbeiter erscheint.",
- "Al crear una nómina: todo el personal, el administrativo o el de producción en fincas. La tabla separa cada área.": "Beim Anlegen: gesamtes Personal, Verwaltung oder Produktion auf den Farmen. Die Tabelle trennt die Bereiche."
+ "Al crear una nómina: todo el personal, el administrativo o el de producción en fincas. La tabla separa cada área.": "Beim Anlegen: gesamtes Personal, Verwaltung oder Produktion auf den Farmen. Die Tabelle trennt die Bereiche.",
+ "Con «Pagos», junto a «Retenciones de ISR», se ve lo pagado a cada empleado: fecha, documento que lo respalda y su imagen, forma de pago, cuenta de salida y de acreditación, nota del banco y póliza. Los pagos hechos con boletas del banco aparecen solos; los demás se registran a mano con su documento, sin crear póliza.": "«Zahlungen» neben «Einkommensteuereinbehalte» zeigt, was jedem Mitarbeiter gezahlt wurde: Datum, Beleg und sein Bild, Zahlungsart, Ausgangs- und Gutschriftkonto, Bankbeleg und Buchung. Zahlungen mit Bankbelegen erscheinen automatisch; die übrigen werden von Hand mit ihrem Dokument erfasst, ohne eine Buchung zu erzeugen."
 }

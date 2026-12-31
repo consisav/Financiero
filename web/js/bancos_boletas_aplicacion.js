@@ -30,11 +30,11 @@
     const mon = (id) => (ms.data || []).find((m) => m.id === id) || {}, isoCta = r.cta?.iso || 'GTQ', tc = Number(r.tipo_cambio) || 1, grupos = new Map(), apl = ap?.get(r.id) || [];
     op.forEach((l) => {
       const p = (pv.data || []).find((x) => x.id === l.prov), k = l.prov ? `P${l.prov}` : `L${l.linea || op.indexOf(l)}`;
-      if (!grupos.has(k)) grupos.set(k, { prov: l.prov, i: r.lineas.indexOf(l), nombre: p ? `${p.nombre_comercial || p.nombre_fiscal} — ${p.codigo}` : l.provTxt || l.nombre || 'Sin proveedor', filas: [] });
+      if (!grupos.has(k)) grupos.set(k, { prov: l.prov, i: r.lineas.indexOf(l), nombre: p ? `${p.nombre_comercial || p.nombre_fiscal} — ${p.codigo}` : l.empTxt || l.provTxt || l.nombre || 'Sin proveedor', filas: [] });
       const g = grupos.get(k);
       if (hecha) {
         apl.filter((x) => x.linea === l.linea).forEach((x) => g.filas.push(x.tipo === 'FAC' ? { tipo: 'FAC', id: x.compra_id, doc: x.documento, fecha: x.fecha, sim: x.simbolo || 'Q', total: q2(x.valor_factura), previo: q2(x.valor_factura - x.antes), antes: q2(x.antes), val: q2(x.aplicado), desp: q2(x.despues), pago: q2(x.pago), ya: x.ya, ant: x.anterior, otra: x.otra_moneda }
-          : { tipo: x.tipo, doc: x.documento, cta: x.tipo === 'CTA' ? l.ctaTxt || x.contable || '' : '', pago: q2(x.pago) }));
+          : { tipo: x.tipo, doc: x.documento, cta: x.tipo === 'CTA' ? l.ctaTxt || x.contable || '' : '', ...(l.esEmp ? { doc: l.planTxt || 'Nómina' } : {}), pago: q2(x.pago) }));
         return;
       }
       let resta = q2(l.monto);
@@ -43,7 +43,7 @@
         const m = mon(c.moneda_id), antes = q2(c.pendiente), val = m.iso === isoCta ? q2(x.abono) : isoCta === 'GTQ' ? q2(x.abono / (Number(c.tipo_cambio) || 1)) : Number(x.aplicado) || V.aplica(antes, q2(x.abono), tc);
         g.filas.push({ tipo: 'FAC', id: c.id, doc: docTxt(c), fecha: c.fecha_documento, sim: m.simbolo || 'Q', total: q2(c.neto), previo: q2(q2(c.neto) - antes), antes, val, desp: q2(antes - val), pago: q2(x.abono), ya: false, otra: m.iso !== isoCta });
       });
-      if (l.cuenta_id && resta > 0) g.filas.push({ tipo: 'CTA', doc: l.tipo === 'COMISION' ? 'Comisión del banco' : l.tipo === 'IMPUESTO' ? 'Impuesto' : 'Sin factura', cta: l.ctaTxt || '', pago: resta });
+      if (l.cuenta_id && resta > 0) g.filas.push({ tipo: 'CTA', doc: l.esEmp ? l.planTxt : l.tipo === 'COMISION' ? 'Comisión del banco' : l.tipo === 'IMPUESTO' ? 'Impuesto' : 'Sin factura', cta: l.ctaTxt || '', pago: resta });
       else if (!l.facturas.length) g.filas.push({ tipo: 'SIN', doc: 'Sin factura', pago: q2(l.monto) });
     });
     const pagadas = new Set([...grupos.values()].flatMap((g) => g.filas.map((y) => y.id)).filter(Boolean));

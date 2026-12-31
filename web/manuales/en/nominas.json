@@ -4449,5 +4449,6 @@
  "Se le paga": "Paid",
  "Quincenal": "Every two weeks",
  "Según la empresa, mensual o quincenal. Decide en qué planilla ordinaria entra el empleado.": "As the company, monthly or every two weeks. It decides which regular payroll includes the employee.",
- "Al crear una nómina: todo el personal, el administrativo o el de producción en fincas. La tabla separa cada área.": "When creating a payroll: all staff, administrative or farm production. The table separates each area."
+ "Al crear una nómina: todo el personal, el administrativo o el de producción en fincas. La tabla separa cada área.": "When creating a payroll: all staff, administrative or farm production. The table separates each area.",
+ "Con «Pagos», junto a «Retenciones de ISR», se ve lo pagado a cada empleado: fecha, documento que lo respalda y su imagen, forma de pago, cuenta de salida y de acreditación, nota del banco y póliza. Los pagos hechos con boletas del banco aparecen solos; los demás se registran a mano con su documento, sin crear póliza.": "«Payments», next to «Income tax withholdings», shows what was paid to each employee: date, supporting document and its image, payment method, account it left and account credited, bank note and journal entry. Payments made with bank slips appear on their own; the others are recorded by hand with their document, without creating a journal entry."
 }

@@ -32,7 +32,7 @@
     const { sb } = ctx;
     const h = new Date();
     const nueva = { anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 1, fecha_pago: iso(h), forma_pago: 'TRANSFERENCIA', area: 'GENERAL' };
-    let B = null, tipos = [], tipoId = null, plas = [], actual = null, lineas = [], pol = null, bol = null;
+    let B = null, tipos = [], tipoId = null, plas = [], actual = null, lineas = [], pol = null, bol = null, pag = null;
 
     async function iniciar() {
       if (!(await ctx.cargarBase())) return;
@@ -67,8 +67,8 @@
     async function cargarLineas() {
       lineas = actual ? (await sb.from('nom_planilla_lineas').select('*').eq('planilla_id', actual.id)).data || [] : [];
       lineas.sort((a, b) => N.areaDe(B, a).localeCompare(N.areaDe(B, b)) || (emp(a.empleado_id)?.codigo || 0) - (emp(b.empleado_id)?.codigo || 0));
-      const de = actual, [po, bo] = de ? await Promise.all([window.NOM_POLIZA.leer(ctx, de), window.NOM_BOLETAS.leer(de)]) : [null, null];
-      if (de === actual) { pol = po; bol = bo; pintar(); }
+      const de = actual, [po, bo, pg] = de ? await Promise.all([window.NOM_POLIZA.leer(ctx, de), window.NOM_BOLETAS.leer(de), window.NOM_PAGOS.leer(de)]) : [null, null, null];
+      if (de === actual) { pol = po; bol = bo; pag = pg; pintar(); }
     }
     const emp = (id) => B.empleados.find((e) => e.id === id);
     const periodo = (p) => {
@@ -107,6 +107,7 @@
           ${rep('banco', 'ti-building-bank', 'Acreditación bancaria', viva, 'Empleados que se pagan por transferencia, agrupados por banco')}
           ${rep('igss', 'ti-shield-heart', 'Planilla del IGSS', viva, 'Planilla del IGSS del mes de la nómina')}
           ${rep('isr', 'ti-receipt-tax', 'Retenciones de ISR', viva, 'Retenciones de ISR del mes de la nómina')}
+          ${rep('pagos', 'ti-cash-banknote', `Pagos${viva && pag && ['APROBADA', 'PAGADA'].includes(p.estado) ? ((z) => ` <em class="nb-n${z.n >= z.de ? ' ok' : ''}">${z.n} de ${z.de}</em>`)(window.NOM_PAGOS.cuenta(pag, lineas)) : ''}`, viva, 'Lo pagado a cada empleado: fecha, documento que lo respalda y su imagen')}
           ${rep('excel', 'ti-file-spreadsheet', 'Excel', hay)}
           <button type="button" class="boton secundario-sm dsn-der" data-ir="nominas/nom-pago-banco"><i class="ti ti-checks" aria-hidden="true"></i> Cheques y pagos</button></section>
         <div class="ec-kpis dsn-kpis">${kpi('Empleados', lineas.length)}${kpi('Sueldo del mes', fmt.monto(sum(lineas.map(sueldo))))}${kpi('Total ingresos', fmt.monto(tot('total_ingresos')), '', det('Total ingresos', 'total_ingresos'))}${kpi('Total descuentos', fmt.monto(tot('total_descuentos')), '', det('Total descuentos', 'total_descuentos'))}${kpi('Cuota patronal IGSS', fmt.monto(tot('igss_patronal')), '', det('Cuota patronal IGSS', 'igss_patronal'))}${kpi('Líquido a pagar', q(tot('liquido')), 'ec-fin', det('Líquido a pagar', 'liquido'))}</div>
@@ -267,6 +268,7 @@
       if (im === 'detalle') return exportar(cfgDet(), 'PDF', false);
       if (im === 'excel') return exportar(cfgDet(), 'EXCEL', false);
       if (im === 'recibos') return recibos();
+      if (im === 'pagos') { const p = actual; return window.NOM_PAGOS.abrir(ctx, { B, p, lineas, exportar, listo: (b) => { if (p === actual && ctx.pDet.isConnected) { pag = b; pintar(); } } }); }
       if (im === 'firmadas') { const p = actual; return window.NOM_BOLETAS.abrir(ctx, { B, p, lineas, listo: (b) => { if (p === actual && ctx.pDet.isConnected) { bol = b; pintar(); } } }); }
       if (im === 'banco') return acreditacion();
       if (im === 'igss' || im === 'isr') return mensual(bi, im);

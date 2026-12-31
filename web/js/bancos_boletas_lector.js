@@ -337,6 +337,8 @@
   }
   // Lista de boletas del archivo. Una lista vacía: no se reconoció y se completa a mano.
   async function leer(file, avance = () => {}) {
+    // Consulta de transferencias por lote: el Excel trae un pago por fila.
+    if (window.BOLETA_LOTE?.esExcel(file)) return (await window.BOLETA_LOTE.leer(file, avance)).map((r) => ({ ...r, ocr: false, lector: VERSION }));
     const { paginas, ocr } = await extraer(file, avance);
     return boletas(paginas, ocr, file.name).map((r) => ({ ...r, ocr, lector: VERSION }));
   }

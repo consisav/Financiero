@@ -12445,7 +12445,8 @@
    "Reúne en una sola pantalla cada nómina ordinaria: sus reportes, los sueldos por empleado y su póliza contable.",
    "Desde aquí generas la nómina del período, cambias las horas extra, la apruebas y registras su pago.",
    "La póliza se genera sola al generar la nómina y se actualiza al recalcularla.",
-   "Guarda la boleta firmada de cada empleado y dice cuántas faltan."
+   "Guarda la boleta firmada de cada empleado y dice cuántas faltan.",
+   "Con «Pagos», junto a «Retenciones de ISR», se ve lo pagado a cada empleado: fecha, documento que lo respalda y su imagen, forma de pago, cuenta de salida y de acreditación, nota del banco y póliza. Los pagos hechos con boletas del banco aparecen solos; los demás se registran a mano con su documento, sin crear póliza."
   ],
   "pasos": [
    "Entra a Nóminas › Procesos › Planillas › Detalle de salarios y elige la «Empresa» ({empresa}).",
