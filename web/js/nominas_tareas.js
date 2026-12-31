@@ -27,10 +27,10 @@
   // Lo que usan las tres pantallas: pendientes al día, empleados, actividades, a quién le tocan, justificaciones y sistemas.
   async function base(ctx) {
     const { sb } = ctx, loc = ctx.sel.loc; await dato(sb.rpc('nom_tareas_preparar', { p_localidad: loc }));
-    const [B, tareas, alcances, motivos, tipos, mods, sucursales, lugares] = await Promise.all([baseNomina(ctx), dato(sb.from('nom_tareas_vista').select('*').eq('localidad_id', loc).order('codigo')), leerTodo(() => sb.from('nom_tarea_alcances').select('*').eq('localidad_id', loc).order('id')),
-      dato(sb.from('nom_tarea_motivos').select('*').eq('localidad_id', loc).order('codigo')), dato(sb.from('nom_tipos_empleado').select('id, codigo, nombre, activo').eq('localidad_id', loc).order('codigo')), dato(sb.from('modulos_sistema').select('id, descripcion').is('modulo_mayor_id', null).eq('activo', true).order('descripcion')), dato(sb.from('sucursales').select('id, codigo, nombre, activo').eq('localidad_id', loc).order('codigo')), dato(sb.rpc('nom_tareas_lugares', { p_localidad: loc }))]);
+    const [B, tareas, alcances, motivos, clases, tipos, mods, sucursales, lugares] = await Promise.all([baseNomina(ctx), dato(sb.from('nom_tareas_vista').select('*').eq('localidad_id', loc).order('codigo')), leerTodo(() => sb.from('nom_tarea_alcances').select('*').eq('localidad_id', loc).order('id')),
+      dato(sb.from('nom_tarea_motivos').select('*').eq('localidad_id', loc).order('codigo')), sb.from('nom_tarea_tipos').select('*').eq('localidad_id', loc).order('codigo'), dato(sb.from('nom_tipos_empleado').select('id, codigo, nombre, activo').eq('localidad_id', loc).order('codigo')), dato(sb.from('modulos_sistema').select('id, descripcion').is('modulo_mayor_id', null).eq('activo', true).order('descripcion')), dato(sb.from('sucursales').select('id, codigo, nombre, activo').eq('localidad_id', loc).order('codigo')), dato(sb.rpc('nom_tareas_lugares', { p_localidad: loc }))]);
     const emp = new Map(B.empleados.map((e) => [e.id, e])), tar = new Map(tareas.map((t) => [t.id, t])), mot = new Map(motivos.map((m) => [m.id, m]));
-    return { ...B, tareas, alcances, motivos, tipos, mods, sucursales, lugares, emp: (id) => emp.get(id), tar: (id) => tar.get(id), mot: (id) => mot.get(id) };
+    return { ...B, tareas, alcances, motivos, tiposAct: clases.data || [], tipos, mods, sucursales, lugares, emp: (id) => emp.get(id), tar: (id) => tar.get(id), mot: (id) => mot.get(id) };
   }
   const nom = (xs, id) => xs.find((x) => x.id === id)?.nombre || '';
   function alcanceTxt(B, t) {
@@ -38,6 +38,8 @@
     return xs.join('; ');
   }
   const sistemas = (B) => [...new Set(B.tareas.map((t) => t.sistema))].sort().map((s) => [s, s]);
+  const opTipos = (B, v, todos) => [...new Set(B.tiposAct.map((x) => x.negocio))].map((g) => `<optgroup label="${esc(g)}">${todos ? op([[`N:${g}`, `Todo ${g}`]], v) : ''}${op(B.tiposAct.filter((x) => x.negocio === g && (x.activo || String(x.id) === String(v))).map((x) => [x.id, x.nombre]), v)}</optgroup>`).join('');
+  const esTipo = (t, v) => !v || (v.startsWith('N:') ? t.negocio === v.slice(2) : String(t.tipo_actividad_id) === v);
   const vigencia = (t) => (t.frecuencia === 'UNA VEZ' ? fmt.fechaDia(t.desde) : `Desde ${fmt.fechaDia(t.desde)}${t.hasta ? ` hasta ${fmt.fechaDia(t.hasta)}` : ''}`);
 
   const LUG = [['invernadero_id', 'Invernadero'], ['cul_lote_id', 'Lote del cultivo'], ['galpon_id', 'Nave avícola'], ['avi_lote_id', 'Lote de aves']];
@@ -45,7 +47,7 @@
   // ===================== Catálogo: Tareas y Actividades =====================
   window.PANTALLAS['nom-tareas'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Tareas y Actividades', icono: 'ti-checklist', clase: 'bk-movimientos bm-solo cx-rep nm-marcaje nt-pant', grupo: 'Nóminas · Catálogos' }), { sb } = ctx;
-    const f = { q: '', sistema: '', tipo: '', estado: 'ACTIVAS', empleado: '', area: '', mes: fmt.hoy().slice(0, 7), dia: fmt.hoy() }; let tab = 'lista', B = null, plan = null, turno = 0;
+    const f = { q: '', sistema: '', tipo: '', estado: 'ACTIVAS', empleado: '', area: '', tact: '', mes: fmt.hoy().slice(0, 7), dia: fmt.hoy() }; if (N.abrirTipo) { f.tact = String(N.abrirTipo); f.estado = ''; N.abrirTipo = null; } let tab = 'lista', B = null, plan = null, turno = 0;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       plan = null; usuarios = null; if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-checklist'); return; }
@@ -54,10 +56,12 @@
       filtros(); pintar();
     }
     function filtros() {
-      const S = lista('Sistema', 'sistema', sistemas(B), f.sistema), T = lista('Tipo de actividad', 'tipo', TIPOS, f.tipo);
+      // «N:» elige todo un negocio; un número, un solo tipo.
+      const Y = B.tiposAct.length ? campo('Tipo de actividad', `<select name="tact"><option value="">Todos</option>${opTipos(B, f.tact, true)}</select>`) : '';
+      const S = Y + lista('Sistema', 'sistema', sistemas(B), f.sistema), T = lista('Periodicidad', 'tipo', TIPOS, f.tipo, 'Todas');
       ctx.filtros(tab === 'lista' ? `${campo('Buscar', `<input type="search" name="q" value="${esc(f.q)}" placeholder="Código o actividad">`)}${S}${T}${campo('Estado', `<select name="estado">${op([['ACTIVAS', 'Activas'], ['INACTIVAS', 'Inactivas'], ['', 'Todas']], f.estado)}</select>`)}`
         : tab === 'plan' ? `${campo('Mes', `<input type="month" name="mes" value="${f.mes}" required>`)}${lista('Área de trabajo', 'area', B.deptos.map((d) => [d.id, d.nombre]), f.area, 'Todas')}${lista('Empleado', 'empleado', B.empleados.filter((e) => e.estado !== 'BAJA').map((e) => [e.id, `${e.codigo} · ${nombre(e)}`]), f.empleado)}${S}${T}` : tab === 'equipo' ? `${campo('Buscar', `<input type="search" name="q" value="${esc(f.q)}" placeholder="Código o empleado">`)}${lista('Área de trabajo', 'area', B.deptos.map((d) => [d.id, d.nombre]), f.area, 'Todas')}` : '',
-      `${ctx.admin && ['lista', 'plan'].includes(tab) ? boton('nueva', 'Nueva actividad', 'ti-plus', 'primario-sm') : ''}${ctx.admin && tab === 'motivos' ? boton('motivo', 'Nueva justificación', 'ti-plus', 'primario-sm') : ''}<a class="boton secundario-sm" href="#/nominas/nom-tareas-registro">${ico('ti-list-check')} Registro</a>${['lista', 'plan'].includes(tab) ? botonesExp : ''}`);
+      `${ctx.admin && ['lista', 'plan'].includes(tab) ? boton('nueva', 'Nueva actividad', 'ti-plus', 'primario-sm') : ''}${ctx.admin && tab === 'motivos' ? boton('motivo', 'Nueva justificación', 'ti-plus', 'primario-sm') : ''}<a class="boton secundario-sm" href="#/nominas/nom-tareas-tipos">${ico('ti-category')} Tipos de actividades</a><a class="boton secundario-sm" href="#/nominas/nom-tareas-registro">${ico('ti-list-check')} Registro</a>${['lista', 'plan'].includes(tab) ? botonesExp : ''}`);
     }
     function pintar() {
       const TABS = [['lista', `Actividades (${B.tareas.filter((t) => t.activo).length})`], ['plan', 'Planificación'], ['equipo', 'Empleados y usuarios'], ['motivos', `Justificaciones (${B.motivos.filter((m) => m.activo).length})`]];
@@ -65,30 +69,32 @@
       ({ lista: pintarLista, plan: pintarPlan, equipo: pintarEquipo, motivos: pintarMotivos })[tab](ctx.pDet.querySelector('.nm-tab')); window.CUENTAS_XLSX.ajustarAlto(cont);
     }
     const tabla = (cab, cuerpo, vacio) => `<div class="pc-lineas cx-tabla iv-tabla pr-tabla nm-tabla nt-tabla"><table><thead><tr>${cab.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${cuerpo || `<tr><td colspan="${cab.length}" class="tk-vacio">${vacio}</td></tr>`}</tbody></table></div>`;
-    const visibles = () => { const q = f.q.trim().toUpperCase(); return B.tareas.filter((t) => (!q || `${t.codigo} ${t.nombre} ${t.descripcion || ''}`.toUpperCase().includes(q)) && (!f.sistema || t.sistema === f.sistema) && (!f.tipo || t.frecuencia === f.tipo) && (!f.estado || t.activo === (f.estado === 'ACTIVAS'))); };
+    const visibles = () => { const q = f.q.trim().toUpperCase(); return B.tareas.filter((t) => (!q || `${t.codigo} ${t.nombre} ${t.descripcion || ''}`.toUpperCase().includes(q)) && (!f.sistema || t.sistema === f.sistema) && esTipo(t, f.tact) && (!f.tipo || t.frecuencia === f.tipo) && (!f.estado || t.activo === (f.estado === 'ACTIVAS'))); };
     function pintarLista(el) {
       const xs = visibles(), n = (k) => xs.filter((t) => t.frecuencia === k).length;
       el.innerHTML = `<div class="ec-kpis">${kpi('Actividades', xs.length, 'ec-fin')}${TIPOS.map(([k, t]) => kpi(t, n(k))).join('')}</div>
-        ${tabla(['Código', 'Actividad', 'Sistema', 'Tipo de actividad', 'Frecuencia', 'A quién le toca', 'Prioridad', 'Plazo para registrar', 'Vigencia', 'Estado', ''], xs.map((t) => `<tr data-id="${t.id}"><td class="num">${t.codigo}</td><td class="nt-largo"><b class="notranslate">${esc(t.nombre)}</b>${t.lugar ? `<small>${ico('ti-map-pin')} ${esc(t.lugar)}</small>` : ''}${t.descripcion ? `<small>${esc(t.descripcion)}</small>` : ''}</td><td>${esc(t.sistema)}</td><td>${de(TIPOS, t.frecuencia)}</td><td class="nt-largo">${esc(t.frecuencia_txt)}</td><td class="nt-largo">${esc(alcanceTxt(B, t))}</td><td>${de(PRIO, t.prioridad)}</td><td>${t.dias_registro ? `${t.dias_registro} día(s) después` : 'El mismo día'}</td><td>${vigencia(t)}</td><td><span class="pc-marca ${t.activo ? 'aprobada' : 'consulta'}">${t.activo ? 'ACTIVA' : 'INACTIVA'}</span></td>
+        ${tabla(['Código', 'Actividad', 'Sistema', 'Tipo de actividad', 'Periodicidad', 'Frecuencia', 'A quién le toca', 'Prioridad', 'Plazo para registrar', 'Vigencia', 'Estado', ''], xs.map((t) => `<tr data-id="${t.id}"><td class="num">${t.codigo}</td><td class="nt-largo"><b class="notranslate">${esc(t.nombre)}</b>${t.lugar ? `<small>${ico('ti-map-pin')} ${esc(t.lugar)}</small>` : ''}${t.descripcion ? `<small>${esc(t.descripcion)}</small>` : ''}</td><td>${esc(t.sistema)}</td><td class="nt-tipo">${t.tipo_actividad ? `${esc(t.tipo_actividad)}<small>${esc(t.negocio)}</small>` : '—'}</td><td>${de(TIPOS, t.frecuencia)}</td><td class="nt-largo">${esc(t.frecuencia_txt)}</td><td class="nt-largo">${esc(alcanceTxt(B, t))}</td><td>${de(PRIO, t.prioridad)}</td><td>${t.dias_registro ? `${t.dias_registro} día(s) después` : 'El mismo día'}</td><td>${vigencia(t)}</td><td><span class="pc-marca ${t.activo ? 'aprobada' : 'consulta'}">${t.activo ? 'ACTIVA' : 'INACTIVA'}</span></td>
           <td class="nm-acc">${ctx.admin ? `<button type="button" class="icono-boton" data-accion="editar" title="Modificar" aria-label="Modificar ${esc(t.nombre)}">${ico('ti-pencil')}</button><button type="button" class="icono-boton" data-accion="copiar" title="Copiar como nueva" aria-label="Copiar ${esc(t.nombre)}">${ico('ti-copy')}</button>` : ''}</td></tr>`).join(''), B.tareas.length ? 'No hay actividades con ese filtro.' : 'Todavía no hay actividades. Pulsa «Nueva actividad» para definir la primera.')}`;
     }
 
     // ---------- Definición ----------
     function editar(t, copia) {
-      const v = t ? { ...t, modulo_id: String(t.modulo_id || ''), hora_inicio: hm(t.hora_inicio), hora_fin: hm(t.hora_fin), hasta: t.frecuencia === 'UNA VEZ' ? '' : t.hasta || '', nombre: copia ? `${t.nombre} (copia)` : t.nombre } : { frecuencia: 'DIARIA', cada: 1, unidad: 'SEMANAS', prioridad: 'NORMAL', desde: fmt.hoy(), dias_registro: 0, no_habil: 'OMITIR', dia_mes: 1, activo: true, hora_inicio: '', hora_fin: '' };
+      const v = t ? { ...t, modulo_id: String(t.modulo_id || ''), tipo_actividad_id: String(t.tipo_actividad_id || ''), hora_inicio: hm(t.hora_inicio), hora_fin: hm(t.hora_fin), hasta: t.frecuencia === 'UNA VEZ' ? '' : t.hasta || '', nombre: copia ? `${t.nombre} (copia)` : t.nombre } : { frecuencia: 'DIARIA', cada: 1, unidad: 'SEMANAS', prioridad: 'NORMAL', desde: fmt.hoy(), dias_registro: 0, no_habil: 'OMITIR', dia_mes: 1, activo: true, hora_inicio: '', hora_fin: '' };
       LUG.forEach(([k]) => { v[k] = String(v[k] || ''); }); const lugar = (k) => B.lugares.filter((x) => x.tipo === k && (x.activo || String(x.id) === v[k])).map((x) => ({ valor: String(x.id), texto: `${x.codigo}${x.nombre ? ` · ${x.nombre}` : ''}` })), lugs = LUG.filter(([k]) => lugar(k).length);
       let alc = t ? B.alcances.filter((a) => a.tarea_id === t.id).map((a) => ({ ...a })) : [{}]; const dias = new Set(t?.dias_semana || [1]);
       window.UI.formulario({ titulo: t && !copia ? 'Modificar actividad' : 'Nueva actividad', subtitulo: 'Lo que ya se registró no cambia: la modificación aplica desde hoy.', columnas: 6, valores: v,
         campos: [{ nombre: 'nombre', etiqueta: 'Actividad', requerido: true, max: 160, ancho: 4 }, { nombre: 'modulo_id', etiqueta: 'Módulo o sistema', tipo: 'select', vacio: 'General (ningún sistema)', opciones: B.mods.map((m) => ({ valor: String(m.id), texto: m.descripcion })), ancho: 2 },
+          ...(B.tiposAct.length ? [{ nombre: 'tipo_actividad_id', etiqueta: 'Tipo de actividad', tipo: 'select', vacio: 'Sin tipo', opciones: B.tiposAct.filter((x) => x.activo || x.id === t?.tipo_actividad_id).map((x) => ({ valor: String(x.id), texto: x.nombre })), ancho: 6 }] : []),
           { nombre: 'descripcion', etiqueta: 'Cómo se realiza (lo ve el empleado)', tipo: 'area', ancho: 6 },
           { seccion: 'Frecuencia', icono: 'ti-repeat' },
-          { nombre: 'frecuencia', etiqueta: 'Tipo de actividad', tipo: 'select', requerido: true, opciones: TIPOS.map(([k, x]) => ({ valor: k, texto: x })), ancho: 2 }, { nombre: 'cada', etiqueta: 'Cada cuántos', tipo: 'numero', ancho: 2 }, { nombre: 'unidad', etiqueta: 'Unidad', tipo: 'select', opciones: [['DÍAS', 'Días'], ['SEMANAS', 'Semanas'], ['MESES', 'Meses']].map(([k, x]) => ({ valor: k, texto: x })), ancho: 2 }, { nombre: 'dia_mes', etiqueta: 'Día del mes (31 = último)', tipo: 'numero', ancho: 2 }, { nombre: 'hora_inicio', etiqueta: 'Hora', ancho: 2 }, { nombre: 'hora_fin', etiqueta: 'Última hora', ancho: 2 },
+          { nombre: 'frecuencia', etiqueta: 'Periodicidad', tipo: 'select', requerido: true, opciones: TIPOS.map(([k, x]) => ({ valor: k, texto: x })), ancho: 2 }, { nombre: 'cada', etiqueta: 'Cada cuántos', tipo: 'numero', ancho: 2 }, { nombre: 'unidad', etiqueta: 'Unidad', tipo: 'select', opciones: [['DÍAS', 'Días'], ['SEMANAS', 'Semanas'], ['MESES', 'Meses']].map(([k, x]) => ({ valor: k, texto: x })), ancho: 2 }, { nombre: 'dia_mes', etiqueta: 'Día del mes (31 = último)', tipo: 'numero', ancho: 2 }, { nombre: 'hora_inicio', etiqueta: 'Hora', ancho: 2 }, { nombre: 'hora_fin', etiqueta: 'Última hora', ancho: 2 },
           { nombre: 'desde', etiqueta: 'Desde', tipo: 'fecha', requerido: true, ancho: 2 }, { nombre: 'hasta', etiqueta: 'Hasta (opcional)', tipo: 'fecha', ancho: 2 }, { nombre: 'no_habil', etiqueta: 'Si cae en descanso o asueto', tipo: 'select', requerido: true, opciones: HABIL.map(([k, x]) => ({ valor: k, texto: x })), ancho: 2 },
           { nombre: 'dias_registro', etiqueta: 'Días para registrarla', tipo: 'numero', ancho: 2 }, { nombre: 'duracion_min', etiqueta: 'Duración estimada (min)', tipo: 'numero', ancho: 2 }, { nombre: 'prioridad', etiqueta: 'Prioridad', tipo: 'select', requerido: true, opciones: PRIO.map(([k, x]) => ({ valor: k, texto: x })), ancho: 2 }, { nombre: 'activo', etiqueta: 'Activa', tipo: 'casilla', ancho: 2 },
           ...(lugs.length ? [{ seccion: '¿Dónde se realiza?', icono: 'ti-map-pin', nota: 'Solo para el cultivo o la avícola. Para repetirla en otro lugar, cópiala como nueva.' }, ...lugs.map(([k, x]) => ({ nombre: k, etiqueta: x, tipo: 'select', vacio: 'Ninguno', opciones: lugar(k), ancho: lugs.length === 4 ? 3 : 2 }))] : []),
           { seccion: '¿A quién le toca?', icono: 'ti-users', nota: 'Cada renglón suma empleados; dentro de un renglón se cumplen todos los datos elegidos.' }],
         alPreparar(form) {
           form.closest('.modal')?.classList.add('nt-form');
+          if (form.elements.tipo_actividad_id) form.elements.tipo_actividad_id.innerHTML = `<option value="">Sin tipo</option>${opTipos(B, v.tipo_actividad_id || '')}`;
           const caja = (n) => form.elements[n].closest('.campo'), F = form.elements, rot = (n, x) => { caja(n).querySelector('span').textContent = x; };
           ['hora_inicio', 'hora_fin'].forEach((n) => { F[n].type = 'time'; F[n].value = v[n] || ''; }); F.cada.min = 1; F.cada.max = 366; F.dia_mes.min = 1; F.dia_mes.max = 31; F.dias_registro.min = 0; F.dias_registro.max = 60; F.duracion_min.min = 1; F.descripcion.maxLength = 600;
           const sem = document.createElement('div'); sem.className = 'campo col-2 nt-dias'; sem.innerHTML = `<span>Días de la semana *</span><div role="group" aria-label="Días de la semana">${DIAS.map((d, i) => `<button type="button" data-dia="${i + 1}" aria-pressed="${dias.has(i + 1)}">${d}</button>`).join('')}</div>`; caja('dia_mes').after(sem);
@@ -108,14 +114,14 @@
           ver(); pinta();
         },
         alGuardar: async (d) => {
-          const { error } = await sb.rpc('nom_tarea_guardar', { p_id: t && !copia ? t.id : null, p_localidad: ctx.sel.loc, p: { ...d, modulo_id: Number(d.modulo_id) || null, dias_semana: [...dias], ...Object.fromEntries(LUG.map(([k]) => [k, Number(d[k]) || null])), alcances: alc.map((a) => ({ tipo_empleado_id: a.tipo_empleado_id || null, departamento_id: a.departamento_id || null, puesto_id: a.puesto_id || null, sucursal_id: a.sucursal_id || null, empleado_id: a.empleado_id || null })) } });
+          const { error } = await sb.rpc('nom_tarea_guardar', { p_id: t && !copia ? t.id : null, p_localidad: ctx.sel.loc, p: { ...d, modulo_id: Number(d.modulo_id) || null, tipo_actividad_id: Number(d.tipo_actividad_id) || null, dias_semana: [...dias], ...Object.fromEntries(LUG.map(([k]) => [k, Number(d[k]) || null])), alcances: alc.map((a) => ({ tipo_empleado_id: a.tipo_empleado_id || null, departamento_id: a.departamento_id || null, puesto_id: a.puesto_id || null, sucursal_id: a.sucursal_id || null, empleado_id: a.empleado_id || null })) } });
           if (error) throw new Error(falta(error)); aviso('Actividad guardada'); await cargar();
         } });
     }
 
     // ---------- Planificación: qué toca cada día del mes ----------
     const rejilla = () => { const a = `${f.mes}-01`, ini = sumar(a, -dia1(a)), fin1 = sumar(sumar(a, 32).slice(0, 8) + '01', -1); return { ini, fin: sumar(fin1, 6 - dia1(fin1)) }; };
-    const delPlan = () => plan.filter((x) => { const e = B.emp(x.empleado_id), t = B.tar(x.tarea_id); return e && t && (!f.empleado || x.empleado_id === Number(f.empleado)) && (!f.area || e.departamento_id === Number(f.area)) && (!f.sistema || t.sistema === f.sistema) && (!f.tipo || t.frecuencia === f.tipo); });
+    const delPlan = () => plan.filter((x) => { const e = B.emp(x.empleado_id), t = B.tar(x.tarea_id); return e && t && (!f.empleado || x.empleado_id === Number(f.empleado)) && (!f.area || e.departamento_id === Number(f.area)) && (!f.sistema || t.sistema === f.sistema) && esTipo(t, f.tact) && (!f.tipo || t.frecuencia === f.tipo); });
     async function pintarPlan(el) {
       const { ini, fin } = rejilla(), mio = turno;
       if (!plan) { el.innerHTML = '<p class="vacio">Cargando…</p>'; try { const p = await leerTodo(() => sb.rpc('nom_tareas_calendario', { p_localidad: ctx.sel.loc, p_desde: ini, p_hasta: fin }).order('fecha').order('hora').order('empleado_id').order('tarea_id')); if (mio !== turno || tab !== 'plan' || rejilla().ini !== ini) return; plan = p; } catch (e) { el.innerHTML = `<p class="vacio">${esc(falta(e))}</p>`; return; } return pintar(); }
@@ -154,7 +160,7 @@
     }
 
     cont.addEventListener('change', (e) => {
-      const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { Object.assign(f, { sistema: '', empleado: '', area: '' }); return cargar(); }
+      const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { Object.assign(f, { sistema: '', empleado: '', area: '', tact: '' }); return cargar(); }
       if (e.target.dataset.eq) return cambiarEquipo(e.target);
       const n = e.target.name; if (!B || !n || !(n in f) || !e.target.closest('.bk-filtros') || n === 'q') return; if (n === 'mes') { if (!e.target.value) return; plan = null; } f[n] = e.target.value; pintar();
     });
@@ -167,8 +173,8 @@
       if (a === 'nueva') editar(); if (a === 'editar') editar(B.tar(id)); if (a === 'copiar') editar(B.tar(id), true); if (a === 'motivo') motivo(id ? B.mot(id) : null);
     });
     const cab = (x) => ({ orgId: ctx.sel.org, locId: ctx.sel.loc, ...x });
-    const cfgLista = () => cab({ titulo: 'Tareas y Actividades', hoja: 'Actividades', archivo: 'tareas_y_actividades', parametros: [`Empresa: ${empresaDe(ctx)}`], columnas: [col('Código', 'texto', 8), col('Actividad', 'texto', 34), col('Cómo se realiza', 'texto', 40), col('Sistema', 'texto', 22), col('Tipo de actividad', 'texto', 16), col('Frecuencia', 'texto', 34), col('A quién le toca', 'texto', 40), col('Prioridad', 'texto', 10), col('Vigencia', 'texto', 26), col('Estado', 'texto', 10)],
-      filas: visibles().map((t) => ({ valores: [String(t.codigo), t.nombre, t.descripcion || '', t.sistema, de(TIPOS, t.frecuencia), t.frecuencia_txt, alcanceTxt(B, t), de(PRIO, t.prioridad), vigencia(t), t.activo ? 'ACTIVA' : 'INACTIVA'] })) });
+    const cfgLista = () => cab({ titulo: 'Tareas y Actividades', hoja: 'Actividades', archivo: 'tareas_y_actividades', parametros: [`Empresa: ${empresaDe(ctx)}`], columnas: [col('Código', 'texto', 8), col('Actividad', 'texto', 34), col('Cómo se realiza', 'texto', 40), col('Sistema', 'texto', 22), col('Tipo de negocio', 'texto', 14), col('Tipo de actividad', 'texto', 28), col('Periodicidad', 'texto', 16), col('Frecuencia', 'texto', 34), col('A quién le toca', 'texto', 40), col('Prioridad', 'texto', 10), col('Vigencia', 'texto', 26), col('Estado', 'texto', 10)],
+      filas: visibles().map((t) => ({ valores: [String(t.codigo), t.nombre, t.descripcion || '', t.sistema, t.negocio || '', t.tipo_actividad || '', de(TIPOS, t.frecuencia), t.frecuencia_txt, alcanceTxt(B, t), de(PRIO, t.prioridad), vigencia(t), t.activo ? 'ACTIVA' : 'INACTIVA'] })) });
     const cfgPlan = () => { const m = new Map(); delPlan().filter((x) => x.fecha.startsWith(f.mes)).forEach((x) => { const k = `${x.fecha}|${x.tarea_id}|${x.empleado_id}`, g = m.get(k) || { ...x, horas: [] }; if (x.hora) g.horas.push(hm(x.hora)); m.set(k, g); });
       return cab({ titulo: 'Planificación de tareas y actividades', hoja: 'Planificación', archivo: `planificacion_${f.mes}`, parametros: [`Empresa: ${empresaDe(ctx)}`, `Mes: ${f.mes.slice(5)}/${f.mes.slice(0, 4)}`], columnas: [col('Fecha', 'texto', 11), col('Horas', 'texto', 24), col('Actividad', 'texto', 34), col('Sistema', 'texto', 22), col('Código', 'texto', 8), col('Empleado', 'texto', 32), col('Área de trabajo', 'texto', 24)],
         filas: [...m.values()].map((x) => { const e = B.emp(x.empleado_id), t = B.tar(x.tarea_id); return { valores: [fmt.fechaDia(x.fecha), x.horas.join(', '), t.nombre, t.sistema, String(e.codigo), nombre(e), deptoTxt(B, e.departamento_id)] }; }) }); };
@@ -192,7 +198,7 @@
       if (fecha === f.fecha) filas = a; atrasadas = b;
     }
     function filtros() {
-      ctx.filtros(`${tab === 'dia' ? campo('Fecha', `<input type="date" name="fecha" value="${f.fecha}" max="${fmt.hoy()}" required>`) : ''}${lista('Empleado', 'empleado', B.empleados.filter((e) => e.estado !== 'BAJA').map((e) => [e.id, `${e.codigo} · ${nombre(e)}`]), f.empleado)}${lista('Área de trabajo', 'area', B.deptos.map((d) => [d.id, d.nombre]), f.area, 'Todas')}${lista('Sistema', 'sistema', sistemas(B), f.sistema)}${lista('Tipo de actividad', 'tipo', TIPOS, f.tipo)}${tab === 'dia' ? lista('Estado', 'estado', [['PENDIENTE', 'Pendientes'], ['REALIZADA', 'Realizadas'], ['NO REALIZADA', 'No realizadas']], f.estado) : ''}`,
+      ctx.filtros(`${tab === 'dia' ? campo('Fecha', `<input type="date" name="fecha" value="${f.fecha}" max="${fmt.hoy()}" required>`) : ''}${lista('Empleado', 'empleado', B.empleados.filter((e) => e.estado !== 'BAJA').map((e) => [e.id, `${e.codigo} · ${nombre(e)}`]), f.empleado)}${lista('Área de trabajo', 'area', B.deptos.map((d) => [d.id, d.nombre]), f.area, 'Todas')}${lista('Sistema', 'sistema', sistemas(B), f.sistema)}${lista('Periodicidad', 'tipo', TIPOS, f.tipo, 'Todas')}${tab === 'dia' ? lista('Estado', 'estado', [['PENDIENTE', 'Pendientes'], ['REALIZADA', 'Realizadas'], ['NO REALIZADA', 'No realizadas']], f.estado) : ''}`,
         `<a class="boton secundario-sm" href="#/nominas/nom-tareas">${ico('ti-checklist')} Actividades</a><a class="boton secundario-sm" href="#/nominas/nom-marcaje">${ico('ti-fingerprint')} Marcaje</a><a class="boton secundario-sm" href="#/nominas/nom-rep-tareas">${ico('ti-report-analytics')} Reporte</a>${botonesExp}`);
     }
     const PR = { ALTA: 0, NORMAL: 1, BAJA: 2 };
@@ -251,7 +257,7 @@
     const cfg = () => ({ titulo: tab === 'dia' ? 'Registro de tareas y actividades' : 'Actividades pendientes de días anteriores', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Actividades', archivo: `actividades_${f.fecha}`, parametros: [`Empresa: ${empresaDe(ctx)}`, ...(tab === 'dia' ? [`Fecha: ${fmt.fechaDia(f.fecha)}`] : [])], columnas: COLS, filas: vistas().map((x) => filaRep(B, x)), firmas: ['Elaboró', 'Revisó'] });
     iniciar();
   };
-  const COLS = [col('Fecha', 'texto', 11), col('Hora', 'texto', 7), col('Código', 'texto', 7), col('Empleado', 'texto', 28), col('Área de trabajo', 'texto', 20), col('Actividad', 'texto', 32), col('Sistema', 'texto', 20), col('Tipo de actividad', 'texto', 14), col('Estado', 'texto', 14), col('Justificación', 'texto', 30), col('Observaciones', 'texto', 36), col('Registrado', 'texto', 14), col('Desde', 'texto', 10)];
+  const COLS = [col('Fecha', 'texto', 11), col('Hora', 'texto', 7), col('Código', 'texto', 7), col('Empleado', 'texto', 28), col('Área de trabajo', 'texto', 20), col('Actividad', 'texto', 32), col('Sistema', 'texto', 20), col('Periodicidad', 'texto', 14), col('Estado', 'texto', 14), col('Justificación', 'texto', 30), col('Observaciones', 'texto', 36), col('Registrado', 'texto', 14), col('Desde', 'texto', 10)];
   const filaRep = (B, { r, e, t }) => ({ valores: [fmt.fechaDia(r.fecha), hm(r.hora), String(e.codigo), nombre(e), deptoTxt(B, e.departamento_id), t.nombre, t.sistema, de(TIPOS, t.frecuencia), estadoDe(r), B.mot(r.motivo_id)?.nombre || '', r.observacion || '', cuando(r.marcado_en), r.origen === 'CELULAR' ? 'Celular' : r.origen === 'OFICINA' ? 'Oficina' : r.origen === 'SISTEMA' ? 'Su usuario' : ''], resaltar: estadoDe(r) === 'VENCIDA' });
 
   window.NOM_TAREAS = { TIPOS, de, op, campo, lista, ico, falta, hm, cuando, sumar, marca, dato };

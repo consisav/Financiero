@@ -268,7 +268,7 @@
   // ---------- Base común: empleados, parámetros, conceptos ----------
   async function baseNomina(ctx) {
     const { sb } = ctx, loc = ctx.sel.loc;
-    const [par, e, d, p, c] = await Promise.all([sb.from('nom_parametros').select('*').eq('localidad_id', loc).maybeSingle(), leerTodo(() => sb.from('nom_empleados').select('*').eq('localidad_id', loc).order('codigo')), sb.from('nom_departamentos').select('*').eq('localidad_id', loc).order('codigo'), sb.from('nom_puestos').select('*').eq('localidad_id', loc).order('codigo'), sb.from('nom_conceptos').select('*').eq('localidad_id', loc).order('codigo')]);
+    const [par, e, d, p, c, k] = await Promise.all([sb.from('nom_parametros').select('*').eq('localidad_id', loc).maybeSingle(), leerTodo(() => sb.from('nom_empleados').select('*').eq('localidad_id', loc).order('codigo')), sb.from('nom_departamentos').select('*').eq('localidad_id', loc).order('codigo'), sb.from('nom_puestos').select('*').eq('localidad_id', loc).order('codigo'), sb.from('nom_conceptos').select('*').eq('localidad_id', loc).order('codigo'), sb.from('nom_clasificaciones').select('*').eq('localidad_id', loc).order('codigo')]);
     if (par.error) throw par.error;
     let pr = par.data;
     if (!pr) { await sb.rpc('nom_asegurar_catalogos', { p_localidad: loc }); pr = (await sb.from('nom_parametros').select('*').eq('localidad_id', loc).maybeSingle()).data || {}; }
@@ -276,7 +276,7 @@
     let jornadas = j.error ? [] : j.data || [];
     if (!j.error && !jornadas.length && ctx.admin) { await sb.rpc('nom_asegurar_catalogos_2', { p_localidad: loc }); jornadas = (await sb.from('nom_jornadas').select('*').eq('localidad_id', loc).order('codigo')).data || []; }
     const motivos = mo.error ? [] : (jornadas.length && !(mo.data || []).length ? (await sb.from('nom_motivos').select('*').eq('localidad_id', loc).order('codigo')).data || [] : mo.data || []);
-    return { par: pr, empleados: e, deptos: d.data || [], puestos: p.data || [], conceptos: c.data || [], jornadas, motivos };
+    return { par: pr, empleados: e, deptos: d.data || [], puestos: p.data || [], conceptos: c.data || [], jornadas, motivos, clases: k.data || [] };
   }
   const deptoTxt = (B, id) => { const d = B.deptos.find((x) => x.id === id); return d ? d.nombre : 'SIN DEPARTAMENTO'; };
 
@@ -393,7 +393,11 @@
   const areaDe = (B, l) => l.area || B.empleados.find((e) => e.id === l.empleado_id)?.area || 'ADMINISTRATIVA';
   const pagaQuincena = (e, par) => (e.frecuencia_pago || par.frecuencia) === 'QUINCENAL';
   const hayQuincena = (B) => B.par.frecuencia === 'QUINCENAL' || B.empleados.some((e) => e.frecuencia_pago === 'QUINCENAL' && e.estado !== 'BAJA');
-  const enNomina = (e, par, quincena, area) => (!area || area === 'GENERAL' || (e.area || 'ADMINISTRATIVA') === area) && (quincena ? pagaQuincena(e, par) : e.frecuencia_pago !== 'QUINCENAL');
+  const enNomina = (e, par, quincena, area, clase) => (!clase || e.clasificacion_id === Number(clase)) && (!area || area === 'GENERAL' || (e.area || 'ADMINISTRATIVA') === area) && (quincena ? pagaQuincena(e, par) : e.frecuencia_pago !== 'QUINCENAL');
+  // Clasificación del empleado (script 774): cada nómina puede ser de una sola o de todas.
+  const claseTxt = (B, id, sin = 'Todas las clasificaciones') => (id ? (B.clases || []).find((c) => c.id === Number(id))?.nombre || '' : sin);
+  const claseDe = (B, l) => B.empleados.find((e) => e.id === l.empleado_id)?.clasificacion_id || 0;
+  const selClase = (B, v, todas = 'Todas') => ((B.clases || []).length ? `<label class="campo"><span>Clasificación</span><select name="clase">${todas ? `<option value="">${todas}</option>` : ''}${B.clases.filter((c) => c.activo || String(c.id) === String(v)).map((c) => `<option value="${c.id}" ${String(v) === String(c.id) ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></label>` : '');
   const hayFincas = (B) => B.empleados.some((e) => e.area && e.area !== 'ADMINISTRATIVA');
 
   // ===================== Novedades, préstamos y vacaciones =====================
@@ -545,7 +549,7 @@
   window.PANTALLAS['nom-planilla'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Procesar Nómina (Planilla)', icono: 'ti-file-dollar', clase: 'bk-movimientos bm-solo cx-rep pr-rep pn-pant', grupo: 'Nóminas · Procesos' });
     const { sb } = ctx;
-    const h = new Date(); const f = { tipo: 'ORDINARIA', anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 0, area: 'GENERAL' };
+    const h = new Date(); const f = { tipo: 'ORDINARIA', anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 0, clase: '' }; if (window.NOM.abrirClase) { f.clase = String(window.NOM.abrirClase); window.NOM.abrirClase = null; }
     let B = null, plas = [], actual = null, lineas = [], pol = null, paleta = 'REGISTROS';
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
@@ -553,17 +557,18 @@
       try { B = await baseNomina(ctx); } catch (e) { return faltaScript(ctx, e); }
       if (f.quincena && !hayQuincena(B)) f.quincena = 0;
       plas = (await sb.from('nom_planillas').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio).order('numero', { ascending: false })).data || [];
-      actual = plas.find((p) => p.id === id) || plas.find((p) => p.tipo === f.tipo && p.mes === f.mes && p.quincena === f.quincena && (p.area || 'GENERAL') === f.area && p.estado !== 'ANULADA') || null;
-      if (actual && id) { f.area = actual.area || 'GENERAL'; f.tipo = actual.tipo; f.mes = actual.mes; f.quincena = actual.quincena || 0; }
+      actual = plas.find((p) => p.id === id) || plas.find((p) => p.tipo === f.tipo && p.mes === f.mes && p.quincena === f.quincena && String(p.clasificacion_id || '') === f.clase && p.estado !== 'ANULADA') || null;
+      if (f.clase && !B.clases.some((c) => String(c.id) === f.clase)) f.clase = '';
+      if (actual && id) { f.clase = String(actual.clasificacion_id || ''); f.tipo = actual.tipo; f.mes = actual.mes; f.quincena = actual.quincena || 0; }
       lineas = actual ? (await sb.from('nom_planilla_lineas').select('*').eq('planilla_id', actual.id)).data || [] : [];
       pol = await window.NOM_POLIZA.leer(ctx, actual);
-      ctx.filtros(`<label class="campo"><span>Tipo</span><select name="tipo">${['ORDINARIA', 'BONO 14', 'AGUINALDO', 'LIQUIDACIÓN'].map((x) => `<option ${f.tipo === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>${periodoFiltros(f, f.tipo === 'ORDINARIA' && hayQuincena(B))}${conArea(B) ? `<label class="campo"><span>Área</span><select name="area">${[['GENERAL', 'Todas las áreas'], ...AREAS].map(([k, t]) => `<option value="${k}" ${f.area === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
-        <label class="campo"><span>Planilla</span><select name="pla">${plas.map((p) => `<option value="${p.id}" ${actual?.id === p.id ? 'selected' : ''}>No. ${p.numero} · ${p.tipo} · ${M3[p.mes - 1]}${p.quincena ? ` Q${p.quincena}` : ''}${p.area && p.area !== 'GENERAL' ? ` · ${areaTxt(p.area)}` : ''} · ${p.estado}</option>`).join('') || '<option value="">Sin planillas</option>'}</select></label>`,
+      ctx.filtros(`<label class="campo"><span>Tipo</span><select name="tipo">${['ORDINARIA', 'BONO 14', 'AGUINALDO', 'LIQUIDACIÓN'].map((x) => `<option ${f.tipo === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>${periodoFiltros(f, f.tipo === 'ORDINARIA' && hayQuincena(B))}${selClase(B, f.clase)}
+        <label class="campo"><span>Planilla</span><select name="pla">${plas.map((p) => `<option value="${p.id}" ${actual?.id === p.id ? 'selected' : ''}>No. ${p.numero} · ${p.tipo} · ${M3[p.mes - 1]}${p.quincena ? ` Q${p.quincena}` : ''}${p.clasificacion_id ? ` · ${esc(claseTxt(B, p.clasificacion_id))}` : ''} · ${p.estado}</option>`).join('') || '<option value="">Sin planillas</option>'}</select></label>`,
         `${ctx.admin && f.tipo !== 'LIQUIDACIÓN' ? '<button type="button" class="boton primario-sm" data-accion="calcular"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular planilla</button>' : ''}${botonesExp}`);
       pintar();
     }
     const cfg = () => ({ titulo: `Planilla ${actual?.tipo || f.tipo} No. ${actual?.numero || ''} · ${MES[(actual?.mes || f.mes) - 1]} ${actual?.anio || f.anio}${actual?.quincena ? ` · ${actual.quincena}.ª quincena` : ''}`, orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Planilla', archivo: `planilla_${actual?.numero || ''}`,
-      parametros: [`Empresa: ${empresaDe(ctx)}`, ...(conArea(B) ? [`Área: ${areaTxt(actual?.area || 'GENERAL')}`] : []), `Estado: ${actual?.estado || ''}`, `Elaboró: ${actual?.elaborado_por || ''}`, ...(actual?.aprobado_por ? [`Aprobó: ${actual.aprobado_por}`] : [])], firmas: ['Elaboró', 'Revisó', 'Autorizó'], columnas: COLS_PLANILLA, filas: filasPlanilla(B, lineas, actual),
+      parametros: [`Empresa: ${empresaDe(ctx)}`, ...(B.clases.length ? [`Clasificación: ${claseTxt(B, actual?.clasificacion_id)}`] : []), `Estado: ${actual?.estado || ''}`, `Elaboró: ${actual?.elaborado_por || ''}`, ...(actual?.aprobado_por ? [`Aprobó: ${actual.aprobado_por}`] : [])], firmas: ['Elaboró', 'Revisó', 'Autorizó'], columnas: COLS_PLANILLA, filas: filasPlanilla(B, lineas, actual),
       graficas: [...(new Set(lineas.map((l) => areaDe(B, l))).size > 1 ? [G().barras('Costo por área (ingresos + patronal, Q)', AREAS.map(([a, t]) => { const v = sum(lineas.filter((l) => areaDe(B, l) === a).map((l) => num(l.total_ingresos) + num(l.igss_patronal))); return { etiqueta: t, valor: v, texto: q(v) }; }), G().COLORES.VERDE)] : []), G().barras('Costo por departamento (ingresos + patronal, Q)', [...new Set(lineas.map((l) => l.departamento_id || 0))].map((d) => { const ls = lineas.filter((l) => (l.departamento_id || 0) === d); const v = sum(ls.map((l) => num(l.total_ingresos) + num(l.igss_patronal))); return { etiqueta: deptoTxt(B, d), valor: v, texto: q(v) }; }).sort((a, b) => b.valor - a.valor))] });
     // Resultado del proceso: una tarjeta por cada elemento que calculó la nómina; al presionarla se abre su detalle por empleado.
     function resultados(p, D) {
@@ -595,7 +600,7 @@
       const D = detsPlanilla(B, lineas, planTxt(p), (l) => detLinea(B, l, p));
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">
         <section class="pr-cab"><div class="pr-id"><small>Planilla ${esc(p.tipo.toLowerCase())}</small><b>No. ${p.numero}</b>${marca(p.estado)}</div>
-          <div class="pr-datos"><span><small>Período</small>${MES[p.mes - 1]} ${p.anio}${p.quincena ? ` · ${p.quincena}.ª quincena` : ''}</span>${hayFincas(B) ? `<span><small>Área</small>${areaTxt(p.area || 'GENERAL')}</span>` : ''}<span><small>Fecha de pago</small>${fmt.fechaDia(p.fecha_pago)}</span><span><small>Elaboró</small>${esc(p.elaborado_por || '')}</span>${p.aprobado_por ? `<span><small>Aprobó</small>${esc(p.aprobado_por)}</span>` : ''}${p.pagado_por ? `<span><small>Pagó</small>${esc(p.pagado_por)}</span>` : ''}${p.partida_id ? '<span><small>Partida</small>generada</span>' : ''}${p.motivo_anulacion ? `<span class="pc-rojo"><small>Anulada</small>${esc(p.motivo_anulacion)}</span>` : ''}</div>
+          <div class="pr-datos"><span><small>Período</small>${MES[p.mes - 1]} ${p.anio}${p.quincena ? ` · ${p.quincena}.ª quincena` : ''}</span>${B.clases.length ? `<span><small>Clasificación</small>${esc(claseTxt(B, p.clasificacion_id, 'Todas'))}</span>` : ''}${hayFincas(B) ? `<span><small>Área</small>${areaTxt(p.area || 'GENERAL')}</span>` : ''}<span><small>Fecha de pago</small>${fmt.fechaDia(p.fecha_pago)}</span><span><small>Elaboró</small>${esc(p.elaborado_por || '')}</span>${p.aprobado_por ? `<span><small>Aprobó</small>${esc(p.aprobado_por)}</span>` : ''}${p.pagado_por ? `<span><small>Pagó</small>${esc(p.pagado_por)}</span>` : ''}${p.partida_id ? '<span><small>Partida</small>generada</span>' : ''}${p.motivo_anulacion ? `<span class="pc-rojo"><small>Anulada</small>${esc(p.motivo_anulacion)}</span>` : ''}</div>
           <div class="pr-acc">${p.tipo === 'ORDINARIA' ? '<button type="button" class="boton secundario-sm" data-accion="detalle"><i class="ti ti-cash-register" aria-hidden="true"></i> Detalle de salarios</button>' : ''}${ctx.admin && p.estado === 'CALCULADA' ? `<button type="button" class="boton primario-sm" data-accion="APROBAR" ${yo === p.elaborado_por && !window.FIN.esSuperAdmin() ? 'title="Quien calculó no puede aprobar"' : ''}><i class="ti ti-check" aria-hidden="true"></i> Aprobar</button>` : ''}${ctx.admin && p.estado === 'APROBADA' ? '<button type="button" class="boton primario-sm" data-accion="PAGAR"><i class="ti ti-cash" aria-hidden="true"></i> Registrar pago</button>' : ''}${window.NOM_POLIZA.linea(ctx, pol)}${ctx.admin && ['CALCULADA', 'APROBADA'].includes(p.estado) ? '<button type="button" class="boton secundario-sm" data-accion="ANULAR"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div></section>
         <div class="pn-barra"><div class="rp-pestanas" role="tablist">${[['REGISTROS', `Registros <b>${lineas.length}</b>`, 'ti-list-details'], ['GRAFICAS', 'Gráficas', 'ti-chart-bar']].map(([k, t, i]) => `<button type="button" role="tab" aria-selected="${k === paleta}" class="${k === paleta ? 'activa' : ''}" data-paleta="${k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>
         <ol class="pf-ciclo">${(() => { const v = window.NOM_POLIZA.vigente(pol), k = { CALCULADA: 1, APROBADA: 2, PAGADA: 3 }[p.estado] || 0; return [['Calcular', k > 0], ['Contabilizar', v], ['Aprobar', k > 1], ['Pagar', k > 2]].map(([t, si], i, a) => `<li class="${si ? 'hecho' : k && a.findIndex((y) => !y[1]) === i ? 'actual' : ''}">${si ? '<i class="ti ti-check" aria-hidden="true"></i> ' : ''}${t}</li>`).join(''); })()}</ol></div>
@@ -625,10 +630,10 @@
     async function calcular() {
       if (actual && actual.tipo === f.tipo && actual.estado === 'CALCULADA' && !confirm('¿Recalcular la planilla? Se reemplazan sus líneas con las novedades actuales.')) return;
       if (actual && actual.estado !== 'CALCULADA' && actual.tipo === f.tipo && actual.mes === f.mes && actual.quincena === f.quincena && actual.estado !== 'ANULADA') return window.FIN.aviso(`La planilla ${actual.numero} ya está ${actual.estado.toLowerCase()}: anúlala para recalcular`);
-      const act = B.empleados.filter((e) => (e.estado !== 'BAJA' || (e.fecha_baja && e.fecha_baja >= `${f.anio}-${String(f.mes).padStart(2, '0')}-01`)) && (f.tipo === 'ORDINARIA' ? enNomina(e, B.par, f.quincena, f.area) : f.area === 'GENERAL' || (e.area || 'ADMINISTRATIVA') === f.area));
-      // La nómina general y la de un área pagarían dos veces a la misma persona.
-      const otra = plas.find((p) => p.tipo === f.tipo && p.mes === f.mes && p.quincena === (f.tipo === 'ORDINARIA' ? f.quincena : 0) && p.estado !== 'ANULADA' && (p.area || 'GENERAL') !== f.area && ((p.area || 'GENERAL') === 'GENERAL' || f.area === 'GENERAL'));
-      if (otra) return window.FIN.aviso(`La planilla ${otra.numero} (${areaTxt(otra.area || 'GENERAL')}) ya paga ese período: anúlala o elige la misma área`);
+      const act = B.empleados.filter((e) => (e.estado !== 'BAJA' || (e.fecha_baja && e.fecha_baja >= `${f.anio}-${String(f.mes).padStart(2, '0')}-01`)) && (f.tipo === 'ORDINARIA' ? enNomina(e, B.par, f.quincena, null, f.clase) : !f.clase || String(e.clasificacion_id) === f.clase));
+      // La nómina de todos y la de una clasificación pagarían dos veces a la misma persona.
+      const otra = plas.find((p) => p.tipo === f.tipo && p.mes === f.mes && p.quincena === (f.tipo === 'ORDINARIA' ? f.quincena : 0) && p.estado !== 'ANULADA' && String(p.clasificacion_id || '') !== f.clase && (!p.clasificacion_id || !f.clase));
+      if (otra) return window.FIN.aviso(`La planilla ${otra.numero} (${claseTxt(B, otra.clasificacion_id)}) ya paga ese período: anúlala o elige la misma clasificación`);
       let ls;
       if (f.tipo === 'ORDINARIA') {
         const [n, p] = await Promise.all([sb.from('nom_novedades').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio).eq('mes', f.mes).is('planilla_id', null), sb.from('nom_prestamos').select('*').eq('localidad_id', ctx.sel.loc).eq('estado', 'ACTIVO')]);
@@ -639,13 +644,13 @@
       if (!ls.length) return window.FIN.aviso('No hay empleados para la planilla (revisa el catálogo de empleados)');
       let id = actual && actual.estado === 'CALCULADA' && actual.tipo === f.tipo && actual.mes === f.mes && actual.quincena === f.quincena ? actual.id : null;
       if (f.tipo === 'ORDINARIA' && !(await window.NOM_REPETIDA(sb, ctx.sel.loc, { anio: f.anio, mes: f.mes, quincena: f.quincena, empleados: ls.map((l) => l.empleado_id), excepto: id }))) return;
-      if (!id) { const r = await sb.from('nom_planillas').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero: 0, tipo: f.tipo, anio: f.anio, mes: f.mes, quincena: f.tipo === 'ORDINARIA' ? f.quincena : 0, fecha_pago: fmt.hoy(), ...(conArea(B) ? { area: f.area } : {}) }).select('id').single(); if (r.error) return window.FIN.aviso(window.UI.traducirError(r.error)); id = r.data.id; }
+      if (!id) { const r = await sb.from('nom_planillas').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero: 0, tipo: f.tipo, anio: f.anio, mes: f.mes, quincena: f.tipo === 'ORDINARIA' ? f.quincena : 0, fecha_pago: fmt.hoy(), ...(f.clase ? { clasificacion_id: Number(f.clase) } : {}) }).select('id').single(); if (r.error) return window.FIN.aviso(window.UI.traducirError(r.error)); id = r.data.id; }
       else await sb.from('nom_planilla_lineas').delete().eq('planilla_id', id);
       const { error } = await sb.from('nom_planilla_lineas').insert(ls.map((l) => ({ ...l, planilla_id: id })));
       if (error) return window.FIN.aviso(window.UI.traducirError(error));
       await cargar(id); window.NOM_POLIZA.avisar(pol, `Planilla calculada: ${ls.length} empleado(s)`);
     }
-    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); const n = e.target.name; if (!e.target.closest('.bk-filtros')) return; if (n === 'tipo') { f.tipo = e.target.value; if (f.tipo === 'BONO 14') f.mes = 7; if (f.tipo === 'AGUINALDO') f.mes = 12; return cargar(null); } if (['anio', 'mes', 'quincena'].includes(n)) { f[n] = Number(e.target.value); return cargar(null); } if (n === 'area') { f.area = e.target.value; return cargar(null); } if (n === 'pla') return cargar(Number(e.target.value)); });
+    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); const n = e.target.name; if (!e.target.closest('.bk-filtros')) return; if (n === 'tipo') { f.tipo = e.target.value; if (f.tipo === 'BONO 14') f.mes = 7; if (f.tipo === 'AGUINALDO') f.mes = 12; return cargar(null); } if (['anio', 'mes', 'quincena'].includes(n)) { f[n] = Number(e.target.value); return cargar(null); } if (n === 'clase') { f.clase = e.target.value; return cargar(null); } if (n === 'pla') return cargar(Number(e.target.value)); });
     cont.addEventListener('click', async (e) => {
       const ex = e.target.closest('[data-exp]'); if (ex) return actual ? exportar(cfg(), ex.dataset.exp) : null;
       const pa = e.target.closest('[data-paleta]'); if (pa) { paleta = pa.dataset.paleta; pintar(); return ctx.pDet.querySelector(`[data-paleta=${paleta}]`)?.focus(); }
@@ -864,6 +869,6 @@
     const ok = a && !mal; t.textContent = ok ? a.name : t.dataset.texto; caja.classList.toggle('con', !!ok);
   }, true);
 
-  window.NOM = { AREAS, areaTxt, conArea, areaDe, pagaQuincena, hayQuincena, enNomina, hayFincas, respaldo, MES, M3, r2, q, num, sum, col, kpi, G, empresaDe, faltaScript, nombre, dias, maxF, minF, marca, leerTodo, botonesExp, tabla, exportar, baseNomina, deptoTxt, periodoFiltros, isrPeriodo, parPeriodo, extrasPeriodo, calcularOrdinaria, calcularPrestacion, HORAS, traslape, masDias,
+  window.NOM = { AREAS, areaTxt, conArea, areaDe, pagaQuincena, hayQuincena, enNomina, claseTxt, claseDe, selClase, hayFincas, respaldo, MES, M3, r2, q, num, sum, col, kpi, G, empresaDe, faltaScript, nombre, dias, maxF, minF, marca, leerTodo, botonesExp, tabla, exportar, baseNomina, deptoTxt, periodoFiltros, isrPeriodo, parPeriodo, extrasPeriodo, calcularOrdinaria, calcularPrestacion, HORAS, traslape, masDias,
     detLista, dm, detEmpleados, detPartes, planTxt, detMeses, detLinea, detEmpleado, porEmp, detsPlanilla, detPlanilla, detPrestamos, detVacaciones, detOrden, cuadrar };
 })();

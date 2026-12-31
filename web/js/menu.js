@@ -918,6 +918,7 @@ window.MODULOS = [
           { id: 'nom-consulta-personas', nombre: 'Consulta de personas', icono: 'ti-users-group', descripcion: 'Listado de las personas por tipo, estado, documento y empresa, con búsqueda, posibles duplicados y su detalle.', separador: true },
           { id: 'nom-empleados', nombre: 'Empleados', icono: 'ti-users', descripcion: 'Ficha del empleado ligada a Datos Personas: tipo de empleado, departamento, cargo, jornada, turno, reloj, IGSS, pago y pestañas de descuentos, bonificaciones, responsabilidades, suspensiones, inasistencias, vacaciones, records, historia y salario.' },
           { id: 'nom-consulta-empleados', nombre: 'Consulta de Empleados', icono: 'ti-file-search', descripcion: 'Todos los empleados con sus totales y, al elegir uno, su detalle: puesto, pago, IGSS, descuentos y bonificaciones fijas, préstamos, planillas y acciones de personal.', separador: true },
+          { id: 'nom-clasificaciones', nombre: 'Clasificación de empleados', icono: 'ti-tags', descripcion: 'Administrativos, ventas, técnicos, mantenimiento, cultivo, avícola y las propias: se marca a qué grupo pertenece cada empleado y cada grupo puede llevar su nómina.' },
           { id: 'nom-departamentos', nombre: 'Unidades organizacionales', icono: 'ti-sitemap', descripcion: 'Áreas administrativas o funcionales de la empresa (departamentos): agrupan a los empleados, la planilla y el costo de personal.' },
           { id: 'nom-puestos', nombre: 'Puestos', icono: 'ti-briefcase', descripcion: 'Puestos con su departamento y salario base de referencia.' }
         ] },
@@ -940,7 +941,8 @@ window.MODULOS = [
           { id: 'nom-feriados', nombre: 'Días feriados y no hábiles', icono: 'ti-calendar-event', descripcion: 'Asuetos nacionales y locales del año (Código de Trabajo art. 127).' }
         ] },
         { subgrupo: 'Tareas y actividades', icono: 'ti-checklist', pantallas: [
-          { id: 'nom-tareas', nombre: 'Tareas y Actividades', icono: 'ti-checklist', destacado: true, descripcion: 'Actividades por sistema y frecuencia (por horas, diaria, semanal, mensual o por rango de fechas), a quién le tocan, su planificación del mes y las justificaciones.' }
+          { id: 'nom-tareas', nombre: 'Tareas y Actividades', icono: 'ti-checklist', destacado: true, descripcion: 'Actividades por sistema y frecuencia (por horas, diaria, semanal, mensual o por rango de fechas), a quién le tocan, su planificación del mes y las justificaciones.' },
+          { id: 'nom-tareas-tipos', nombre: 'Tipos de actividades por negocio', icono: 'ti-category', descripcion: 'Catálogo por tipo de negocio (avícola, cultivo y los propios), en grupos: qué comprende cada tipo y cuántas actividades lo usan.' }
         ] }
       ],
       registros: [

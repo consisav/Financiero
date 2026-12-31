@@ -31,7 +31,7 @@
     const ctx = montar(cont, { titulo: `Liquidación ${corto}`, icono: TIPO === 'BONO 14' ? 'ti-gift' : 'ti-confetti', clase: 'bk-movimientos bm-solo cx-rep af-pant lp-pant', grupo: 'Nóminas · Procesos' });
     const { sb } = ctx;
     const h = new Date();
-    const f = { anio: h.getFullYear(), incluir: 'TODOS' };
+    const f = { anio: h.getFullYear(), incluir: 'TODOS', clase: '' };
     let B = null, plas = [], actual = null, lineas = [], selId = null, pol = null;
 
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
@@ -41,19 +41,19 @@
       const r = await sb.from('nom_planillas').select('*').eq('localidad_id', ctx.sel.loc).eq('tipo', TIPO).order('anio', { ascending: false }).order('numero', { ascending: false });
       if (r.error) { ctx.pDet.innerHTML = `<p class="vacio">${esc(err(r.error))}</p>`; return; }
       plas = r.data || [];
-      actual = plas.find((p) => p.id === id) || plas.find((p) => p.anio === f.anio && p.estado !== 'ANULADA') || null;
-      if (actual) f.anio = actual.anio;
+      actual = plas.find((p) => p.id === id) || plas.find((p) => p.anio === f.anio && String(p.clasificacion_id || '') === f.clase && p.estado !== 'ANULADA') || null;
+      if (actual) { f.anio = actual.anio; f.clase = String(actual.clasificacion_id || ''); }
       lineas = actual ? (await sb.from('nom_planilla_lineas').select('*').eq('planilla_id', actual.id)).data || [] : [];
       lineas.sort((a, b) => (emp(a.empleado_id)?.codigo || 0) - (emp(b.empleado_id)?.codigo || 0));
       pol = await window.NOM_POLIZA.leer(ctx, actual);
       if (!lineas.some((l) => l.empleado_id === selId)) selId = lineas[0]?.empleado_id ?? null;
       const anios = [...new Set([h.getFullYear() + 1, h.getFullYear(), h.getFullYear() - 1, h.getFullYear() - 2, ...plas.map((p) => p.anio)])].sort((a, b) => b - a);
-      ctx.filtros(`<label class="campo"><span>Año</span><select name="anio">${anios.map((a) => `<option ${a === f.anio ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
-        <label class="campo"><span>Planilla</span><select name="pla">${plas.filter((p) => p.anio === f.anio).map((p) => `<option value="${p.id}" ${actual?.id === p.id ? 'selected' : ''}>No. ${p.numero} · ${p.estado}</option>`).join('') || '<option value="">Sin planilla</option>'}</select></label>`, botonesExp);
+      ctx.filtros(`<label class="campo"><span>Año</span><select name="anio">${anios.map((a) => `<option ${a === f.anio ? 'selected' : ''}>${a}</option>`).join('')}</select></label>${N.selClase(B, f.clase)}
+        <label class="campo"><span>Planilla</span><select name="pla">${plas.filter((p) => p.anio === f.anio).map((p) => `<option value="${p.id}" ${actual?.id === p.id ? 'selected' : ''}>No. ${p.numero}${p.clasificacion_id ? ` · ${esc(N.claseTxt(B, p.clasificacion_id))}` : ''} · ${p.estado}</option>`).join('') || '<option value="">Sin planilla</option>'}</select></label>`, botonesExp);
       pintar();
     }
     const emp = (id) => B.empleados.find((e) => e.id === id);
-    const elegibles = () => { const p = periodo(TIPO, f.anio); return B.empleados.filter((e) => e.fecha_ingreso && e.fecha_ingreso <= p.hasta && (!e.fecha_baja || e.fecha_baja >= p.desde) && (e.estado !== 'BAJA' || e.fecha_baja)); };
+    const elegibles = () => { const p = periodo(TIPO, f.anio); return B.empleados.filter((e) => (!f.clase || String(e.clasificacion_id) === f.clase) && e.fecha_ingreso && e.fecha_ingreso <= p.hasta && (!e.fecha_baja || e.fecha_baja >= p.desde) && (e.estado !== 'BAJA' || e.fecha_baja)); };
 
     // Salarios y bonificación de cada mes del período, tomados de las planillas ordinarias no anuladas.
     async function historial() {
@@ -90,6 +90,8 @@
     async function calcular() {
       if (actual && actual.estado !== 'CALCULADA' && actual.estado !== 'ANULADA') return window.FIN.aviso(`La planilla ${actual.numero} ya está ${actual.estado.toLowerCase()}: no se recalcula`);
       const uno = f.incluir !== 'TODOS' ? Number(f.incluir) : null;
+      const otra = plas.find((p) => p.anio === f.anio && p.estado !== 'ANULADA' && String(p.clasificacion_id || '') !== f.clase && (!p.clasificacion_id || !f.clase));
+      if (otra) return window.FIN.aviso(`La planilla ${otra.numero} (${N.claseTxt(B, otra.clasificacion_id)}) ya paga ese período: anúlala o elige la misma clasificación`);
       const lista = elegibles().filter((e) => !uno || e.id === uno);
       if (!lista.length) return window.FIN.aviso('No hay empleados con días laborados en el período');
       if (!uno && actual?.estado === 'CALCULADA' && !confirm(`¿Recalcular los promedios de todos los empleados? Se reemplazan las líneas de la planilla ${actual.numero}.`)) return;
@@ -98,7 +100,7 @@
       if (!ls.length) return window.FIN.aviso('No hay empleados con días laborados en el período');
       let id = actual?.estado === 'CALCULADA' ? actual.id : null;
       if (!id) {
-        const r = await sb.from('nom_planillas').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero: 0, tipo: TIPO, anio: f.anio, mes: periodo(TIPO, f.anio).mes, quincena: 0, fecha_pago: fmt.hoy() }).select('id').single();
+        const r = await sb.from('nom_planillas').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero: 0, tipo: TIPO, anio: f.anio, mes: periodo(TIPO, f.anio).mes, quincena: 0, fecha_pago: fmt.hoy(), ...(f.clase ? { clasificacion_id: Number(f.clase) } : {}) }).select('id').single();
         if (r.error) return window.FIN.aviso(err(r.error));
         id = r.data.id;
       }
@@ -251,6 +253,7 @@
       const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { actual = null; return cargar(null); }
       const n = e.target.name;
       if (n === 'anio') { f.anio = Number(e.target.value); f.incluir = 'TODOS'; actual = null; return cargar(null); }
+      if (n === 'clase') { f.clase = e.target.value; f.incluir = 'TODOS'; actual = null; return cargar(null); }
       if (n === 'pla') return cargar(Number(e.target.value) || null);
       if (n === 'incluir') { f.incluir = e.target.value; if (f.incluir !== 'TODOS' && lineas.some((l) => String(l.empleado_id) === f.incluir)) { selId = Number(f.incluir); pintar(); } return; }
       if (n === 'descuento') return guardarDescuento(e.target.value);

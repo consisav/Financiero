@@ -28,7 +28,7 @@
   window.PANTALLAS['nom-consulta-empleados'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Consulta de Empleados', icono: 'ti-file-search', clase: 'bk-movimientos bk-consultar cb-apilado bk-consulta-cheques nce', grupo: 'Nóminas · Catálogos' });
     const { sb } = ctx;
-    const f = { estado: 'ACTIVO', depto: '', tipo: '', buscar: '', orden: 'codigo', dir: 'asc' };
+    const f = { estado: 'ACTIVO', depto: '', tipo: '', clase: '', buscar: '', orden: 'codigo', dir: 'asc' };
     let B = null, tipos = [], sel = null, consulta = 0, det = null;
     const urls = new Map();
 
@@ -41,6 +41,7 @@
         <label class="campo"><span>Estado</span><select name="estado">${ESTADOS.map(([k, t]) => `<option value="${k}" ${f.estado === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
         <label class="campo"><span>Unidad organizacional</span><select name="depto"><option value="">Todos</option>${(B?.deptos || []).map((d) => `<option value="${d.id}" ${String(f.depto) === String(d.id) ? 'selected' : ''}>${esc(d.nombre)}</option>`).join('')}</select></label>
         <label class="campo"><span>Tipo de empleado</span><select name="tipo"><option value="">Todos</option>${tipos.map((t) => `<option value="${t.id}" ${String(f.tipo) === String(t.id) ? 'selected' : ''}>${esc(t.nombre)}</option>`).join('')}</select></label>
+        ${B ? N.selClase(B, f.clase) : ''}
         <label class="campo"><span>Ordenar por</span><select name="orden">${ORDENES.map(([k, t]) => `<option value="${k}" ${`${f.orden}:${f.dir}` === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`,
         botonesExp);
     }
@@ -55,6 +56,7 @@
       tipos = t.error ? [] : t.data || [];
       if (f.depto && !B.deptos.some((d) => String(d.id) === String(f.depto))) f.depto = '';
       if (f.tipo && !tipos.some((x) => String(x.id) === String(f.tipo))) f.tipo = '';
+      if (f.clase && !B.clases.some((x) => String(x.id) === f.clase)) f.clase = '';
       pintarFiltros();
       sel = B.empleados.find((e) => e.id === id) || null;
       pintarMaestro();
@@ -64,7 +66,7 @@
 
     const visibles = () => {
       const b = f.buscar.trim().toLowerCase();
-      return (B?.empleados || []).filter((e) => (f.estado === 'TODOS' || e.estado === f.estado) && (!f.depto || String(e.departamento_id) === String(f.depto)) && (!f.tipo || String(e.tipo_empleado_id) === String(f.tipo))
+      return (B?.empleados || []).filter((e) => (f.estado === 'TODOS' || e.estado === f.estado) && (!f.clase || String(e.clasificacion_id) === f.clase) && (!f.depto || String(e.departamento_id) === String(f.depto)) && (!f.tipo || String(e.tipo_empleado_id) === String(f.tipo))
         && (!b || [e.codigo, nombre(e), e.dpi, e.nit, e.igss_afiliacion, puesto(e), deptoTxt(B, e.departamento_id)].some((x) => String(x || '').toLowerCase().includes(b))))
         .sort((a, c) => {
           const va = f.orden === 'nombre' ? nombre(a) : f.orden === 'ingreso' ? a.fecha_ingreso || '' : f.orden === 'salario' ? total(a) : Number(a.codigo);
@@ -201,7 +203,7 @@
       const cm = ctx.cambioOrgLoc(ev); if (cm === 'org' || cm === 'loc') { sel = null; return cargar(null); }
       const t = ev.target; if (!t.closest('.bk-filtros') || !B) return;
       if (t.name === 'orden') [f.orden, f.dir] = t.value.split(':');
-      else if (['estado', 'depto', 'tipo'].includes(t.name)) f[t.name] = t.value;
+      else if (['estado', 'depto', 'tipo', 'clase'].includes(t.name)) f[t.name] = t.value;
       else return;
       pintarMaestro();
       const v = visibles(); if (!sel || !v.includes(sel)) await elegir(v[0] || null);

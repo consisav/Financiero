@@ -31,7 +31,7 @@
     const ctx = montar(cont, { titulo: 'Detalle de salarios', icono: 'ti-cash-register', clase: 'bk-movimientos bm-solo cx-rep af-pant ds-pant', grupo: 'Nóminas · Procesos' });
     const { sb } = ctx;
     const h = new Date();
-    const nueva = { anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 1, fecha_pago: iso(h), forma_pago: 'TRANSFERENCIA', area: 'GENERAL' };
+    const nueva = { anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 1, fecha_pago: iso(h), forma_pago: 'TRANSFERENCIA', clase: '' };
     let B = null, tipos = [], tipoId = null, plas = [], actual = null, lineas = [], pol = null, bol = null, pag = null;
 
     async function iniciar() {
@@ -76,7 +76,7 @@
       return { ini: p.quincena === 2 ? `${a}-${m}-16` : `${a}-${m}-01`, fin: p.quincena === 1 ? `${a}-${m}-15` : iso(new Date(a, p.mes, 0)) };
     };
     const per = () => (quincenal() ? 15 : 30);
-    const opNomina = (y) => { const pr = periodo(y); return `${y.numero} · ${fmt.fechaDia(pr.ini).slice(0, 5)} al ${fmt.fechaDia(pr.fin)}${y.fecha_pago ? ` · pago ${fmt.fechaDia(y.fecha_pago).slice(0, 5)}` : ''}${y.area && y.area !== 'GENERAL' ? ` · ${N.areaTxt(y.area)}` : ''} · ${y.estado}`; };
+    const opNomina = (y) => { const pr = periodo(y); return `${y.numero} · ${fmt.fechaDia(pr.ini).slice(0, 5)} al ${fmt.fechaDia(pr.fin)}${y.fecha_pago ? ` · pago ${fmt.fechaDia(y.fecha_pago).slice(0, 5)}` : ''}${y.clasificacion_id ? ` · ${x(N.claseTxt(B, y.clasificacion_id))}` : ''} · ${y.estado}`; };
     // Barra de arriba: tipo de nómina, nómina con su estado y las operaciones que permite ese estado.
     function barra() {
       const p = actual, est = p?.estado || '', ad = ctx.admin;
@@ -134,7 +134,7 @@
           <label class="campo"><span>Año</span><input type="number" name="anio" value="${nueva.anio}" min="2000" max="2100"></label>
           <label class="campo"><span>Mes</span><select name="mes">${MES.map((t, i) => `<option value="${i + 1}" ${nueva.mes === i + 1 ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
           ${quincenal() ? `<label class="campo"><span>Quincena</span><select name="quincena"><option value="1" ${nueva.quincena === 1 ? 'selected' : ''}>1.ª</option><option value="2" ${nueva.quincena === 2 ? 'selected' : ''}>2.ª</option></select></label>` : ''}
-          ${N.conArea(B) ? `<label class="campo"><span>Área</span><select name="area">${[['GENERAL', 'Todas las áreas'], ...N.AREAS].map(([k, t]) => `<option value="${k}" ${nueva.area === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
+          ${N.selClase(B, nueva.clase)}
           <label class="campo"><span>Fecha de pago</span><input type="date" name="fecha_pago" value="${nueva.fecha_pago}"></label>
           <label class="campo"><span>Forma de pago</span><select name="forma_pago">${FORMAS.map((y) => `<option ${nueva.forma_pago === y ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
           <button type="submit" class="boton primario-sm"><i class="ti ti-player-play" aria-hidden="true"></i> Generar</button></form></div>`;
@@ -187,7 +187,7 @@
       if (tp) { X.tipoPlanilla = tp; const op = await sb.from('nom_tipo_planilla_operaciones').select('*').eq('tipo_planilla_id', tp.id).eq('activo', true); X.operaciones = op.error ? [] : op.data || []; }
       return (e) => calcularOrdinaria(e, B.par, novs, pr.data || [], B.conceptos, p.anio, p.mes, p.quincena, X);
     }
-    const activos = (p) => B.empleados.filter((e) => (e.estado !== 'BAJA' || (e.fecha_baja && e.fecha_baja >= `${p.anio}-${String(p.mes).padStart(2, '0')}-01`)) && N.enNomina(e, B.par, p.quincena, p.area));
+    const activos = (p) => B.empleados.filter((e) => (e.estado !== 'BAJA' || (e.fecha_baja && e.fecha_baja >= `${p.anio}-${String(p.mes).padStart(2, '0')}-01`)) && N.enNomina(e, B.par, p.quincena, p.area, p.clasificacion_id));
     async function totales(id) {
       const ls = (await sb.from('nom_planilla_lineas').select('total_ingresos, liquido').eq('planilla_id', id)).data || [];
       await sb.from('nom_planillas').update({ empleados: ls.length, total_ingresos: r2(sum(ls.map((l) => l.total_ingresos))), total_liquido: r2(sum(ls.map((l) => l.liquido))) }).eq('id', id);
@@ -206,11 +206,11 @@
     async function nuevaNomina() {
       const tp = tipo(); if (!tp) return;
       const qn = quincenal() ? nueva.quincena : 0;
-      const ya = plas.find((p) => p.anio === nueva.anio && p.mes === nueva.mes && p.quincena === qn && p.estado !== 'ANULADA' && ((p.area || 'GENERAL') === nueva.area || nueva.area === 'GENERAL' || (p.area || 'GENERAL') === 'GENERAL'));
+      const ya = plas.find((p) => p.anio === nueva.anio && p.mes === nueva.mes && p.quincena === qn && p.estado !== 'ANULADA' && (String(p.clasificacion_id || '') === nueva.clase || !nueva.clase || !p.clasificacion_id));
       if (ya) return window.FIN.aviso(`Ya existe la nómina ${ya.numero} de ese período (${ya.estado.toLowerCase()}): elígela o revérsala`);
-      if (!confirm(`¿Generar la nómina ${tp.nombre} de ${MES[nueva.mes - 1]} ${nueva.anio}${qn ? ` (${qn}.ª quincena)` : ''}${nueva.area === 'GENERAL' ? '' : ` · ${N.areaTxt(nueva.area)}`}?`)) return;
-      if (!(await window.NOM_REPETIDA(sb, ctx.sel.loc, { anio: nueva.anio, mes: nueva.mes, quincena: qn, empleados: activos({ anio: nueva.anio, mes: nueva.mes, quincena: qn, area: N.conArea(B) ? nueva.area : undefined }).map((e) => e.id) }))) return;
-      const r = await sb.from('nom_planillas').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero: 0, tipo: 'ORDINARIA', anio: nueva.anio, mes: nueva.mes, quincena: qn, fecha_pago: nueva.fecha_pago, tipo_planilla_id: tp.id, forma_pago: nueva.forma_pago, ...(N.conArea(B) ? { area: nueva.area } : {}) }).select('*').single();
+      if (!confirm(`¿Generar la nómina ${tp.nombre} de ${MES[nueva.mes - 1]} ${nueva.anio}${qn ? ` (${qn}.ª quincena)` : ''}${nueva.clase ? ` · ${N.claseTxt(B, nueva.clase)}` : ''}?`)) return;
+      if (!(await window.NOM_REPETIDA(sb, ctx.sel.loc, { anio: nueva.anio, mes: nueva.mes, quincena: qn, empleados: activos({ anio: nueva.anio, mes: nueva.mes, quincena: qn, clasificacion_id: nueva.clase }).map((e) => e.id) }))) return;
+      const r = await sb.from('nom_planillas').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero: 0, tipo: 'ORDINARIA', anio: nueva.anio, mes: nueva.mes, quincena: qn, fecha_pago: nueva.fecha_pago, tipo_planilla_id: tp.id, forma_pago: nueva.forma_pago, ...(nueva.clase ? { clasificacion_id: Number(nueva.clase) } : {}) }).select('*').single();
       if (r.error) { window.FIN.aviso(err(r.error)); return false; }
       actual = r.data;
       await generar(r.data); return true;
@@ -254,7 +254,7 @@
     }
 
     const elegirTipo = (id) => { if (id === tipoId) return; tipoId = id; actual = null; return cargarPlas(null); };
-    const leerNueva = (fm) => { const el = fm.elements; nueva.anio = Number(el.anio.value) || nueva.anio; nueva.mes = Number(el.mes.value); if (el.quincena) nueva.quincena = Number(el.quincena.value); nueva.fecha_pago = el.fecha_pago.value; nueva.forma_pago = el.forma_pago.value; if (el.area) nueva.area = el.area.value; };
+    const leerNueva = (fm) => { const el = fm.elements; nueva.anio = Number(el.anio.value) || nueva.anio; nueva.mes = Number(el.mes.value); if (el.quincena) nueva.quincena = Number(el.quincena.value); nueva.fecha_pago = el.fecha_pago.value; nueva.forma_pago = el.forma_pago.value; if (el.clase) nueva.clase = el.clase.value; };
     cont.addEventListener('change', (ev) => {
       const t = ev.target, cm = ctx.cambioOrgLoc(ev); if (cm === 'org' || cm === 'loc') return cargar();
       if (t.name === 'ds_tipo') return elegirTipo(Number(t.value));

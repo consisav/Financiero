@@ -1,5 +1,5 @@
 {
- "version": "2026.12c",
+ "version": "2026.12d",
  "titulo": "Manual del módulo Nóminas",
  "resumen": "Personal, novedades, movimientos de personal, órdenes de trabajo y comisiones del departamento técnico, planillas, prestaciones, tablas legales, cierre y reportes laborales de Guatemala.",
  "nombresTablas": {
@@ -489,6 +489,18 @@
    "p": "En el tablero una actividad aparece en «Sin invernadero» o «Sin nave», ¿por qué?",
    "r": "Porque la actividad no tiene lugar. Modifícala en Tareas y Actividades y elige el invernadero, la nave o el lote en «¿Dónde se realiza?».",
    "pantalla": "nom-tareas-tablero"
+  },
+  {
+   "tema": "Empleados",
+   "p": "¿Cómo pago por separado a administrativos, cultivo y avícola?",
+   "r": "Clasifica a cada empleado en Clasificación de empleados. Después, en Procesar Nómina, Detalle de salarios, Bono 14 o Aguinaldo, elige la «Clasificación»: la nómina solo lleva a ese personal.",
+   "pantalla": "nom-clasificaciones"
+  },
+  {
+   "tema": "Tareas y actividades",
+   "p": "¿Dónde defino los tipos de actividades de la avícola y del cultivo?",
+   "r": "En Tipos de actividades por negocio. Ahí están por grupo y puedes agregar otros o un negocio nuevo; luego eliges el tipo en cada actividad.",
+   "pantalla": "nom-tareas-tipos"
   }
  ]
 }

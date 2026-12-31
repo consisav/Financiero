@@ -68,10 +68,11 @@
         if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-users'); return; }
         try { B = await baseNomina(ctx); } catch (e) { return faltaScript(ctx, e); }
         await extras();
+        if (st.clase && !B.clases.some((c) => String(c.id) === st.clase)) st.clase = '';
         if (st.actualId && !actual()) st.actualId = null;
         elegirInicial();
         const act = B.empleados.filter((e) => e.estado === 'ACTIVO');
-        ctx.filtros(`<label class="campo"><span>Mostrar</span><select name="ver">${['ACTIVO', 'SUSPENDIDO', 'BAJA', 'TODOS'].map((x) => `<option ${st.ver === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+        ctx.filtros(`<label class="campo"><span>Mostrar</span><select name="ver">${['ACTIVO', 'SUSPENDIDO', 'BAJA', 'TODOS'].map((x) => `<option ${st.ver === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>${N.selClase(B, st.clase)}
           <label class="campo ne-selemp"><span>Empleado <b data-emp-n></b></span><span class="ne-nav"><button type="button" class="icono-boton" data-nav="-1" title="Anterior" aria-label="Empleado anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><input data-emp list="ne-emps" placeholder="Código, nombre o DPI…" autocomplete="off"><button type="button" class="icono-boton" data-nav="1" title="Siguiente" aria-label="Empleado siguiente"><i class="ti ti-chevron-right" aria-hidden="true"></i></button></span><datalist id="ne-emps"></datalist></label>
           <div class="ne-resumen" title="Planilla mensual ${q(sum(act.map((x) => num(x.salario_base) + num(x.bonificacion))))} · Salario promedio ${q(act.length ? sum(act.map((x) => num(x.salario_base))) / act.length : 0)}"><span><b>${act.length}</b> activos</span></div>`,
           `${ctx.admin ? '<button type="button" class="boton primario-sm" data-accion="nuevo"><i class="ti ti-user-plus" aria-hidden="true"></i> Nuevo empleado</button>' : ''}${botonesExp}`);
@@ -110,7 +111,7 @@
         if (n) n.textContent = `(${l.length})`;
       }
       const abrirEmp = (id) => { st.nuevo = false; st.borrador = null; st.fotoNueva = null; st.actualId = id; pintar(); };
-      const lista0 = () => B.empleados.filter((e) => (st.ver === 'TODOS' || e.estado === st.ver) && (!st.buscar || `${e.codigo} ${nombre(e)} ${e.dpi || ''}`.toLowerCase().includes(st.buscar.toLowerCase())));
+      const lista0 = () => B.empleados.filter((e) => (st.ver === 'TODOS' || e.estado === st.ver) && (!st.clase || String(e.clasificacion_id) === st.clase) && (!st.buscar || `${e.codigo} ${nombre(e)} ${e.dpi || ''}`.toLowerCase().includes(st.buscar.toLowerCase())));
 
       function pintar() {
         const e = st.nuevo ? null : actual();
@@ -196,7 +197,7 @@
               ${campo('Jornada', sel('jornada', jornadas.map(([a, t]) => [a, t]), null))}${campo('Turno', sel('turno_id', turnos))}
               <div class="ne-fechas ne-ancho">${campo('Fecha ingreso', fecha('fecha_ingreso'))}${campo('Inicio puesto', fecha('inicio_puesto'))}${campo('Fin puesto', fecha('fin_puesto'))}${campo('Fecha liquidación', fecha('fecha_baja'))}</div></div></section>
             <section class="ne-sec-c"><h4><i class="ti ti-building-bank" aria-hidden="true"></i> Pago y control</h4><div class="ne-g2">
-              ${B.empleados.length && !N.conArea(B) ? '' : `<div class="ne-cuenta ne-ancho ne-area">${campo('Área de la nómina', sel('area', N.AREAS, null))}${campo('Se le paga', sel('frecuencia_pago', [['MENSUAL', 'Mensual'], ['QUINCENAL', 'Quincenal']], 'Según la empresa'))}</div>`}
+              ${B.empleados.length && !N.conArea(B) ? '' : `<div class="ne-cuenta ne-ancho ne-area">${B.clases.length ? campo('Clasificación', sel('clasificacion_id', B.clases.filter((c) => c.activo || c.id === v.clasificacion_id).map((c) => [c.id, c.nombre]), v.clasificacion_id ? null : 'Según su puesto')) : ''}${campo('Área de la nómina', sel('area', N.AREAS, null))}${campo('Se le paga', sel('frecuencia_pago', [['MENSUAL', 'Mensual'], ['QUINCENAL', 'Quincenal']], 'Según la empresa'))}</div>`}
               ${campo('Forma de pago', sel('forma_pago', [['TRANSFERENCIA', 'TRANSFERENCIA'], ['CHEQUE', 'CHEQUE'], ['EFECTIVO', 'EFECTIVO']], null))}${campo('Banco', bancos.length ? sel('banco', bancos) : inp('banco'))}
               <div class="ne-cuenta ne-ancho">${campo('Cuenta bancaria', inp('cuenta_bancaria'))}${campo('Clave reloj', inp('clave_reloj'))}${campo('# Locker', inp('locker'))}</div>
               <div class="ne-marcaje ne-ancho"><div class="ne-checks">${check('marca_reloj', 'Marca reloj')}${check('paga_extras', 'Paga horas extra')}${check('paga_irtra', 'Paga IRTRA')}</div>${campo('Celular de marcaje', inp('celular_marcaje'))}${campo('Dónde trabaja', sel('lugar_trabajo', [['DENTRO', 'Dentro de la empresa'], ['FUERA', 'Fuera de la empresa']], st.nuevo ? 'Según el puesto' : null))}</div></div></section>
@@ -438,7 +439,7 @@
         const f = ctx.pDet.querySelector('form.ne-form'); if (!f) return null;
         const o = { de: st.nuevo ? 'nuevo' : st.actualId };
         f.querySelectorAll('input[name], select[name]').forEach((el) => { if (el.name === 'persona') return; o[el.name] = el.type === 'checkbox' ? el.checked : el.value; });
-        o.persona_id = Number(o.persona_id) || null; ['departamento_id', 'puesto_id', 'tipo_empleado_id', 'turno_id'].forEach((k) => { o[k] = Number(o[k]) || null; });
+        o.persona_id = Number(o.persona_id) || null; ['departamento_id', 'puesto_id', 'tipo_empleado_id', 'turno_id', 'clasificacion_id'].forEach((k) => { o[k] = Number(o[k]) || null; });
         return o;
       }
       async function guardar(form) {
@@ -462,6 +463,7 @@
         if (conPlan()) Object.assign(v, { ejecuta_tareas: !!o.ejecuta_tareas, tareas_frecuencias: FREC.map(([k]) => k).filter((k) => o[`tf_${k}`]), sucursal_id: Number(o.sucursal_id) || null, perfil_id: nul('perfil_id') });
         if (v.ejecuta_tareas && !v.tareas_frecuencias.length) { st.tab = 'tareas'; return msg('Plan de tareas: marca al menos una frecuencia o quita la casilla.'); }
         // Área y frecuencia de pago (script 742).
+        if (B.clases.length && o.clasificacion_id) v.clasificacion_id = o.clasificacion_id;
         if (!B.empleados.length || N.conArea(B)) Object.assign(v, { area: o.area || 'ADMINISTRATIVA', frecuencia_pago: nul('frecuencia_pago') });
         if (e) Object.assign(v, { estado: o.estado, fecha_baja: nul('fecha_baja'), motivo_baja: o.estado === 'BAJA' ? up('motivo_baja') : nul('motivo_baja') });
         else Object.assign(v, { estado: o.estado || 'ACTIVO', fecha_baja: nul('fecha_baja') });
@@ -543,7 +545,7 @@
         const t = ev.target;
         if (t.matches('[data-rd]')) { await N.respaldo.atender(ev, () => st.susp || [], cargarTab); return; }
         const cm = ctx.cambioOrgLoc(ev); if (cm === 'org' || cm === 'loc') { st.actualId = null; st.nuevo = false; st.borrador = null; return cargar(); }
-        if (t.name === 'ver' && t.closest('.bk-filtros')) { st.ver = t.value; if (!st.nuevo && actual() && !lista0().some((x) => x.id === st.actualId)) st.actualId = null; if (!st.nuevo && !actual()) { st.borrador = null; elegirInicial(); return pintar(); } return selector(); }
+        if (['ver', 'clase'].includes(t.name) && t.closest('.bk-filtros')) { st[t.name] = t.value; if (!st.nuevo && actual() && !lista0().some((x) => x.id === st.actualId)) st.actualId = null; if (!st.nuevo && !actual()) { st.borrador = null; elegirInicial(); return pintar(); } return selector(); }
         if (t.matches('[data-emp]')) { const x = t.value.trim(), l = lista0(); const e = l.find((y) => etqEmp(y) === x) || l.find((y) => String(y.codigo) === x || (y.dpi && y.dpi.replace(/\D/g, '') === x.replace(/\D/g, '')) || nombre(y).toLowerCase() === x.toLowerCase()); if (e) return abrirEmp(e.id); return selector(); }
         if (t.matches('[data-foto]')) { const fl = t.files?.[0]; t.value = ''; return elegirFoto(fl); }
         if (t.matches('select[data-mini]')) { const m = t.previousElementSibling; if (m) m.value = t.selectedOptions[0]?.dataset.cod || ''; }
@@ -581,9 +583,9 @@
       cont.addEventListener('click', async (ev) => {
         if (ev.target.closest('[data-accion="per-lista"]')) { const i = ev.target.closest('form').elements.persona; const l = i.form.querySelector('.ne-per-lista'); if (l && !l.hidden) return cerrarPer(i.form); listaPer(i, true); i.focus(); return; }
         const ex = ev.target.closest('[data-exp]');
-        if (ex) return exportar({ titulo: 'Empleados', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Empleados', archivo: 'empleados', parametros: [`Empresa: ${empresaDe(ctx)}`, `Mostrar: ${st.ver}`],
-          columnas: [col('Emp.', 'texto', 7), col('Nombre', 'texto', 32), col('Tipo de empleado', 'texto', 18), col('Área', 'texto', 18), col('DPI', 'texto', 16), col('Afiliación IGSS', 'texto', 14), col('Unidad organizacional', 'texto', 22), col('Cargo', 'texto', 22), col('Ingreso', 'texto', 11), col('Salario Q', 'monto', 13), col('Bonificación Q', 'monto', 12), col('Estado', 'texto', 10)],
-          filas: lista0().map((x) => ({ valores: [String(x.codigo), nombre(x), X.tipos.find((t) => t.id === x.tipo_empleado_id)?.nombre || '', N.areaTxt(x.area || 'ADMINISTRATIVA'), x.dpi || '', x.igss_afiliacion || '', deptoTxt(B, x.departamento_id), B.puestos.find((p) => p.id === x.puesto_id)?.nombre || '', fmt.fechaDia(x.fecha_ingreso), r2(x.salario_base), r2(x.bonificacion), x.estado] })) }, ex.dataset.exp, false);
+        if (ex) return exportar({ titulo: 'Empleados', orgId: ctx.sel.org, locId: ctx.sel.loc, hoja: 'Empleados', archivo: 'empleados', parametros: [`Empresa: ${empresaDe(ctx)}`, `Mostrar: ${st.ver}`, ...(st.clase ? [`Clasificación: ${N.claseTxt(B, st.clase)}`] : [])],
+          columnas: [col('Emp.', 'texto', 7), col('Nombre', 'texto', 32), col('Tipo de empleado', 'texto', 18), col('Clasificación', 'texto', 18), col('Área', 'texto', 18), col('DPI', 'texto', 16), col('Afiliación IGSS', 'texto', 14), col('Unidad organizacional', 'texto', 22), col('Cargo', 'texto', 22), col('Ingreso', 'texto', 11), col('Salario Q', 'monto', 13), col('Bonificación Q', 'monto', 12), col('Estado', 'texto', 10)],
+          filas: lista0().map((x) => ({ valores: [String(x.codigo), nombre(x), X.tipos.find((t) => t.id === x.tipo_empleado_id)?.nombre || '', N.claseTxt(B, x.clasificacion_id, ''), N.areaTxt(x.area || 'ADMINISTRATIVA'), x.dpi || '', x.igss_afiliacion || '', deptoTxt(B, x.departamento_id), B.puestos.find((p) => p.id === x.puesto_id)?.nombre || '', fmt.fechaDia(x.fecha_ingreso), r2(x.salario_base), r2(x.bonificacion), x.estado] })) }, ex.dataset.exp, false);
         if (ev.target.closest('.rd-doc')) { await N.respaldo.atender(ev, () => st.susp || [], cargarTab); return; }
         const tab = ev.target.closest('[data-tab]');
         if (tab) {

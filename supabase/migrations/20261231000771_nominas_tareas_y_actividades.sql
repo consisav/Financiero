@@ -387,6 +387,9 @@ begin
 end $$;
 
 -- ---------- 6. Permisos ----------
+-- El script 775 les agrega el tipo de actividad: si repites este, vuelve a ejecutar el 775.
+drop view if exists public.nom_tareas_vista;
+drop view if exists public.nom_tareas_detalle;
 create or replace view public.nom_tareas_vista with (security_invoker = true) as
   select t.*, public.nom_tarea_frecuencia(t) frecuencia_txt, coalesce(s.descripcion, 'GENERAL') sistema from public.nom_tareas t left join public.modulos_sistema s on s.id = t.modulo_id;
 -- Un renglón por actividad registrada, con sus nombres. a_tiempo: realizada en su mismo día de trabajo.

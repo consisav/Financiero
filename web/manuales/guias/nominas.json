@@ -17260,14 +17260,14 @@
  "nom-tareas": {
   "puntos": [
    "Aquí se define qué actividades hay que hacer, de qué sistema son, cada cuánto se repiten, dónde se realizan y a quién le tocan.",
-   "Hay seis tipos: por horas, diaria, semanal, mensual, por rango de fechas (cada dos o tres semanas, por ejemplo) y una sola vez.",
+   "Hay seis periodicidades: por horas, diaria, semanal, mensual, por rango de fechas (cada dos o tres semanas, por ejemplo) y una sola vez.",
    "Cada día el sistema crea solo las actividades de cada empleado, todas pendientes. No las crea en vacaciones, suspensiones ni descansos.",
    "Modificar una actividad aplica desde hoy: lo que ya se registró no cambia."
   ],
   "pasos": [
    "Entra a Nóminas y planillas › Tareas y Actividades y elige {empresa}.",
    "Pulsa «Nueva actividad», escribe su nombre, el sistema al que pertenece y cómo se realiza.",
-   "Elige el tipo de actividad y completa su frecuencia: cada cuánto, qué días, a qué hora y desde qué fecha.",
+   "Elige el tipo de actividad de su negocio, la periodicidad y completa la frecuencia: cada cuánto, qué días, a qué hora y desde qué fecha.",
    "En «Días para registrarla» indica cuántos días después todavía se puede marcar; con 0, solo el mismo día.",
    "Si es del cultivo o la avícola, elige el invernadero, la nave o el lote donde se realiza.",
    "En «¿A quién le toca?» elige tipo de empleado, sucursal, área, puesto o un empleado; abajo se ve a cuántos alcanza.",
@@ -17315,7 +17315,7 @@
   ],
   "pasos": [
    "Entra a Nóminas y planillas › Registro de tareas y actividades, elige {empresa} y la fecha.",
-   "Filtra por empleado, área de trabajo, sistema, tipo de actividad o estado si lo necesitas.",
+   "Filtra por empleado, área de trabajo, sistema, periodicidad o estado si lo necesitas.",
    "Pulsa «Realizada» en el renglón, o «No realizada» y elige la justificación.",
    "Escribe la observación del renglón; se guarda al salir de la casilla.",
    "Para marcar varias a la vez, selecciona sus casillas y usa los botones de arriba de la tabla.",
@@ -17327,7 +17327,7 @@
   "puntos": [
    "Muestra en este momento qué tiene cada empleado: lo atrasado, lo que le toca ahora, lo pendiente, lo realizado y lo que no se realizó.",
    "Se separa por área: administrativas, cultivo y avícola. Cada una se agrupa por unidad, puesto, tipo de empleado, empresa, sucursal u organización.",
-   "El cultivo también se agrupa por invernadero y lote; la avícola, por nave y lote; y todas, por actividad y tipo de actividad.",
+   "El cultivo también se agrupa por invernadero y lote; la avícola, por nave y lote; y todas, por actividad, tipo de actividad y periodicidad.",
    "Se actualiza solo cada minuto."
   ],
   "pasos": [
@@ -17347,7 +17347,7 @@
   ],
   "pasos": [
    "Entra a Nóminas y planillas › Reporte de tareas y actividades y elige organización, empresa, sucursal y empleado, o todos.",
-   "Elige el período, el tipo de actividad y el sistema.",
+   "Elige el período, la periodicidad y el sistema; en «Por actividad» agrupa por tipo de negocio, grupo o tipo de actividad.",
    "En «Resumen» cambia «Comparar por» para ver el cumplimiento y la eficiencia por organización, empresa, sucursal, área o empleado.",
    "En «Consolidado» comprueba que asignado menos ejecutado cuadre con lo no realizado, lo vencido y lo pendiente.",
    "En «Comparación de empleados» ve la posición de cada uno y su diferencia contra el promedio de los demás de su empresa.",
@@ -17355,5 +17355,35 @@
    "Descarga la pestaña en PDF o Excel con sus gráficas."
   ],
   "nota": "Antes de sacar conclusiones sobre un empleado, revisa sus justificaciones: la falta de materiales o de tiempo no depende solo de quien ejecuta."
+ },
+ "nom-clasificaciones": {
+  "puntos": [
+   "Aquí se marca a qué grupo pertenece cada empleado: administrativos, ventas, técnicos, mantenimiento, cultivo, avícola o los que agregue la empresa.",
+   "Cada empleado tiene una sola clasificación, para que se le pague en una sola nómina.",
+   "Los empleados nuevos quedan clasificados según su área, departamento y puesto; se puede cambiar cuando haga falta.",
+   "Cambiar la clasificación no cambia el área de la nómina, que define la cuenta del gasto, ni las nóminas ya generadas."
+  ],
+  "pasos": [
+   "Entra a Nóminas y planillas › Catálogos › Personal › Clasificación de empleados y elige {empresa}.",
+   "En la fila de cada empleado marca la columna de su clasificación. Los cambios quedan señalados hasta que guardas.",
+   "Pulsa «Guardar»; con «Deshacer» vuelves a lo que estaba.",
+   "Con «Nueva clasificación» agregas un grupo propio; con el lápiz le cambias el nombre o lo inactivas.",
+   "En la tarjeta de un grupo pulsa «Su nómina» para calcular la planilla solo de ese personal."
+  ],
+  "nota": "Si la nómina de todas las clasificaciones ya paga un período, el sistema no deja generar otra de una sola clasificación para ese mismo período."
+ },
+ "nom-tareas-tipos": {
+  "puntos": [
+   "Es el catálogo de los tipos de actividades de cada negocio: avícola, cultivo y los que agregue la empresa, ordenados por grupo.",
+   "Cada actividad del catálogo Tareas y Actividades puede llevar su tipo; así el tablero y el reporte se agrupan por él."
+  ],
+  "pasos": [
+   "Entra a Nóminas y planillas › Catálogos › Tareas y actividades › Tipos de actividades por negocio y elige {empresa}.",
+   "Si la empresa todavía no los tiene, pulsa «Cargar catálogo avícola» o «Cargar catálogo de cultivo».",
+   "Con «Nuevo tipo» agregas otro: negocio, grupo, nombre y qué comprende. Escribe un negocio nuevo para abrir otro catálogo.",
+   "Toca el número junto a un tipo para ver las actividades que lo usan.",
+   "El lápiz modifica un tipo o lo inactiva: deja de ofrecerse, pero las actividades que ya lo tienen lo conservan."
+  ],
+  "nota": "El tipo dice de qué trabajo se trata; la periodicidad, cada cuánto se repite."
  }
 }
