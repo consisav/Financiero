@@ -122,7 +122,7 @@
       Object.entries(pags).forEach(([k, pag]) => { if (d.tablas[k]) TT[k] = { ...d.tablas[k](), pag, cortes: null }; });
       window.CUENTAS_XLSX.ajustarAlto(cont); dibujar(); ctx.pDet.querySelectorAll('[data-t]').forEach((e) => { const k = e.dataset.t, pag = pags[k]; if (TT[k]) TT[k].pag = 0; pintarTabla(k); if (pag && TT[k].cortes.length > 1) { TT[k].pag = Math.min(pag, TT[k].cortes.length - 1); pintarTabla(k); } }); d.despues?.();
     };
-    p.repintarTabla = (id) => { delete TT[id]; pintarTabla(id); }; p.dibujar = dibujar;
+    p.repintarTabla = (id) => { delete TT[id]; pintarTabla(id); }; p.ajustarTabla = pintarTabla; p.dibujar = dibujar;
     p.cargar = async (conserva) => {
       const v = ++vez; if (!ctx.sel.loc) { ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', meta.icono); return; }
       if (!conserva) { listo = false; ctx.pDet.innerHTML = `<div class="tk-vacio">${esc(meta.espera || 'Cargando la información…')}</div>`; }
