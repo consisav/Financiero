@@ -278,7 +278,7 @@
       rev = []; act = -1; rep = null; avisosLiq = []; det = null; sel = null; asiento = null; editando = false; pend = null; cx = null; revs = []; repes = []; resumen = null; f.sit = '';
       filtros(); ctx.pDet.innerHTML = '<p class="vacio">Cargando…</p>'; if (!ctx.sel.loc) return;
       const loc = ctx.sel.loc;
-      const [cs, ct, pv, ap] = await Promise.all([ctx.cuentasBancarias(), ctx.cuentasContables(), window.UI.todo(sb.from('proveedores').select('id, codigo, nombre_comercial, nombre_fiscal, titular_cuenta, cuenta_bancaria, nit').eq('localidad_id', loc).order('nombre_comercial').order('id')),
+      const [cs, ct, pv, ap] = await Promise.all([ctx.cuentasBancarias(), ctx.cuentasContables(), window.UI.todo(sb.from('proveedores').select('id, codigo, nombre_comercial, nombre_fiscal, titular_cuenta, cuenta_bancaria, nit, banco_id, tipo_cuenta, moneda_id').eq('localidad_id', loc).order('nombre_comercial').order('id')),
         window.UI.todo(sb.from('banco_boleta_cuentas').select('cuenta, proveedor_id, cuenta_id').eq('localidad_id', loc).order('cuenta'))]);
       if (loc !== ctx.sel.loc) return;
       if (ap.error) { ctx.pDet.innerHTML = `<p class="vacio">${esc(errorDe(ap.error))}</p>`; return; }
@@ -317,11 +317,21 @@
     }
     async function elegir(id) {
       f.nc = null;
-      act = -1; sel = id; editando = false; pend = null; cx = null; if (!id) { det = null; asiento = null; revs = []; return pintar(); }
+      act = -1; sel = id; editando = false; pend = null; cx = null; comp.cerrar(); if (!id) { det = null; asiento = null; revs = []; return pintar(); }
       const t = ++turno;
       try { const [d, rv] = await Promise.all([leerDetalle(sb, id), V.leerRev(sb, id)]), a = await asientoDe(sb, d); if (t !== turno) return; det = d; asiento = a; revs = rv; cx = null; } catch (e) { aviso(errorDe(e)); }
-      pintar();
+      pintar(); if (completable(det)) { await comp.abrir(det); if (t === turno || comp.activa(det)) pintar(); }
     }
+    // Boleta pendiente de aplicar: se completa ahí mismo con el proveedor y su cuenta bancaria (script 768).
+    const completable = (r) => !!r && ctx.admin && !enRev() && r.estado === 'REGISTRADA' && !r.nota_folio && !codDe(r)?.copia && !V.esIgss(r) && !r.datos?.pendiente?.length && !faltan(r).length;
+    const comp = window.BOLETA_COMPLETAR({ sb, ctx, COLS: COLS_SALDO, falla, conCuenta, etqP, pistasHtml, errorDe, provs: () => provs, cuenta: cb, cuentaTxt: (id) => cuentaTxt(id), enCuenta: (c, r) => enCuenta(c, r), tope: (x, r) => tope(x, r), topes: (r) => topes(r), ponerCambio: (r) => ponerCambio(r), pistas: (r, l) => pistas(r, l), revisar: (r) => revisar(r), carga: (r) => carga(r), pintar: () => pintar(), repintar: () => repintar(),
+      simple: (r) => /tipo de cambio/.test(faltaTxt(r)), buscarProv: (v) => buscarProv(v), buscarCta: (v) => buscarCta(v),
+      listo: async (d) => {
+        marcas.t = 0; rep = null; const loc = ctx.sel.loc, [pv, ap] = await Promise.all([d.proveedores?.length ? sb.from('proveedores').select('id, codigo, nombre_comercial, nombre_fiscal, titular_cuenta, cuenta_bancaria, nit, banco_id, tipo_cuenta, moneda_id').in('id', d.proveedores.map((x) => x.id)) : {}, window.UI.todo(sb.from('banco_boleta_cuentas').select('cuenta, proveedor_id, cuenta_id').eq('localidad_id', loc).order('cuenta'))]);
+        (pv.data || []).forEach((p) => { const i = provs.findIndex((x) => x.id === p.id); if (i >= 0) provs[i] = p; else provs.push(p); }); if (ap.data) aprender(ap.data); await cargar(d.id);
+      } });
+    const buscarProv = (v) => (!v ? null : provs.find((x) => etqP(x) === v) || provs.find((x) => String(x.codigo) === v) || provs.find((x) => norm(x.nombre_comercial) === norm(v)) || null);
+    const buscarCta = (v) => (!v ? null : contables.find((x) => `${x.nombre} — ${x.codigo}` === v) || contables.find((x) => x.codigo === v) || null);
     // Boletas con algún renglón del proveedor elegido.
     async function leerProv() { delProv = null; if (!pv.activo) return; const { data } = await window.UI.todo(pv.q(sb.from('banco_boleta_lineas').select('id, boleta_id')).order('id')); delProv = new Set((data || []).map((x) => x.boleta_id)); }
     // Boletas registradas a las que les falta el proveedor, la cuenta u otro dato.
@@ -589,10 +599,10 @@
     // El mismo documento con otro número: dice cuál es el original y no deja contabilizarlo otra vez.
     const copiaHtml = (r) => { const c = !enRev() && codDe(r)?.copia; return c ? `<p class="cg-aviso bbc-err">${ico('ti-copy-off')} <span><b>Es el mismo documento que la boleta ${c.numero}</b> · <span>Lote ${esc(c.lote)}</span>${c.folio ? ` · <span>Ya contabilizada con la nota ${c.folio}, póliza ${c.poliza || '—'}</span>` : ''}<br>No se registra dos veces: elimina esta copia.</span> <button type="button" class="boton secundario-sm" data-copia="${c.original_id}" data-fecha="${r.fecha}">Ver la boleta ${c.numero}</button></p>` : ''; };
     function ficha(r, ed) {
-      const imp = enRev() || editando ? impide(r) : null, contada = !!r.nota_folio, puede = ctx.admin && !enRev() && r.estado === 'REGISTRADA';
+      const cp = !editando && comp.activa(r), imp = enRev() || editando ? impide(r) : null, contada = !!r.nota_folio, puede = ctx.admin && !enRev() && r.estado === 'REGISTRADA';
       if (enRev()) r.cta = ctaDe(r); else if (editando) r.cta = ctaDe(r) || r.cta;
       const b1 = (a, i, t, cls = 'secundario-sm') => `<button type="button" class="boton ${cls}" data-a="${a}">${ico(i)} ${t}</button>`, acc = [];
-      if (puede && !editando) {
+      if (puede && !editando && !cp) {
         if (!r.verificada_en) acc.push(b1('verificar', 'ti-eye-check', 'Verificar', contada ? 'secundario-sm' : 'primario-sm'));
         if (!contada && !codDe(r)?.copia) acc.push(b1('contabilizar', 'ti-book-2', revs.length ? 'Volver a aplicar' : 'Contabilizar', r.verificada_en ? 'primario-sm' : 'secundario-sm'));
         if (r.sin_liquidar && !r.cerrada_en) acc.push(b1('liquidar', 'ti-file-dollar', 'Liquidar'));
@@ -606,13 +616,13 @@
           <small>${ed || V.esIgss(r) ? '' : `${lineaBanco(r)} · `}<span class="notranslate">${esc(r.archivo?.name || r.archivo || '')}</span></small></div>${enRev() ? `<span class="bec-chip ${estadoRev(r)[0]}">${estadoRev(r)[1]}</span>` : chipDe(r)}<span class="bec-esp"></span>
           ${enRev() && !V.esIgss(r) && (r.manual || /igss/i.test(`${r.convenio || ''} ${r.archivo?.name || ''} ${r.lineas.map((l) => `${l.nombre} ${l.descripcion}`).join(' ')}`)) ? `<button type="button" class="boton secundario-sm" data-a="a-igss" title="Usar el formato de las planillas del IGSS">${ico('ti-id')} Es planilla del IGSS</button>` : ''}${r.ruta || r.archivo instanceof File ? `<button type="button" class="boton secundario-sm" data-a="ver">${ico('ti-file-search')} Ver documento</button>` : ''}${acc.join('')}
           ${(enRev() && !r.ya) || editando ? `<button type="button" class="boton secundario-sm" data-a="releer" title="Volver a reconocer el banco, la cuenta y los pagos del documento" ${ocupado ? 'disabled' : ''}>${ico('ti-refresh')} Volver a leer</button>` : ''}${editando ? `<button type="button" class="boton secundario-sm" data-a="cancelar">Cancelar</button><button type="button" class="boton primario-sm" data-a="guardar" ${imp || ocupado ? 'disabled' : ''}>${ico('ti-device-floppy')} Guardar</button>`
-          : puede && !contada ? `<button type="button" class="boton secundario-sm" data-a="editar">${ico('ti-pencil')} Modificar</button>${docContable(r)}<button type="button" class="boton secundario-sm rp-peligro" data-a="anular">${ico('ti-ban')} Anular</button>` : ''}${ctx.admin && !enRev() && !editando ? `<button type="button" class="boton secundario-sm rp-peligro" data-a="eliminar" title="Eliminar definitivamente, con justificación">${ico('ti-trash')} Eliminar</button>` : ''}</header>
-        ${copiaHtml(r)}${repesHtml()}${r.otra && enRev() ? `<p class="cg-aviso">${ico('ti-building')} Esta boleta se debitó de una cuenta de ${esc(ctx.localidad(r.otra)?.nombre_comercial || 'otra empresa')}. <button type="button" class="boton primario-sm" data-a="otra-empresa">Cambiar a esa empresa</button></p>` : ''}${r.ya && enRev() ? `<p class="cg-aviso">${ico('ti-copy-off')} <span>No se registra: este documento está duplicado, ya es la boleta ${r.ya}.</span> <button type="button" class="boton secundario-sm" data-a="ver-ya">Ver la boleta</button></p>` : ''}${enRev() || editando ? notaHtml(r) : ''}${[...(r.avisos || []), r.ya ? '' : imp ? imp : enRev() ? faltaTxt(r) : '', enRev() ? dif : '', editando && r.datos?.pendiente?.length ? `Al guardar confirmas lo que se registró de forma provisional: ${r.datos.pendiente.map((k) => PROVISIONAL[k] || k).join(', ')}.` : '', !enRev() && !editando && !contada && r.estado === 'REGISTRADA' && incompletas.has(r.id) ? 'Pendiente de aplicar: falta identificar el proveedor, la cuenta u otro dato. Presiona Modificar para completarla.' : ''].filter(Boolean).map((t) => `<p class="cg-aviso">${ico('ti-alert-triangle')} ${esc(t)}</p>`).join('')}${r.ocr ? `<p class="cg-aviso cg-info">${ico('ti-scan')} Leída de una imagen: compara los datos con el documento.</p>` : ''}
+          : puede && !contada ? `<button type="button" class="boton secundario-sm" data-a="editar">${ico('ti-pencil')} Modificar</button>${cp ? '' : docContable(r)}<button type="button" class="boton secundario-sm rp-peligro" data-a="anular">${ico('ti-ban')} Anular</button>` : ''}${ctx.admin && !enRev() && !editando ? `<button type="button" class="boton secundario-sm rp-peligro" data-a="eliminar" title="Eliminar definitivamente, con justificación">${ico('ti-trash')} Eliminar</button>` : ''}</header>
+        ${copiaHtml(r)}${repesHtml()}${r.otra && enRev() ? `<p class="cg-aviso">${ico('ti-building')} Esta boleta se debitó de una cuenta de ${esc(ctx.localidad(r.otra)?.nombre_comercial || 'otra empresa')}. <button type="button" class="boton primario-sm" data-a="otra-empresa">Cambiar a esa empresa</button></p>` : ''}${r.ya && enRev() ? `<p class="cg-aviso">${ico('ti-copy-off')} <span>No se registra: este documento está duplicado, ya es la boleta ${r.ya}.</span> <button type="button" class="boton secundario-sm" data-a="ver-ya">Ver la boleta</button></p>` : ''}${enRev() || editando || cp ? notaHtml(r) : ''}${[...(r.avisos || []), r.ya ? '' : imp ? imp : enRev() ? faltaTxt(r) : '', enRev() ? dif : '', editando && r.datos?.pendiente?.length ? `Al guardar confirmas lo que se registró de forma provisional: ${r.datos.pendiente.map((k) => PROVISIONAL[k] || k).join(', ')}.` : '', !enRev() && !editando && !contada && r.estado === 'REGISTRADA' && incompletas.has(r.id) ? (cp ? '' : 'Pendiente de aplicar: falta identificar el proveedor, la cuenta u otro dato. Presiona Modificar para completarla.') : ''].filter(Boolean).map((t) => `<p class="cg-aviso">${ico('ti-alert-triangle')} ${esc(t)}</p>`).join('')}${r.ocr ? `<p class="cg-aviso cg-info">${ico('ti-scan')} Leída de una imagen: compara los datos con el documento.</p>` : ''}
         ${r.estado === 'ANULADA' ? `<p class="cg-aviso">Anulada: ${esc(r.motivo_anulacion)}</p>` : ''}
-        ${ed || V.esIgss(r) ? encabezado(r, opc) : ''}${ed ? '' : pasosHtml(r)}${V.barra(r, palDe(r, f.pal), revs.length)}
-        <div class="bbp-pc">${paletaHtml(r, f.pal, { a: asiento, cx, revs, ed, extra: pendientes })}${ed && r.manual && !V.esIgss(r) && f.pal === 'pagos' ? `<button type="button" class="boton secundario-sm bbp-mas" data-a="lin-mas">${ico('ti-plus')} Agregar pago</button>` : ''}</div>`;
+        ${ed || V.esIgss(r) ? encabezado(r, opc) : ''}${ed ? '' : cp ? pasosHtml(r).replace('class="bbp-pasos', 'class="bbp-pasos bpc-pasos') : pasosHtml(r)}${V.barra(r, palDe(r, f.pal), revs.length)}
+        <div class="bbp-pc">${cp && f.pal === 'pagos' ? comp.html() : paletaHtml(r, f.pal, { a: asiento, cx, revs, ed, extra: pendientes })}${ed && r.manual && !V.esIgss(r) && f.pal === 'pagos' ? `<button type="button" class="boton secundario-sm bbp-mas" data-a="lin-mas">${ico('ti-plus')} Agregar pago</button>` : ''}</div>`;
     }
-    const chipDe = (x) => (/^POR/.test(x.situacion || '') && incompletas.has(x.id) ? `<span class="bec-chip amb" title="Tiene datos por identificar: ábrela y presiona Modificar">${ico('ti-clock')} Pendiente de aplicar</span>` : chipPaso(x.paso, x.sin_liquidar));
+    const chipDe = (x) => (/^POR/.test(x.situacion || '') && incompletas.has(x.id) ? `<span class="bec-chip amb" title="Tiene datos por identificar: ábrela para completarla">${ico('ti-clock')} Pendiente de aplicar</span>` : chipPaso(x.paso, x.sin_liquidar));
     // ---------- Maestro, detalle y paletas ----------
     const nomB = (d) => ctx.banco(cb(d.cuenta_bancaria_id)?.banco_id)?.nombre || d.siglas || '', simD = (d) => simDe(d.cuenta_bancaria_id), kDe = (r) => codDe(r)?.maestro_id || 0;
     nomB.cta = (d) => cb(d.cuenta_bancaria_id)?.numero;
@@ -696,11 +706,11 @@
           ${r && r.estado !== 'ANULADA' ? `<div class="bbp-fc"><h4>${ico('ti-book-2')} ${r.partida_id ? `Partida ${r.partida_mes}-${r.partida_numero}` : 'Asiento propuesto'} · lote <span class="notranslate">${esc(r.lote)}</span></h4><span class="bec-esp"></span><span class="bbp-pgr" data-pager="asiento"></span>${ctx.admin ? (r.nota_folio ? `<button type="button" class="boton secundario-sm rp-peligro" data-a="reversar" ${r.conciliado ? 'disabled title="La nota ya está conciliada"' : ''}>${ico('ti-arrow-back-up')} Reversar</button>` : `<button type="button" class="boton primario-sm" data-a="contabilizar">${ico('ti-book-2')} Contabilizar</button>`) : ''}</div>${r.nota_folio ? lazos(r) : ''}${tablaAsiento(asiento)}` : ''}</div>`;
     }
     function pintar() {
-      const r = r0(), conCtas = f.tab === 'conta' || enRev() || editando;
+      const r = r0(), ca = comp.activa(r), conCtas = f.tab === 'conta' || enRev() || editando || ca;
       const por = lista.filter((x) => /^POR/.test(x.situacion)).length;
       ctx.pDet.innerHTML = `<div class="bbp-form"><div class="bbp-cab">${pestanas([{ id: 'boletas', icono: 'ti-receipt-2', texto: 'Boletas', n: rev.length + lista.length }, { id: 'conta', icono: 'ti-settings-automation', texto: 'Contabilización automática', n: por || '' }, { id: 'reporte', icono: 'ti-report', texto: 'Reporte de boletas' }, { id: 'bitacora', icono: 'ti-history', texto: 'Bitácora' }], f.tab)}${f.tab === 'boletas' ? zona() : ''}</div>
         ${/reporte|bitacora/.test(f.tab) ? '<div class="bbp-repc"></div>' : f.tab === 'conta' ? vistaConta() : `<div class="bbp-cuerpo bbc"><aside class="bbp-izq">${listaHtml()}</aside><section class="bbp-der">${r ? `${maestroCarga(r)}<div class="bbc-dos">${detalleCarga(r)}<section class="bbc-ap" aria-label="Aplicación del documento">${elegidoNc(r) ? noRegistrada(elegidoNc(r)) : ficha(r, enRev() || editando)}</section></div>` : `${repesHtml()}${ctx.vacio('Arrastra las boletas de pago del banco para registrarlas.', 'ti-receipt-2')}`}</section></div>`}
-        <datalist id="bbp-prov">${enRev() || editando ? provs.map((p) => `<option value="${esc(etqP(p))}"></option>`).join('') : ''}</datalist><datalist id="bbp-ctas">${conCtas ? contables.map((c) => `<option value="${esc(`${c.nombre} — ${c.codigo}`)}"></option>`).join('') : ''}</datalist></div>`;
+        <datalist id="bbp-prov">${enRev() || editando || ca ? provs.map((p) => `<option value="${esc(etqP(p))}"></option>`).join('') : ''}</datalist><datalist id="bbp-ctas">${conCtas ? contables.map((c) => `<option value="${esc(`${c.nombre} — ${c.codigo}`)}"></option>`).join('') : ''}</datalist></div>`;
       V.paginar(ctx.pDet);
       if (f.tab === 'boletas' && f.pal === 'banco' && r?.id && !r.bx) V.leerBanco(sb, r).then((x) => x, (e) => ({ error: errorDe(e) })).then((x) => { r.bx = x; if (r === r0()) pintar(); });
       if (f.tab === 'boletas' && f.pal === 'cxp' && r && !V.esIgss(r) && !cx) { r.cta = r.cta || ctaDe(r); V.leerCxp(sb, r).then((x) => x, (e) => ({ error: errorDe(e) })).then((x) => { if (r !== r0() || cx) return; cx = x; pintar(); }); }
@@ -718,7 +728,7 @@
     // Vuelve a dibujar sin perder el campo en el que se estaba escribiendo.
     async function repintar(guarda) {
       cx = null; if (guarda && enRev()) anotar(r0());
-      const e = document.activeElement, q = e?.closest?.('.bbp-form') && ['data-m', 'data-k'].map((a) => e.getAttribute(a) && `${e.closest('[data-l]') ? `[data-l="${e.closest('[data-l]').dataset.l}"] ` : ''}${e.closest('[data-f]') ? `[data-f="${e.closest('[data-f]').dataset.f}"] ` : ''}[${a}="${e.getAttribute(a)}"]`).find(Boolean);
+      const e = document.activeElement, q = e?.closest?.('.bbp-form') && ['data-m', 'data-k', 'data-q', 'data-qf', 'data-qa'].map((a) => e.getAttribute(a) && `${e.closest('[data-l]') ? `[data-l="${e.closest('[data-l]').dataset.l}"] ` : ''}${e.closest('[data-f]') ? `[data-f="${e.closest('[data-f]').dataset.f}"] ` : ''}[${a}="${e.getAttribute(a)}"]`).find(Boolean);
       await verAsiento(); pintar(); if (q) cont.querySelector(q)?.focus();
     }
 
@@ -734,7 +744,7 @@
       'a-banco'() { f.pal = 'banco'; pintar(); },
       async 'cerrar-b'() { const { error } = await sb.rpc('banco_boleta_paso', { p_boleta: sel, p_paso: 'CERRAR' }); if (error) return aviso(errorDe(error)); rep = null; aviso('Boleta cerrada.'); await cargar(sel); },
       async reabrir() { const m = motivo(`Motivo para reabrir la boleta del lote ${det.lote}:`); if (!m) return; const { error } = await sb.rpc('banco_boleta_paso', { p_boleta: sel, p_paso: 'REABRIR', p_motivo: m }); if (error) return aviso(errorDe(error)); rep = null; aviso('Boleta reabierta.'); await cargar(sel); },
-      registrar, async editar() { editando = true; pend = null; det.tcFijo = Number(det.tipo_cambio) > 0; f.pal = f.pal === 'datos' ? 'datos' : 'pagos'; topes(det); await ponerCambio(det); await revisar(det); pintar(); }, cancelar() { elegir(sel); },
+      registrar, ...comp.A, async editar() { comp.cerrar(); editando = true; pend = null; det.tcFijo = Number(det.tipo_cambio) > 0; f.pal = f.pal === 'datos' ? 'datos' : 'pagos'; topes(det); await ponerCambio(det); await revisar(det); pintar(); }, cancelar() { elegir(sel); },
       'ver-ya'() { return abrirIngresada(r0().yaB); }, 'repes-x'() { repes = []; resumen = null; pintar(); }, resumen() { verResumen(); },
       'nota-si'() { const r = r0(); r.nota_enlazar_id = r.notas[0].id; r.nota_nueva = false; repintar(true); }, 'nota-no'() { const r = r0(); r.nota_enlazar_id = null; r.nota_nueva = true; repintar(true); },
       async 'completar-ya'(_l, _i, _j, a) { if (ocupado) return; if (editando) return aviso('Guarda o cancela la modificación.'); const x = repes[Number(a.dataset.corrige)]; repes = []; resumen = null; await abrirIngresada(x.boleta); if (det?.id !== x.boleta.id) return; await A.editar(); return A.releer(); },
@@ -774,6 +784,8 @@
       }
     };
     cont.addEventListener('click', (e) => {
+      // Lo escrito para completar la boleta se pierde al salir de ella.
+      if (comp.sucia() && comp.activa(det) && !enRev() && e.target.closest('[data-b], [data-ri], [data-carga], [data-nc], [data-pestana], [data-orig], [data-copia], [data-repe], [data-maestro], [data-mac]')) { if (!window.confirm('Todavía no grabas lo que completaste de esta boleta. ¿Salir sin grabarlo?')) return; comp.cerrar(); }
       const ip = e.target.closest('[data-ir-pol]'); if (ip) return window.DETALLE.abrir(window.DETALLE.doc.partida(Number(ip.dataset.irPol)));
       const im = e.target.closest('[data-ir-mov]'); if (im) return window.DETALLE.abrir(window.DETALLE.doc.banco(Number(im.dataset.irMov)));
       const p = e.target.closest('[data-pestana]'); if (p) { if (editando) return aviso('Guarda o cancela la modificación.'); f.tab = p.dataset.pestana; if (f.tab === 'conta' && enRev()) return elegir(visibles()[0]?.id ?? null); if (f.tab === 'boletas' && !sel && !enRev() && rev.length) return elegirRev(0); return pintar(); }
@@ -792,7 +804,7 @@
       const rd = e.target.closest('[data-rdoc]'); if (rd) { const v = revs.find((x) => x.id === Number(rd.dataset.rdoc)); return V.documento(v, v.nota); }
       const rp = e.target.closest('[data-repe]'); if (rp) { if (editando) return aviso('Guarda o cancela la modificación.'); const x = repes[Number(rp.dataset.repe)]; if (x.boleta) return abrirIngresada(x.boleta); const i = rev.findIndex((r) => r.carga_id === x.carga.id); return i >= 0 ? elegirRev(i) : null; }
       if (ocupado) return;
-      const a = e.target.closest('[data-a]'); if (a && !a.disabled) { const i = Number(a.closest('[data-l]')?.dataset.l), j = Number(a.closest('[data-f]')?.dataset.f); return A[a.dataset.a]?.(r0()?.lineas?.[i], i, j, a); }
+      const a = e.target.closest('[data-a]'); if (a && !a.disabled) { const i = Number(a.closest('[data-l]')?.dataset.l), j = Number(a.closest('[data-f]')?.dataset.f); return /^comp-/.test(a.dataset.a) ? A[a.dataset.a](a) : A[a.dataset.a]?.(r0()?.lineas?.[i], i, j, a); }
       const ri = e.target.closest('[data-rs], [data-rq]') ? null : e.target.closest('[data-ri]'); if (ri) { if (editando) return aviso('Guarda o cancela la modificación.'); return elegirRev(Number(ri.dataset.ri)); }
       const rq = e.target.closest('[data-rq]'); if (rq) { const r = rev[Number(rq.dataset.rq)], ver = enRev(); return quitarDocs([r], async () => { await leerCodigos(); rev = rev.filter((x) => x !== r); rep = null; pend = null; if (!ver) return pintar(); act = Math.min(act, rev.length - 1); return enRev() ? repintar() : elegir(visibles()[0]?.id ?? null); }); }
       const b = e.target.closest('[data-b]'); if (b) { if (editando) return aviso('Guarda o cancela la modificación.'); return elegir(Number(b.dataset.b)); }
@@ -809,7 +821,8 @@
       if (t.matches('[data-archivos]')) { const xs = [...t.files]; t.value = ''; if (xs.length) leer(xs); return; }
       if (t.closest('.bbp-repc')) return;
       if (t.dataset.rs != null) { rev[Number(t.dataset.rs)].sel = t.checked; return pintar(); }
-      const r = r0(); if (!r || !(enRev() || editando)) return;
+      const r = r0(); if (r && !editando && comp.activa(r) && (t.dataset.q || t.dataset.qf || t.dataset.qa)) return comp.cambio(t);
+      if (!r || !(enRev() || editando)) return;
       if (t.dataset.m) {
         const k = t.dataset.m; if (/^d:/.test(k)) { r.datos = { ...r.datos, [k.slice(2)]: t.value.trim() }; if (k === 'd:clase') { const c = r.datos.clase; r.tipo_convenio = CLASES.find((x) => x[0] === c)?.[1]; r.lineas.forEach((l) => Object.assign(l, { tipo: /IMPUESTO|COMISION/.test(c) ? c : 'PAGO', prov: null, provTxt: '', via: '', cuenta_id: null, ctaTxt: '', viaCta: '', verCta: false, facturas: [] })); await reconocer(r); } return repintar(true); } r[k] = k === 'monto_total' ? q2(t.value) : k === 'tipo_cambio' ? Number(t.value) || null : k === 'cuenta_bancaria_id' ? Number(t.value) || null : t.value.trim();
         if (k === 'monto_total' && V.esIgss(r)) V.igss.ajustar(r);
