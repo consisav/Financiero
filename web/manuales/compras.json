@@ -1,5 +1,5 @@
 {
- "version": "2026.12b",
+ "version": "2026.12c",
  "titulo": "Manual del módulo Compras",
  "resumen": "Proveedores, órdenes de compra, ingreso de compras de bienes y servicios con lector de código de barras, carga de facturas SAT y XML FEL, notas, anticipos, consignación, contraseñas de pago, cuentas por pagar, kardex, costos y precios de proveedores.",
  "nombresTablas": {
@@ -415,9 +415,9 @@
   },
   {
    "tema": "Órdenes de compra",
-   "p": "Recepción de mercadería dice «en construcción», ¿dónde recibo lo que llegó?",
-   "r": "En Registros › Compras › Órdenes de compra › Órdenes de compra: «Nuevo», elige la orden autorizada, «Cargar saldos», escribe cantidad, lote y vencimiento, «Guardar» y «Aplicar inventario». Con «Generar factura» marcada y el documento del proveedor también se crea la compra.",
-   "pantalla": "ordenes-de-compra"
+   "p": "¿Dónde recibo lo que llegó de una orden?",
+   "r": "En Órdenes de compra › Recepción de mercadería: «Recibir» en la orden, cuenta con el lector o escribe lo aceptado, el lote y el vencimiento, y «Recibir e ingresar al inventario». Lo que no aceptas queda como reclamo al proveedor.",
+   "pantalla": "recepcion-de-mercaderia"
   },
   {
    "tema": "Ingreso de compras",
@@ -482,7 +482,7 @@
   {
    "tema": "Notas de crédito",
    "p": "¿Cómo registro una nota de crédito de un proveedor?",
-   "r": "En Procesar Compras › Notas crédito compras: «Nueva», tipo NOTA DE CRÉDITO, autorización, serie, número y fecha, el proveedor y la «Compra» de referencia, el tipo de ajuste, el detalle («Traer de la factura» o «Concepto»), «Contabilizar», «Guardar» y «Descargar». La opción «Notas de crédito de proveedores» del grupo Órdenes de compra todavía está en construcción.",
+   "r": "Si ya está en la SAT, en Notas de crédito de proveedores › «SAT sin registrar» pulsa «Registrar y contabilizar». Si no, en Procesar Compras › Notas crédito compras: «Nueva», sus datos, el proveedor, la «Compra» de referencia y el detalle. En ambos casos termina con «Contabilizar», «Guardar» y «Descargar».",
    "pantalla": "notas-credito-compras"
   },
   {
@@ -655,6 +655,18 @@
    "p": "¿Cómo imprimo las etiquetas de una compra?",
    "r": "En la compra presiona «Etiquetas»: los artículos llegan con su lote, vencimiento y cantidad. Elige productos o cajas, ajusta las cantidades y presiona «Imprimir».",
    "pantalla": "facturas-compra"
+  },
+  {
+   "tema": "Notas de crédito",
+   "p": "¿Cómo sé qué notas de crédito de la SAT me faltan por registrar?",
+   "r": "En Notas de crédito de proveedores › «SAT sin registrar», por empresa o por toda la organización. Si dice «El emisor no está en Proveedores», créalo primero en su catálogo con el mismo NIT.",
+   "pantalla": "notas-de-credito-proveedores"
+  },
+  {
+   "tema": "Órdenes de compra",
+   "p": "Recibí mal una mercadería, ¿cómo lo corrijo?",
+   "r": "En Recepción de mercadería › «Recepciones» abre su «Detalle»: «Sacar del inventario» y luego «Anular». La orden recupera lo pendiente y puedes recibirla de nuevo. Si ya tiene factura de compra, revierte desde Órdenes de compra.",
+   "pantalla": "recepcion-de-mercaderia"
   }
  ]
 }

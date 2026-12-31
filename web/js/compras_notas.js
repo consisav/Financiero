@@ -21,6 +21,9 @@
     const { sb } = ctx;
     const [y, m] = fmt.hoy().split('-');
     const f = { estado: 'TODAS', desde: `${y}-${m}-01`, hasta: fmt.hoy() };
+    // Nota pedida desde Notas de crédito de proveedores: se abre sin buscarla.
+    let pedida = null; try { pedida = JSON.parse(sessionStorage.getItem('compras.nota') || 'null'); sessionStorage.removeItem('compras.nota'); } catch { /* sin almacenamiento */ }
+    if (pedida?.fecha && pedida.fecha < f.desde) f.desde = pedida.fecha;
     let lista = [], proveedores = [], bodegas = [], productos = [], medidas = [], contables = [], compras = [];
     let actual = null, editando = false, pestana = 'DETALLE', sel = 0;
     let lineas = [], contable = [];
@@ -75,7 +78,8 @@
       ]);
       proveedores = p.data || []; bodegas = b.data || []; productos = pr.data || []; medidas = md.data || []; compras = cs.data || []; contables = ct;
       actual = null; editando = false;
-      await consultar(null);
+      const id = pedida?.loc === loc ? pedida.id : null; pedida = null;
+      await consultar(id);
     }
     async function consultar(id = actual?.id) {
       if (!ctx.sel.loc) { lista = []; return abrir(null); }

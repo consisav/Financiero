@@ -5191,383 +5191,116 @@
  },
  "recepcion-de-mercaderia": {
   "puntos": [
-   "Recepción en bodega de lo comprado contra la orden de compra autorizada: cantidad que llegó, lote, fabricación, vencimiento y costo de cada producto.",
-   "La opción del menú todavía no tiene pantalla propia (muestra «Recepción de mercadería: en construcción.»): la recepción se hace en Compras › Registros › Compras › Órdenes de compra › Órdenes de compra con «Cargar saldos» y «Aplicar inventario».",
-   "Una recepción parcial deja la orden RECIBIDA PARCIAL y lo pendiente se recibe con otro ingreso; al recibir todo la orden queda RECIBIDA."
+   "Es la mesa de la bodega: muestra las órdenes autorizadas que faltan por recibir y permite contar lo que llega contra cada una.",
+   "Lo aceptado crea el mismo ingreso de Órdenes de compra y suma en el inventario al aplicarlo. La factura del proveedor se registra aparte, en Ingreso de compras.",
+   "Lo que no se acepta (faltante, dañado, vencido o equivocado) queda como reclamo hasta que el proveedor lo repone o lo acredita."
   ],
   "pasos": [
-   "Ubica lo pendiente en Compras › Registros › Compras › Órdenes de compra › Consulta de Órdenes con el «Estado» POR RECIBIR; en el detalle de la orden el botón «Recibir» te lleva a Órdenes de compra.",
-   "En Compras › Registros › Compras › Órdenes de compra › Órdenes de compra elige la «Empresa» ({empresa}) y presiona «Nuevo».",
-   "Elige la «Orden de compra *» (solo aparecen las AUTORIZADA o RECIBIDA PARCIAL); se muestran su «Bodega» y el «Saldo de la orden». Revisa la «Fecha ingreso».",
-   "Presiona «Cargar saldos»: se traen los productos con lo que falta recibir (si ya se recibió todo aparece «La orden no tiene más saldo por recibir»).",
-   "En «Productos recibidos» cambia la «Cantidad» a lo que llegó realmente y escribe «Lote», «Fecha vencimiento» y «Fecha fabricación»; ajusta el «Costo unitario» si la factura trae otro precio.",
-   "Escribe los datos de la factura del proveedor («Serie doc.», «Documento», «Fecha doc.»), elige la «Transacción», la «Forma de pago» y los «Días crédito» y, si hay, el «Valor descuento».",
-   "Presiona «Guardar»: el ingreso queda VIGENTE y todavía no mueve existencias.",
-   "Deja marcada «Generar factura» y presiona «Aplicar inventario»: la mercadería entra a la bodega y, si el ingreso tiene documento, se crea la compra en Ingreso de compras.",
-   "Revisa en Consulta de Órdenes lo recibido y lo que queda por recibir. Si te equivocaste usa «Anular» (ingreso vigente) o «Revertir inventario» (ingreso aplicado; anula también la compra generada)."
+   "Entra a Compras › Registros › Compras › Órdenes de compra › Recepción de mercadería y elige {empresa}.",
+   "En «Por recibir» busca la orden y pulsa «Recibir». Si prefieres contar en papel, imprime la «Hoja de conteo».",
+   "Escribe la serie y el número de la factura o envío del proveedor.",
+   "Cuenta con el lector (cada lectura suma una unidad), escribe la cantidad en «Aceptado» o pulsa «Llegó todo».",
+   "Completa lote, vencimiento y fabricación. Con «+» agregas otro lote del mismo producto.",
+   "Lo que no aceptas va en «No aceptado», con su motivo y una observación.",
+   "Pulsa «Recibir e ingresar al inventario», o «Guardar conteo» si alguien más lo revisará antes de aplicarlo.",
+   "En «Recepciones» abre el «Detalle» para aplicar un conteo guardado, imprimir etiquetas, sacarlo del inventario o anularlo."
   ],
   "elementos": [
    {
-    "grupo": "Pantalla",
+    "grupo": "Pestañas",
     "filas": [
-     [
-      "Ruta",
-      "Indicador",
-      "Compras · Registros · Recepción de mercadería",
-      "Ubicación de la opción en el menú."
-     ],
-     [
-      "Aviso «en construcción»",
-      "Indicador",
-      "Recepción de mercadería: en construcción.",
-      "La opción todavía no tiene pantalla propia; la recepción se hace en Órdenes de compra (Cargar saldos y Aplicar inventario)."
-     ]
-    ]
-   },
-   {
-    "grupo": "Dónde se recibe: Órdenes de compra",
-    "filas": [
-     [
-      "Orden de compra *",
-      "Lista",
-      "OC-0150 · {proveedor}",
-      "Orden AUTORIZADA o RECIBIDA PARCIAL que se recibe."
-     ],
-     [
-      "Saldo de la orden",
-      "Indicador",
-      "20.00",
-      "Cantidad que falta recibir de la orden."
-     ],
-     [
-      "Cargar saldos",
-      "Botón",
-      "",
-      "Trae los productos con lo pendiente de recibir."
-     ],
-     [
-      "Cantidad",
-      "Número",
-      "20",
-      "Lo que llegó realmente (puede ser menos que el saldo)."
-     ],
-     [
-      "Cant. aprobada / Saldo",
-      "Columna",
-      "40.00 · 20.00",
-      "Lo autorizado en la orden y lo que queda pendiente."
-     ],
-     [
-      "Lote / Fecha vencimiento / Fecha fabricación",
-      "Campo",
-      "G7781 · 31/03/2028 · 01/03/2026",
-      "Datos del lote recibido; salen en el kardex y en el control de vencimientos."
-     ],
-     [
-      "Costo unitario",
-      "Número",
-      "70.00",
-      "Costo de cada unidad recibida."
-     ],
-     [
-      "Generar factura",
-      "Casilla",
-      "Sí",
-      "Al aplicar crea la compra en Ingreso de compras si el ingreso tiene documento."
-     ],
-     [
-      "Aplicar inventario",
-      "Botón",
-      "",
-      "Carga lo recibido a la bodega."
-     ],
-     [
-      "Revertir inventario / Anular",
-      "Botón",
-      "",
-      "Deshace un ingreso aplicado o anula uno vigente."
-     ]
-    ]
-   },
-   {
-    "grupo": "Seguimiento: Consulta de Órdenes",
-    "filas": [
-     [
-      "Estado POR RECIBIR",
-      "Lista",
-      "POR RECIBIR",
-      "Junta las órdenes AUTORIZADA y RECIBIDA PARCIAL."
-     ],
      [
       "Por recibir",
-      "Columna",
-      "Q 1,400.00",
-      "Valor pendiente de recibir de cada orden."
+      "Pestaña",
+      "",
+      "Órdenes autorizadas con saldo, con su avance y los días desde la entrega ofrecida o desde la orden."
      ],
      [
-      "Recibir",
-      "Botón",
+      "Recepciones",
+      "Pestaña",
       "",
-      "Abre Órdenes de compra desde el detalle de la orden."
+      "Lo recibido en el período, producto por producto en el PDF y el Excel."
+     ],
+     [
+      "Reclamos a proveedores",
+      "Pestaña",
+      "",
+      "Lo no aceptado: «Repuesto» lo cierra porque llegó de nuevo; «Descartar», porque ya no se reclama."
+     ]
+    ]
+   },
+   {
+    "grupo": "Conteo de la orden",
+    "filas": [
+     [
+      "Pendiente",
+      "Indicador",
+      "80",
+      "Lo que falta recibir, menos lo contado en ingresos sin aplicar."
+     ],
+     [
+      "Aceptado",
+      "Campo",
+      "77",
+      "Lo que entra a la bodega. No puede pasar de lo pendiente."
+     ],
+     [
+      "No aceptado",
+      "Campo",
+      "3",
+      "Lo faltante o rechazado; no entra al inventario y pide un motivo."
      ]
     ]
    }
   ],
-  "notaElementos": "Mientras la opción está en desarrollo, todos los campos de la recepción (lote, vencimiento, cantidad, costo y documento del proveedor) están en Órdenes de compra.",
-  "parametros": [
-   [
-    "Órdenes que se reciben",
-    "AUTORIZADA / RECIBIDA PARCIAL",
-    "—",
-    "Las ingresadas, en autorización, rechazadas, recibidas o anuladas no aparecen en «Orden de compra»."
-   ],
-   [
-    "Estado de la orden después de recibir",
-    "RECIBIDA PARCIAL / RECIBIDA",
-    "Automático",
-    "Parcial mientras quede saldo; RECIBIDA al completar todo lo aprobado."
-   ],
-   [
-    "Generar factura",
-    "Sí / No",
-    "Sí",
-    "Con Sí y documento del proveedor, el ingreso aplicado crea la compra por pagar."
-   ],
-   [
-    "Estados del ingreso",
-    "VIGENTE → APLICADO; ANULADO",
-    "VIGENTE",
-    "Solo los vigentes se modifican, aplican o anulan; los aplicados se revierten."
-   ]
-  ],
-  "ejemplo": {
-   "titulo": "Ejemplo · Recepción parcial de la OC-0150 (en Órdenes de compra)",
-   "columnas": [
-    "Producto",
-    "Lote",
-    "Pedido",
-    "Recibido",
-    "Pendiente",
-    "Costo unitario",
-    "Costo recibido"
-   ],
-   "filas": [
-    [
-     "Guantes de nitrilo caja x 100",
-     "G7781",
-     "40",
-     "20",
-     "20",
-     "Q 70.00",
-     "Q 1,400.00"
-    ]
-   ],
-   "totales": [
-    "Total",
-    "",
-    "40",
-    "20",
-    "20",
-    "",
-    "Q 1,400.00"
-   ],
-   "nota": "La orden de Q 2,800.00 queda RECIBIDA PARCIAL: recibido Q 1,400.00 y por recibir Q 1,400.00 (Consulta de Órdenes)."
-  },
-  "resultado": {
-   "titulo": "Resultado · Existencia y orden después de aplicar",
-   "columnas": [
-    "Concepto",
-    "Antes",
-    "Movimiento",
-    "Después"
-   ],
-   "filas": [
-    [
-     "Existencia de guantes en {bodega}",
-     "15",
-     "+20",
-     "35"
-    ],
-    [
-     "Saldo por recibir de la OC-0150",
-     "40",
-     "−20",
-     "20"
-    ],
-    [
-     "Estado de la OC-0150",
-     "AUTORIZADA",
-     "",
-     "RECIBIDA PARCIAL"
-    ]
-   ],
-   "nota": "Si el ingreso lleva la factura del proveedor y «Generar factura» está marcada, se crea la compra por Q 1,568.00 (Q 1,400.00 más IVA Q 168.00)."
-  }
+  "nota": "Lo no aceptado sigue pendiente en la orden: cuando el proveedor lo repone, se recibe con otro conteo."
  },
  "notas-de-credito-proveedores": {
   "puntos": [
-   "Notas de crédito (y de débito) que emiten los proveedores por devoluciones, descuentos, bonificaciones o ajustes de precio sobre una compra ya registrada.",
-   "La opción todavía no tiene pantalla propia (muestra «Notas de crédito de proveedores: en construcción.»): las notas se registran en Compras › Registros › Compras › Procesar Compras › Notas crédito compras, que mueve el inventario, genera la póliza y cambia el saldo de la compra.",
-   "Las notas de crédito FEL que llegan en Carga Facturas SAT no se convierten en compras: se registran en Notas crédito compras con su número de autorización."
+   "Compara lo que cada proveedor debe acreditar con lo que ya acreditó: reclamos de la bodega, notas que emitió en la SAT y notas registradas.",
+   "Desde aquí se registra una nota de la SAT sin volver a escribir sus datos, o la que cubre uno o varios reclamos.",
+   "La nota registrada queda por descargar: se contabiliza y se descarga en Notas crédito compras, que genera la póliza y cambia el saldo de la factura."
   ],
   "pasos": [
-   "Entra a Compras › Registros › Compras › Procesar Compras › Notas crédito compras y elige la «Empresa» ({empresa}).",
-   "Presiona «Nueva» y elige en la banda NOTA DE CRÉDITO (rebaja el saldo de la compra) o NOTA DE DÉBITO (lo aumenta).",
-   "Escribe el «Número de autorización» del DTE, la «Serie», el «Número *» y la «Fecha *»; ajusta «Moneda» y «Valor cambio» si la nota no es en quetzales.",
-   "Elige el «Proveedor *» y, con la lista de valores, la «Compra» de la factura de referencia: se muestran su serie, número, fecha, bodega y «Saldo».",
-   "Escribe el «Motivo de ajuste» y elige el «Tipo de ajuste» (DEVOLUCIÓN, DESCUENTO, BONIFICACIÓN, AJUSTE DE PRECIO u OTRO); en devoluciones elige la «Bodega destino».",
-   "En «Detalle nota» presiona «Traer de la factura» y deja solo lo devuelto con su cantidad, o agrega con «Concepto» una línea sin producto para descuentos; desmarca «Inv» en las líneas que no mueven existencias.",
-   "En «Detalle contable» presiona «Contabilizar» (revierte en proporción la contabilidad de la factura) o arma las líneas con «Línea».",
-   "Presiona «Guardar» y luego «Descargar»: se mueve el inventario, se genera la póliza y cambia el saldo de la compra.",
-   "Comprueba el saldo nuevo en Ingreso de compras (pestaña Abonos / Doctos. a liquidar). Si te equivocaste usa «Reversar» (nota operada) o «Anular nota» (vigente)."
+   "Entra a Compras › Registros › Compras › Órdenes de compra › Notas de crédito de proveedores, elige {empresa} y el período.",
+   "Con «Alcance» en «Toda la organización» ves juntas todas sus empresas.",
+   "En «Resumen por proveedor» toca un valor para ver los documentos que lo forman.",
+   "En «SAT sin registrar» pulsa «Registrar» y elige la factura que afecta, el motivo y, si los hay, los reclamos que cubre.",
+   "Si la nota todavía no está en la SAT, marca los reclamos en «Por reclamar» y pulsa «Registrar la nota de crédito».",
+   "Pulsa «Registrar y contabilizar» para abrirla en Notas crédito compras; ahí usa «Modificar», «Contabilizar», «Guardar» y «Descargar»."
   ],
   "elementos": [
    {
-    "grupo": "Pantalla",
+    "grupo": "Pestañas",
     "filas": [
      [
-      "Ruta",
-      "Indicador",
-      "Compras · Registros · Notas de crédito de proveedores",
-      "Ubicación de la opción en el menú."
-     ],
-     [
-      "Aviso «en construcción»",
-      "Indicador",
-      "Notas de crédito de proveedores: en construcción.",
-      "La opción todavía no tiene pantalla propia; las notas se registran en Procesar Compras › Notas crédito compras."
-     ]
-    ]
-   },
-   {
-    "grupo": "Dónde se registra: Notas crédito compras",
-    "filas": [
-     [
-      "Tipo",
-      "Lista",
-      "NOTA DE CRÉDITO",
-      "NOTA DE CRÉDITO o NOTA DE DÉBITO."
-     ],
-     [
-      "Número de autorización / Serie / Número *",
-      "Campo",
-      "A1B2C3D4-… · NC · 1234",
-      "Datos del DTE del proveedor."
-     ],
-     [
-      "Compra",
-      "Campo",
-      "981 · A-4521",
-      "Factura de referencia (lista de valores) con su «Saldo»."
-     ],
-     [
-      "Tipo de ajuste",
-      "Lista",
-      "DEVOLUCIÓN",
-      "DEVOLUCIÓN, DESCUENTO, BONIFICACIÓN, AJUSTE DE PRECIO u OTRO."
-     ],
-     [
-      "Bodega destino",
-      "Lista",
-      "{bodega}",
-      "Bodega de donde sale (o entra) la mercadería."
-     ],
-     [
-      "Traer de la factura / Concepto",
-      "Botón",
+      "Resumen por proveedor",
+      "Pestaña",
       "",
-      "Copia los artículos de la compra o agrega una línea sin producto."
+      "Por reclamar, sin registrar, por descargar y descargado, en quetzales y con gráficas."
      ],
      [
-      "Inv",
-      "Casilla",
-      "Sí",
-      "La línea mueve existencias al descargar."
-     ],
-     [
-      "Contabilizar",
-      "Botón",
+      "Por reclamar",
+      "Pestaña",
       "",
-      "Revierte en proporción el detalle contable de la factura."
+      "Reclamos pendientes de cualquier fecha. Una nota cubre los de un solo proveedor."
      ],
      [
-      "Descargar / Reversar / Anular nota",
-      "Botón",
+      "SAT sin registrar",
+      "Pestaña",
       "",
-      "Opera la nota, la deshace o la anula."
+      "Notas del archivo de la SAT que nadie ha registrado; no salen las anuladas ni las pagadas por caja."
+     ],
+     [
+      "Registradas",
+      "Pestaña",
+      "",
+      "Notas del período con su factura, estado y póliza; «Contabilizar» abre la que falta descargar."
      ]
     ]
    }
   ],
-  "notaElementos": "Los campos de la nota (tipo, autorización, proveedor, factura de referencia, detalle y contabilidad) están en Notas crédito compras; allí también se imprime con «Imprimir nota».",
-  "parametros": [
-   [
-    "Tipo",
-    "NOTA DE CRÉDITO / NOTA DE DÉBITO",
-    "NOTA DE CRÉDITO",
-    "Crédito rebaja el saldo de la compra; débito lo aumenta."
-   ],
-   [
-    "Tipo de ajuste",
-    "DEVOLUCIÓN / DESCUENTO / BONIFICACIÓN / AJUSTE DE PRECIO / OTRO",
-    "DEVOLUCIÓN",
-    "Las devoluciones mueven inventario; los descuentos suelen ir como «Concepto» sin inventario."
-   ],
-   [
-    "Estados de la nota",
-    "VIGENTE → OPERADA; ANULADA",
-    "VIGENTE",
-    "Solo las vigentes se modifican, descargan o anulan; las operadas se reversan."
-   ]
-  ],
-  "ejemplo": {
-   "titulo": "Ejemplo · Nota de crédito por devolución sobre la factura A-4521 (en Notas crédito compras)",
-   "columnas": [
-    "Producto",
-    "Lote",
-    "Cantidad",
-    "Costo unitario",
-    "Base",
-    "IVA",
-    "Total nota"
-   ],
-   "filas": [
-    [
-     "{producto}",
-     "L2406",
-     "10",
-     "Q 32.15",
-     "Q 321.50",
-     "Q 38.58",
-     "Q 360.08"
-    ]
-   ],
-   "nota": "10 × Q 32.15 = Q 321.50 más IVA de 12 % (Q 38.58) = Q 360.08."
-  },
-  "resultado": {
-   "titulo": "Resultado · Después de «Descargar» la nota",
-   "columnas": [
-    "Concepto",
-    "Antes",
-    "Nota",
-    "Después"
-   ],
-   "filas": [
-    [
-     "Saldo de la compra C-0981",
-     "Q 4,491.20",
-     "−Q 360.08",
-     "Q 4,131.12"
-    ],
-    [
-     "Existencia de {producto} en {bodega}",
-     "118",
-     "−10",
-     "108"
-    ]
-   ],
-   "nota": "La póliza de la nota revierte en proporción la de la compra: debe Proveedores Q 360.08; haber Inventario Q 321.50 e IVA por cobrar Q 38.58 (códigos según el catálogo)."
-  }
+  "nota": "Si una nota se anula, los reclamos que cubría vuelven a «Por reclamar»."
  },
  "facturas-compra": {
   "puntos": [
