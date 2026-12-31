@@ -441,7 +441,7 @@
   {
    "tema": "Boletas de pago",
    "p": "¿Se puede recuperar una boleta eliminada?",
-   "r": "Sí. En «Bitácora de eliminaciones» abre su constancia, escribe el «Motivo de la restauración» y pulsa «Restaurar». Vuelve con su número, pagos, facturas y documento; si estaba contabilizada, se contabiliza otra vez. No se restaura si el mismo lote ya se volvió a ingresar.",
+   "r": "Sí. En «Bitácora» abre su constancia, escribe el «Motivo de la restauración» y pulsa «Restaurar». Vuelve con su número, pagos, facturas y documento; si estaba contabilizada, se contabiliza otra vez. No se restaura si el mismo lote ya se volvió a ingresar.",
    "pantalla": "reporte-boletas-pago"
   },
   {

@@ -11488,7 +11488,9 @@
    "También lee las notas de crédito y de débito que emite el banco. La nota de crédito es dinero recibido (de un cliente o de otra cuenta propia) y entra al banco; la de débito puede ser un pago, un impuesto, una compra de dólares o un traspaso.",
    "Ningún dato que falte detiene la carga: si no se identifica el proveedor, la cuenta u otro dato, la boleta se registra como «Pendiente de aplicar», sin afectar bancos ni contabilidad, y se completa después.",
    "Al terminar cada carga y cada registro se abre un resumen: cuántos documentos pasaron, cuáles quedaron pendientes de aplicar y qué les falta, y cuáles no se cargaron y por qué. «Ver resumen» lo muestra otra vez.",
-   "Un documento duplicado no se registra: el resumen dice de qué boleta o archivo es copia. Si esa boleta quedó con una lectura incompleta, «Completar la boleta» la abre con la lectura nueva para que la guardes."
+   "Un documento duplicado no se registra: el resumen dice de qué boleta o archivo es copia. Si esa boleta quedó con una lectura incompleta, «Completar la boleta» la abre con la lectura nueva para que la guardes.",
+   "Cada carga recibe un código con las siglas del banco, el año, el mes y su correlativo del mes, y cada documento un número desde el 1: «BCO-2026-12-007/3» es el documento 3 de la séptima carga de diciembre. Si en un mismo arrastre hay boletas de varios bancos, se crea una carga por banco. El código sale en la lista, en la boleta, en los avisos de duplicado y en los reportes.",
+   "Pulsa el código para ver la carga completa. Desde ahí un administrador puede «Eliminar la carga» o «Reversar la carga» de una sola vez, con un motivo; al final un resumen dice qué documentos pasaron y cuáles no. Lo eliminado se restaura completo desde la «Bitácora», o se vuelven a cargar los archivos: reciben una carga nueva y la bitácora indica cuál."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Procesos › Boletas de Pago a Proveedores y elige {empresa}. La pantalla abre en la pestaña «Boletas»: a la izquierda la lista y a la derecha la boleta elegida.",
@@ -11575,10 +11577,10 @@
       "El mismo reporte de Reportes › Reporte de Boletas de Pago."
      ],
      [
-      "Bitácora de eliminaciones",
+      "Bitácora",
       "Pestaña",
       "",
-      "Lo eliminado con su justificación, su documento y el botón para restaurarlo."
+      "Lo eliminado y lo reversado por carga, con su justificación y el botón para restaurarlo."
      ]
     ]
    },
@@ -11607,7 +11609,7 @@
       "Buscar",
       "Campo",
       "000123456",
-      "Lote, nota o valor."
+      "Lote, nota, valor o código de la carga."
      ]
     ]
    },
@@ -11936,10 +11938,11 @@
  "reporte-boletas-pago": {
   "puntos": [
    "Muestra todas las boletas de pago cargadas en {empresa}, incluso las que no se han registrado, con el paso en que va cada una y quién lo hizo, con fecha y hora.",
-   "Tiene cinco vistas: resumen y pasos, detalle de los pagos, aplicación a cuentas por pagar, aplicación en banco y bitácora de eliminaciones.",
+   "Tiene seis vistas: resumen y pasos, cargas, detalle de los pagos, aplicación a cuentas por pagar, aplicación en banco y bitácora.",
    "Es de consulta. Solo desde la bitácora se puede restaurar algo eliminado, y únicamente con permiso de edición.",
    "Las boletas se cargan en Procesos › Boletas de Pago a Proveedores.",
-   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
+   "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas.",
+   "La vista «Cargas» muestra el maestro de cada carga (código, banco, quién la aplicó, fecha y hora, cantidad de documentos, resultado y valor total) y el detalle de sus documentos, incluidos los eliminados y los duplicados que no se cargaron, con el código del original. «Resumido» imprime solo el maestro, «Detallado» el maestro con su detalle y «Excel» ambos en hojas separadas."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Reportes › Reporte de Boletas de Pago y elige {empresa}.",
@@ -11947,9 +11950,9 @@
    "Limita por «Banco», «Cuenta bancaria» y «Estado», o escribe un lote, proveedor o nota en «Buscar».",
    "Deja marcada «Dividir por banco» para ver un subtotal por banco; las monedas distintas se totalizan por separado.",
    "Pulsa una tarjeta de estado (Cargada, Registrada, Verificada, Contabilizada, Cerrada o Anulada) para ver solo esas boletas.",
-   "Cambia de vista con las pestañas: «Resumen y pasos», «Detalle de las boletas», «Aplicación a cuentas por pagar», «Aplicación en banco» o «Bitácora de eliminaciones».",
+   "Cambia de vista con las pestañas: «Resumen y pasos», «Cargas», «Detalle de las boletas», «Aplicación a cuentas por pagar», «Aplicación en banco» o «Bitácora».",
    "Pulsa un renglón para abrir la boleta completa con su documento.",
-   "En «Bitácora de eliminaciones» pulsa un registro para ver su constancia; escribe el motivo y pulsa «Restaurar» si se eliminó por error.",
+   "En «Bitácora» pulsa un registro para ver su constancia; escribe el motivo y pulsa «Restaurar» si se eliminó por error.",
    "Imprime con «Resumido» (una línea por boleta) o «Detallado» (pagos, contabilización, banco y cuentas por pagar), o descarga «Excel» con todas las partes en hojas separadas."
   ],
   "elementos": [
@@ -12034,7 +12037,7 @@
       "Nota de débito, línea del banco, diferencia, conciliación y cierre."
      ],
      [
-      "Bitácora de eliminaciones",
+      "Bitácora",
       "Pestaña",
       "",
       "Constancia, justificación y restauración de lo eliminado."
