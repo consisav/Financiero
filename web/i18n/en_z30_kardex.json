@@ -118,5 +118,8 @@
  "La hora no puede ser posterior a este momento.": "The time cannot be later than now.",
  "Inventario de medicina y empaque": "Medicine and packaging inventory",
  "Inventario de alimento": "Feed inventory",
- "Sueldos y prestaciones": "Wages and benefits"
+ "Sueldos y prestaciones": "Wages and benefits",
+ "Asignación del personal": "Staff assignment",
+ "Avícola · Alimento y ventas": "Poultry · Feed and sales",
+ "Cultivo de Tomate · Cosecha y finanzas": "Tomato Crop · Harvest and finance"
 }

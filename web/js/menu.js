@@ -1199,7 +1199,6 @@ window.MODULOS = [
           { id: 'cul-tablero', nombre: 'Tablero de producción', icono: 'ti-layout-dashboard', descripcion: 'Etapa de cada lote, avance, cosecha estimada y lo que hay que atender hoy.' },
           { id: 'cul-lotes', nombre: 'Lotes de producción', icono: 'ti-plant-2', descripcion: 'Ficha de cada lote: labores, clima, fertilización y calidad de cada etapa.' },
           { id: 'cul-labores', nombre: 'Labores de campo', icono: 'ti-checklist', descripcion: 'Labores pendientes y hechas de todos los lotes.' },
-          { id: 'cul-kardex-actividades', nombre: 'Kardex de actividades del cultivo', icono: 'ti-notebook', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué invernadero, lote y área, con sus recursos, costos y contabilización.' },
           { id: 'cul-personal', nombre: 'Personal y nómina', icono: 'ti-users-group', descripcion: 'Empleados de la finca, tareas de cada día y nóminas cargadas a los lotes.' },
           { id: 'cul-sanidad', nombre: 'Sanidad y carencia', icono: 'ti-bug', descripcion: 'Monitoreo de plagas, aplicaciones y fecha en que se puede cortar.' },
           { id: 'cul-ubicaciones', nombre: 'Ubicación de plantas', icono: 'ti-map-pin', descripcion: 'En qué invernadero está cada lote, cuánto espacio queda y qué toca mover.' },
@@ -1216,7 +1215,8 @@ window.MODULOS = [
       ],
       servicios: [
         { subgrupo: 'Planificación', icono: 'ti-calendar-stats', pantallas: [
-          { id: 'cul-planificacion', nombre: 'Planificación de producción y venta', icono: 'ti-calendar-stats', destacado: true, descripcion: 'Cuánto se espera producir y vender en cada periodo, por lote, calidad y mercado.' }
+          { id: 'cul-planificacion', nombre: 'Planificación de producción y venta', icono: 'ti-calendar-stats', destacado: true, descripcion: 'Cuánto se espera producir y vender en cada periodo, por lote, calidad y mercado.' },
+          { id: 'cul-kardex-actividades', nombre: 'Asignación del personal', icono: 'ti-user-plus', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué invernadero, lote y área, con sus recursos, costos y contabilización.' }
         ] },
         { subgrupo: 'Cosecha y envío', icono: 'ti-truck-delivery', pantallas: [
           { id: 'cul-cosecha', nombre: 'Cosecha y clasificación', icono: 'ti-basket', descripcion: 'Cortes de cada lote, clasificación de la fruta y tarimas.' },
@@ -1337,7 +1337,6 @@ window.MODULOS = [
           { id: 'avi-bitacora', nombre: 'Bitácora de procesos', icono: 'ti-clipboard-check', destacado: true, descripcion: 'Qué toca en cada nave, registro por puntos y cumplimiento.' },
           { id: 'avi-inocuidad', nombre: 'Bioseguridad y calidad', icono: 'ti-shield-check', descripcion: 'Limpieza, bioseguridad, laboratorio, no conformidades y retiros.' },
           { id: 'avi-calidad', nombre: 'Documentos de calidad avícola', icono: 'ti-file-check', descripcion: 'Documentos de cada etapa que se llenan solos, su copia firmada y acciones correctivas.' },
-          { id: 'avi-kardex-actividades', nombre: 'Kardex de actividades de las naves', icono: 'ti-notebook', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué nave, lote y área, con sus recursos, costos y contabilización.' },
           { id: 'avi-personal', nombre: 'Personal de las naves', icono: 'ti-users-group', descripcion: 'Horas en cada nave y nómina cargada a su costo.' },
           { id: 'avi-fotografias', nombre: 'Fotografías de las naves', icono: 'ti-camera', descripcion: 'Galería de naves, aves, equipos y sanidad.' }
         ] },
@@ -1349,7 +1348,8 @@ window.MODULOS = [
       ],
       servicios: [
         { subgrupo: 'Planificación', icono: 'ti-calendar-stats', pantallas: [
-          { id: 'avi-planificacion', nombre: 'Planificación de producción y venta', icono: 'ti-calendar-stats', destacado: true, descripcion: 'Cuánto se espera producir y vender en cada periodo, por nave, tamaño y producto.' }
+          { id: 'avi-planificacion', nombre: 'Planificación de producción y venta', icono: 'ti-calendar-stats', destacado: true, descripcion: 'Cuánto se espera producir y vender en cada periodo, por nave, tamaño y producto.' },
+          { id: 'avi-kardex-actividades', nombre: 'Asignación del personal', icono: 'ti-user-plus', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué nave, lote y área, con sus recursos, costos y contabilización.' }
         ] },
         { subgrupo: 'Alimento', icono: 'ti-grain', pantallas: [
           { id: 'avi-compras', nombre: 'Compras y gastos', icono: 'ti-shopping-cart', descripcion: 'Materias primas, aves, gastos e inversión de la granja.' },
