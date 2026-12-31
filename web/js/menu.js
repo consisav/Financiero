@@ -1182,6 +1182,19 @@ window.MODULOS = [
         ] }
       ],
       consultas: [
+        { subgrupo: 'Inventarios', icono: 'ti-packages', pantallas: [
+          { id: 'cul-con-productos', nombre: 'Inventario de productos', icono: 'ti-plant-2', destacado: true, descripcion: 'Plantas por invernadero y por fase, y fruta en acopio y cuarto frío.' },
+          { id: 'cul-con-suministros', nombre: 'Inventario de suministros', icono: 'ti-building-warehouse', destacado: true, descripcion: 'Fertilizantes, fitosanitarios, semilla, riego y empaque por bodega.' }
+        ] },
+        { subgrupo: 'Kardex', icono: 'ti-list-details', pantallas: [
+          { id: 'cul-con-kardex', nombre: 'Kardex de producción', icono: 'ti-list-details', destacado: true, descripcion: 'Plantas y fruta de cada lote, con lo que entró, salió y su costo.' },
+          { id: 'cul-con-kardex-costos', nombre: 'Kardex con costos', icono: 'ti-report-money', descripcion: 'Entradas, salidas y saldo de cada producto, con su valor.' },
+          { id: 'cul-con-kardex-sin-costos', nombre: 'Kardex sin costos', icono: 'ti-list-numbers', descripcion: 'El mismo kardex solo con cantidades, para el personal de bodega.' }
+        ] },
+        { subgrupo: 'Finanzas y nómina', icono: 'ti-cash', pantallas: [
+          { id: 'cul-con-operaciones', nombre: 'Operaciones financieras', icono: 'ti-arrows-exchange', destacado: true, descripcion: 'Compras, ventas, cobros, pagos y operaciones especiales, con su póliza, su banco, su saldo y su IVA.' },
+          { id: 'cul-con-nominas', nombre: 'Nóminas aplicadas', icono: 'ti-users', destacado: true, descripcion: 'Cada nómina de la producción, a qué se cargó, su póliza y su pago, por empleado y por destino.' }
+        ] },
         { subgrupo: 'Consultas', icono: 'ti-file-search', pantallas: [
           { id: 'cul-finanzas', nombre: 'Finanzas por etapa', icono: 'ti-chart-histogram', descripcion: 'Costos, inversión, ingresos, pagos y cobros por etapa, por lote y por mes.' },
           { id: 'cul-costos', nombre: 'Costos y ganancia por lote', icono: 'ti-coins', descripcion: 'Costo por etapa y rubro, costo por kg, ventas y ganancia esperada.' },
@@ -1217,7 +1230,7 @@ window.MODULOS = [
       { id: 'mantenimientos', nombre: 'Granja y aves', icono: 'ti-egg' },
       { id: 'servicios', nombre: 'Alimento y ventas', icono: 'ti-grain' },
       window.GRUPOS.find((g) => g.id === 'procesos'),
-      { id: 'consultas', nombre: 'Análisis', icono: 'ti-chart-bar' },
+      { id: 'consultas', nombre: 'Consultas', icono: 'ti-file-search' },
       window.GRUPOS.find((g) => g.id === 'reportes'),
       window.GRUPOS.find((g) => g.id === 'ayuda')
     ],
@@ -1306,6 +1319,19 @@ window.MODULOS = [
         ] }
       ],
       consultas: [
+        { subgrupo: 'Inventarios', icono: 'ti-packages', pantallas: [
+          { id: 'avi-con-productos', nombre: 'Inventario de productos', icono: 'ti-egg', destacado: true, descripcion: 'Huevo por tamaño y color, y aves vivas por nave.' },
+          { id: 'avi-con-suministros', nombre: 'Inventario de suministros', icono: 'ti-building-warehouse', destacado: true, descripcion: 'Materia prima, alimento, medicinas, empaque y limpieza en bodega.' }
+        ] },
+        { subgrupo: 'Kardex', icono: 'ti-list-details', pantallas: [
+          { id: 'avi-con-kardex', nombre: 'Kardex de producción', icono: 'ti-list-details', destacado: true, descripcion: 'Huevo y aves: lo que entró, salió y queda, por nave.' },
+          { id: 'avi-con-kardex-costos', nombre: 'Kardex con costos', icono: 'ti-report-money', descripcion: 'Entradas, salidas y saldo de cada producto, con su valor.' },
+          { id: 'avi-con-kardex-sin-costos', nombre: 'Kardex sin costos', icono: 'ti-list-numbers', descripcion: 'El mismo kardex solo con cantidades, para el personal de bodega.' }
+        ] },
+        { subgrupo: 'Finanzas y nómina', icono: 'ti-cash', pantallas: [
+          { id: 'avi-con-operaciones', nombre: 'Operaciones financieras', icono: 'ti-arrows-exchange', destacado: true, descripcion: 'Compras, ventas, cobros, pagos y operaciones especiales, con su póliza, su banco, su saldo y su IVA.' },
+          { id: 'avi-con-nominas', nombre: 'Nóminas aplicadas', icono: 'ti-users', destacado: true, descripcion: 'Cada nómina de la granja, a qué se cargó, su póliza y su pago, por empleado y por destino.' }
+        ] },
         { subgrupo: 'Análisis', icono: 'ti-chart-bar', pantallas: [
           { id: 'avi-rendimiento', nombre: 'Rendimiento por nave', icono: 'ti-chart-bar', descripcion: 'Compara naves y aves contra su curva y por lo que dejan.' },
           { id: 'avi-proyeccion', nombre: 'Proyección y descarte', icono: 'ti-chart-arrows-vertical', descripcion: 'Producción esperada, materia prima por comprar y cuándo vender las gallinas.' },

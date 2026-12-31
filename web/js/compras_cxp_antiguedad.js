@@ -96,6 +96,8 @@
           provKey: `${L.id}|${c.proveedor_id || `N${(c.nit || '').toUpperCase()}`}`, codigo: p?.codigo ?? '', nombre: p?.nombre_comercial || c.proveedor_nombre || 'SIN PROVEEDOR',
           nit: p?.nit || c.nit || '', dias: p?.dias_credito ?? null, tipoId: p?.tipo_proveedor_id || null });
       });
+      // El crédito de Cultivo y Administración Avícola (script 767), que no pasa por Compras.
+      (await window.GRANJA_SALDOS(sb, [L.id], fin, 'PAGAR')).forEach((x) => { const vence = f.base === 'DOCUMENTO' ? x.fecha : x.vence, s = r2(x.saldo), pv = provs.find((q) => String(q.nombre_comercial || '').trim().toUpperCase() === String(x.tercero).trim().toUpperCase()); if (x.fecha >= desde365) c365 += Number(x.total || 0); out.push({ id: `${x.modulo}${x.id}`, granja: x.modulo, loc: L.id, empresa: L.codigo, doc: x.documento, numero: '', fecha: x.fecha, vence, sinVence: false, mora: diasEntre(vence, fin), saldoO: s, saldoQ: s, iso: 'GTQ', tc: 1, provKey: pv ? `${L.id}|${pv.id}` : `${L.id}|G${x.tercero}`, codigo: pv?.codigo ?? '', nombre: pv?.nombre_comercial || x.tercero, nit: pv?.nit || '', dias: pv?.dias_credito ?? null, tipoId: pv?.tipo_proveedor_id || null }); });
       return { out, c365 };
     }
 
@@ -163,7 +165,7 @@
     const tituloRep = () => 'Antigüedad de saldos de proveedores';
     // Detalle de los valores: las compras con saldo y, de cada una, la compra con sus notas y pagos hasta el corte.
     //   enQ: en quetzales (indicadores y consolidado); si no, en la moneda que muestra la tabla.
-    const saldoDe = (d, enQ = f.moneda === 'Q') => window.DET_COMERCIAL.saldo('COMPRAS', d.id, { al: f.corte < hoy ? f.corte : '', k: enQ ? d.tc : 1, saldo: enQ ? d.saldoQ : d.saldoO });
+    const saldoDe = (d, enQ = f.moneda === 'Q') => (d.granja ? null : window.DET_COMERCIAL.saldo('COMPRAS', d.id, { al: f.corte < hoy ? f.corte : '', k: enQ ? d.tc : 1, saldo: enQ ? d.saldoQ : d.saldoO }));
     const dDocs = (titulo, xs, enQ = f.moneda === 'Q') => (xs.length ? window.DET_COMERCIAL.lista({ titulo, sub: `Saldo al ${fmt.fechaDia(f.corte)}`, xs, det: (d) => saldoDe(d, enQ), cols: [...(f.ambito === 'TODAS' ? [['Empresa', 'texto', (d) => d.empresa]] : []), ['Documento', 'texto', (d) => d.doc], ['Fecha', 'texto', (d) => fmt.fechaDia(d.fecha)], ['Vence', 'texto', (d) => fmt.fechaDia(d.vence)], ['Días mora', 'numero', (d) => Math.max(0, d.mora)], ['Proveedor', 'texto', (d) => d.nombre], [enQ ? 'Saldo Q' : 'Saldo', 'monto', (d) => (enQ ? d.saldoQ : d.saldoO)]] }) : null);
     const dTramos = (titulo, xs, enQ) => T().map(([t], i) => dDocs(titulo ? `${titulo} · ${t}` : t, xs.filter((d) => d.tr === i), enQ));
     const alertas = (R) => [

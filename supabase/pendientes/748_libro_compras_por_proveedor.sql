@@ -1,3 +1,4 @@
+-- Si se repite este script, repetir después el script 767: agrega Cultivo y Avícola al libro de IVA.
 -- 748 · Libro de compras corporativo por proveedor
 --   Agrega el parámetro p_prov: { nits: [...], nombres: [...], texto: '...' }. Vacío: todos los proveedores, igual que antes.
 --   Solo consulta: no genera ni modifica datos. Se puede repetir.

@@ -15233,7 +15233,8 @@
   "puntos": [
    "Saldo de los clientes a una fecha por días de mora (Vigente, 1 - 30, 31 - 60, 61 - 90 y 91 o más), detallado por factura o resumido por cliente, en PDF o Excel.",
    "El saldo al corte se reconstruye: saldo actual + cobros y notas de crédito posteriores − notas de débito posteriores.",
-   "Las facturas en dólares se muestran en quetzales con el tipo de cambio del documento."
+   "Las facturas en dólares se muestran en quetzales con el tipo de cambio del documento.",
+   "Incluye los saldos al crédito de Cultivo de Tomate y Administración Avícola. Su número abre el módulo de donde vienen."
   ],
   "pasos": [
    "Entra a Facturación y ventas › Procesos › Cuentas x Cobrar › Antigüedad de Saldos y elige la «Empresa» ({empresa}).",

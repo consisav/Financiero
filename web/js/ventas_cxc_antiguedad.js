@@ -95,8 +95,9 @@
         const faltan = [...m.keys()].filter((id) => !conSaldo.some((x) => x.id === id));
         const extra = [];
         for (let i = 0; i < faltan.length; i += 300) extra.push(...await leerTodo(() => sb.from('facturas_venta').select(campos).in('id', faltan.slice(i, i + 300)).neq('estado', 'ANULADA').lte('fecha_emision', fin).order('id')));
+        const granja = await window.GRANJA_SALDOS(sb, [loc], f.corte, 'COBRAR');
         if (t !== turno) return;
-        facturas = [...conSaldo, ...extra]; despues = m; cargado = clave;
+        facturas = [...conSaldo, ...extra, ...granja.map((x) => ({ id: `${x.modulo}${x.id}`, granja: x.modulo, no_interno: x.documento, fecha_emision: x.fecha, fecha_cobro: x.vence, nombre: x.tercero, nit: x.nit, saldo: x.saldo, total: x.total }))]; despues = m; cargado = clave;
       } catch (e) { if (sinPantalla) throw e; if (t === turno) mostrar(`<p class="vacio">${esc(window.UI.traducirError(e))}</p>`); return; }
       if (!sinPantalla) pintar();
     }
@@ -111,7 +112,7 @@
         const emision = diaLocal(x.fecha_emision);
         const vence = f.fecha === 'EMISION' ? emision : x.fecha_cobro || sumar(emision, x.dias_credito ?? cl?.dias_credito ?? 0);
         const mora = Math.max(0, diasEntre(vence, f.corte));
-        return { id: x.id, k: enQ(x), doc: docTxt(x), emision, vence, mora, banda: banda(mora), saldo, cliente_id: x.cliente_id || cl?.id || null, codigo: cl?.codigo ?? x.cliente_codigo ?? '', nombre: cl?.nombre || x.nombre || '', correo: cl?.correo || '', dias: cl?.dias_credito ?? x.dias_credito ?? 0, tipo: cl?.tipo_cliente || '', nit: cl?.documento || x.nit || '' };
+        return { id: x.id, granja: x.granja, k: enQ(x), doc: docTxt(x), emision, vence, mora, banda: banda(mora), saldo, cliente_id: x.cliente_id || cl?.id || null, codigo: cl?.codigo ?? x.cliente_codigo ?? '', nombre: cl?.nombre || x.nombre || '', correo: cl?.correo || '', dias: cl?.dias_credito ?? x.dias_credito ?? 0, tipo: cl?.tipo_cliente || '', nit: cl?.documento || x.nit || '' };
       }).filter((d) => d.saldo > 0.004
         && (!nitKey || (!d.cliente_id && String(d.nit || 'CF').toUpperCase() === nitKey))
         && (!f.terceroKey || nitKey || !c || window.UI.esDelCliente(c, { cliente_id: d.cliente_id, cliente_codigo: d.codigo, nombre: d.nombre }))
@@ -130,7 +131,7 @@
     }
     const celdasBandas = (b, det = () => null) => BANDAS.map(([k, t]) => `<td class="num"${window.DETALLE.attr(det(k, t))}>${fmt.monto(b[k])}</td>`).join('');
     // Detalle de los valores: las facturas con saldo y, de cada una, el valor con sus cobros y notas hasta el corte.
-    const saldoDe = (d) => window.DET_COMERCIAL.saldo('VENTAS', d.id, { al: f.corte < hoy ? f.corte : '', k: d.k, saldo: d.saldo });
+    const saldoDe = (d) => (d.granja ? null : window.DET_COMERCIAL.saldo('VENTAS', d.id, { al: f.corte < hoy ? f.corte : '', k: d.k, saldo: d.saldo }));
     const dDocs = (titulo, xs) => (xs.length ? window.DET_COMERCIAL.lista({ titulo, sub: `Saldo al ${fmt.fechaDia(f.corte)}`, xs, det: saldoDe, cols: [['Documento', 'texto', (d) => d.doc], ['Fecha', 'texto', (d) => fmt.fechaDia(d.emision)], ['Vence', 'texto', (d) => fmt.fechaDia(d.vence)], ['Días mora', 'numero', (d) => d.mora], ['Cliente', 'texto', (d) => d.nombre], ['Saldo', 'monto', (d) => d.saldo]] }) : null);
     const dBanda = (titulo, xs) => (k, t) => dDocs(titulo ? `${titulo} · ${t}` : t, xs.filter((d) => d.banda === k));
     const nomG = (g) => `${g.codigo} · ${g.nombre}`;
@@ -147,7 +148,7 @@
       const cab = det ? '<th>Documento</th><th>Fecha</th><th>Vence</th><th class="num">Días mora</th>' : '<th>Código</th><th>Cliente</th><th class="num">Docs.</th><th class="num">Mayor mora</th>';
       const cuerpo = R.grupos.map((g) => det
         ? `<tr class="pr-g"><td colspan="10">${esc(String(g.codigo))} · ${esc(g.nombre)}${g.correo ? ` · ${esc(g.correo)}` : ''} · Días crédito: ${g.dias}</td></tr>
-           ${g.docs.map((d) => `<tr class="${d.mora > 90 ? 'pr-alerta' : ''}"${attr(porFila && saldoDe(d))}><td><a href="#/facturacion/facturas-ventas/${d.id}">${esc(d.doc)}</a></td><td>${esc(fmt.fechaDia(d.emision))}</td><td>${esc(fmt.fechaDia(d.vence))}</td><td class="num">${d.mora}</td>${bandasDoc(d).map((v) => `<td class="num">${fmt.monto(v)}</td>`).join('')}<td class="num fuerte">${fmt.monto(d.saldo)}</td></tr>`).join('')}
+           ${g.docs.map((d) => `<tr class="${d.mora > 90 ? 'pr-alerta' : ''}"${attr(porFila && saldoDe(d))}><td><a href="${window.GRANJA_ENLACE(d.granja, 'COBRAR') || `#/facturacion/facturas-ventas/${d.id}`}">${esc(d.doc)}</a></td><td>${esc(fmt.fechaDia(d.emision))}</td><td>${esc(fmt.fechaDia(d.vence))}</td><td class="num">${d.mora}</td>${bandasDoc(d).map((v) => `<td class="num">${fmt.monto(v)}</td>`).join('')}<td class="num fuerte">${fmt.monto(d.saldo)}</td></tr>`).join('')}
            <tr class="pr-s"${attr(porFila && dDocs(nomG(g), g.docs))}><td colspan="4">Total cliente (${g.docs.length})</td>${celdasBandas(g.b, porFila ? dBanda(nomG(g), g.docs) : undefined)}<td class="num">${fmt.monto(g.total)}</td></tr>`
         : `<tr${attr(porFila && dDocs(nomG(g), g.docs))}><td>${esc(String(g.codigo))}</td><td>${esc(g.nombre)}</td><td class="num">${g.docs.length}</td><td class="num ${g.mora > 90 ? 'pc-rojo' : ''}">${g.mora}</td>${celdasBandas(g.b, porFila ? dBanda(nomG(g), g.docs) : undefined)}<td class="num fuerte">${fmt.monto(g.total)}</td></tr>`).join('');
       ctx.pDet.innerHTML = `

@@ -122,7 +122,7 @@
   const usado = (x, n) => num(x.fases.find((f) => f.etapa === n)?.cantidad);
   const COLI = (D, h) => [['Producto', 'texto', (x) => x.nombre], ['Tipo', 'texto', (x) => vis(x.t?.nombre)], ['Bodegas', 'texto', (x) => x.bodegas.map((b) => `${cap(D.bodegas.find((y) => y.id === b.id)?.nombre)}: ${dec(b.cantidad)}`).join(', ')], ['Existencia', 'numero', (x) => x.exist], ['Unidad', 'texto', (x) => x.unidad.toLowerCase()], ...D.etapas.map((e) => [cap(e.corto), 'numero', (x) => usado(x, e.numero) || '']), ['Situación', 'texto', (x) => estado(x, h)[0]], ['Costo Q', 'numero', (x) => num(x.costo)], ['Valor Q', 'monto', (x) => x.val]];
 
-  window.PANTALLAS['inventario-cultivo'] = (cont) => {
+  window.PANTALLAS['inventario-cultivo'] = (cont, m0, x0, q0 = {}) => {
     const I = U.INV; cont.dataset.modulo = 'cultivo'; // usa las traducciones del cultivo
     let D, R = [], M = [], abrir = !!window.FIN.puedeVerModulo?.('cultivo');
     const busca = (f, ...xs) => { const q = (f.q || '').trim().toLowerCase(); return !q || xs.some((x) => String(x ?? '').toLowerCase().includes(q)); };
@@ -173,7 +173,7 @@
         Z.columnas('Plantas por fase', N.slice(0, 6), [{ nombre: 'Plantas', color: Z.COLORES.VERDE || Z.COLORES.AZUL, valores: [1, 2, 3, 4, 5, 6].map((n) => suma(de(n), (x) => x.cantidad)) }], (v) => ent(v)), bar('Valor por lote', por('lote')), ...(D.insumos.some((x) => x.val > 0) ? [Z.barras('Valor en bodegas de insumos', D.bodegas.map((y) => ({ etiqueta: cap(y.nombre), valor: r2(suma(D.insumos, (x) => I.enB(x, y.id) * num(x.costo))) })).filter((y) => y.valor > 0).map((y) => ({ ...y, texto: Q(y.valor) })), Z.COLORES.VERDE)] : [])];
     }
 
-    C.pantalla(cont, { titulo: 'Inventario de cultivo', icono: 'ti-plant-2', grupo: 'Inventarios', f: { pal: 'reg', fase: '', finca: '', variedad: '', inv: '', bod: '', ver: '', clase: '', q: '' },
+    C.pantalla(cont, { titulo: 'Inventario de cultivo', icono: 'ti-plant-2', grupo: 'Inventarios', f: { pal: 'reg', fase: '', finca: '', variedad: '', inv: '', bod: '', ver: '', clase: '', q: '', ...q0.f }, ...q0.op,
       base: I.base,
       empresa: (ctx, f) => { Object.assign(f, { fase: '', finca: '', variedad: '', inv: '', bod: '', ver: '', clase: '', q: '' }); },
       cargar: async (ctx) => { D = await I.leer(ctx); R = armar(D); M = unirMov(D); M.forEach((x) => { x.vn = (x.invs || []).map((v) => I.nomV(D, v)).join(', '); }); R.forEach((x) => { x.nfase = `${x.fase}. ${cap(D.etapas[x.fase - 1].nombre)}`; }); },

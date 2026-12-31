@@ -779,13 +779,15 @@
  "avi-personal": {
   "puntos": [
    "Horas que trabajó cada persona en cada nave.",
-   "Con esas horas se reparte la nómina, y su costo entra a la mano de obra de la nave."
+   "Con esas horas se reparte la nómina, y su costo entra a la mano de obra de la nave.",
+   "El personal de oficina también puede dedicar parte de su tiempo a ventas o a administración de la granja: ese costo se resta en Ganancia neta."
   ],
   "pasos": [
    "Entra a Avícola › Granja y aves › Naves avícolas › Personal de las naves y elige la «Empresa».",
    "En Nóminas › Empleados elige el área «Producción avícola» para cada persona.",
    "Pulsa «Anotar horas» y elige la persona, la nave y el proceso.",
-   "En «Nóminas», un administrador pulsa «Cargar» cuando la nómina ya está aprobada."
+   "En «Nóminas», un administrador pulsa «Cargar» cuando la nómina ya está aprobada.",
+   "En «Ventas y administración» asigna el porcentaje de cada persona. Luego, en «Nóminas», pulsa «A ventas»."
   ],
   "elementos": [
    {
@@ -1172,12 +1174,14 @@
  },
  "avi-ganancia": {
   "puntos": [
-   "De la venta sin IVA a la ganancia neta, con escenarios de precio y punto de equilibrio."
+   "De la venta sin IVA a la ganancia neta, con escenarios de precio y punto de equilibrio.",
+   "Resta por separado la nómina de ventas y la de administración; la nómina de las naves ya está en la mano de obra."
   ],
   "pasos": [
    "Entra a Avícola › Procesos › Costos y ganancia › Ganancia neta avícola y elige la «Empresa».",
    "Confirma el régimen y las tasas de ISR con tu contador.",
-   "Cambia el escenario para ver cómo queda la ganancia."
+   "Cambia el escenario para ver cómo queda la ganancia.",
+   "Abre «Por venta» para ver el costo y la nómina que le tocan a cada venta."
   ],
   "elementos": [
    {
@@ -1317,7 +1321,7 @@
    "Compara naves y aves contra su curva y por lo que dejan."
   ],
   "pasos": [
-   "Entra a Avícola › Análisis › Rendimiento por nave y elige la «Empresa».",
+   "Entra a Avícola › Consultas › Análisis › Rendimiento por nave y elige la «Empresa».",
    "Elige el periodo y toca una nave para ver el detalle."
   ],
   "elementos": [
@@ -1352,7 +1356,7 @@
    "Es una estimación con la curva y los precios actuales."
   ],
   "pasos": [
-   "Entra a Avícola › Análisis › Proyección y descarte y elige la «Empresa».",
+   "Entra a Avícola › Consultas › Análisis › Proyección y descarte y elige la «Empresa».",
    "Elige las semanas a proyectar."
   ],
   "elementos": [
@@ -1387,7 +1391,7 @@
    "Supone que sale primero el huevo más antiguo de cada tamaño y color."
   ],
   "pasos": [
-   "Entra a Avícola › Análisis › Trazabilidad del huevo y elige la «Empresa».",
+   "Entra a Avícola › Consultas › Análisis › Trazabilidad del huevo y elige la «Empresa».",
    "Toca una venta para ver toda su historia.",
    "Pulsa «Simular un retiro», elige la nave y las fechas, y tendrás los clientes por avisar."
   ],
@@ -2285,5 +2289,283 @@
     ]
    }
   ]
+ },
+ "avi-con-productos": {
+  "puntos": [
+   "El huevo en bodega por tamaño y color, y las aves vivas de cada nave.",
+   "Son las mismas existencias del módulo Inventarios: lo que se registra allí o aquí se ve en los dos lugares."
+  ],
+  "pasos": [
+   "Entra a Avícola › Consultas › Inventarios › Inventario de productos y elige la «Empresa».",
+   "Cambia de ficha para ver cada tipo de producto y abre «Gráficas» para compararlos."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-con-suministros": {
+  "puntos": [
+   "La materia prima, el alimento, las medicinas, el empaque y la limpieza que hay en bodega, con su costo.",
+   "Avisa lo que está debajo del mínimo."
+  ],
+  "pasos": [
+   "Entra a Avícola › Consultas › Inventarios › Inventario de suministros y elige la «Empresa».",
+   "Filtra por bodega, clase o proveedor."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-con-kardex": {
+  "puntos": [
+   "Cada entrada y salida de huevo y de aves, con su saldo."
+  ],
+  "pasos": [
+   "Entra a Avícola › Consultas › Kardex › Kardex de producción y elige la «Empresa».",
+   "Elige el periodo y, si quieres, un solo producto o lote."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde / Hasta",
+      "Fechas",
+      "{hoy}",
+      "Periodo que se muestra."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-con-kardex-costos": {
+  "puntos": [
+   "Entradas, salidas y saldo de cada producto en cantidad y en quetzales."
+  ],
+  "pasos": [
+   "Entra a Avícola › Consultas › Kardex › Kardex con costos y elige la «Empresa».",
+   "Elige el periodo y el producto, y revisa el saldo inicial, los movimientos y el saldo final."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde / Hasta",
+      "Fechas",
+      "{hoy}",
+      "Periodo que se muestra."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-con-kardex-sin-costos": {
+  "puntos": [
+   "El mismo kardex solo con cantidades, para quien no debe ver costos."
+  ],
+  "pasos": [
+   "Entra a Avícola › Consultas › Kardex › Kardex sin costos y elige la «Empresa».",
+   "Úsalo para comparar lo que dice el sistema con el conteo físico."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde / Hasta",
+      "Fechas",
+      "{hoy}",
+      "Periodo que se muestra."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-con-operaciones": {
+  "puntos": [
+   "Reúne compras, ventas, cobros, pagos y las operaciones especiales: inversión, depreciación, nómina, ajustes y cierres.",
+   "Dice a dónde llegó cada una: su póliza, su movimiento de Bancos, su saldo al crédito y su libro de IVA.",
+   "Lo vendido o comprado al crédito también sale en las antigüedades de saldos de Ventas y Compras, y en el flujo de caja."
+  ],
+  "pasos": [
+   "Entra a Avícola › Consultas › Finanzas y nómina › Operaciones financieras y elige la «Empresa».",
+   "Elige el periodo y filtra por operación, tercero o situación en Contabilidad.",
+   "Haz clic en una fila para ver sus enlaces.",
+   "En «Enlace con el sistema» revisa cuántas tienen póliza y cuántas están pendientes."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde / Hasta",
+      "Fechas",
+      "{hoy}",
+      "Periodo que se muestra."
+     ],
+     [
+      "Contabilidad",
+      "Lista",
+      "Todas",
+      "Con póliza, pendiente, en otro módulo o ejemplo."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ],
+  "nota": "Lo marcado como ejemplo no se contabiliza ni entra a los libros. En los libros de IVA solo entra lo que tiene número de documento."
+ },
+ "avi-con-nominas": {
+  "puntos": [
+   "Cada nómina que tiene personal de esta producción, con sus ingresos, descuentos, líquido, póliza y pago.",
+   "Muestra cuánto se cargó a las naves, a ventas y a administración."
+  ],
+  "pasos": [
+   "Entra a Avícola › Consultas › Finanzas y nómina › Nóminas aplicadas y elige la «Empresa».",
+   "Haz clic en una nómina para ver a su personal.",
+   "En «A qué se cargó» revisa el costo que recibió cada destino."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ],
+  "nota": "Solo un administrador ve sueldos. El aguinaldo y la liquidación se pagan contra lo provisionado, por eso no vuelven a cargarse al costo."
  }
 }

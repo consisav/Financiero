@@ -67,7 +67,7 @@
   }
   U.KDX = { motor, recorta, GRUPOS, invsDe, dondeHoy };
 
-  const pantalla = (conCostos) => (cont) => {
+  const pantalla = (conCostos) => (cont, m0, x0, q0 = {}) => {
     cont.dataset.modulo = 'cultivo';
     let D, X, G = [], G0 = [];
     const nomB = (id) => cap(D.bodegas.find((b) => b.id === id)?.nombre || ''), corto = (n) => cap(D.etapas.find((e) => e.numero === n)?.corto || ''), cant = (n) => (num(n) ? dec(n, 3) : '');
@@ -116,7 +116,7 @@
       return [ms.length ? Z.columnas('Movimientos por mes', ms.map(mT), [cl((x) => (x.entra ? 1 : 0), 'Entra', Z.COLORES.VERDE), cl((x) => (x.sale ? 1 : 0), 'Sale', Z.COLORES.NARANJA)], (v) => dec(v, 0)) : '', bar('Movimientos por producto', cu((x) => x.g), Z.COLORES.AZUL), bar('Movimientos por bodega', cu((x) => x.bodega), Z.COLORES.VERDE)].filter(Boolean);
     }
     const n1 = (n, a, b) => `${n} ${n === 1 ? a : b}`, h = C.hoy(), nombre = `Kardex de cultivo ${conCostos ? 'con costos' : 'sin costos'}`;
-    C.pantalla(cont, { titulo: nombre, icono: conCostos ? 'ti-report-money' : 'ti-list-numbers', grupo: 'Inventarios', f: { de: 'ins', pal: 'kar', desde: `${h.slice(0, 4)}-01-01`, hasta: h, grupo: '', tipo: '', bod: '', inv: '', lote: '', etapa: '', tipoc: '', variedad: '', gr: '', q: '' }, base: I.base,
+    C.pantalla(cont, { titulo: nombre, icono: conCostos ? 'ti-report-money' : 'ti-list-numbers', grupo: 'Inventarios', f: { de: 'ins', pal: 'kar', desde: `${h.slice(0, 4)}-01-01`, hasta: h, grupo: '', tipo: '', bod: '', inv: '', lote: '', etapa: '', tipoc: '', variedad: '', gr: '', q: '', ...q0.f }, ...q0.op, base: I.base,
       empresa: (ctx, f) => { Object.assign(f, { grupo: '', tipo: '', bod: '', inv: '', lote: '', etapa: '', tipoc: '', variedad: '', q: '' }); },
       cargar: async (ctx, f) => { const { data, error } = await ctx.sb.rpc('cul_kardex', { p_loc: ctx.sel.loc, p_desde: f.desde || h, p_hasta: f.hasta || h, p_costos: conCostos }); if (error) throw error.code === 'PGRST202' ? new Error('Falta instalar el script 736 (Inventario de cultivo) en Supabase.') : error; D = await I.conPlantas(ctx, data); D.hoy ||= h; X = motor(D); },
       filtros: (ctx, f) => { const t = [...new Map(D.insumos.filter((x) => x.tipo_id && (!f.grupo || x.grupo === f.grupo)).map((x) => [x.tipo_id, vis(x.tipo)]))];
