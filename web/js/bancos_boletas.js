@@ -226,7 +226,30 @@
   // Documentos ligados a la boleta: nota de débito, partida y línea del estado de cuenta.
   const lazos = (r) => `<div class="bbp-lazos"><span>${ico('ti-file-dollar')} Nota de débito: ${r.nota_folio ? `<b${window.DETALLE.attr(window.DETALLE.doc.banco(r.movimiento_id))}>${r.nota_folio}</b>` : '<b>—</b>'}</span><span>${ico('ti-book-2')} Partida: ${r.partida_id ? `<b${window.DETALLE.attr(window.DETALLE.doc.partida(r.partida_id))}>${r.partida_mes}-${r.partida_numero}</b>` : '<b>—</b>'}</span>
       <span>${ico('ti-building-bank')} Estado de cuenta: <b>${r.ec_linea_id ? `${fmt.fechaDia(r.ec_fecha)} · doc. ${esc(r.ec_documento || '—')}` : 'Todavía no aparece'}</b></span><span>${ico('ti-scale')} Conciliación: <b>${r.conciliado ? 'Conciliada' : 'Pendiente'}</b></span></div>`;
-  window.BOLETAS = { ventana, marca, PASOS, chipPaso, chipSit, errorDe, asiento: async (sb, id) => asientoDe(sb, await leerDetalle(sb, id)) };
+  // ---------- Registro automático (script 762) ----------
+  // Registra lo que el banco trae y no está en contabilidad; lo que no se puede identificar vuelve con su motivo.
+  async function auto(sb, loc, estado = null, forzar = false) { const { data, error } = await sb.rpc('banco_auto_procesar', { p_loc: loc, p_estado: estado, p_forzar: forzar }); if (error) throw error; return data; }
+  const TIPO_DOC = { DEPOSITO: 'Depósito', NOTA_CREDITO: 'Nota de crédito', NOTA_DEBITO: 'Nota de débito', CHEQUE: 'Cheque' };
+  function autoVer(z, simM) {
+    const D = window.DETALLE, c = D.col, no = z.pendientes || [], v = (x, n = x.valor) => `${simM(x.moneda)} ${m2(n)}`, det = (x) => (x.partida_id ? D.doc.partida(x.partida_id) : D.doc.banco(x.mov));
+    const base = (x) => [x.documento || '', fmt.fechaDia(x.fecha), TIPO_DOC[x.tipo] || x.tipo, String(x.folio)], cb0 = [c('Documento'), c('Fecha'), c('Tipo'), c('Folio')], fin = [c('Cuenta contable'), c('Cómo se identificó'), c('Póliza'), c('Valor', 'valor')];
+    const sec = (titulo, xs, via) => xs?.length && { titulo: `${titulo} · ${xs.length}`, columnas: [...cb0, ...fin], filas: xs.map((x) => ({ valores: [...base(x), x.cuenta || '', via || x.via || '', x.poliza || '', v(x)], det: det(x) })) };
+    const hay = ['registrados', 'referencias', 'contabilizados', 'cobros'].some((k) => z[k]?.length);
+    return D.abrir({ titulo: 'Registro automático de documentos', sub: `${autoTxt(z)} · ${no.length} por revisar`, vacio: 'No hay documentos pendientes de registrar.',
+      secciones: [sec('Ya registrados: solo se hizo referencia', z.referencias), sec('Registrados en contabilidad', z.registrados), sec('Póliza creada a documentos que no la tenían', z.contabilizados, 'Detalle del documento'),
+        z.cobros?.length && { titulo: `Rebajados de cuentas por cobrar · ${z.cobros.length}`, columnas: [...cb0, c('Cliente'), c('Factura'), c('Cómo se identificó'), c('Aplicado', 'valor'), c('Saldo de la factura', 'valor'), c('Observación')], filas: z.cobros.map((x) => ({ valores: [...base(x), x.cliente || '', x.facturas || '', x.via || '', v(x, x.abono), v(x, x.saldo), x.nota || ''], det: det(x) })) },
+        no.length && { titulo: `Por revisar · ${no.length}`, columnas: [c('Documento'), c('Fecha'), c('Descripción del banco'), c('Por qué no se registró'), c('Valor', 'valor')], filas: no.map((x) => ({ valores: [x.documento || '', fmt.fechaDia(x.fecha), x.detalle || '', x.motivo || '', v(x)] })) }].filter(Boolean),
+      nota: hay ? 'Haz clic en un documento para ver su póliza.' : null });
+  }
+  const autoN = (z) => ['registrados', 'referencias', 'contabilizados', 'cobros'].reduce((t, k) => t + (z?.[k]?.length || 0), 0);
+  const autoTxt = (z) => [[z.referencias, 'ya registrados'], [z.registrados, 'registrados'], [z.contabilizados, 'con póliza nueva'], [z.cobros, 'con factura rebajada']].filter(([x]) => x?.length).map(([x, t]) => `${x.length} ${t}`).join(' · ') || 'Sin cambios';
+  // Botón corto de la tabla hacia la póliza de la boleta.
+  const irPol = (r, corto) => (r?.partida_id ? `<button type="button" class="bec-ir${corto ? ' corto' : ''}" data-ir-pol="${r.partida_id}" title="Ir a la póliza ${r.partida_mes}-${r.partida_numero}" aria-label="Ir a la póliza ${r.partida_mes}-${r.partida_numero}">${ico('ti-book-2')}${corto ? '' : `<span><small>Póliza</small><b class="notranslate">${r.partida_mes}-${r.partida_numero}</b></span>`}</button>` : '');
+  // Botones de la boleta hacia contabilidad: su documento bancario (cheque, nota o depósito) y su póliza.
+  const docContable = (r) => (r.nota_folio
+    ? `<button type="button" class="boton secundario-sm bbc-doc" data-ir-mov="${r.movimiento_id}" title="Ver el documento registrado en contabilidad">${ico('ti-file-dollar')} ${r.datos?.naturaleza === 'CREDITO' ? 'Nota de crédito' : 'Nota de débito'} <b class="notranslate">${r.nota_folio}</b></button>${r.partida_id ? `<button type="button" class="boton secundario-sm bbc-doc" data-ir-pol="${r.partida_id}" title="Ver la póliza del documento">${ico('ti-book-2')} Póliza <b class="notranslate">${r.partida_mes}-${r.partida_numero}</b></button>` : ''}`
+    : `<button type="button" class="boton secundario-sm bbc-doc" disabled title="Todavía no está registrado en contabilidad.">${ico('ti-file-off')} Sin registrar en contabilidad</button>`);
+  window.BOLETAS = { auto, autoVer, autoN, autoTxt, ventana, marca, PASOS, chipPaso, chipSit, errorDe, asiento: async (sb, id) => asientoDe(sb, await leerDetalle(sb, id)) };
 
   // ===================== Pantalla =====================
   window.PANTALLAS['boletas-pago-proveedores'] = function (cont, modulo, extra) {
@@ -238,7 +261,7 @@
     let cuentas = [], contables = [], provs = [], aprendidas = new Map(), lista = [], sel = null, det = null, asiento = null, reglas = null, rev = [], act = -1, avance = '', ocupado = false, editando = false, pend = null, turno = 0, avisosLiq = [], cx = null, revs = [], repes = [], resumen = null, codigos = new Map(), rep = null, abrir = Number(extra) || null;
     const MESES = ['Todos', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     const etqP = (p) => `${p.nombre_comercial || p.nombre_fiscal || ''} — ${p.codigo}`, provDe = (id) => provs.find((p) => p.id === id);
-    const cb = (id) => cuentas.find((c) => c.id === Number(id)), simDe = (id) => ctx.moneda(cb(id)?.moneda_id)?.simbolo || 'Q';
+    const simMon = (id) => ctx.moneda(id)?.simbolo || 'Q', cb = (id) => cuentas.find((c) => c.id === Number(id)), simDe = (id) => ctx.moneda(cb(id)?.moneda_id)?.simbolo || 'Q';
     const codDe = (r) => (r ? codigos.get(`B${r.id}`) || codigos.get(`C${r.carga_id}`) : null), codTxt = (r) => codDe(r)?.documento || '';
     const leerCodigos = async () => { const loc = ctx.sel.loc, m = await window.BOLETA_CARGAS.mapa(sb, loc); if (loc === ctx.sel.loc) codigos = m; };
     const enRev = () => act >= 0 && act < rev.length, r0 = () => (enRev() ? rev[act] : det);
@@ -551,6 +574,8 @@
       rev = rev.filter((r) => !r.hecha); act = rev.length ? 0 : -1; ocupado = false; marcas.t = 0; rep = null;
       rev.filter((r) => impide(r)).forEach((r) => z.mal.push({ doc: codTxt(r), archivo: r.archivo.name, lote: r.lote, valor: r.monto_total, motivo: impide(r) })); resumen = z; aviso(`${cuenta(z)}${conta ? ` · ${plu(conta, 'contabilizada', 'contabilizadas')}` : ''}${cuentaMal(z)}.`);
       if (xs.length > 1 || z.mal.length || z.am.length) verResumen();
+      // Lo que quedó pendiente se intenta registrar con la evidencia del banco.
+      if (ok && (reglas?.momento || 'REGISTRAR') === 'REGISTRAR') { try { const a = await auto(sb, ctx.sel.loc); if (autoN(a)) autoVer(a, simMon); } catch { /* quedan pendientes, con su motivo */ } }
       const { data: ap } = await window.UI.todo(sb.from('banco_boleta_cuentas').select('cuenta, proveedor_id, cuenta_id').eq('localidad_id', ctx.sel.loc).order('cuenta')); aprender(ap);
       if (errores.length) { await cargar(ult || undefined); return elegirRev(0); }
       if (ult) { const d = xs.find((x) => x.hecha)?.fecha; if (d) f.anio = Number(d.slice(0, 4)); f.mes = 0; f.sit = ''; f.buscar = ''; } await cargar(ult);
@@ -570,6 +595,7 @@
         if (!contada) acc.push(b1('contabilizar', 'ti-book-2', revs.length ? 'Volver a aplicar' : 'Contabilizar', r.verificada_en ? 'primario-sm' : 'secundario-sm'));
         if (r.sin_liquidar && !r.cerrada_en) acc.push(b1('liquidar', 'ti-file-dollar', 'Liquidar'));
         if (r.cerrada_en) acc.push(b1('reabrir', 'ti-lock-open', 'Reabrir')); else if (contada && !r.conciliado) acc.push(b1('a-banco', 'ti-building-bank', 'Aplicar en banco', 'primario-sm')); else if (r.aplicada_en) acc.push(b1('cerrar-b', 'ti-lock', 'Cerrar', 'primario-sm'));
+        if (contada) acc.push(docContable(r));
         if (contada) acc.push(b1('reversar', 'ti-arrow-back-up', 'Reversar', 'secundario-sm rp-peligro'));
       }
       const opc = ed ? { cuentas: `<option value="">Elige la cuenta</option>${cuentas.map((x) => `<option value="${x.id}" ${x.id === Number(r.cuenta_bancaria_id) ? 'selected' : ''}>${esc(ctx.nombreCuentaBancaria(x))}</option>`).join('')}` } : null;
@@ -578,7 +604,7 @@
           <small>${ed || V.esIgss(r) ? '' : `${lineaBanco(r)} · `}<span class="notranslate">${esc(r.archivo?.name || r.archivo || '')}</span></small></div>${enRev() ? `<span class="bec-chip ${estadoRev(r)[0]}">${estadoRev(r)[1]}</span>` : chipDe(r)}<span class="bec-esp"></span>
           ${enRev() && !V.esIgss(r) && (r.manual || /igss/i.test(`${r.convenio || ''} ${r.archivo?.name || ''} ${r.lineas.map((l) => `${l.nombre} ${l.descripcion}`).join(' ')}`)) ? `<button type="button" class="boton secundario-sm" data-a="a-igss" title="Usar el formato de las planillas del IGSS">${ico('ti-id')} Es planilla del IGSS</button>` : ''}${r.ruta || r.archivo instanceof File ? `<button type="button" class="boton secundario-sm" data-a="ver">${ico('ti-file-search')} Ver documento</button>` : ''}${acc.join('')}
           ${(enRev() && !r.ya) || editando ? `<button type="button" class="boton secundario-sm" data-a="releer" title="Volver a reconocer el banco, la cuenta y los pagos del documento" ${ocupado ? 'disabled' : ''}>${ico('ti-refresh')} Volver a leer</button>` : ''}${editando ? `<button type="button" class="boton secundario-sm" data-a="cancelar">Cancelar</button><button type="button" class="boton primario-sm" data-a="guardar" ${imp || ocupado ? 'disabled' : ''}>${ico('ti-device-floppy')} Guardar</button>`
-          : puede && !contada ? `<button type="button" class="boton secundario-sm" data-a="editar">${ico('ti-pencil')} Modificar</button><button type="button" class="boton secundario-sm rp-peligro" data-a="anular">${ico('ti-ban')} Anular</button>` : ''}${ctx.admin && !enRev() && !editando ? `<button type="button" class="boton secundario-sm rp-peligro" data-a="eliminar" title="Eliminar definitivamente, con justificación">${ico('ti-trash')} Eliminar</button>` : ''}</header>
+          : puede && !contada ? `<button type="button" class="boton secundario-sm" data-a="editar">${ico('ti-pencil')} Modificar</button>${docContable(r)}<button type="button" class="boton secundario-sm rp-peligro" data-a="anular">${ico('ti-ban')} Anular</button>` : ''}${ctx.admin && !enRev() && !editando ? `<button type="button" class="boton secundario-sm rp-peligro" data-a="eliminar" title="Eliminar definitivamente, con justificación">${ico('ti-trash')} Eliminar</button>` : ''}</header>
         ${repesHtml()}${r.otra && enRev() ? `<p class="cg-aviso">${ico('ti-building')} Esta boleta se debitó de una cuenta de ${esc(ctx.localidad(r.otra)?.nombre_comercial || 'otra empresa')}. <button type="button" class="boton primario-sm" data-a="otra-empresa">Cambiar a esa empresa</button></p>` : ''}${r.ya && enRev() ? `<p class="cg-aviso">${ico('ti-copy-off')} <span>No se registra: este documento está duplicado, ya es la boleta ${r.ya}.</span> <button type="button" class="boton secundario-sm" data-a="ver-ya">Ver la boleta</button></p>` : ''}${enRev() || editando ? notaHtml(r) : ''}${[...(r.avisos || []), r.ya ? '' : imp ? imp : enRev() ? faltaTxt(r) : '', enRev() ? dif : '', editando && r.datos?.pendiente?.length ? `Al guardar confirmas lo que se registró de forma provisional: ${r.datos.pendiente.map((k) => PROVISIONAL[k] || k).join(', ')}.` : '', !enRev() && !editando && !contada && r.estado === 'REGISTRADA' && incompletas.has(r.id) ? 'Pendiente de aplicar: falta identificar el proveedor, la cuenta u otro dato. Presiona Modificar para completarla.' : ''].filter(Boolean).map((t) => `<p class="cg-aviso">${ico('ti-alert-triangle')} ${esc(t)}</p>`).join('')}${r.ocr ? `<p class="cg-aviso cg-info">${ico('ti-scan')} Leída de una imagen: compara los datos con el documento.</p>` : ''}
         ${r.estado === 'ANULADA' ? `<p class="cg-aviso">Anulada: ${esc(r.motivo_anulacion)}</p>` : ''}
         ${ed || V.esIgss(r) ? encabezado(r, opc) : ''}${ed ? '' : pasosHtml(r)}${V.barra(r, palDe(r, f.pal), revs.length)}
@@ -587,6 +613,7 @@
     const chipDe = (x) => (/^POR/.test(x.situacion || '') && incompletas.has(x.id) ? `<span class="bec-chip amb" title="Tiene datos por identificar: ábrela y presiona Modificar">${ico('ti-clock')} Pendiente de aplicar</span>` : chipPaso(x.paso, x.sin_liquidar));
     // ---------- Maestro, detalle y paletas ----------
     const nomB = (d) => ctx.banco(cb(d.cuenta_bancaria_id)?.banco_id)?.nombre || d.siglas || '', simD = (d) => simDe(d.cuenta_bancaria_id), kDe = (r) => codDe(r)?.maestro_id || 0;
+    nomB.cta = (d) => cb(d.cuenta_bancaria_id)?.numero;
     // Las cargas que tienen algo que mostrar con los filtros elegidos, con sus boletas y lo que falta registrar.
     function grupos() {
       const m = new Map(), en = (r) => { const k = kDe(r); if (!m.has(k)) m.set(k, { k, ds: codigos.maestros?.get(k) || [], bs: [], rs: [] }); return m.get(k); };
@@ -604,7 +631,7 @@
       }
       return `${reg}<div class="bbc-lt"><b>${plu(gs.length, 'carga', 'cargas')} · ${plu(xs.length, 'boleta', 'boletas')}</b><span class="bbp-pgr" data-pager="lista"></span><small>${sumaTxt(xs.filter((x) => x.estado !== 'ANULADA').map((x) => [simDe(x.cuenta_bancaria_id), x.valor]))}</small></div>
         <div class="bbp-lcaja" data-pag="lista" data-fila="li"><ul class="bbp-ul bbc-ul">${gs.map((g) => { const m = g.ds[0], amb = g.rs.length || g.bs.some((x) => /^POR/.test(x.situacion || ''));
-          return `<li class="${g.k === k0 ? 'act' : ''}${amb ? ' amb' : ''}" data-id="m${g.k}"><button type="button" data-carga="${g.k}"><b class="notranslate">${m ? esc(m.codigo) : 'Sin carga'}</b><em>${m ? esc(K.valorDe(g.ds, simD)) : sumaTxt([...g.bs.map((x) => [simDe(x.cuenta_bancaria_id), x.valor]), ...g.rs.map((n) => [simDe(rev[n].cuenta_bancaria_id), rev[n].monto_total])])}</em>${m ? `<small>${fmt.fechaHora(m.cargada_en)} · <span class="notranslate">${esc(m.usuario || '')}</span></small><small class="bbc-res">${esc(`${plu(g.ds.filter((d) => d.linea).length, 'boleta', 'boletas')} · ${K.cuentaEst(g.ds.filter((d) => d.linea))}`)}</small>` : ''}</button></li>`; }).join('') || `<li class="vacio">${f.sit === 'CARGADA' ? 'No hay boletas cargadas por registrar.' : 'No hay boletas con esos filtros.'}</li>`}</ul></div>`;
+          return `<li class="${g.k === k0 ? 'act' : ''}${amb ? ' amb' : ''}" data-id="m${g.k}"><button type="button" data-carga="${g.k}"><b class="notranslate">${m ? esc(m.codigo) : 'Sin carga'}</b><em>${m ? esc(K.valorDe(g.ds, simD)) : sumaTxt([...g.bs.map((x) => [simDe(x.cuenta_bancaria_id), x.valor]), ...g.rs.map((n) => [simDe(rev[n].cuenta_bancaria_id), rev[n].monto_total])])}</em>${m ? `<small>${fmt.fechaHora(m.cargada_en)} · <span class="notranslate">${esc(m.usuario || '')}</span></small><small class="bbc-cta"><span class="notranslate">${esc([nomB(m), ...K.cuentasDe(g.ds, nomB)].join(' '))}</span> · ${K.monedaDe(g.ds, simD)}</small><small class="bbc-res">${esc(`${plu(g.ds.filter((d) => d.linea).length, 'boleta', 'boletas')} · ${K.cuentaEst(g.ds.filter((d) => d.linea))}`)}</small>` : ''}</button></li>`; }).join('') || `<li class="vacio">${f.sit === 'CARGADA' ? 'No hay boletas cargadas por registrar.' : 'No hay boletas con esos filtros.'}</li>`}</ul></div>`;
     }
     // Maestro: quién aplicó la carga, cuándo y su resultado, con las acciones sobre la carga completa.
     function maestroCarga(r) {
@@ -614,7 +641,7 @@
     function accionesCarga(ds) {
       if (!ds || !ctx.admin) return '';
       const b = (a, t, i, cls, tit) => `<button type="button" class="boton secundario-sm ${cls}" data-mac="${a}" title="${tit}" aria-label="${tit}" ${ocupado || editando ? 'disabled' : ''}>${ico(i)} <span>${t}</span></button>`;
-      return `<div class="bbc-ac">${ds.some((d) => d.boleta_id && d.nota_folio) ? b('REVERSAR', 'Reversar la carga', 'ti-arrow-back-up', 'rp-peligro', 'Reversar la carga') : ''}${ds.some((d) => d.boleta_id || d.carga_id) ? b('ELIMINAR', 'Eliminar la carga', 'ti-trash', 'rp-peligro', 'Eliminar la carga') : ''}</div>`;
+      return `<div class="bbc-ac"><button type="button" class="boton secundario-sm" data-a="auto" title="Registrar en contabilidad lo que falte, sin duplicar lo ya registrado" ${ocupado || editando ? 'disabled' : ''}>${ico('ti-wand')} <span>Registrar pendientes</span></button>${ds.some((d) => d.boleta_id && d.nota_folio) ? b('REVERSAR', 'Reversar la carga', 'ti-arrow-back-up', 'rp-peligro', 'Reversar la carga') : ''}${ds.some((d) => d.boleta_id || d.carga_id) ? b('ELIMINAR', 'Eliminar la carga', 'ti-trash', 'rp-peligro', 'Eliminar la carga') : ''}</div>`;
     }
     // Detalle: todas las boletas vigentes de la carga; la elegida abre sus paletas al lado.
     function detalleCarga(r) {
@@ -623,7 +650,7 @@
       const pend = (x, i, n) => { const [c, t] = estadoRev(x); return tr({ act: i === act && !nc, id: `r${i}`, at: `data-ri="${i}"`, archivo: x.archivo.name, no: n, lote: x.lote, fecha: x.fecha, sim: simDe(x.cuenta_bancaria_id), valor: x.monto_total, ck: `<input type="checkbox" data-rs="${i}" ${x.sel && !impide(x) ? 'checked' : ''} ${impide(x) ? 'disabled' : ''} aria-label="Registrar esta boleta" title="Registrar esta boleta">`, chip: `<span class="bbc-es"><span class="bec-chip ${c}">${t}</span><button type="button" class="icono-boton" data-rq="${i}" title="Quitar de la revisión" aria-label="Quitar de la revisión">${ico('ti-x')}</button></span>` }); };
       const reg = (x, n) => tr({ act: x.id === sel && !enRev() && !nc, id: `b${x.id}`, at: `data-b="${x.id}"`, archivo: x.archivo, no: n, lote: x.lote, fecha: x.fecha, sim: x.sim, valor: x.valor, chip: x.chip });
       const fila = (d) => { const i = d.carga_id && !d.boleta_id ? rev.findIndex((x) => x.carga_id === d.carga_id) : -1; if (i >= 0) return pend(rev[i], i, d.linea);
-        const x = lista.find((b) => b.id === d.boleta_id); return reg({ ...d, id: d.boleta_id, sim: simD(d), chip: x ? chipDe(x) : K.chip(d.estado) }, d.linea); };
+        const x = lista.find((b) => b.id === d.boleta_id); return reg({ ...d, id: d.boleta_id, sim: simD(d), chip: x ? `<span class="bbc-es">${chipDe(x)}${irPol(x, true)}</span>` : K.chip(d.estado) }, d.linea); };
       const fs = ds ? ds.map(fila) : [...sueltos.map(([x, i]) => pend(x, i)), ...lista.filter((x) => !kDe(x)).map((x) => reg({ ...x, sim: simDe(x.cuenta_bancaria_id), chip: chipDe(x) }, x.numero))], hay = (ds || []).some((d) => d.carga_id && !d.boleta_id) || sueltos.length; if (!fs.length) return '';
       const pals = `<div class="rp-pestanas bbc-pal" role="tablist" aria-label="Documentos de la carga"><button type="button" role="tab" data-nc="0" class="${nc ? '' : 'on activa'}" aria-selected="${!nc}">${ico('ti-files')} Boletas de la carga <b class="bbc-n">${fs.length}</b></button>${no ? `<button type="button" role="tab" data-nc="${ncs[0].id}" class="${nc ? 'on activa' : ''}" aria-selected="${!!nc}">${ico('ti-file-alert')} No registradas <b class="bbc-n mal">${no}</b></button>` : ''}</div>`;
       const filaNc = (d) => `<tr class="${d.id === nc.id ? 'act' : ''}" data-id="n${d.id}" data-nc="${d.id}" tabindex="0"><td data-c="Documento" class="notranslate"><b>${esc(d.archivo || '—')}</b></td><td data-c="Lote" class="notranslate">${esc(d.lote || '—')}</td><td class="num" data-c="Valor">${d.valor == null ? '' : `<b>${esc(simD(d))} ${m2(d.valor)}</b>`}</td><td data-c="Error"><span class="bec-chip rj">${d.resultado === 'DUPLICADO' ? 'Duplicado' : 'No se cargó'}</span><small>${d.resultado === 'DUPLICADO' ? (d.original ? `Original: <span class="notranslate">${esc(d.original)}</span>` : '') : esc(d.motivo || '')}</small></td></tr>`;
@@ -653,6 +680,8 @@
       if (f.con === 'reglas') return `${sub}<div class="bbp-pc"><form class="bbp-rg"><section><h4>${ico('ti-clock-play')} Cuándo se contabiliza</h4>
           ${M.map(([k, t, a]) => `<label class="bbp-rd"><input type="radio" name="momento" value="${k}" ${reglas?.momento === k ? 'checked' : ''} ${ctx.admin ? '' : 'disabled'}><span><b>${t}</b><small>${a}</small></span></label>`).join('')}
           <label class="bbp-rd"><input type="checkbox" name="sin_registrar" ${reglas?.sin_registrar === false ? '' : 'checked'} ${ctx.admin ? '' : 'disabled'}><span><b>Aunque falten facturas en compras</b><small>Se contabiliza sola; esas facturas se liquidan con la boleta cuando se registren.</small></span></label></section>
+          <section><h4>${ico('ti-wand')} Registro automático</h4><label class="bbp-rd"><input type="checkbox" name="automatico" ${reglas?.automatico === false ? '' : 'checked'} ${ctx.admin ? '' : 'disabled'}><span><b>Registrar lo que falte en contabilidad</b><small>Al cargar o cruzar un estado de cuenta y al registrar boletas, si el banco permite identificarlo.</small></span></label>${campo('cuenta_identificar_id', 'Documentos por identificar', 'Vacía: quedan por revisar')}
+          <small class="tk-tenue">Si eliges una cuenta, también se registra contra ella lo que no se pueda identificar.</small></section>
           <section><h4>${ico('ti-file-dollar')} Pago de facturas</h4>${campo('cuenta_bienes_id', 'Cuentas por pagar de bienes', 'Cuenta contable')}${campo('cuenta_servicios_id', 'Cuentas por pagar de servicios', 'Cuenta contable')}${campo('cuenta_sin_factura_id', 'Valores sin factura registrada', 'La que se usa con cada proveedor')}
           <small class="tk-tenue">Si la compra tiene su propia cuenta por pagar, se usa esa. El haber es la cuenta contable del banco.</small></section>
           <section><h4>${ico('ti-currency-dollar')} Comisiones y dólares</h4>${campo('cuenta_comision_id', 'Comisiones bancarias', 'Cuenta contable')}${campo('cuenta_dif_ganado_id', 'Diferencial cambiario a favor', 'Cuenta contable')}${campo('cuenta_dif_perdido_id', 'Diferencial cambiario en contra', 'Cuenta contable')}
@@ -712,6 +741,10 @@
       async anular() { const m = motivo(`Motivo para anular la boleta del lote ${det.lote}:`); if (!m) return; const { error } = await sb.rpc('banco_boleta_anular', { p_boleta: sel, p_motivo: m }); if (error) return aviso(errorDe(error)); rep = null; aviso('Boleta anulada.'); await cargar(sel); },
       async contabilizar() { if (await contabilizar(sb, sel)) { rep = null; await cargar(sel); } },
       async reversar() { await V.reversar(sb, det, async (d) => { aviso(`Documento de reversión ${d.reversion}: ${d.anulada ? `se anularon la nota de débito ${d.folio} y su partida, y las facturas recuperaron su saldo` : `la boleta se separó de la nota de débito ${d.folio}`}. Corrige lo necesario y vuelve a aplicarla.`); marcas.t = 0; rep = null; f.tab = 'boletas'; f.pal = 'rev'; await cargar(sel); }, errorDe); },
+      async auto() {
+        if (!window.confirm('¿Registrar en contabilidad lo que falte? Lo que ya está registrado solo se enlaza, los cobros rebajan su factura y lo que no se pueda identificar queda pendiente con su motivo.')) return;
+        ocupado = true; pintar(); try { const a = await auto(sb, ctx.sel.loc, null, true); ocupado = false; marcas.t = 0; rep = null; await cargar(sel); autoVer(a, simMon); } catch (e) { ocupado = false; pintar(); aviso(errorDe(e)); }
+      },
       async 'conta-todas'() {
         const xs = lista.filter((x) => /^POR/.test(x.situacion)); if (!window.confirm(`¿Contabilizar ${xs.length} boleta(s) por ${m2(xs.reduce((t, x) => t + Number(x.valor), 0))}? Las que tengan datos incompletos quedan pendientes.`)) return;
         ocupado = true; pintar(); let ok = 0; const mal = []; for (const x of xs) { const { error } = await sb.rpc('banco_boleta_contabilizar', { p_boleta: x.id, p_forzar: false }); if (error) mal.push(`Lote ${x.lote}: ${errorDe(error)}`); else ok += 1; }
@@ -721,8 +754,8 @@
         const v = {}; for (const i of cont.querySelectorAll('[data-rg]')) { const t = i.value.trim(), c = t ? contables.find((x) => `${x.nombre} — ${x.codigo}` === t || x.codigo === t) : null; if (t && !c) { i.focus(); return aviso(`«${t}» no es una cuenta de movimiento de la empresa.`); } v[i.dataset.rg] = c?.id || null; }
         const momento = cont.querySelector('[name="momento"]:checked')?.value || 'REGISTRAR';
         const { error } = await sb.rpc('banco_boleta_reglas_guardar', { p_loc: ctx.sel.loc, p_momento: momento, p_bienes: v.cuenta_bienes_id, p_servicios: v.cuenta_servicios_id, p_sin_factura: v.cuenta_sin_factura_id }); if (error) return aviso(errorDe(error));
-        const sr = !!cont.querySelector('[name="sin_registrar"]')?.checked, e2 = (await sb.rpc('banco_boleta_reglas_sin_registrar', { p_loc: ctx.sel.loc, p_si: sr })).error || (await sb.rpc('banco_boleta_reglas_otras', { p_loc: ctx.sel.loc, p: { cuenta_comision_id: v.cuenta_comision_id, cuenta_dif_ganado_id: v.cuenta_dif_ganado_id, cuenta_dif_perdido_id: v.cuenta_dif_perdido_id } })).error; if (e2) return aviso(errorDe(e2));
-        reglas = { ...reglas, ...v, momento, sin_registrar: sr }; aviso('Reglas de contabilización guardadas.'); await elegir(sel);
+        const sr = !!cont.querySelector('[name="sin_registrar"]')?.checked, e2 = (await sb.rpc('banco_boleta_reglas_sin_registrar', { p_loc: ctx.sel.loc, p_si: sr })).error || (await sb.rpc('banco_boleta_reglas_otras', { p_loc: ctx.sel.loc, p: { cuenta_comision_id: v.cuenta_comision_id, cuenta_dif_ganado_id: v.cuenta_dif_ganado_id, cuenta_dif_perdido_id: v.cuenta_dif_perdido_id } })).error || (await sb.rpc('banco_auto_reglas', { p_loc: ctx.sel.loc, p_automatico: !!cont.querySelector('[name="automatico"]')?.checked, p_identificar: v.cuenta_identificar_id })).error; if (e2) return aviso(errorDe(e2));
+        reglas = { ...reglas, ...v, momento, sin_registrar: sr, automatico: !!cont.querySelector('[name="automatico"]')?.checked }; aviso('Reglas de contabilización guardadas.'); await elegir(sel);
       },
       'lin-mas'() { r0().lineas.push({ cuenta: '', nombre: '', descripcion: '', estatus: '', monto: 0, operada: true, facturas: [], numeros: [] }); pintar(); },
       'lin-quitar'(l, i) { const r = r0(); r.lineas.splice(i, 1); if (V.esIgss(r)) V.igss.ajustar(r); repintar(true); },
@@ -737,6 +770,8 @@
       }
     };
     cont.addEventListener('click', (e) => {
+      const ip = e.target.closest('[data-ir-pol]'); if (ip) return window.DETALLE.abrir(window.DETALLE.doc.partida(Number(ip.dataset.irPol)));
+      const im = e.target.closest('[data-ir-mov]'); if (im) return window.DETALLE.abrir(window.DETALLE.doc.banco(Number(im.dataset.irMov)));
       const p = e.target.closest('[data-pestana]'); if (p) { if (editando) return aviso('Guarda o cancela la modificación.'); f.tab = p.dataset.pestana; if (f.tab === 'conta' && enRev()) return elegir(visibles()[0]?.id ?? null); if (f.tab === 'boletas' && !sel && !enRev() && rev.length) return elegirRev(0); return pintar(); }
       const ca = e.target.closest('[data-carga]'); if (ca) { if (editando) return aviso('Guarda o cancela la modificación.'); return ocupado ? null : abreCarga(Number(ca.dataset.carga)); }
       const nc = e.target.closest('[data-nc]'); if (nc) { if (editando) return aviso('Guarda o cancela la modificación.'); f.nc = Number(nc.dataset.nc) || null; return repintar(); }
