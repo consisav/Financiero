@@ -9267,13 +9267,13 @@
    "pantalla": "cul-rep-enfermedades"
   },
   {
-   "tema": "Asignación del personal",
+   "tema": "Asignación de personal por actividad",
    "p": "¿Por qué el costo dice «Estimado»?",
    "r": "Porque la nómina de esa fecha todavía no se carga a la nave o al lote. Al cargarla, el costo real reemplaza al estimado.",
    "pantalla": "cul-kardex-actividades"
   },
   {
-   "tema": "Asignación del personal",
+   "tema": "Asignación de personal por actividad",
    "p": "¿Cómo marca una persona su inicio y su salida?",
    "r": "Al ingresar se abre «Mi planificación de hoy» con sus actividades. También la abre con el botón de Inicio, con «Mis actividades» del encabezado o con su enlace de marcaje del celular.",
    "pantalla": "cul-kardex-actividades"

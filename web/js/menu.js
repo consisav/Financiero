@@ -1216,7 +1216,8 @@ window.MODULOS = [
       servicios: [
         { subgrupo: 'Planificación', icono: 'ti-calendar-stats', pantallas: [
           { id: 'cul-planificacion', nombre: 'Planificación de producción y venta', icono: 'ti-calendar-stats', destacado: true, descripcion: 'Cuánto se espera producir y vender en cada periodo, por lote, calidad y mercado.' },
-          { id: 'cul-kardex-actividades', nombre: 'Asignación del personal', icono: 'ti-user-plus', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué invernadero, lote y área, con sus recursos, costos y contabilización.' }
+          { id: 'cul-kardex-actividades', nombre: 'Asignación de personal por actividad', icono: 'ti-user-plus', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué invernadero, lote y área, con sus recursos, costos y contabilización.' },
+          { id: 'cul-asignacion-invernadero', nombre: 'Asignación por invernadero', icono: 'ti-plant-2', destacado: true, descripcion: 'Primero el invernadero con su lote y sus áreas, después la actividad y al final el personal. Muestra quién está asignado en cada invernadero.' }
         ] },
         { subgrupo: 'Cosecha y envío', icono: 'ti-truck-delivery', pantallas: [
           { id: 'cul-cosecha', nombre: 'Cosecha y clasificación', icono: 'ti-basket', descripcion: 'Cortes de cada lote, clasificación de la fruta y tarimas.' },
@@ -1349,7 +1350,8 @@ window.MODULOS = [
       servicios: [
         { subgrupo: 'Planificación', icono: 'ti-calendar-stats', pantallas: [
           { id: 'avi-planificacion', nombre: 'Planificación de producción y venta', icono: 'ti-calendar-stats', destacado: true, descripcion: 'Cuánto se espera producir y vender en cada periodo, por nave, tamaño y producto.' },
-          { id: 'avi-kardex-actividades', nombre: 'Asignación del personal', icono: 'ti-user-plus', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué nave, lote y área, con sus recursos, costos y contabilización.' }
+          { id: 'avi-kardex-actividades', nombre: 'Asignación de personal por actividad', icono: 'ti-user-plus', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué nave, lote y área, con sus recursos, costos y contabilización.' },
+          { id: 'avi-asignacion-nave', nombre: 'Asignación por nave', icono: 'ti-building-warehouse', destacado: true, descripcion: 'Primero la nave con su lote y sus áreas, después la actividad y al final el personal. Muestra quién está asignado en cada nave.' }
         ] },
         { subgrupo: 'Alimento', icono: 'ti-grain', pantallas: [
           { id: 'avi-compras', nombre: 'Compras y gastos', icono: 'ti-shopping-cart', descripcion: 'Materias primas, aves, gastos e inversión de la granja.' },
