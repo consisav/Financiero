@@ -1989,3 +1989,23 @@ window.MODULOS = [
   window.MODULOS.sort((a, b) => pos(a) - pos(b));
   window.MODULOS.forEach((m) => { m.separador = ['presupuesto-flujo', 'comercio', 'activos-fijos', 'cultivo', 'lotificaciones'].includes(m.id); });
 })();
+
+// Opciones sueltas del menú que ya tienen su pantalla: al tocarlas se abre esa pantalla.
+window.OPCIONES_CON_PANTALLA = {
+  'administracion/Solicitudes': 'compras/solicitudes-de-compra',
+  'administracion/Órdenes de compra': 'compras/ordenes-de-compra',
+  'administracion/Aprobaciones': 'compras/autorizar-ordenes',
+  'contabilidad/Empresas': 'administracion/organizaciones',
+  'contabilidad/Parámetros contables': 'contabilidad/parametros',
+  'caja-bancos/Anulación de cheques': 'caja-bancos/cheques',
+  'caja-bancos/Cheques en circulación': 'caja-bancos/conciliacion-bancaria',
+  'facturacion/Cotizaciones': 'facturacion/cotizaciones-venta',
+  'facturacion/Pedidos': 'facturacion/cotizaciones-venta',
+  'facturacion/Notas de crédito': 'facturacion/notas-de-credito-electronicas',
+  'facturacion/Cobros': 'facturacion/recibos',
+  'facturacion/Listas de precios': 'facturacion/precios-de-venta',
+  'facturacion/Anulación de documentos': 'facturacion/anulacion-de-documentos-dte',
+  'facturacion/Antigüedad de saldos': 'facturacion/cxc-antiguedad',
+  'compras/Aprobación de órdenes de compra': 'compras/autorizar-ordenes',
+  'compras/Anulación de documentos': 'compras/facturas-compra'
+};

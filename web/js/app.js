@@ -725,6 +725,8 @@
       if (m) window.PREGUNTAS.abrir(m).then((ok) => { if (!ok) aviso(`${b.dataset.grupo} › ${b.dataset.opcion}: en construcción.`); });
       return;
     }
+    const destino = b && window.OPCIONES_CON_PANTALLA?.[`${b.closest('.menu-modulo')?.dataset.modulo}/${b.dataset.opcion}`];
+    if (destino) { cerrarMenus(); location.hash = `#/${destino}`; return; }
     if (b) { cerrarMenus(); aviso(`${b.dataset.grupo} › ${b.dataset.opcion}: en construcción.`); }
   });
   // Se cierran al tocar fuera del menú o con Escape.
@@ -751,7 +753,7 @@
   const contiene = (s, actual) => !!actual && hojas(s).some((h) => h.p === actual);
   // Grupos, subgrupos y pantallas del módulo con su descripción (para el manual del módulo).
   const estructuraModulo = (m) => gruposDe(m).filter((g) => g.id !== 'ayuda').map((g) => ({
-    id: g.id, grupo: g.nombre, icono: g.icono || '', opciones: ayudasDe(m, g.id),
+    id: g.id, grupo: g.nombre, icono: g.icono || '', opciones: ayudasDe(m, g.id).filter((o) => !window.OPCIONES_CON_PANTALLA?.[`${m.id}/${o}`]),
     subgrupos: subgruposDe(m, g.id).map((s) => ({ subgrupo: s.subgrupo, pantallas: hojas(s).map((h) => ({ id: h.p.id, nombre: h.p.nombre, descripcion: h.p.descripcion || '', ruta: h.ruta })) }))
   })).filter((g) => g.subgrupos.length || g.opciones.length);
 
