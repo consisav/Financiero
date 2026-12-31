@@ -12,6 +12,7 @@ begin
   if exists (select 1 from public.nom_planilla_lineas where planilla_id = any (np) and not (empleado_id = any (ep))) then raise exception 'Hay nóminas que mezclan empleados de ejemplo con empleados reales: anúlalas y calcúlalas de nuevo sin los de ejemplo.'; end if;
   select coalesce(array_agg(g.partida_id), '{}') into pn from public.partidas_generadas g where g.localidad_id = 1 and replace(g.origen, 'REVERSIÓN · ', '') in ('PAGO DE NÓMINA', 'PROVISIÓN DE NÓMINA') and g.referencia_id = any (np);
   pn := pn || coalesce((select array_agg(p.id) from public.nom_planillas l join public.partidas p on p.id = l.partida_id where l.id = any (np)), '{}');
+  pn := pn || coalesce((select array_agg(m.partida_id) from public.movimientos_bancarios m where m.cuenta_bancaria_id = b and m.partida_id is not null), '{}'); -- pagos de nómina, IGSS e ISR
   if exists (select 1 from public.partidas p where p.id = any (pn) and (p.definitiva or public.periodo_cerrado(p.localidad_id, p.anio, p.mes))) then raise exception 'Las pólizas de las nóminas de ejemplo están en un mes cerrado: ábrelo antes de retirarlas.'; end if;
   perform set_config('fin.nomina', 'si', true);
   delete from public.avi_fotos where localidad_id = 1 and es_ejemplo; -- los archivos quedan en el almacén avicola-fotos
