@@ -195,5 +195,8 @@
  "Cargados": "Uploaded",
  "Valor total": "Total amount",
  "En la bitácora: {*}": "In the log: {*}",
- "Vigente": "In force"
+ "Vigente": "In force",
+ "Abriendo la pantalla…": "Opening the screen…",
+ "{*}: la pantalla no terminó de cargar.": "{*}: the screen did not finish loading.",
+ "Volver a cargar": "Load again"
 }

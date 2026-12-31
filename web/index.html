@@ -14,7 +14,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-  <script src="js/idioma.js?v=20261230zc"></script>
+  <script>
+  // Si un archivo del sistema no llega (corte de red o publicación en curso), se vuelve a pedir solo, junto con los que dependían de él.
+  (function () {
+    var malos = [], lista = false, corre = null, id = function (u) { return String(u || '').split('?')[0]; };
+    var anota = function (u) { u = id(u); if (u && malos.indexOf(u) < 0) malos.push(u); };
+    window.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT' && t.src) anota(t.src); else if (!lista && e.filename && /\.js(\?|$)/.test(e.filename)) anota(e.filename); }, true);
+    var pide = function (u) { return new Promise(function (ok) { var x = document.createElement('script'); x.src = u + '?r=' + Date.now(); x.async = false; x.onload = x.onerror = ok; document.body.appendChild(x); }); };
+    window.RECUPERAR = function () {
+      if (corre) return corre;
+      corre = (async function () {
+        lista = false;
+        for (var n = 0; n < 4 && malos.length; n++) {
+          if (n) await new Promise(function (ok) { setTimeout(ok, 1500 * n); });
+          var orden = [].map.call(document.scripts, function (x) { return id(x.src); }), xs = malos.slice().sort(function (a, b) { return orden.indexOf(a) - orden.indexOf(b); }); malos = [];
+          for (var i = 0; i < xs.length; i++) await pide(xs[i]);
+        }
+        lista = true; corre = null; return !malos.length;
+      })();
+      return corre;
+    };
+    window.addEventListener('load', function () { lista = true; if (malos.length) window.RECUPERAR(); });
+  })();
+  </script>
+  <script src="js/idioma.js?v=20261230zd"></script>
   <link rel="stylesheet" href="css/app.css?v=20261230zc">
   <link rel="stylesheet" href="css/movil.css?v=20261226n">
   <link rel="stylesheet" href="css/cultivo.css?v=20261230s1">
@@ -135,7 +158,7 @@
   <script src="js/reporte_excel.js?v=20261229c1"></script>
   <script src="js/portadas.js?v=20261230b1"></script>
   <script src="js/lecturas.js?v=20261226z5"></script>
-  <script src="js/app.js?v=20261230x1"></script>
+  <script src="js/app.js?v=20261230zd"></script>
   <script src="js/transaccion_ver.js?v=20261221v"></script>
   <script src="js/usuarios.js?v=20261223b"></script>
   <script src="js/generar_usuario.js?v=20261107n"></script>

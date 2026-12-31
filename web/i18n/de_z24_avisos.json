@@ -195,5 +195,8 @@
  "Cargados": "Hochgeladen",
  "Valor total": "Gesamtbetrag",
  "En la bitácora: {*}": "Im Protokoll: {*}",
- "Vigente": "Gültig"
+ "Vigente": "Gültig",
+ "Abriendo la pantalla…": "Bildschirm wird geöffnet…",
+ "{*}: la pantalla no terminó de cargar.": "{*}: Der Bildschirm wurde nicht vollständig geladen.",
+ "Volver a cargar": "Erneut laden"
 }

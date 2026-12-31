@@ -733,8 +733,15 @@
     marcarActivo(p.id === 'usuarios' ? 'usuarios' : m.id);
     // Una pantalla propia del módulo ("modulo/pantalla") tiene prioridad sobre la de mismo id de otro módulo.
     const fn = window.PANTALLAS[`${m.id}/${p.id}`] || window.PANTALLAS[p.id];
-    if (fn) fn($('pantalla'), m, extra);
-    else $('pantalla').innerHTML = `<section class="panel"><p class="vacio">${esc(p.nombre)}: en construcción.</p></section>`;
+    if (fn) return fn($('pantalla'), m, extra);
+    // La pantalla no llegó completa: se vuelve a pedir y se abre sola; si no se puede, se dice cómo seguir.
+    const caja = $('pantalla'), hay = () => window.PANTALLAS[`${m.id}/${p.id}`] || window.PANTALLAS[p.id];
+    caja.innerHTML = '<section class="panel"><p class="vacio">Abriendo la pantalla…</p></section>';
+    Promise.resolve(window.RECUPERAR?.()).then(() => {
+      if (!caja.isConnected) return; const f = hay(); if (f) { caja.innerHTML = ''; return f(caja, m, extra); }
+      caja.innerHTML = `<section class="panel"><p class="vacio">${esc(p.nombre)}: la pantalla no terminó de cargar.</p><p class="vacio"><button type="button" class="boton primario" data-recargar>Volver a cargar</button></p></section>`;
+      caja.querySelector('[data-recargar]').onclick = async () => { try { await fetch(location.pathname, { cache: 'reload' }); } catch (_) { /* sin red */ } location.reload(); };
+    });
   }
 
   function rutear() {
