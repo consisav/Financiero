@@ -10565,13 +10565,15 @@
    "Elige la «Empresa» ({empresa}), el «Año» y el «Mes» (por omisión el mes anterior) y la «Cuenta bancaria» (ej. {cuentaBancaria}). La pantalla abre en una cuenta que ya tenga su estado de cuenta del mes; en la lista esas cuentas dicen «Con estado de cuenta».",
    "Si la cuenta elegida todavía no tiene archivo, el bloque «Estados de cuenta cargados en esta empresa» lista los que sí existen: haz clic en uno para abrirlo.",
    "Descarga de la banca en línea el estado de cuenta de ese mes en Excel o CSV. Si tu banco no trae las columnas reconocidas, presiona «Plantilla» y copia los movimientos en ese formato (Fecha, Documento, Descripción, Débito, Crédito, Saldo).",
-   "Elige el «Formato» (Banco Industrial, Banrural, G&T Continental, BAM, Otro banco o Formato genérico) y presiona «Cargar archivo» para elegir el archivo.",
-   "Si el archivo es de otro mes, el sistema pregunta si lo carga en el mes del archivo; si ya había uno cargado, pregunta si lo reemplaza.",
+   "Arrastra el archivo a cualquier parte de la pantalla, o presiona «Elegir archivos». Puedes soltar varios: si el archivo trae el número de cuenta, se carga en esa cuenta después de preguntarte. El «Formato» se propone según el banco de la cuenta.",
+   "Si el archivo es de otro mes o su nombre dice otro banco, el sistema pregunta antes de cargarlo. Si ya había uno cargado, pregunta si lo reemplaza y guarda el anterior en «Cargas reversadas».",
    "Al terminar, el aviso dice cuántas líneas se cargaron, cuántas se conciliaron solas y cuántas quedan por revisar; la vista se abre en «Por revisar» si hay pendientes.",
    "Revisa la franja de saldos: «Saldo inicial» − «Débitos» + «Créditos» = «Saldo final banco». Debe decir «El archivo cuadra»; si dice «Diferencia», corrige el «Saldo final banco» (lápiz) con el saldo impreso en el estado de cuenta. Si el archivo no trae saldo, escríbelo tú.",
    "En la barra «Conciliación» ves cuántas líneas de cuántas ya están enlazadas.",
    "Haz clic en «Débitos», «Créditos» o en el monto de una línea para ver las líneas y los documentos que lo integran.",
    "Usa las pestañas «Todas», «Conciliadas», «Por revisar», «Ignoradas» y «Solo en el sistema» y el buscador (documento, descripción o valor) para revisar.",
+   "Si una línea dice «Ya registrado», su documento ya existe en el sistema: indica si es cheque, depósito, transferencia, nota, boleta de pago o recibo, y en qué cuenta. Haz clic para ver el área, la fecha, el tercero y el usuario, y para abrirlo. «Posible registro» tiene el mismo valor y una fecha cercana, pero otro número. La pestaña «Ya registradas» los reúne, y al liquidar uno el sistema avisa que quedaría duplicado.",
+   "Si la mayoría de los documentos está en otra cuenta, aparece un aviso: con «Pasar la carga a esa cuenta» se reversa aquí y se aplica en la cuenta correcta.",
    "En cada línea «Por revisar» elige en la columna «Tipo» si es de un «Proveedor» o de un «Cliente» (por omisión, un débito es de proveedor y un crédito de cliente) y busca en «Proveedor / Cliente» por nombre, código o NIT: la lista muestra Nombre, código y NIT.",
    "Presiona «Liquidar» en la línea: se abre «Liquidar pago a proveedores» (o «Liquidar cobro a clientes»). Arriba ves la «Línea del banco», lo «Aplicado» y la diferencia, con una barra de avance. A la izquierda agrega proveedores (o clientes) en «Agregar proveedor: nombre, código o NIT» o con los «Sugeridos» (los que aparecen en la descripción de la línea) y quita los que no van con la X.",
    "A la derecha, para cada proveedor o cliente, marca las facturas con saldo (casilla de cada una o «Marcar todas») y ajusta su «Abono»: ves el «Saldo» y lo que «Queda». «Repartir» distribuye lo que falta de la factura más antigua a la más reciente y «Filtrar facturas» busca en la lista. Las facturas vencidas se señalan; las que están en otra moneda que la cuenta no se pueden marcar (salvo en cuentas en quetzales, donde se convierten).",
@@ -10584,9 +10586,10 @@
    "Si registraste documentos después de cargar el archivo, presiona «Cruzar» para volver a buscarlos. También enlaza los débitos con las boletas de pago registradas: esas líneas muestran «Boleta lote …» con sus proveedores y facturas, y un clic abre la boleta para contabilizarla y cuadrar la línea.",
    "En «Solo en el sistema» quedan los documentos del mes que el banco aún no refleja (cheques en circulación, depósitos en tránsito): son los que quedarán en circulación en la conciliación.",
    "Cuando no queden líneas «Por revisar», presiona «Aplicar a la conciliación» y confirma: los documentos enlazados quedan conciliados y el saldo del banco pasa a la Conciliación bancaria del mes (si no existía, se crea). La marca cambia a «Aplicado a la conciliación». Si quedan líneas por revisar, el botón avisa cuántas.",
-   "Abre Bancos › Conciliación bancaria, revisa que cuadre y ciérrala. Para corregir algo después de aplicar usa «Revertir aplicación» (si la conciliación no está cerrada)."
+   "Abre Bancos › Conciliación bancaria, revisa que cuadre y ciérrala. Para corregir algo después de aplicar usa «Revertir aplicación» (si la conciliación no está cerrada).",
+   "Para deshacer la carga presiona «Reversar carga» y escribe el motivo; si estaba aplicada, sus documentos vuelven a quedar sin conciliar. Queda en «Cargas reversadas» (reloj) con quién y cuándo, y «Volver a aplicar» la recupera con lo que ya habías trabajado, en la misma cuenta o en otra."
   ],
-  "nota": "En el menú de tres puntos (con un estado ya cargado) están «Formato del archivo», «Plantilla del formato genérico» y «Quitar el estado de cuenta» (las notas registradas desde él no se borran). Un estado de cuenta aplicado, o de un mes cerrado, ya no se modifica. Las líneas por revisar de un proveedor o cliente se resuelven con «Liquidar» (facturas) o «Resolver» (enlace o nota); el aviso al crear el documento indica el folio y la partida.",
+  "nota": "En el menú de tres puntos (con un estado ya cargado) están «Formato del archivo» y «Plantilla del formato genérico». «Reversar carga» no modifica los documentos registrados. Un estado de cuenta aplicado, o de un mes cerrado, ya no se modifica. Las líneas por revisar de un proveedor o cliente se resuelven con «Liquidar» (facturas) o «Resolver» (enlace o nota); el aviso al crear el documento indica el folio y la partida.",
   "campos": [
    [
     "Cuenta bancaria",
@@ -10865,10 +10868,10 @@
       "Banco Industrial, Banrural, G&T Continental, BAM, Otro banco o Formato genérico."
      ],
      [
-      "Cargar archivo / Cargar de nuevo",
+      "Arrastrar / Elegir archivos / Cargar de nuevo",
       "Archivo",
       ".xls, .xlsx, .csv, .txt",
-      "Sube el estado de cuenta (reemplaza el anterior)."
+      "Sube uno o varios estados de cuenta; el anterior queda en «Cargas reversadas»."
      ],
      [
       "Plantilla",
@@ -10880,7 +10883,7 @@
       "Más opciones (⋮)",
       "Menú",
       "",
-      "Formato, plantilla y «Quitar el estado de cuenta»."
+      "Formato y plantilla."
      ]
     ]
    },
@@ -10957,6 +10960,24 @@
       "Botón",
       "",
       "Los documentos vuelven a quedar sin conciliar."
+     ],
+     [
+      "Ya registradas",
+      "Pestaña",
+      "5",
+      "Líneas por revisar cuyo documento ya existe en el sistema, con su área y su cuenta."
+     ],
+     [
+      "Reversar carga",
+      "Botón",
+      "",
+      "Quita la carga con su motivo y la guarda para volver a aplicarla."
+     ],
+     [
+      "Cargas reversadas",
+      "Botón",
+      "2",
+      "Historial: archivo, cuenta, líneas, motivo, quién y cuándo, y «Volver a aplicar»."
      ]
     ]
    },

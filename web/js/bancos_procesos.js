@@ -60,7 +60,9 @@
     if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
     return null;
   }
+  // Devuelve cada hoja que trae movimientos, con el texto de su encabezado para reconocer la cuenta.
   async function leerEstado(file) {
+    if (!/\.(xlsx?|csv|txt)$/i.test(file.name)) throw new Error('El archivo debe ser Excel (.xls, .xlsx) o CSV, como se descarga de la banca en línea.');
     const X = await libreria();
     const bytes = await file.arrayBuffer();
     let libro;
@@ -68,7 +70,12 @@
       let t = new TextDecoder('utf-8').decode(bytes); if (t.includes('�')) t = new TextDecoder('windows-1252').decode(bytes);
       libro = X.read(t.replace(/^﻿/, ''), { type: 'string', cellDates: true, raw: true });
     } else libro = X.read(bytes, { type: 'array', cellDates: true });
-    const filas = X.utils.sheet_to_json(libro.Sheets[libro.SheetNames[0]], { header: 1, raw: true, defval: null, blankrows: false });
+    const hojas = []; let falla = null;
+    libro.SheetNames.forEach((h) => { try { hojas.push({ hoja: libro.SheetNames.length > 1 ? h : '', ...leerHoja(X.utils.sheet_to_json(libro.Sheets[h], { header: 1, raw: true, defval: null, blankrows: false }), X) }); } catch (e) { falla = falla || e; } });
+    if (!hojas.length) throw falla || new Error('El archivo no trae movimientos con fecha y valor.');
+    return hojas;
+  }
+  function leerHoja(filas, X) {
     let fi = -1, mapa = null;
     for (let i = 0; i < Math.min(filas.length, 40) && fi < 0; i += 1) {
       const enc = filas[i].map((c) => normal(c)); const m = {};
@@ -99,7 +106,7 @@
     const p = conSaldo[0];
     const saldoInicial = saldoAnterior != null ? saldoAnterior : p ? q2(p.saldo - p.credito + p.debito) : null;
     const saldoFinal = conSaldo.length ? conSaldo[conSaldo.length - 1].saldo : null;
-    return { lineas, saldoInicial, saldoFinal };
+    return { lineas, saldoInicial, saldoFinal, encabezado: filas.slice(0, fi).flat().filter((x) => x != null).join(' | ') };
   }
   function plantilla() {
     const csv = '﻿Fecha,Documento,Descripción,Débito,Crédito,Saldo\r\n01/11/2026,,SALDO ANTERIOR,,,10000.00\r\n03/11/2026,118523,CHEQUE PAGADO,4500.00,,5500.00\r\n05/11/2026,DP88412,DEPOSITO,,12000.00,17500.00\r\n30/11/2026,,COMISION MANEJO DE CUENTA,35.00,,17465.00\r\n';
@@ -115,10 +122,14 @@
     let cuentas = [], contables = [], ec = null, lineas = [], movs = [], boletas = new Map(), abierta = null, ocupado = false, falta = false, cerrado = false;
     // Estados de cuenta ya cargados en la empresa (todas las cuentas y períodos), para encontrarlos sin abrir cuenta por cuenta.
     let cargados = [];
+    // Cargas reversadas de la empresa y, por línea, dónde está ya registrado su documento (script 759).
+    let revs = [], regs = new Map(), vent = null;
     const tieneEc = (id) => cargados.some((x) => x.cuenta_bancaria_id === id && x.anio === f.anio && x.mes === f.mes);
     async function leerCargados() {
       const { data } = await window.UI.todo(sb.from('banco_estados_cuenta').select('id, cuenta_bancaria_id, anio, mes, saldo_final, estado').eq('localidad_id', ctx.sel.loc).order('anio', { ascending: false }).order('mes', { ascending: false }).order('id'));
       cargados = (data || []).filter((x) => cuentas.some((c) => c.id === x.cuenta_bancaria_id));
+      const rv = await window.UI.todo(sb.from('banco_ec_cargas_reversadas').select('id, cuenta_bancaria_id, anio, mes, archivo, lineas, estaba_aplicada, cargado_por, cargado_en, motivo, reversado_por, reversado_en, reaplicado_por, reaplicado_en, reaplicado_cuenta_id').eq('localidad_id', ctx.sel.loc).order('id', { ascending: false }));
+      revs = rv.data || [];
     }
     // Proveedores y clientes de la empresa (lista de valores) y la ventana de liquidación abierta.
     let terceros = { PROVEEDOR: [], CLIENTE: [] }, liq = null;
@@ -133,6 +144,7 @@
     const falta591 = (e) => /banco_ec_liquidar|tercero_tipo|proveedor_id|cliente_id/.test(e?.message || '');
     const AVISO591 = 'Falta instalar el script 591 (proveedor o cliente y liquidación de facturas desde el estado de cuenta) en Supabase.';
     const cb = () => cuentas.find((x) => x.id === f.cuenta);
+    const formatoDe = (c) => { const b = normal(ctx.banco(c?.banco_id)?.nombre); return /industrial/.test(b) ? 'BI' : /banrural|desarrollo rural/.test(b) ? 'BANRURAL' : /\bg ?y? ?t\b/.test(b) ? 'GYT' : /\bbam\b|agromercantil/.test(b) ? 'BAM' : 'OTRO'; };
     const mov = (id) => movs.find((x) => x.id === id);
     const monedaCta = () => ctx.moneda(cb()?.moneda_id);
 
@@ -163,9 +175,11 @@
       ]);
       falta = falta460(e.error);
       if (falta) { ctx.pDet.innerHTML = `<p class="vacio">${AVISO460}</p>`; return; }
-      ec = e.data || null; if (ec?.formato && FORMATOS.some((x) => x[0] === ec.formato)) f.formato = ec.formato; cerrado = c.data?.estado === 'CERRADO';
+      ec = e.data || null; f.formato = ec?.formato && FORMATOS.some((x) => x[0] === ec.formato) ? ec.formato : formatoDe(cb()); cerrado = c.data?.estado === 'CERRADO';
       lineas = [];
       if (ec) { for (let i = 0; ; i += 1000) { const { data } = await sb.from('banco_ec_lineas').select('*').eq('estado_cuenta_id', ec.id).order('linea').range(i, i + 999); lineas.push(...(data || [])); if (!data || data.length < 1000) break; } }
+      regs = new Map();
+      if (ec && lineas.some((l) => l.estado === 'PENDIENTE')) ((await sb.rpc('banco_ec_registros', { p_estado: ec.id })).data || []).forEach((x) => regs.set(x.linea_id, [...(regs.get(x.linea_id) || []), x]));
       // Boletas de pago a proveedores que corresponden a los débitos (script 694).
       const bs = [...new Set(lineas.map((l) => l.boleta_id).filter(Boolean))];
       boletas = new Map(bs.length ? ((await sb.from('banco_boletas').select('id, lote, valor').in('id', bs)).data || []).map((x) => [x.id, { ...x, pagos: [] }]) : []);
@@ -198,6 +212,80 @@
         <div class="bec-cargados-l">${cargados.map((x) => { const k = cuentas.find((q) => q.id === x.cuenta_bancaria_id), m = ctx.moneda(k.moneda_id);
           return `<button type="button" data-abrir-ec="${x.id}"><b data-no-traducir>${esc(ctx.nombreCuentaBancaria(k))}</b><span>${MESES[x.mes - 1]} ${x.anio}</span><em>${esc(m?.simbolo || 'Q')} ${fmt.monto(x.saldo_final)}</em></button>`; }).join('')}</div></section>`;
     }
+    // La mayoría de los documentos está en otra cuenta: el archivo se cargó en la cuenta equivocada.
+    function cuentaReal() {
+      const n = new Map(); lineas.forEach((l) => { const x = yaReg(l).find((r) => r.cuenta_bancaria_id && r.area !== 'ESTADO_CUENTA'); if (x) n.set(x.cuenta_bancaria_id, (n.get(x.cuenta_bancaria_id) || 0) + 1); });
+      const [id, k] = [...n].sort((a, b) => b[1] - a[1])[0] || []; return id && id !== f.cuenta && k >= 3 && k * 2 >= lineas.length && cuentas.some((c) => c.id === id) ? { id, k } : null;
+    }
+    function avisoCuenta() {
+      const o = cuentaReal(); if (!o) return '';
+      return `<div class="bec-aviso"><i class="ti ti-alert-triangle" aria-hidden="true"></i><p><b>${o.k} de ${lineas.length} documentos ya están registrados en otra cuenta</b><small data-no-traducir>${esc(cuentaTx(o.id))}</small></p><button type="button" class="boton primario-sm" data-accion="pasar"><i class="ti ti-arrows-transfer-up" aria-hidden="true"></i> Pasar la carga a esa cuenta</button></div>`;
+    }
+    const hora = (t) => (t ? new Date(t).toLocaleString('es-GT', { timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+    function tablaRevs(xs) {
+      return `<div class="bec-rev-w"><table class="bec-rev"><thead><tr><th>Archivo</th><th>Cuenta y mes</th><th class="num">Líneas</th><th>Motivo</th><th>Reversada</th><th></th></tr></thead><tbody>${xs.map((x) => `<tr>
+        <td><b data-no-traducir>${esc(x.archivo || '')}</b><small>Cargada por ${esc(x.cargado_por || '')} · ${hora(x.cargado_en)}</small></td>
+        <td><span data-no-traducir>${esc(cuentaTx(x.cuenta_bancaria_id))}</span><small><span>${MESES[x.mes - 1]} ${x.anio}</span>${x.estaba_aplicada ? ' · <span>Estaba aplicada</span>' : ''}</small></td>
+        <td class="num">${x.lineas}</td><td data-no-traducir>${esc(x.motivo || '')}</td><td><span data-no-traducir>${esc(x.reversado_por || '')}</span><small>${hora(x.reversado_en)}</small></td>
+        <td>${x.reaplicado_en ? `<span class="bec-chip ok"><i class="ti ti-circle-check" aria-hidden="true"></i> Aplicada de nuevo</span><small data-no-traducir>${esc(cuentaTx(x.reaplicado_cuenta_id))}</small><small>${esc(x.reaplicado_por || '')} · ${hora(x.reaplicado_en)}</small>` : ctx.admin ? `<button type="button" class="boton primario-sm" data-reaplicar="${x.id}"><i class="ti ti-reload" aria-hidden="true"></i> Volver a aplicar</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+    }
+    // ---------- Ventana: reversar, pasar a otra cuenta, volver a aplicar, historial y registros de una línea ----------
+    function ventana(v) {
+      vent = v; let velo = cont.querySelector('.bec-vent');
+      if (!v) { velo?.remove(); return; }
+      if (!velo) { velo = document.createElement('div'); velo.className = 'modal-velo bec-vent'; cont.appendChild(velo); }
+      const elegir = (id) => `<label class="campo"><span>Cuenta bancaria donde se carga</span><select name="v-cuenta">${cuentas.map((c) => `<option value="${c.id}" ${c.id === id ? 'selected' : ''}>${esc(ctx.nombreCuentaBancaria(c))}</option>`).join('')}</select></label>`;
+      const motivo = (t) => `<label class="campo"><span>Motivo</span><textarea name="v-motivo" rows="2" maxlength="300">${esc(t)}</textarea></label>`;
+      const nota = (ic, t) => `<p class="bec-vn"><i class="ti ${ic}" aria-hidden="true"></i><span>${t}</span></p>`;
+      const T = {
+        reversar: () => ['ti-rotate-2', 'Reversar carga', `${ec.archivo || ''}`, `${nota('ti-archive', 'La carga sale de la cuenta y queda guardada en Cargas reversadas, con sus líneas, para volver a aplicarla.')}${ec.estado === 'APLICADO' ? nota('ti-link-off', 'Está aplicada a la conciliación: sus documentos vuelven a quedar sin conciliar.') : ''}${nota('ti-shield-check', 'Los cheques, depósitos, notas y boletas ya registrados no se modifican.')}${motivo('')}`, 'Reversar carga', 'ti-rotate-2'],
+        pasar: () => ['ti-arrows-transfer-up', 'Pasar la carga a otra cuenta', `${ec.archivo || ''}`, `${nota('ti-archive', 'Se reversa la carga de esta cuenta y se aplica en la que elijas, donde se cruza de nuevo con el sistema.')}${elegir(v.cuenta)}${motivo('Se cargó en otra cuenta')}`, 'Pasar la carga', 'ti-arrows-transfer-up'],
+        reaplicar: () => ['ti-reload', 'Volver a aplicar la carga', `${v.x.archivo || ''}`, `${nota('ti-arrows-shuffle', 'Se cargan de nuevo sus líneas, con lo que ya habías trabajado, y se cruzan con los documentos del sistema.')}${elegir(v.x.cuenta_bancaria_id)}`, 'Volver a aplicar', 'ti-reload'],
+        reversadas: () => ['ti-history', 'Cargas reversadas', '', tablaRevs(revs)],
+        registros: () => ['ti-map-pin-check', 'Dónde está registrado el documento', `${v.l.documento || ''} · ${fmt.fechaDia(v.l.fecha)} · ${monedaCta()?.simbolo || 'Q'} ${fmt.monto(v.l.debito || v.l.credito)}`, `<ul class="bec-dr">${(regs.get(v.l.id) || []).map((x, i) => `<li><i class="ti ${AREAS[x.area]?.[2] || 'ti-file'}" aria-hidden="true"></i><div><b><span>${esc(areaDe(x, v.l))}</span> <span data-no-traducir>${esc(x.documento || '')}</span></b><small><span>Área:</span> <span>${esc(AREAS[x.area]?.[1] || '')}</span></small><small data-no-traducir>${esc(cuentaTx(x.cuenta_bancaria_id))}</small><small><span>${fmt.fechaDia(x.fecha)}</span>${x.tercero ? ` · <span data-no-traducir>${esc(x.tercero)}</span>` : ''}${x.usuario ? ` · <span data-no-traducir>${esc(x.usuario)}</span>` : ''}</small></div>
+          <div class="bec-dr-d"><span class="bec-chip ${x.exacto ? 'ok' : 'amb'}">${x.exacto ? 'Mismo número y valor' : 'Mismo valor, fecha cercana'}</span>${x.conciliado ? '<span class="bec-chip gr">Conciliado</span>' : ''}${x.area === 'RECIBO' ? '' : `<button type="button" class="boton secundario-sm" data-abrir-reg="${i}"><i class="ti ti-external-link" aria-hidden="true"></i> Abrir</button>`}</div></li>`).join('')}</ul>`]
+      }[v.t]();
+      velo.innerHTML = `<div class="modal bec-v ${v.t === 'reversadas' ? 'ancha' : ''}" role="dialog" aria-modal="true"><header class="bec-liq-cab"><span class="bec-logo"><i class="ti ${T[0]}" aria-hidden="true"></i></span><div class="bec-vt"><h3>${T[1]}</h3>${T[2] ? `<small data-no-traducir>${esc(T[2])}</small>` : ''}</div><button type="button" class="icono-boton" data-v="cerrar" title="Cerrar" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></header>
+        <div class="bec-vc">${T[3]}<p class="modal-error" role="alert"></p></div>${T[4] ? `<footer class="modal-pie"><button type="button" class="boton secundario" data-v="cerrar">Cancelar</button><button type="button" class="boton primario" data-v="ok"><i class="ti ${T[5]}" aria-hidden="true"></i> ${T[4]}</button></footer>` : ''}</div>`;
+      velo.querySelector('textarea, select')?.focus();
+    }
+    async function confirmarVent() {
+      const velo = cont.querySelector('.bec-vent'), v = vent, mal = (t) => { const p = velo.querySelector('.modal-error'); p.textContent = t; velo.querySelectorAll('[data-v]').forEach((b) => { b.disabled = false; }); };
+      const mot = velo.querySelector('[name=v-motivo]')?.value.trim(), cta = Number(velo.querySelector('[name=v-cuenta]')?.value) || null, mx = v.x || ec;
+      if (v.t !== 'reaplicar' && !mot) return mal('Escribe el motivo de la reversión.');
+      if (v.t === 'pasar' && cta === f.cuenta) return mal('Elige una cuenta distinta de la actual.');
+      if (cta && cargados.some((x) => x.cuenta_bancaria_id === cta && x.anio === mx.anio && x.mes === mx.mes)) return mal('Esa cuenta ya tiene un estado de cuenta cargado en ese mes: reversa esa carga primero.');
+      velo.querySelectorAll('[data-v]').forEach((b) => { b.disabled = true; });
+      let id = v.x?.id, r;
+      if (v.t !== 'reaplicar') {
+        r = await sb.rpc('banco_ec_reversar_carga', { p_estado: ec.id, p_motivo: mot }); if (r.error) return mal(window.UI.traducirError(r.error));
+        id = r.data.id;
+        if (v.t === 'reversar') { ventana(null); window.FIN.aviso(`Carga reversada: ${r.data.lineas} líneas guardadas${r.data.desconciliados ? ` y ${r.data.desconciliados} documentos sin conciliar` : ''}`); f.vista = 'TODAS'; abierta = null; await leerCargados(); return cargar(); }
+      }
+      r = await sb.rpc('banco_ec_reaplicar_carga', { p_carga: id, p_cuenta: cta });
+      ventana(null); abierta = null;
+      if (!r.error && cta !== mx.cuenta_bancaria_id) await sb.from('banco_estados_cuenta').update({ formato: formatoDe(cuentas.find((x) => x.id === cta)) }).eq('id', r.data.estado);
+      if (!r.error) { Object.assign(f, { cuenta: r.data.cuenta, anio: r.data.anio, mes: r.data.mes, vista: 'TODAS' }); window.FIN.aviso(`Carga aplicada de nuevo: ${r.data.conciliadas} de ${r.data.lineas} líneas conciliadas${r.data.boletas ? `, ${r.data.boletas} con su boleta de pago` : ''}`); }
+      await leerCargados(); await cargar(); if (r.error) error(r.error);
+    }
+    cont.addEventListener('click', (e) => {
+      const rg = e.target.closest('[data-reg]'); if (rg) return ventana({ t: 'registros', l: lineas.find((x) => x.id === Number(rg.dataset.reg)) });
+      const re = e.target.closest('[data-reaplicar]'); if (re) return ventana({ t: 'reaplicar', x: revs.find((x) => x.id === Number(re.dataset.reaplicar)) });
+      const ar = e.target.closest('[data-abrir-reg]');
+      if (ar) {
+        const x = regs.get(vent.l.id)[Number(ar.dataset.abrirReg)];
+        if (x.area === 'BOLETA') { ventana(null); return window.BOLETAS.ventana(sb, x.registro_id, () => cargar()); }
+        if (x.area === 'ESTADO_CUENTA') { const c = cargados.find((q) => q.id === x.registro_id); ventana(null); if (c) { Object.assign(f, { cuenta: c.cuenta_bancaria_id, anio: c.anio, mes: c.mes, vista: 'TODAS' }); cargar(); } return; }
+        return window.DETALLE.abrir(window.DETALLE.doc.banco(x.registro_id));
+      }
+      if (e.target.classList.contains('bec-vent')) return ventana(null);
+      const b = e.target.closest('[data-v]'); if (b) { if (b.dataset.v === 'ok') confirmarVent(); else ventana(null); }
+    });
+    cont.addEventListener('keydown', (e) => { if (vent && e.key === 'Escape') ventana(null); });
+    // Antes de crear otro documento por una línea que ya lo tiene.
+    const otraVez = (l) => { const x = yaReg(l)[0]; return !x || confirm(`El documento ${l.documento} ya está registrado: ${areaDe(x, l)} ${x.documento || ''} del ${fmt.fechaDia(x.fecha)} en ${cuentaTx(x.cuenta_bancaria_id)}. Si continúas quedará duplicado. ¿Continuar?`); };
+    const editable = () => ctx.admin && !cerrado && ec?.estado !== 'APLICADO';
+    const zona = () => `<label class="cg-drop bec-drop ${ocupado ? 'ocupado' : ''}"><i class="ti ${ocupado ? 'ti-loader-2' : ec ? 'ti-file-spreadsheet' : 'ti-cloud-upload'}" aria-hidden="true"></i><span>${ocupado ? '<b>Cargando el estado de cuenta…</b>' : ec ? `<b>${esc(ec.archivo || 'Estado de cuenta')}</b><small>${lineas.length} líneas · ${esc(FORMATOS.find((x) => x[0] === ec.formato)?.[1] || ec.formato || '')}${ec.usuario ? ` · ${esc(ec.usuario)}` : ''}</small><small>Arrastra aquí otro archivo para reemplazarlo</small>` : '<b>Arrastra aquí el estado de cuenta</b><small>Excel o CSV de cualquier banco; puedes soltar varios</small>'}</span><span class="boton secundario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> ${ec ? 'Cargar de nuevo' : 'Elegir archivos'}</span><input type="file" accept=".xls,.xlsx,.csv,.txt" multiple data-accion="archivo" hidden></label>`;
     function pintar() {
       const c = cb(), mon = monedaCta(), ed = ctx.admin && ec?.estado !== 'APLICADO' && !cerrado;
       const n = { ENLAZADA: 0, PENDIENTE: 0, IGNORADA: 0 }; lineas.forEach((l) => { n[l.estado] += 1; });
@@ -207,7 +295,7 @@
       const nd = lineas.filter((l) => Number(l.debito) > 0).length, nc = lineas.filter((l) => Number(l.credito) > 0).length;
       const cuadre = ec ? q2(Number(ec.saldo_inicial) + cre - deb - Number(ec.saldo_final)) : 0;
       const qb = normal(f.buscar);
-      const vis = f.vista === 'SISTEMA' ? [] : lineas.filter((l) => (f.vista === 'TODAS' || l.estado === f.vista) && (!qb || normal(`${l.documento || ''} ${l.descripcion || ''} ${l.debito} ${l.credito}`).includes(qb)));
+      const vis = f.vista === 'SISTEMA' ? [] : lineas.filter((l) => (f.vista === 'TODAS' || (f.vista === 'REGISTRADA' ? yaReg(l).length : l.estado === f.vista)) && (!qb || normal(`${l.documento || ''} ${l.descripcion || ''} ${l.debito} ${l.credito}`).includes(qb)));
       const sim = mon?.simbolo || 'Q';
       const det = (t, k, ls) => { const xs = ls.filter((l) => Number(l[k]) > 0); return window.DETALLE.attr(xs.length && window.BANCO_DET.lista(t, xs, [['Fecha', 'texto', (l) => fmt.fechaDia(l.fecha)], ['Documento', 'texto', (l) => l.documento || ''], ['Descripción', 'texto', (l) => l.descripcion || ''], ['Estado', 'texto', (l) => ({ ENLAZADA: 'Conciliada', PENDIENTE: 'Por revisar', IGNORADA: 'Ignorada' }[l.estado] || l.estado)], ['Valor', 'monto', (l) => Number(l[k])]], { sub: `${ctx.nombreCuentaBancaria(c)} · ${MESES[f.mes - 1]} ${f.anio}`, det: (l) => (l.movimiento_id ? window.DETALLE.doc.banco(l.movimiento_id) : null) })); };
       ctx.pDet.innerHTML = `<div class="bm-form bec-form">
@@ -220,17 +308,14 @@
               ${cerrado ? '<span class="bec-chip err"><i class="ti ti-lock" aria-hidden="true"></i> Mes cerrado</span>' : ''}</p></div>
           </div>
           <div class="bec-lado">
-            ${ec ? `<div class="bec-archivo"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i><div><b title="${esc(ec.archivo || '')}">${esc(ec.archivo || 'Estado de cuenta')}</b><small>${lineas.length} líneas · ${esc(FORMATOS.find((x) => x[0] === ec.formato)?.[1] || ec.formato || '')}${ec.usuario ? ` · ${esc(ec.usuario)}` : ''}</small></div></div>` : ''}
-            ${ctx.admin && !cerrado && ec?.estado !== 'APLICADO' ? (ec ? `
-              <label class="boton secundario-sm"><i class="ti ti-upload" aria-hidden="true"></i> Cargar de nuevo<input type="file" accept=".xls,.xlsx,.csv,.txt" data-accion="archivo" hidden></label>
+            ${editable() ? zona() : ec ? `<div class="bec-archivo"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i><div><b title="${esc(ec.archivo || '')}">${esc(ec.archivo || 'Estado de cuenta')}</b><small>${lineas.length} líneas · ${esc(FORMATOS.find((x) => x[0] === ec.formato)?.[1] || ec.formato || '')}${ec.usuario ? ` · ${esc(ec.usuario)}` : ''}</small></div></div>` : ''}
+            ${editable() ? (ec ? `
               <details class="bec-menu"><summary class="icono-boton" title="Más opciones" aria-label="Más opciones"><i class="ti ti-dots-vertical" aria-hidden="true"></i></summary>
                 <div class="bec-menu-p">
                   <label class="campo"><span>Formato del archivo</span><select name="formato">${FORMATOS.map(([k, t]) => `<option value="${k}" ${f.formato === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
                   <button type="button" data-accion="plantilla"><i class="ti ti-download" aria-hidden="true"></i> Plantilla del formato genérico</button>
-                  <button type="button" class="peligro" data-accion="quitar"><i class="ti ti-trash" aria-hidden="true"></i> Quitar el estado de cuenta</button>
                 </div></details>` : `
               <label class="campo bec-fmt"><span>Formato</span><select name="formato">${FORMATOS.map(([k, t]) => `<option value="${k}" ${f.formato === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-              <label class="boton primario-sm"><i class="ti ti-upload" aria-hidden="true"></i> Cargar archivo<input type="file" accept=".xls,.xlsx,.csv,.txt" data-accion="archivo" hidden></label>
               <button type="button" class="boton secundario-sm" data-accion="plantilla" title="Plantilla CSV del formato genérico"><i class="ti ti-download" aria-hidden="true"></i> Plantilla</button>`) : ''}
           </div>
         </section>
@@ -243,13 +328,15 @@
             <div class="bec-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${lineas.length}" aria-valuenow="${n.ENLAZADA}"><span style="width:${lineas.length ? Math.round(n.ENLAZADA * 100 / lineas.length) : 0}%"></span></div>
             ${Math.abs(cuadre) < 0.005 ? '<span class="bec-cuadra ok"><i class="ti ti-circle-check" aria-hidden="true"></i> El archivo cuadra</span>' : `<span class="bec-cuadra mal" title="Saldo inicial + créditos − débitos − saldo final"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Diferencia ${sim} ${fmt.monto(cuadre)}</span>`}</div>
         </section>` : ''}
+        ${ec && ed ? avisoCuenta() : ''}
         <p class="modal-error tk-error" role="alert"></p>
         ${ec ? `<section class="bm-bloque bec-revision">
           <div class="bec-barra">
-            <div class="rp-pestanas" role="tablist">${[['TODAS', 'Todas', lineas.length], ['ENLAZADA', 'Conciliadas', n.ENLAZADA], ['PENDIENTE', 'Por revisar', n.PENDIENTE], ['IGNORADA', 'Ignoradas', n.IGNORADA], ['SISTEMA', 'Solo en el sistema', soloSistema.length]].map(([k, t, x]) => `<button type="button" role="tab" data-vista="${k}" class="${f.vista === k ? 'activa' : ''} ${k === 'PENDIENTE' && x ? 'bec-alerta' : ''}">${t} <b>${x}</b></button>`).join('')}</div>
+            <div class="rp-pestanas" role="tablist">${[['TODAS', 'Todas', lineas.length], ['ENLAZADA', 'Conciliadas', n.ENLAZADA], ['PENDIENTE', 'Por revisar', n.PENDIENTE], ['REGISTRADA', 'Ya registradas', lineas.filter((l) => yaReg(l).length).length], ['IGNORADA', 'Ignoradas', n.IGNORADA], ['SISTEMA', 'Solo en el sistema', soloSistema.length]].map(([k, t, x]) => `<button type="button" role="tab" data-vista="${k}" class="${f.vista === k ? 'activa' : ''} ${k === 'PENDIENTE' && x ? 'bec-alerta' : ''}">${t} <b>${x}</b></button>`).join('')}</div>
             
             <label class="campo bec-buscar"><i class="ti ti-search" aria-hidden="true"></i><input type="search" name="buscar" value="${esc(f.buscar)}" placeholder="Documento, descripción o valor"></label>
-            ${ctx.admin && !cerrado ? `<span class="bec-esp"></span>${ec.estado === 'APLICADO'
+            ${revs.length || (ctx.admin && !cerrado) ? '<span class="bec-esp"></span>' : ''}${revs.length ? `<button type="button" class="boton secundario-sm" data-accion="reversadas" title="Cargas reversadas" aria-label="Cargas reversadas"><i class="ti ti-history" aria-hidden="true"></i> <b>${revs.length}</b></button>` : ''}
+            ${ctx.admin && !cerrado ? `<button type="button" class="boton secundario-sm rp-peligro" data-accion="quitar" title="Quita esta carga y la guarda para volver a aplicarla"><i class="ti ti-rotate-2" aria-hidden="true"></i> Reversar carga</button>${ec.estado === 'APLICADO'
               ? '<button type="button" class="boton secundario-sm rp-peligro" data-accion="reversar"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Revertir aplicación</button>'
               : `<button type="button" class="boton secundario-sm" data-accion="cruzar" title="Volver a buscar en el sistema las líneas por revisar"><i class="ti ti-arrows-shuffle" aria-hidden="true"></i> Cruzar</button>
                  <button type="button" class="boton primario-sm" data-accion="aplicar" ${n.ENLAZADA && !n.PENDIENTE ? '' : 'disabled'} title="${n.PENDIENTE ? `Quedan ${n.PENDIENTE} líneas por liquidar, enlazar o ignorar` : 'Marca conciliados los documentos y pasa el saldo del banco a la conciliación'}"><i class="ti ti-checks" aria-hidden="true"></i> Aplicar a la conciliación</button>`}` : ''}
@@ -260,15 +347,26 @@
             ${vis.length ? `<tfoot><tr><td colspan="3">${vis.length} líneas</td><td class="num bec-deb"${det('Débitos', 'debito', vis)}>${fmt.monto(vis.reduce((t, l) => t + Number(l.debito), 0))}</td><td class="num bec-cre"${det('Créditos', 'credito', vis)}>${fmt.monto(vis.reduce((t, l) => t + Number(l.credito), 0))}</td><td colspan="5"></td></tr></tfoot>` : ''}
           </table>`}</div>
           <datalist id="bec-cuentas">${contables.map((x) => `<option value="${esc(x.nombre)} — ${esc(x.codigo)}"></option>`).join('')}</datalist>
-        </section>` : `<section class="bm-bloque bec-vacio">${ctx.vacio(`Carga el estado de cuenta de ${MESES[f.mes - 1]} ${f.anio} descargado de la banca en línea (Excel o CSV). Se reconocen las columnas Fecha, Documento, Descripción, Débito, Crédito y Saldo de Banco Industrial, Banrural, G&T, BAM y otros; si tu banco usa otros encabezados, usa la plantilla.`, 'ti-file-spreadsheet')}</section>${listaCargados()}`}
+        </section>` : `<section class="bm-bloque bec-vacio">${ctx.vacio(`Arrastra a esta pantalla el estado de cuenta de ${MESES[f.mes - 1]} ${f.anio} descargado de la banca en línea (Excel o CSV). Se reconocen las columnas Fecha, Documento, Descripción, Débito, Crédito y Saldo de Banco Industrial, Banrural, G&T, BAM y otros; si tu banco usa otros encabezados, usa la plantilla.`, 'ti-file-spreadsheet')}</section>${revs.some((x) => !x.reaplicado_en) ? `<section class="bm-bloque bec-cargados"><h4><i class="ti ti-history" aria-hidden="true"></i> Cargas reversadas que puedes volver a aplicar</h4>${tablaRevs(revs.filter((x) => !x.reaplicado_en))}</section>` : ''}${listaCargados()}`}
       </div>`;
       if (ocupado) ctx.pDet.querySelectorAll('button, input, select').forEach((x) => { x.disabled = true; });
     }
     // Descripción en dos renglones: la del banco y, después de «—», lo anotado (cliente, factura, ID).
     const desc2 = (d) => { const s = String(d || ''), k = s.indexOf(' — '); return k < 0 ? `<span class="bec-d1">${esc(s)}</span>` : `<span class="bec-d1">${esc(s.slice(0, k))}</span><span class="bec-d2">${esc(s.slice(k + 3))}</span>`; };
     // Estado de la línea que solo está en el banco: por liquidar, en liquidación (borrador descuadrado) o cuadrada sin crear.
+    const AREAS = { CHEQUE: ['Cheque', 'Cheques', 'ti-writing-sign'], DEPOSITO: ['Depósito', 'Depósitos', 'ti-cash-banknote'], NOTA_DEBITO: ['Nota de débito', 'Notas de débito', 'ti-file-minus'], NOTA_CREDITO: ['Nota de crédito', 'Notas de crédito', 'ti-file-plus'], BOLETA: ['Boleta de pago', 'Boletas de Pago a Proveedores', 'ti-receipt-2'], RECIBO: ['Recibo de cliente', 'Recibos de clientes', 'ti-receipt'], ESTADO_CUENTA: ['Otro estado de cuenta', 'Carga Estado de Cuenta Bancario', 'ti-file-spreadsheet'] };
+    // Las notas que el banco describe como transferencia o ACH se muestran como transferencia.
+    const areaDe = (x, l) => (/^NOTA_/.test(x.area) && /transf|traspaso|\bach\b/i.test(l?.descripcion || '') ? 'Transferencia' : AREAS[x.area]?.[0] || x.area);
+    const cuentaTx = (id) => { const c = cuentas.find((x) => x.id === id); return c ? ctx.nombreCuentaBancaria(c) : ''; };
+    const yaReg = (l) => (l.estado === 'PENDIENTE' ? (regs.get(l.id) || []).filter((x) => x.exacto) : []);
+    function estadoReg(l) {
+      const rs = regs.get(l.id); if (!rs?.length) return '';
+      const x = rs[0], otra = x.cuenta_bancaria_id && x.cuenta_bancaria_id !== f.cuenta;
+      return `<button type="button" class="bec-reg-b ${x.exacto ? 'si' : 'quiza'}" data-reg="${l.id}" title="Ver dónde está registrado"><span><i class="ti ${x.exacto ? 'ti-circle-check' : 'ti-help-circle'}" aria-hidden="true"></i> ${x.exacto ? 'Ya registrado' : 'Posible registro'}${rs.length > 1 ? ` · ${rs.length}` : ''}</span><small><span>${esc(areaDe(x, l))}</span>${x.exacto && x.documento === l.documento ? '' : ` <span data-no-traducir>${esc(x.documento || '')}</span>`}${otra ? ` · <span data-no-traducir>${esc(cuentaTx(x.cuenta_bancaria_id).split(' · ')[0])}</span>` : ''}</small></button>`;
+    }
     function estadoPend(l) {
       if (boletas.has(l.boleta_id)) return `<button type="button" class="bec-chip az bec-bol" data-l="${l.id}" data-op="boleta" title="El débito corresponde a la boleta de pago registrada: ábrela para contabilizarla y cuadrar la línea"><i class="ti ti-receipt-2" aria-hidden="true"></i> Boleta lote ${esc(boletas.get(l.boleta_id).lote)}</button>`;
+      const rg = estadoReg(l); if (rg && !l.liquidacion) return rg;
       if (!l.liquidacion) return '<span class="bec-chip amb" title="Solo está en el banco: falta liquidarla, enlazarla o ignorarla"><i class="ti ti-alert-circle" aria-hidden="true"></i> Por liquidar</span>';
       const dif = q2(Number(l.debito || l.credito) - sumaBorrador(l.liquidacion));
       return Math.abs(dif) < 0.005 ? '<span class="bec-chip az" title="El detalle guardado cuadra con la línea: falta crear el documento"><i class="ti ti-circle-check" aria-hidden="true"></i> Cuadrada · por crear</span>'
@@ -669,32 +767,55 @@
     const error = (e) => { const p = ctx.pDet.querySelector('.tk-error'); const t = falta460(e) ? AVISO460 : window.UI.traducirError(e); if (p) p.textContent = t; else window.FIN.aviso(t); };
     const cuentaDe = (txt) => { const v = txt.includes(' — ') ? txt.slice(txt.lastIndexOf(' — ') + 3).trim() : txt.trim(); return contables.find((x) => x.codigo === v) || contables.find((x) => x.codigo.replace(/\./g, '') === v.replace(/\./g, '')) || contables.find((x) => normal(x.nombre) === normal(v)); };
 
+    const digitos = (t) => String(t ?? '').replace(/\D/g, '');
+    // Cuentas de la empresa cuyo número aparece en el texto (con o sin guiones).
+    const cuentasEn = (txt) => { const ns = (String(txt || '').match(/\d[\d\s.-]{4,}\d/g) || []).map(digitos); return cuentas.filter((c) => { const n = digitos(c.numero); return n.length >= 6 && ns.some((x) => x === n || x.replace(/^0+/, '') === n.replace(/^0+/, '')); }); };
+    // Qué hoja va a qué cuenta: por el número que trae la hoja; si no dice, por el nombre del banco; si no, la cuenta elegida.
+    function destino(hojas, file) {
+      const con = hojas.map((h) => ({ h, cs: cuentasEn(`${h.encabezado} | ${h.hoja}`) })), sel = con.find((x) => x.cs.some((c) => c.id === f.cuenta)); if (sel) return { h: sel.h, c: cb() };
+      const uno = con.find((x) => x.cs.length === 1); if (uno) return { h: uno.h, c: uno.cs[0], otra: true };
+      const PAT = { BI: /industrial|\bbi\b/, BANRURAL: /banrural/, GYT: /\bg ?y? ?t\b|continental/, BAM: /\bbam\b/ }, fo = formatoDe(cb()), pat = PAT[fo];
+      if (hojas.length === 1) {
+        const cs = cuentasEn(file.name); if (cs.length === 1) return { h: hojas[0], c: cs[0], otra: cs[0].id !== f.cuenta };
+        const dice = Object.keys(PAT).filter((k) => PAT[k].test(normal(file.name))); return { h: hojas[0], c: cb(), banco: dice.length === 1 && dice[0] !== fo ? FORMATOS.find((x) => x[0] === dice[0])[1] : '' };
+      }
+      const hs = pat ? hojas.filter((h) => pat.test(normal(h.hoja))) : [];
+      return hs.length === 1 ? { h: hs[0], c: cb() } : { h: hs[0] || hojas[0], c: cb(), duda: true };
+    }
+    // Uno o varios archivos, elegidos o arrastrados: se cargan en orden y al final se dice cuáles no pasaron.
+    async function subirTodos(files) {
+      if (ocupado || !f.cuenta) return; const mal = [], ok = [];
+      for (const file of files) { try { const t = await subir(file); if (t) ok.push(files.length > 1 ? `${file.name}: ${t}` : t); } catch (e) { ocupado = false; await cargar(); mal.push(files.length > 1 ? `${file.name}: ${falta460(e) ? AVISO460 : window.UI.traducirError(e)}` : falta460(e) ? AVISO460 : window.UI.traducirError(e)); } }
+      if (ok.length) window.FIN.aviso(ok.join(' · ')); if (mal.length) error(new Error(mal.join(' · ')));
+    }
     async function subir(file) {
-      let d;
-      try { d = await leerEstado(file); } catch (e) { return error(e); }
+      const { h: d, c, otra, duda, banco } = destino(await leerEstado(file), file), nom = ctx.nombreCuentaBancaria(c);
+      if (otra && !confirm(`${file.name} es de la cuenta ${nom}, no de la que elegiste. ¿Cargarlo en ${nom}?`)) return null;
+      if (banco && !confirm(`${file.name} dice ser de ${banco} y elegiste la cuenta ${nom}. ¿Cargarlo en ${nom}?`)) return null;
+      if (duda && !confirm(`${file.name} trae varias hojas y ninguna dice el número de cuenta. ¿Cargar la hoja ${d.hoja} en ${nom}?`)) return null;
       // Mes del archivo: el de la mayoría de sus líneas.
       const cuenta = {}; d.lineas.forEach((l) => { const k = l.fecha.slice(0, 7); cuenta[k] = (cuenta[k] || 0) + 1; });
       const [km] = Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0];
-      const [ya, ym] = km.split('-').map(Number);
-      if (ya !== f.anio || ym !== f.mes) {
-        if (!confirm(`El archivo es de ${MESES[ym - 1]} ${ya} y elegiste ${MESES[f.mes - 1]} ${f.anio}. ¿Cargarlo en ${MESES[ym - 1]} ${ya}?`)) return;
-        f.anio = ya; f.mes = ym; await cargar();
-      }
-      if (ec && !confirm(`Ya hay un estado de cuenta cargado en ${MESES[f.mes - 1]} ${f.anio} (${lineas.length} líneas). ¿Reemplazarlo con ${file.name}?`)) return;
+      const [ya, ym] = km.split('-').map(Number), mes = ya !== f.anio || ym !== f.mes;
+      if (mes && !confirm(`El archivo es de ${MESES[ym - 1]} ${ya} y elegiste ${MESES[f.mes - 1]} ${f.anio}. ¿Cargarlo en ${MESES[ym - 1]} ${ya}?`)) return null;
+      if (mes || c.id !== f.cuenta) { f.anio = ya; f.mes = ym; f.cuenta = c.id; abierta = null; await cargar(); }
+      if (!editable()) throw new Error(cerrado ? `${MESES[f.mes - 1]} ${f.anio} está cerrado: no se puede cargar el estado de cuenta.` : 'Este estado de cuenta ya se aplicó a la conciliación. Usa «Reversar carga» antes de cargarlo de nuevo.');
+      if (ec && !confirm(`Ya hay un estado de cuenta cargado en ${MESES[f.mes - 1]} ${f.anio} (${lineas.length} líneas). ¿Reemplazarlo con ${file.name}? El anterior queda en Cargas reversadas.`)) return null;
+      let msg = '';
       ocupado = true; pintar();
       try {
-        if (ec) { const r = await sb.from('banco_estados_cuenta').delete().eq('id', ec.id); if (r.error) throw r.error; }
+        if (ec) { const r = await sb.rpc('banco_ec_reversar_carga', { p_estado: ec.id, p_motivo: `Reemplazada por ${file.name}` }); if (r.error) throw r.error; }
         const deb = q2(d.lineas.reduce((t, l) => t + l.debito, 0)), cre = q2(d.lineas.reduce((t, l) => t + l.credito, 0));
         const si = d.saldoInicial ?? 0, sf = d.saldoFinal ?? q2(si + cre - deb);
-        const r = await sb.from('banco_estados_cuenta').insert({ localidad_id: ctx.sel.loc, organizacion_id: ctx.sel.org, cuenta_bancaria_id: f.cuenta, anio: f.anio, mes: f.mes, formato: f.formato, archivo: file.name, saldo_inicial: si, saldo_final: sf, total_debitos: deb, total_creditos: cre }).select('id').single();
+        const r = await sb.from('banco_estados_cuenta').insert({ localidad_id: ctx.sel.loc, organizacion_id: ctx.sel.org, cuenta_bancaria_id: f.cuenta, anio: f.anio, mes: f.mes, formato: f.formato, archivo: d.hoja ? `${file.name} · hoja ${d.hoja}` : file.name, saldo_inicial: si, saldo_final: sf, total_debitos: deb, total_creditos: cre }).select('id').single();
         if (r.error) throw r.error;
         const filas = d.lineas.map((l, i) => ({ estado_cuenta_id: r.data.id, linea: i + 1, fecha: l.fecha, documento: l.documento, descripcion: l.descripcion, debito: l.debito, credito: l.credito, saldo: l.saldo }));
         for (let i = 0; i < filas.length; i += 500) { const x = await sb.from('banco_ec_lineas').insert(filas.slice(i, i + 500)); if (x.error) { await sb.from('banco_estados_cuenta').delete().eq('id', r.data.id); throw x.error; } }
-        const c = await sb.rpc('banco_ec_cruzar', { p_estado: r.data.id }); if (c.error) throw c.error;
-        window.FIN.aviso(`${filas.length} líneas cargadas: ${c.data.enlazadas} conciliadas con el sistema, ${c.data.pendientes} por revisar${d.saldoFinal == null ? '. El archivo no trae saldo: escribe el saldo final del banco' : ''}`);
-        f.vista = c.data.pendientes ? 'PENDIENTE' : 'TODAS';
-      } catch (e) { ocupado = false; await cargar(); return error(e); }
-      ocupado = false; await leerCargados(); await cargar();
+        const z = await sb.rpc('banco_ec_cruzar', { p_estado: r.data.id }); if (z.error) throw z.error;
+        msg = `${filas.length} líneas cargadas: ${z.data.enlazadas} conciliadas con el sistema, ${z.data.pendientes} por revisar${d.saldoFinal == null ? '. El archivo no trae saldo: escribe el saldo final del banco' : ''}`;
+        f.vista = z.data.pendientes ? 'PENDIENTE' : 'TODAS';
+      } finally { ocupado = false; await leerCargados(); }
+      await cargar(); return msg;
     }
 
     cont.addEventListener('change', async (e) => {
@@ -707,7 +828,7 @@
         abierta = null; return cargar();
       }
       if (t.name === 'formato') { f.formato = t.value; return; }
-      if (t.dataset.accion === 'archivo') { const fl = t.files[0]; t.value = ''; if (fl) subir(fl); return; }
+      if (t.dataset.accion === 'archivo') { const fl = [...t.files]; t.value = ''; if (fl.length) subirTodos(fl); return; }
       if (t.name === 'saldo_final' && ec) { const r = await sb.from('banco_estados_cuenta').update({ saldo_final: q2(t.value) }).eq('id', ec.id); if (r.error) return error(r.error); ec.saldo_final = q2(t.value); return pintar(); }
       if (t.dataset.ttipo) {
         const l = lineas.find((x) => x.id === Number(t.dataset.ttipo)); if (!l) return;
@@ -730,7 +851,7 @@
         const r = await sb.from("banco_ec_lineas").update(d).eq("id", l.id);
         if (r.error) return error(falta591(r.error) ? new Error(AVISO591) : r.error);
         Object.assign(l, d);
-        if (ter) return abrirLiq(l, ter);
+        if (ter) return otraVez(l) ? abrirLiq(l, ter) : pintar();
         return;
       }
       if (t.dataset.enlazar) {
@@ -745,6 +866,7 @@
       if (!e.target.matches('.bec-nota-f')) return; e.preventDefault();
       const el = e.target.elements, c = cuentaDe(el.cuenta.value);
       if (!c) return error(new Error('Elige una cuenta contable de movimiento del catálogo de la empresa.'));
+      if (!otraVez(lineas.find((x) => x.id === Number(e.target.dataset.nota)))) return;
       ocupado = true; pintar();
       const r = await sb.rpc('banco_ec_registrar_nota', { p_linea: Number(e.target.dataset.nota), p_cuenta: c.id, p_descripcion: el.descripcion.value.trim() || null, p_tipo_cambio: el.tc ? Number(el.tc.value) || 1 : 1 });
       ocupado = false;
@@ -762,7 +884,7 @@
       if (op) {
         const id = Number(op.dataset.l);
         if (op.dataset.op === 'boleta' || (op.dataset.op === 'liquidar' && boletas.has(lineas.find((x) => x.id === id)?.boleta_id))) return window.BOLETAS.ventana(sb, lineas.find((x) => x.id === id).boleta_id, () => cargar());
-        if (op.dataset.op === 'liquidar') { const l = lineas.find((x) => x.id === id); return l && abrirLiq(l, terceroDe(l)); }
+        if (op.dataset.op === 'liquidar') { const l = lineas.find((x) => x.id === id); return l && otraVez(l) && abrirLiq(l, terceroDe(l)); }
         if (op.dataset.op === 'abrir') { abierta = abierta === id ? null : id; return pintar(); }
         const d = op.dataset.op === 'ignorar' ? { estado: 'IGNORADA', movimiento_id: null } : { estado: 'PENDIENTE', movimiento_id: null, automatica: false };
         const r = await sb.from('banco_ec_lineas').update(d).eq('id', id); if (r.error) return error(r.error);
@@ -770,7 +892,9 @@
       }
       const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a || e.target.closest('input')) return;
       if (a === 'plantilla') return plantilla();
-      if (a === 'quitar') { if (!confirm(`¿Quitar el estado de cuenta de ${MESES[f.mes - 1]} ${f.anio} con sus ${lineas.length} líneas? Las notas registradas desde él no se tocan.`)) return; const r = await sb.from('banco_estados_cuenta').delete().eq('id', ec.id); if (r.error) return error(r.error); window.FIN.aviso('Estado de cuenta quitado'); await leerCargados(); return cargar(); }
+      if (a === 'quitar') return ventana({ t: 'reversar' });
+      if (a === 'reversadas') return ventana({ t: 'reversadas' });
+      if (a === 'pasar') return ventana({ t: 'pasar', cuenta: cuentaReal()?.id });
       if (a === 'cruzar' || a === 'aplicar' || a === 'reversar') {
         const pend = lineas.filter((l) => l.estado === 'PENDIENTE').length;
         if (a === 'aplicar' && !confirm(`¿Aplicar el estado de cuenta a la conciliación de ${MESES[f.mes - 1]} ${f.anio}? Se marcan conciliados ${lineas.filter((l) => l.estado === 'ENLAZADA').length} documentos y el saldo del banco queda en ${fmt.monto(ec.saldo_final)}.${pend ? ` Quedan ${pend} líneas por revisar.` : ''}`)) return;
@@ -784,6 +908,11 @@
         return cargar();
       }
     });
+    // Arrastrar y soltar en cualquier parte de la pantalla.
+    const conArchivos = (e) => !liq && !vent && [...(e.dataTransfer?.types || [])].includes('Files'), marca = (v) => cont.querySelector('.bec-drop')?.classList.toggle('sobre', v);
+    cont.addEventListener('dragover', (e) => { if (conArchivos(e)) { e.preventDefault(); marca(true); } });
+    cont.addEventListener('dragleave', (e) => { if (!cont.contains(e.relatedTarget)) marca(false); });
+    cont.addEventListener('drop', (e) => { if (!conArchivos(e)) return; e.preventDefault(); marca(false); if (!ctx.admin) return window.FIN.aviso('Tu usuario solo puede consultar.'); const fl = [...e.dataTransfer.files]; if (fl.length) subirTodos(fl); });
     iniciar();
   };
 
