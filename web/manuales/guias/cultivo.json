@@ -8292,5 +8292,77 @@
     ]
    }
   ]
+ },
+ "cul-entregas": {
+  "puntos": [
+   "El cliente confirma que recibió el producto en el celular de quien entrega, con su firma o con la fotografía de su huella.",
+   "Cada entrega guarda el producto, la cantidad, la persona que entrega y la fecha con hora, minuto y segundo. La persona y la hora las pone el sistema.",
+   "Con lo entregado se calcula, si se desea, la comisión de cada persona. No genera pólizas ni pagos de nómina."
+  ],
+  "pasos": [
+   "Entra a Cultivo de Tomate › Cosecha y finanzas › Finanzas del cultivo › Entregas y comisiones y elige la «Empresa».",
+   "En «Por entregar» pulsa «Entregar» en la venta del cliente. También está en la lista de ventas, con el botón de la firma.",
+   "Revisa las cantidades: si se entrega solo una parte, escribe esa cantidad y el resto queda por entregar.",
+   "Escribe el nombre de quien recibe y pásale el celular para que firme con el dedo. Con «Huella», pone su huella con tinta en un papel y se le toma la fotografía.",
+   "Pulsa «Confirmar entrega». Se abre el comprobante, que se puede imprimir o guardar en PDF.",
+   "Para las comisiones, un administrador pulsa «Nueva comisión» y elige persona, producto, porcentaje o quetzales por unidad, y desde qué fecha.",
+   "En «Por persona» se ve lo entregado y la comisión del periodo; «PDF» y «Excel» sacan el reporte.",
+   "Una entrega no se edita: si hay un error se anula con su motivo. Mientras esté vigente, la venta no se puede anular."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Desde / Hasta",
+      "Fechas",
+      "{hoy}",
+      "Periodo de las ventas en «Por entregar» y de las entregas en lo demás."
+     ],
+     [
+      "Entrega",
+      "Lista",
+      "Por entregar",
+      "Ventas por entregar, entregadas o todas."
+     ],
+     [
+      "Entregó",
+      "Lista",
+      "Todas las personas",
+      "Persona que hizo la entrega."
+     ],
+     [
+      "Entregar",
+      "Botón",
+      "",
+      "Confirma el recibido del cliente con firma o huella."
+     ],
+     [
+      "Nueva comisión",
+      "Botón",
+      "",
+      "Define la comisión de una persona, de un producto o la general."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
  }
 }

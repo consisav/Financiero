@@ -1163,7 +1163,8 @@ window.MODULOS = [
         { subgrupo: 'Finanzas del cultivo', icono: 'ti-cash', pantallas: [
           { id: 'cul-gastos', nombre: 'Gastos y pagos', icono: 'ti-receipt-2', descripcion: 'Gastos de cada etapa, compras al crédito y pagos, con su póliza.' },
           { id: 'cul-inversiones', nombre: 'Inversiones y depreciación', icono: 'ti-building-warehouse', descripcion: 'Túneles, invernaderos, riego y equipo, y su depreciación mensual.' },
-          { id: 'cul-ingresos', nombre: 'Ingresos y cobros', icono: 'ti-cash-banknote', descripcion: 'Ventas locales y de exportación, lo que falta cobrar y los cobros.' }
+          { id: 'cul-ingresos', nombre: 'Ingresos y cobros', icono: 'ti-cash-banknote', descripcion: 'Ventas locales y de exportación, lo que falta cobrar y los cobros.' },
+          { id: 'cul-entregas', nombre: 'Entregas y comisiones', icono: 'ti-signature', destacado: true, descripcion: 'El cliente recibe con su firma o su huella en el celular; entregas y comisión de cada persona.' }
         ] }
       ],
       procesos: [
@@ -1279,6 +1280,7 @@ window.MODULOS = [
         ] },
         { subgrupo: 'Ventas', icono: 'ti-cash-register', pantallas: [
           { id: 'avi-ventas', nombre: 'Ventas', icono: 'ti-cash-register', descripcion: 'Huevos por tamaño y tipo, gallinas, concentrados, materias primas y gallinaza.' },
+          { id: 'avi-entregas', nombre: 'Entregas y comisiones', icono: 'ti-signature', destacado: true, descripcion: 'El cliente recibe con su firma o su huella en el celular; entregas y comisión de cada persona.' },
           { id: 'avi-despachos', nombre: 'Empaque y despacho', icono: 'ti-truck-delivery', descripcion: 'Guía de despacho en español e inglés, con cajas, pesos, transporte y papeles.' },
           { id: 'avi-saldos', nombre: 'Cobros y pagos', icono: 'ti-cash', descripcion: 'Lo que deben los clientes y lo que se debe a proveedores.' }
         ] }
