@@ -4541,5 +4541,9 @@
  "¿Cómo pago por separado a administrativos, cultivo y avícola?": "How do I pay administrative, crop and poultry staff separately?",
  "Clasifica a cada empleado en Clasificación de empleados. Después, en Procesar Nómina, Detalle de salarios, Bono 14 o Aguinaldo, elige la «Clasificación»: la nómina solo lleva a ese personal.": "Classify each employee in Employee classification. Then, in Process payroll, Salary detail, Bono 14 or Aguinaldo, choose the “Classification”: the payroll only includes that staff.",
  "¿Dónde defino los tipos de actividades de la avícola y del cultivo?": "Where do I define poultry and crop activity types?",
- "En Tipos de actividades por negocio. Ahí están por grupo y puedes agregar otros o un negocio nuevo; luego eliges el tipo en cada actividad.": "In Activity types by business. They are listed by group and you can add others or a new business; then choose the type in each activity."
+ "En Tipos de actividades por negocio. Ahí están por grupo y puedes agregar otros o un negocio nuevo; luego eliges el tipo en cada actividad.": "In Activity types by business. They are listed by group and you can add others or a new business; then choose the type in each activity.",
+ "Es el catálogo de los tipos de actividades: una pestaña por negocio y, dentro, una paleta de color por grupo.": "It is the catalog of activity types: one tab per business and, inside, one colored palette per group.",
+ "Cada sistema (Cultivo, Avícola, Rutas, Créditos, Lotificaciones, Hospital y Clínicas) tiene en sus Catálogos solo los suyos.": "Each system (Crop, Poultry, Routes, Loans, Land development, Hospital and Clinics) has only its own in its Catalogs.",
+ "Elige la pestaña del negocio y toca una paleta: verás sus tipos con las actividades que los usan.": "Choose the business tab and tap a palette: you will see its types with the activities that use them.",
+ "En «Agregar negocio» cargas el catálogo sugerido de otro sistema; con «Nuevo tipo» agregas uno propio.": "In “Add business” you load the suggested catalog of another system; with “New type” you add your own."
 }

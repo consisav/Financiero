@@ -87,7 +87,8 @@
       await cargarLocalidad();
     }
     async function cargarLocalidad() {
-      cat = await catalogos(sb, ctx.sel.loc);
+      const [c0, co] = await Promise.all([catalogos(sb, ctx.sel.loc), sb.from('com_condiciones').select('nombre, forma_pago, dias').eq('localidad_id', ctx.sel.loc).eq('activo', true).order('dias')]);
+      cat = { ...c0, condiciones: co.data || [] };
       actual = null; editando = false;
       const ver = Number(leerSesion('fin.orden.ver')) || undefined;
       guardarSesion('fin.orden.ver', '');
@@ -245,7 +246,7 @@
                 <label class="campo"><span>Fecha de entrega esperada</span><input type="date" name="fecha_entrega" value="${esc(v.fecha_entrega || '')}" ${dis}></label>
                 <label class="campo oq-c2"><span>Lugar de entrega</span><input name="lugar_entrega" value="${esc(v.lugar_entrega || '')}" maxlength="200" ${dis}></label>
                 <label class="campo"><span>Contacto de entrega</span><input name="contacto_entrega" value="${esc(v.contacto_entrega || '')}" maxlength="100" ${dis}></label>
-                <label class="campo oq-c2"><span>Condiciones</span><input name="condiciones" value="${esc(v.condiciones || '')}" maxlength="300" ${dis}></label>
+                <label class="campo oq-c2"><span>Condiciones</span><input name="condiciones" value="${esc(v.condiciones || '')}" maxlength="300" ${dis} list="oq-cond" autocomplete="off"><datalist id="oq-cond">${(cat.condiciones || []).map((c) => `<option value="${esc(c.nombre)}"></option>`).join('')}</datalist></label>
                 <label class="campo oq-c2"><span>Observaciones</span><input name="observaciones" value="${esc(v.observaciones || '')}" maxlength="300" ${dis}></label>
               </div>
             </div>
@@ -423,6 +424,8 @@
         if (!p) { form.querySelector('.modal-error').textContent = e.target.value.trim() ? 'Ese proveedor no está en el catálogo.' : ''; return; }
         return repintar({ proveedor_id: p.id, tipo_proveedor_id: p.tipo_proveedor_id, forma_pago: p.dias_credito ? 'CRÉDITO' : 'CONTADO', dias_credito: p.dias_credito || 0, ...(p.moneda_id ? { moneda_id: p.moneda_id } : {}) });
       }
+      // Una condición del catálogo pone su forma de pago y sus días.
+      if (e.target.name === 'condiciones') { const c = (cat.condiciones || []).find((x) => x.nombre === e.target.value.trim()); return c ? repintar({ forma_pago: c.forma_pago, dias_credito: c.dias }) : undefined; }
       if (e.target.name === 'forma_pago') return repintar();
       if (e.target.name === 'bodega_id') { leerLineas(); await recargarStats(Number(e.target.value)); return repintar(); }
       if (e.target.closest('tr[data-linea]') && e.target.type === 'checkbox') { leerLineas(); e.target.closest('tr').classList.toggle('oq-fuera', !e.target.checked); return totales(); }

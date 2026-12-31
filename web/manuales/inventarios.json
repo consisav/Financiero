@@ -1,5 +1,5 @@
 {
- "version": "2026.12b",
+ "version": "2026.12c",
  "titulo": "Manual del módulo Inventarios",
  "resumen": "Movimientos, traslados y ajustes, Kardex y costos (incluidas las pólizas de importación), toma física con lector de código de barras, costo promedio, cierre mensual y reportes con PDF, Excel y gráficas.",
  "nombresTablas": {

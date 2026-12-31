@@ -1,5 +1,5 @@
 {
- "version": "2026.12b",
+ "version": "2026.12c",
  "titulo": "Manual del módulo Facturación y ventas",
  "resumen": "Clientes, productos con código de barras, facturas FEL, recibos, notas electrónicas, despachos verificados con lector, ventas inteligentes, carga de facturas emitidas (archivo SAT y XML FEL) con su póliza, cuentas por cobrar y reportes con PDF, Excel y gráficas.",
  "nombresTablas": {

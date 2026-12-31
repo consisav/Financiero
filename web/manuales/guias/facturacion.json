@@ -19521,5 +19521,36 @@
   },
   "voz": "Se vendieron diez mil quetzales sin IVA con una ganancia neta de mil ochocientos; el producto A aporta el sesenta por ciento.",
   "nota": "La venta prevista es una estimación según el ritmo de compra de cada cliente, no un pedido. Si los gastos salen en cero, falta llenar «Datos y tasas» en el Cálculo de la ganancia neta."
+ },
+ "formas-de-pago": {
+  "puntos": [
+   "Dice qué formas de pago acepta la empresa en los recibos, cuánto cobra el banco, en cuántos días se acredita y cuánto se cobró con cada una."
+  ],
+  "pasos": [
+   "Entra a Facturación/Ventas › Catálogos › Formas de pago y elige {empresa} y las fechas.",
+   "Con el lápiz cambia la comisión, los días o si está activa. Una forma inactiva ya no se acepta en recibos nuevos."
+  ]
+ },
+ "descuentos": {
+  "puntos": [
+   "Define el descuento máximo por cliente, vendedor, clasificación o producto y muestra los descuentos dados que lo exceden o no tienen regla."
+  ],
+  "pasos": [
+   "Entra a Facturación/Ventas › Mantenimientos › Descuentos y elige {empresa}.",
+   "Con «Nueva regla» escribe a quién aplica, el porcentaje máximo y su vigencia. Si varias aplican, manda la más específica.",
+   "En «Descuentos otorgados» revisa los que exceden la regla."
+  ],
+  "nota": "La regla avisa; no detiene la factura."
+ },
+ "comisiones": {
+  "puntos": [
+   "Calcula la comisión de cada vendedor sobre lo facturado o lo cobrado, sin IVA y menos notas de crédito."
+  ],
+  "pasos": [
+   "Pon el porcentaje de contado y de crédito a cada persona en Catálogos › Vendedores.",
+   "Entra a Facturación/Ventas › Procesos › Comisiones, elige {empresa}, el período y si se calcula sobre lo facturado o lo cobrado.",
+   "Pulsa «Registrar comisiones»; después, en «Liquidaciones», márcala como pagada con su documento."
+  ],
+  "nota": "No genera póliza. Un período ya liquidado no se puede registrar dos veces."
  }
 }

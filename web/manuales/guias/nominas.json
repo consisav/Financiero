@@ -17374,14 +17374,13 @@
  },
  "nom-tareas-tipos": {
   "puntos": [
-   "Es el catálogo de los tipos de actividades de cada negocio: avícola, cultivo y los que agregue la empresa, ordenados por grupo.",
-   "Cada actividad del catálogo Tareas y Actividades puede llevar su tipo; así el tablero y el reporte se agrupan por él."
+   "Es el catálogo de los tipos de actividades: una pestaña por negocio y, dentro, una paleta de color por grupo.",
+   "Cada sistema (Cultivo, Avícola, Rutas, Créditos, Lotificaciones, Hospital y Clínicas) tiene en sus Catálogos solo los suyos."
   ],
   "pasos": [
    "Entra a Nóminas y planillas › Catálogos › Tareas y actividades › Tipos de actividades por negocio y elige {empresa}.",
-   "Si la empresa todavía no los tiene, pulsa «Cargar catálogo avícola» o «Cargar catálogo de cultivo».",
-   "Con «Nuevo tipo» agregas otro: negocio, grupo, nombre y qué comprende. Escribe un negocio nuevo para abrir otro catálogo.",
-   "Toca el número junto a un tipo para ver las actividades que lo usan.",
+   "Elige la pestaña del negocio y toca una paleta: verás sus tipos con las actividades que los usan.",
+   "En «Agregar negocio» cargas el catálogo sugerido de otro sistema; con «Nuevo tipo» agregas uno propio.",
    "El lápiz modifica un tipo o lo inactiva: deja de ofrecerse, pero las actividades que ya lo tienen lo conservan."
   ],
   "nota": "El tipo dice de qué trabajo se trata; la periodicidad, cada cuánto se repite."

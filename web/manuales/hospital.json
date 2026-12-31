@@ -1,5 +1,5 @@
 {
- "version": "2026.12b",
+ "version": "2026.12c",
  "titulo": "Manual del módulo Hospital",
  "resumen": "Pacientes, admisión, atención clínica (triaje, notas, kardex, quirófano y partos), apoyo diagnóstico, cuenta del paciente, farmacia, egreso, aseguradoras, honorarios, caja e integración contable.",
  "nombresTablas": {},

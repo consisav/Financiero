@@ -2092,5 +2092,9 @@
  "Reportes": "Berichte",
  "Reportes de inventario avícola": "Lagerberichte Geflügel",
  "¿Por qué no veo el Inventario avícola?": "Warum sehe ich das Geflügellager nicht?",
- "Solo aparece en las empresas que llevan una granja en Administración Avícola y a quienes tienen permiso de Inventarios.": "Es erscheint nur in Firmen mit Betrieb in der Geflügelverwaltung und bei Berechtigung für Lager."
+ "Solo aparece en las empresas que llevan una granja en Administración Avícola y a quienes tienen permiso de Inventarios.": "Es erscheint nur in Firmen mit Betrieb in der Geflügelverwaltung und bei Berechtigung für Lager.",
+ "Dice en qué estante, fila y bloque está cada producto y cuáles no tienen lugar asignado. La ubicación sale en las etiquetas.": "Zeigt Regal, Reihe und Block jedes Produkts und welche keinen Platz haben. Der Platz erscheint auf den Etiketten.",
+ "Entra a Inventarios › Mantenimientos › Ubicaciones y elige {empresa}.": "Öffnen Sie Bestände › Pflege › Lagerplätze und wählen Sie {empresa}.",
+ "Marca los productos y pulsa «Ubicar marcados» para ponerlos juntos en el mismo lugar.": "Markieren Sie Produkte und klicken Sie auf «Markierte zuordnen», um sie gemeinsam zuzuordnen.",
+ "En «Estantes» ves qué hay en cada uno.": "Unter «Regale» sehen Sie den Inhalt."
 }

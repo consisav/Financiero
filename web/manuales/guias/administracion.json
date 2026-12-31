@@ -6514,5 +6514,36 @@
    "En «Por aprobar» revisa qué está esperando, desde cuándo y a quién le toca; presiona un documento para ir a aprobarlo."
   ],
   "nota": "Los montos sin nivel los aprueba cualquier administrador. Un administrador global siempre puede aprobar."
+ },
+ "contratos": {
+  "puntos": [
+   "Reúne los contratos de la empresa con su vigencia, valor, renovación y responsable. Marca los que están por vencer y los vencidos."
+  ],
+  "pasos": [
+   "Entra a Administración › Registros › Contratos y elige {empresa}.",
+   "Con «Nuevo contrato» anota número, con quién se firmó, fechas, valor y quién le da seguimiento.",
+   "Cuando se acabe, usa «Terminar»; si fue un error, «Anular». Los dos piden el motivo y quedan en el historial."
+  ],
+  "nota": "El contrato no genera pólizas ni pagos."
+ },
+ "parametros-administrativos": {
+  "puntos": [
+   "Guarda las personas de la empresa, los plazos de aviso, aprobación y cierre, y el responsable de cada cierre de mes."
+  ],
+  "pasos": [
+   "Entra a Administración › Mantenimientos › Parámetros administrativos y elige {empresa}.",
+   "Escribe los datos y pulsa «Guardar». Se usan en Contratos, Niveles de aprobación y Cierre administrativo."
+  ]
+ },
+ "cierre-administrativo": {
+  "puntos": [
+   "Muestra los 12 meses con el cierre de cada módulo y lo pendiente: pólizas sin aprobar, conciliaciones, órdenes y cheques."
+  ],
+  "pasos": [
+   "Entra a Administración › Procesos › Cierre administrativo y elige {empresa} y el año.",
+   "Toca un mes para ver qué falta y quién es responsable.",
+   "Con el candado cierras el mes; si queda algo pendiente, explica por qué en las observaciones."
+  ],
+  "nota": "Es una constancia: no bloquea los módulos. Cada módulo se cierra en su propia pantalla."
  }
 }

@@ -3573,5 +3573,18 @@
  "Lista": "List",
  "Todos": "All",
  "Deja en la lista e imprime solo los artículos del proveedor elegido, o los que no tienen proveedor asignado. Al abrir vienen todos y se combina con el rango y con la casilla de existencia.": "Keeps in the list and prints only the items of the chosen supplier, or those with no supplier assigned. It opens with all of them and works together with the range and the stock box.",
- "Incluye los saldos al crédito de Cultivo de Tomate y Administración Avícola. Su número abre el módulo de donde vienen.": "Includes credit balances from Tomato Growing and Poultry. Their number opens the module they come from."
+ "Incluye los saldos al crédito de Cultivo de Tomate y Administración Avícola. Su número abre el módulo de donde vienen.": "Includes credit balances from Tomato Growing and Poultry. Their number opens the module they come from.",
+ "Dice qué formas de pago acepta la empresa en los recibos, cuánto cobra el banco, en cuántos días se acredita y cuánto se cobró con cada una.": "It tells which payment methods the company accepts in receipts, the bank fee, the days to be credited and the amount collected with each.",
+ "Entra a Facturación/Ventas › Catálogos › Formas de pago y elige {empresa} y las fechas.": "Go to Invoicing/Sales › Catalogs › Payment methods and choose {empresa} and the dates.",
+ "Con el lápiz cambia la comisión, los días o si está activa. Una forma inactiva ya no se acepta en recibos nuevos.": "With the pencil change the fee, the days or whether it is active. An inactive method is no longer accepted in new receipts.",
+ "Define el descuento máximo por cliente, vendedor, clasificación o producto y muestra los descuentos dados que lo exceden o no tienen regla.": "It sets the maximum discount by customer, salesperson, category or product and shows the discounts given that exceed it or have no rule.",
+ "Entra a Facturación/Ventas › Mantenimientos › Descuentos y elige {empresa}.": "Go to Invoicing/Sales › Maintenance › Discounts and choose {empresa}.",
+ "Con «Nueva regla» escribe a quién aplica, el porcentaje máximo y su vigencia. Si varias aplican, manda la más específica.": "With “New rule” enter who it applies to, the maximum percentage and its dates. If several apply, the most specific one prevails.",
+ "En «Descuentos otorgados» revisa los que exceden la regla.": "In “Discounts given” review those that exceed the rule.",
+ "La regla avisa; no detiene la factura.": "The rule flags; it does not stop the invoice.",
+ "Calcula la comisión de cada vendedor sobre lo facturado o lo cobrado, sin IVA y menos notas de crédito.": "It calculates each salesperson's commission on what was invoiced or collected, without VAT and less credit notes.",
+ "Pon el porcentaje de contado y de crédito a cada persona en Catálogos › Vendedores.": "Set the cash and credit percentage of each person in Catalogs › Salespeople.",
+ "Entra a Facturación/Ventas › Procesos › Comisiones, elige {empresa}, el período y si se calcula sobre lo facturado o lo cobrado.": "Go to Invoicing/Sales › Processes › Commissions, choose {empresa}, the period and whether it is calculated on invoiced or collected amounts.",
+ "Pulsa «Registrar comisiones»; después, en «Liquidaciones», márcala como pagada con su documento.": "Press “Record commissions”; then, in “Settlements”, mark it as paid with its document.",
+ "No genera póliza. Un período ya liquidado no se puede registrar dos veces.": "It creates no journal entry. A settled period cannot be recorded twice."
 }

@@ -1965,5 +1965,9 @@
  "Suma de los recibos de ingreso operados.": "Sum of the active receipts for money received.",
  "Suma de los recibos de egreso operados.": "Sum of the active receipts for money paid out.",
  "Ingresos menos egresos": "Inflows less outflows",
- "Lo que quedó de los recibos que se ven.": "What remains from the receipts shown."
+ "Lo que quedó de los recibos que se ven.": "What remains from the receipts shown.",
+ "Muestra los tipos de actividades de este sistema en paletas por grupo: qué comprende cada uno y qué actividades lo usan.": "It shows this system's activity types in palettes by group: what each one covers and which activities use it.",
+ "En Catálogos › Tareas y actividades abre los tipos de actividades y elige {empresa}.": "In Catalogs › Tasks and activities open the activity types and choose {empresa}.",
+ "Toca una paleta para ver solo ese grupo con sus actividades; con «Nuevo tipo» agregas otro.": "Tap a palette to see only that group with its activities; with “New type” you add another.",
+ "Es el mismo catálogo de Nóminas: lo que cambies aquí se ve también allá.": "It is the same catalog as in Payroll: what you change here is also seen there."
 }

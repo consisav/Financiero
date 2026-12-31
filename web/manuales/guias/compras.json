@@ -14700,5 +14700,34 @@
   },
   "voz": "Se generaron tres reportes de Compras del mes en curso.",
   "nota": "Revisa los destinos antes de generar: los reportes llevan información financiera y solo deben llegar a personas autorizadas."
+ },
+ "compradores": {
+  "puntos": [
+   "Muestra quién elabora las órdenes de compra, cuánto compró cada persona y las órdenes que pasan de su límite."
+  ],
+  "pasos": [
+   "Entra a Compras › Catálogos › Compradores y elige {empresa} y las fechas.",
+   "Con «Registrar comprador» elige el usuario y su límite por orden. Toca un nombre para ver sus órdenes."
+  ]
+ },
+ "condiciones-de-pago": {
+  "puntos": [
+   "Reúne los plazos, el anticipo y el pronto pago que se usan en las órdenes de compra, y el plazo de cada proveedor."
+  ],
+  "pasos": [
+   "Entra a Compras › Catálogos › Condiciones de pago, elige {empresa} y agrega cada una con «Nueva condición».",
+   "En la orden de compra elígela en el campo «Condiciones»: pone sola la forma de pago y los días de crédito.",
+   "En la pestaña «Proveedores» asigna a cada proveedor su condición."
+  ]
+ },
+ "series-de-documentos": {
+  "puntos": [
+   "Muestra el correlativo de órdenes, ingresos, compras y notas: último y siguiente número, anulados, repetidos y los que faltan."
+  ],
+  "pasos": [
+   "Entra a Compras › Mantenimientos › Series de documentos y elige {empresa}.",
+   "Toca una serie para ver los números que faltan."
+  ],
+  "nota": "Es solo consulta: el sistema asigna el número al guardar cada documento."
  }
 }

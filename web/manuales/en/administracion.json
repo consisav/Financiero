@@ -1532,5 +1532,18 @@
  "En «Por aprobar» revisa qué está esperando, desde cuándo y a quién le toca; presiona un documento para ir a aprobarlo.": "In “To approve” see what is waiting, since when and who must do it; press a document to go and approve it.",
  "Los montos sin nivel los aprueba cualquier administrador. Un administrador global siempre puede aprobar.": "Amounts without a level are approved by any administrator. A global administrator can always approve.",
  "¿Por qué no me deja aprobar una orden de compra?": "Why can I not approve a purchase order?",
- "Su monto está en un nivel que aprueba otra persona, o la elaboraste tú y el nivel no lo permite. El mensaje dice quién puede aprobarla; los niveles están en Mantenimientos › Niveles de aprobación.": "Its amount is in a level approved by someone else, or you prepared it and the level does not allow it. The message says who can approve it; levels are in Maintenance › Approval levels."
+ "Su monto está en un nivel que aprueba otra persona, o la elaboraste tú y el nivel no lo permite. El mensaje dice quién puede aprobarla; los niveles están en Mantenimientos › Niveles de aprobación.": "Its amount is in a level approved by someone else, or you prepared it and the level does not allow it. The message says who can approve it; levels are in Maintenance › Approval levels.",
+ "Reúne los contratos de la empresa con su vigencia, valor, renovación y responsable. Marca los que están por vencer y los vencidos.": "It gathers the company's contracts with their term, amount, renewal and person in charge. It flags those about to expire and the expired ones.",
+ "Entra a Administración › Registros › Contratos y elige {empresa}.": "Go to Administration › Records › Contracts and choose {empresa}.",
+ "Con «Nuevo contrato» anota número, con quién se firmó, fechas, valor y quién le da seguimiento.": "With “New contract” enter the number, the other party, dates, amount and who follows it up.",
+ "Cuando se acabe, usa «Terminar»; si fue un error, «Anular». Los dos piden el motivo y quedan en el historial.": "When it ends, use “End”; if it was a mistake, “Void”. Both ask for the reason and stay in the history.",
+ "El contrato no genera pólizas ni pagos.": "The contract creates no journal entries or payments.",
+ "Guarda las personas de la empresa, los plazos de aviso, aprobación y cierre, y el responsable de cada cierre de mes.": "It keeps the people of the company, the notice, approval and closing deadlines, and the person in charge of each monthly closing.",
+ "Entra a Administración › Mantenimientos › Parámetros administrativos y elige {empresa}.": "Go to Administration › Maintenance › Administrative parameters and choose {empresa}.",
+ "Escribe los datos y pulsa «Guardar». Se usan en Contratos, Niveles de aprobación y Cierre administrativo.": "Enter the data and press “Save”. They are used in Contracts, Approval levels and Administrative closing.",
+ "Muestra los 12 meses con el cierre de cada módulo y lo pendiente: pólizas sin aprobar, conciliaciones, órdenes y cheques.": "It shows the 12 months with each module's closing and what is pending: unapproved entries, reconciliations, orders and checks.",
+ "Entra a Administración › Procesos › Cierre administrativo y elige {empresa} y el año.": "Go to Administration › Processes › Administrative closing and choose {empresa} and the year.",
+ "Toca un mes para ver qué falta y quién es responsable.": "Tap a month to see what is missing and who is in charge.",
+ "Con el candado cierras el mes; si queda algo pendiente, explica por qué en las observaciones.": "Use the lock to close the month; if something is pending, explain why in the notes.",
+ "Es una constancia: no bloquea los módulos. Cada módulo se cierra en su propia pantalla.": "It is a record: it does not lock the modules. Each module is closed on its own screen."
 }

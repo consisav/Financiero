@@ -1,5 +1,5 @@
 {
- "version": "2026.12c",
+ "version": "2026.12d",
  "titulo": "Manual del módulo Compras",
  "resumen": "Proveedores, órdenes de compra, ingreso de compras de bienes y servicios con lector de código de barras, carga de facturas SAT y XML FEL, notas, anticipos, consignación, contraseñas de pago, cuentas por pagar, kardex, costos y precios de proveedores.",
  "nombresTablas": {

@@ -2002,5 +2002,9 @@
  "Partidas de honorarios médicos del hospital; honorarios médicos de la clínica. El número indica cuántas faltan por contabilizar este mes.": "Journal entries for the hospital's medical fees; the clinic's medical fees. The number indicates how many are still to be posted this month.",
  "Partidas de todas las operaciones del hospital y de la clínica. El número indica cuántas faltan por contabilizar este mes.": "Journal entries for all hospital and clinic operations. The number indicates how many are still to be posted this month.",
  "La casilla «Gráficas» muestra el ISR retenido por médico y por mes.": "The \"Charts\" checkbox shows the income tax withheld by physician and by month.",
- "Muestra u oculta las gráficas del reporte.": "Shows or hides the report charts."
+ "Muestra u oculta las gráficas del reporte.": "Shows or hides the report charts.",
+ "Muestra los tipos de actividades de este sistema en paletas por grupo: qué comprende cada uno y qué actividades lo usan.": "It shows this system's activity types in palettes by group: what each one covers and which activities use it.",
+ "En Catálogos › Tareas y actividades abre los tipos de actividades y elige {empresa}.": "In Catalogs › Tasks and activities open the activity types and choose {empresa}.",
+ "Toca una paleta para ver solo ese grupo con sus actividades; con «Nuevo tipo» agregas otro.": "Tap a palette to see only that group with its activities; with “New type” you add another.",
+ "Es el mismo catálogo de Nóminas: lo que cambies aquí se ve también allá.": "It is the same catalog as in Payroll: what you change here is also seen there."
 }

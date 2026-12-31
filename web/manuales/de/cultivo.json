@@ -2425,5 +2425,9 @@
  "Entra a Cultivo de Tomate › Consultas › Finanzas y nómina › Nóminas aplicadas y elige la «Empresa».": "Öffne Tomatenanbau › Abfragen › Finanzen und Lohn › Zugeordnete Lohnabrechnungen und wähle die «Firma».",
  "Haz clic en una nómina para ver a su personal.": "Klicke auf eine Lohnabrechnung, um ihr Personal zu sehen.",
  "En «A qué se cargó» revisa el costo que recibió cada destino.": "Prüfe unter «Zugeordnet zu» die Kosten je Ziel.",
- "Solo un administrador ve sueldos. El aguinaldo y la liquidación se pagan contra lo provisionado, por eso no vuelven a cargarse al costo.": "Nur Administratoren sehen Gehälter. Weihnachtsgeld und Abfindung werden aus Rückstellungen bezahlt und nicht erneut den Kosten zugeordnet."
+ "Solo un administrador ve sueldos. El aguinaldo y la liquidación se pagan contra lo provisionado, por eso no vuelven a cargarse al costo.": "Nur Administratoren sehen Gehälter. Weihnachtsgeld und Abfindung werden aus Rückstellungen bezahlt und nicht erneut den Kosten zugeordnet.",
+ "Muestra los tipos de actividades de este sistema en paletas por grupo: qué comprende cada uno y qué actividades lo usan.": "Zeigt die Tätigkeitsarten dieses Systems in Paletten je Gruppe: was jede umfasst und welche Tätigkeiten sie nutzen.",
+ "En Catálogos › Tareas y actividades abre los tipos de actividades y elige {empresa}.": "Öffnen Sie unter Kataloge › Aufgaben und Tätigkeiten die Tätigkeitsarten und wählen Sie {empresa}.",
+ "Toca una paleta para ver solo ese grupo con sus actividades; con «Nuevo tipo» agregas otro.": "Tippen Sie auf eine Palette, um nur diese Gruppe zu sehen; mit «Neue Art» fügen Sie eine weitere hinzu.",
+ "Es el mismo catálogo de Nóminas: lo que cambies aquí se ve también allá.": "Es ist derselbe Katalog wie in der Lohnabrechnung: Änderungen erscheinen auch dort."
 }

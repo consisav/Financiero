@@ -20853,5 +20853,15 @@
    ]
   },
   "nota": "Los documentos contienen datos de salud: imprime y comparte solo lo necesario, y guarda la copia firmada en el expediente del paciente."
+ },
+ "hos-tipos-actividades": {
+  "puntos": [
+   "Muestra los tipos de actividades de este sistema en paletas por grupo: qué comprende cada uno y qué actividades lo usan."
+  ],
+  "pasos": [
+   "En Catálogos › Tareas y actividades abre los tipos de actividades y elige {empresa}.",
+   "Toca una paleta para ver solo ese grupo con sus actividades; con «Nuevo tipo» agregas otro."
+  ],
+  "nota": "Es el mismo catálogo de Nóminas: lo que cambies aquí se ve también allá."
  }
 }

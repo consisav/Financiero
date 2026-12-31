@@ -2156,5 +2156,9 @@
  "Reportes": "Reports",
  "Reportes de inventario avícola": "Poultry inventory reports",
  "¿Por qué no veo el Inventario avícola?": "Why can I not see the Poultry inventory?",
- "Solo aparece en las empresas que llevan una granja en Administración Avícola y a quienes tienen permiso de Inventarios.": "It only appears in companies that run a farm in Poultry Management and for people with Inventory permission."
+ "Solo aparece en las empresas que llevan una granja en Administración Avícola y a quienes tienen permiso de Inventarios.": "It only appears in companies that run a farm in Poultry Management and for people with Inventory permission.",
+ "Dice en qué estante, fila y bloque está cada producto y cuáles no tienen lugar asignado. La ubicación sale en las etiquetas.": "It tells the shelf, row and block of each product and which ones have no place assigned. The location is printed on labels.",
+ "Entra a Inventarios › Mantenimientos › Ubicaciones y elige {empresa}.": "Go to Inventory › Maintenance › Locations and choose {empresa}.",
+ "Marca los productos y pulsa «Ubicar marcados» para ponerlos juntos en el mismo lugar.": "Check the products and press “Place checked” to put them together in the same place.",
+ "En «Estantes» ves qué hay en cada uno.": "In “Shelves” you see what each one holds."
 }

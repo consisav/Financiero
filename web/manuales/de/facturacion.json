@@ -3483,5 +3483,18 @@
  "Lista": "Liste",
  "Todos": "Alle",
  "Deja en la lista e imprime solo los artículos del proveedor elegido, o los que no tienen proveedor asignado. Al abrir vienen todos y se combina con el rango y con la casilla de existencia.": "Behält in der Liste und druckt nur die Artikel des gewählten Lieferanten oder die ohne zugeordneten Lieferanten. Beim Öffnen sind alle gewählt; kombinierbar mit dem Bereich und dem Bestandsfeld.",
- "Incluye los saldos al crédito de Cultivo de Tomate y Administración Avícola. Su número abre el módulo de donde vienen.": "Enthält offene Salden aus Tomatenanbau und Geflügelverwaltung. Ihre Nummer öffnet das Herkunftsmodul."
+ "Incluye los saldos al crédito de Cultivo de Tomate y Administración Avícola. Su número abre el módulo de donde vienen.": "Enthält offene Salden aus Tomatenanbau und Geflügelverwaltung. Ihre Nummer öffnet das Herkunftsmodul.",
+ "Dice qué formas de pago acepta la empresa en los recibos, cuánto cobra el banco, en cuántos días se acredita y cuánto se cobró con cada una.": "Zeigt, welche Zahlungsarten in Quittungen akzeptiert werden, die Bankgebühr, die Tage bis zur Gutschrift und die Einnahmen je Art.",
+ "Entra a Facturación/Ventas › Catálogos › Formas de pago y elige {empresa} y las fechas.": "Öffnen Sie Fakturierung/Verkauf › Kataloge › Zahlungsarten und wählen Sie {empresa} und den Zeitraum.",
+ "Con el lápiz cambia la comisión, los días o si está activa. Una forma inactiva ya no se acepta en recibos nuevos.": "Mit dem Stift ändern Sie Gebühr, Tage oder Aktivstatus. Inaktive Arten werden in neuen Quittungen nicht akzeptiert.",
+ "Define el descuento máximo por cliente, vendedor, clasificación o producto y muestra los descuentos dados que lo exceden o no tienen regla.": "Legt den Höchstrabatt je Kunde, Verkäufer, Klassifikation oder Produkt fest und zeigt Rabatte, die ihn überschreiten oder keine Regel haben.",
+ "Entra a Facturación/Ventas › Mantenimientos › Descuentos y elige {empresa}.": "Öffnen Sie Fakturierung/Verkauf › Pflege › Rabatte und wählen Sie {empresa}.",
+ "Con «Nueva regla» escribe a quién aplica, el porcentaje máximo y su vigencia. Si varias aplican, manda la más específica.": "Mit «Neue Regel» geben Sie Geltungsbereich, Höchstsatz und Gültigkeit ein. Bei mehreren gilt die spezifischste.",
+ "En «Descuentos otorgados» revisa los que exceden la regla.": "Unter «Gewährte Rabatte» prüfen Sie Überschreitungen.",
+ "La regla avisa; no detiene la factura.": "Die Regel weist hin; sie stoppt die Rechnung nicht.",
+ "Calcula la comisión de cada vendedor sobre lo facturado o lo cobrado, sin IVA y menos notas de crédito.": "Berechnet die Provision je Verkäufer auf Fakturiertes oder Eingenommenes, ohne MwSt. und abzüglich Gutschriften.",
+ "Pon el porcentaje de contado y de crédito a cada persona en Catálogos › Vendedores.": "Legen Sie unter Kataloge › Verkäufer den Bar- und Kreditsatz je Person fest.",
+ "Entra a Facturación/Ventas › Procesos › Comisiones, elige {empresa}, el período y si se calcula sobre lo facturado o lo cobrado.": "Öffnen Sie Fakturierung/Verkauf › Prozesse › Provisionen, wählen Sie {empresa}, den Zeitraum und die Berechnungsbasis.",
+ "Pulsa «Registrar comisiones»; después, en «Liquidaciones», márcala como pagada con su documento.": "Klicken Sie auf «Provisionen erfassen»; danach markieren Sie unter «Abrechnungen» die Zahlung mit Beleg.",
+ "No genera póliza. Un período ya liquidado no se puede registrar dos veces.": "Es entsteht kein Buchungssatz. Ein abgerechneter Zeitraum kann nicht doppelt erfasst werden."
 }

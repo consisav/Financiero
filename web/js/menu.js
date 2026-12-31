@@ -57,12 +57,14 @@ window.MODULOS = [
       registros: [
         { subgrupo: 'Personas', plano: true, icono: 'ti-id', pantallas: [
           { id: 'datos-personas', nombre: 'Datos Personas', icono: 'ti-id', descripcion: 'Ficha general de datos de una persona (empleado, cliente, paciente, proveedor o médico): generales, identificación con DPI validado, dirección, teléfonos, información laboral, crédito y contactos. La usan otras pantallas.' },
-          { id: 'consulta-personas', nombre: 'Consulta Personas', icono: 'ti-users', descripcion: 'Resumen de las personas de la organización por tipo, estado, documento y empresa, con búsqueda, posibles duplicados, clientes asociados y reporte en Excel.' }
+          { id: 'consulta-personas', nombre: 'Consulta Personas', icono: 'ti-users', descripcion: 'Resumen de las personas de la organización por tipo, estado, documento y empresa, con búsqueda, posibles duplicados, clientes asociados y reporte en Excel.' },
+          { id: 'contratos', nombre: 'Contratos', icono: 'ti-file-text', descripcion: 'Contratos de la empresa con su vigencia, valor, renovación y responsable; avisa los que están por vencer.' }
         ] }
       ],
       mantenimientos: [
         { subgrupo: 'Controles', icono: 'ti-shield-check', pantallas: [
-          { id: 'niveles-aprobacion', nombre: 'Niveles de aprobación', icono: 'ti-stairs-up', descripcion: 'Quién aprueba las órdenes de compra y las solicitudes de cheque según su monto, documentos por aprobar y su historial.' }
+          { id: 'niveles-aprobacion', nombre: 'Niveles de aprobación', icono: 'ti-stairs-up', descripcion: 'Quién aprueba las órdenes de compra y las solicitudes de cheque según su monto, documentos por aprobar y su historial.' },
+          { id: 'parametros-administrativos', nombre: 'Parámetros administrativos', icono: 'ti-adjustments', descripcion: 'Personas de la empresa, plazos de aviso, aprobación y cierre, y el responsable de cada cierre de mes.' }
         ] }
       ],
       procesos: [
@@ -70,7 +72,8 @@ window.MODULOS = [
           subgrupo: 'Procesos',
           icono: 'ti-settings-automation',
           pantallas: [
-            { id: 'backup', nombre: 'Backup', icono: 'ti-database-export', descripcion: 'Respaldo de la información por organización y localidad en un archivo, en la carpeta o ruta indicada.' }
+            { id: 'backup', nombre: 'Backup', icono: 'ti-database-export', descripcion: 'Respaldo de la información por organización y localidad en un archivo, en la carpeta o ruta indicada.' },
+            { id: 'cierre-administrativo', nombre: 'Cierre administrativo', icono: 'ti-lock-check', descripcion: 'Los 12 meses con el cierre de cada módulo y lo que falta: pólizas, conciliaciones, órdenes y cheques; deja constancia del cierre.' }
           ]
         }
       ],
@@ -101,9 +104,8 @@ window.MODULOS = [
       ]
     },
     opciones: {
-      registros: ['Solicitudes', 'Órdenes de compra', 'Contratos'],
-      mantenimientos: ['Parámetros administrativos'],
-      procesos: ['Aprobaciones', 'Cierre administrativo'],
+      registros: ['Solicitudes', 'Órdenes de compra'],
+      procesos: ['Aprobaciones'],
       ayuda: ['Manual del módulo', 'Preguntas frecuentes']
     }
   },
@@ -383,6 +385,13 @@ window.MODULOS = [
             { id: 'cxc-estado', nombre: 'Estado de cuenta clientes', icono: 'ti-file-invoice', descripcion: 'Estado de cuenta de uno o todos los clientes en un rango de fechas: saldo anterior, facturas, notas, retenciones, cobros, saldo final y antigüedad, en PDF o Excel.' },
             { id: 'cxc-antiguedad', nombre: 'Antigüedad de Saldos', icono: 'ti-hourglass', descripcion: 'Saldo de los clientes a una fecha por días de mora (vigente, 1-30, 31-60, 61-90 y 91 o más), detallado por factura o resumido por cliente. PDF y Excel.' }
           ]
+        },
+        {
+          subgrupo: 'Comisiones',
+          icono: 'ti-percentage',
+          pantallas: [
+            { id: 'comisiones', nombre: 'Comisiones', icono: 'ti-percentage', descripcion: 'Comisión de cada vendedor sobre lo facturado o lo cobrado, sin IVA; registra la liquidación del período y su pago.' }
+          ]
         }
       ],
       catalogos: [
@@ -392,6 +401,7 @@ window.MODULOS = [
           pantallas: [
             { id: 'clientes', nombre: 'Clientes', icono: 'ti-users', descripcion: 'Clientes de la empresa: documento (NIT, CUI…), contacto, vendedor, tipo de precio, entrega, crédito, ubicación y datos de exportación.' },
             { id: 'vendedores', nombre: 'Vendedores', icono: 'ti-user-dollar', descripcion: 'Vendedores de la empresa: contacto, comisiones (general, crédito y contado), siglas y usuario del sistema.' },
+            { id: 'formas-de-pago', nombre: 'Formas de pago', icono: 'ti-credit-card', descripcion: 'Formas de pago que se aceptan en los recibos, comisión del banco, días para acreditarse y lo cobrado con cada una.' },
             { id: 'series-recibos', nombre: 'Series Recibos', icono: 'ti-list-numbers', descripcion: 'Series de los recibos, retenciones y exenciones: recibo inicial, serie principal, tipo y si se muestra en la lista.' },
             { id: 'correlativo-dte', nombre: 'Correlativo - DTE', icono: 'ti-123', descripcion: 'Correlativo interno de las facturas (FE) y de las notas de crédito (NC): el siguiente documento toma el número siguiente.' }
           ]
@@ -419,7 +429,8 @@ window.MODULOS = [
             { id: 'contrasenas-cobros', nombre: 'Contraseñas de Cobro', icono: 'ti-key', descripcion: 'Recepción de facturas por el cliente: contraseña de cobro, días de crédito y fecha estimada de cobro de cada factura.' },
             { id: 'despachos', nombre: 'Despachos', icono: 'ti-package-export', descripcion: 'Facturas por despachar por fechas, cliente y estado; despacho de productos con guías, reportes de salida y envío, mensajero y entrega.' },
             { id: 'retenciones', nombre: 'Retenciones', icono: 'ti-receipt-tax', descripcion: 'Constancias de retención (IVA o ISR) recibidas del cliente y aplicadas a sus facturas.' },
-            { id: 'exenciones', nombre: 'Exenciones', icono: 'ti-shield-check', descripcion: 'Constancias de exención del cliente aplicadas a sus facturas.' }
+            { id: 'exenciones', nombre: 'Exenciones', icono: 'ti-shield-check', descripcion: 'Constancias de exención del cliente aplicadas a sus facturas.' },
+            { id: 'descuentos', nombre: 'Descuentos', icono: 'ti-discount-2', descripcion: 'Descuento máximo por cliente, vendedor, clasificación o producto, y los descuentos otorgados que lo exceden o no tienen regla.' }
           ]
         }
       ],
@@ -458,10 +469,10 @@ window.MODULOS = [
       ]
     },
     opciones: {
-      catalogos: ['Formas de pago'],
+      catalogos: [],
       registros: ['Cotizaciones', 'Pedidos', 'Notas de crédito', 'Cobros'],
-      mantenimientos: ['Listas de precios', 'Descuentos'],
-      procesos: ['Anulación de documentos', 'Antigüedad de saldos', 'Comisiones'],
+      mantenimientos: ['Listas de precios'],
+      procesos: ['Anulación de documentos', 'Antigüedad de saldos'],
       reportes: [],
       ayuda: ['Manual del módulo', 'Preguntas frecuentes']
     }
@@ -528,6 +539,14 @@ window.MODULOS = [
             { id: 'proveedores', nombre: 'Proveedores', icono: 'ti-truck', descripcion: 'Proveedores de la empresa: datos fiscales y de contacto, tipo, régimen ISR, datos contables y datos de pago.' },
             { id: 'bodegas', nombre: 'Bodegas', icono: 'ti-building-warehouse', descripcion: 'Bodegas generales y sub-bodegas: permisos, encargado, tipo de precio y definiciones contables por bodega.' }
           ]
+        },
+        {
+          subgrupo: 'Condiciones de compra',
+          icono: 'ti-calendar-dollar',
+          pantallas: [
+            { id: 'compradores', nombre: 'Compradores', icono: 'ti-user-check', descripcion: 'Personas que elaboran órdenes de compra, con su límite por orden y lo que compró cada una.' },
+            { id: 'condiciones-de-pago', nombre: 'Condiciones de pago', icono: 'ti-calendar-dollar', descripcion: 'Plazos, anticipo y pronto pago para las órdenes de compra, y el plazo que da cada proveedor.' }
+          ]
         }
       ],
       registros: [
@@ -578,12 +597,18 @@ window.MODULOS = [
           pantallas: [
             { id: 'precios-proveedores', nombre: 'Listas de precios de proveedores', icono: 'ti-tags', descripcion: 'Lista de precios de cada proveedor sacada de sus compras (último precio, promedio y variación) con el mejor precio de los demás, su posición, el ahorro posible y el comparativo contra cada proveedor; sin proveedor, el ranking general. Gráficas, PDF y Excel.' }
           ]
+        },
+        {
+          subgrupo: 'Controles',
+          icono: 'ti-shield-check',
+          pantallas: [
+            { id: 'series-de-documentos', nombre: 'Series de documentos', icono: 'ti-list-numbers', descripcion: 'Correlativo de órdenes, ingresos, compras y notas: último y siguiente número, anulados, repetidos y los que faltan.' }
+          ]
         }
       ]
     },
     opciones: {
-      catalogos: ['Compradores', 'Condiciones de pago'],
-      mantenimientos: ['Series de documentos'],
+      catalogos: [],
       procesos: ['Aprobación de órdenes de compra', 'Anulación de documentos'],
       reportes: [],
       ayuda: ['Manual del módulo', 'Preguntas frecuentes']
@@ -666,6 +691,7 @@ window.MODULOS = [
           icono: 'ti-adjustments-alt',
           pantallas: [
             { id: 'minimos-y-maximos', nombre: 'Mínimos y máximos', icono: 'ti-arrows-vertical', descripcion: 'Existencia contra puntos mínimos y máximos por producto y bodega: estado, cantidad y valor a pedir; mínimos y máximos editables.' },
+            { id: 'ubicaciones', nombre: 'Ubicaciones', icono: 'ti-map-pin', descripcion: 'Estante, fila y bloque de cada producto; ubica varios a la vez y muestra los que no tienen lugar.' },
             { id: 'costos', nombre: 'Costos', icono: 'ti-coin', descripcion: 'Costo del catálogo contra el último costo y el promedio ponderado de compras, con la diferencia; actualización del costo.' }
           ]
         },
@@ -734,7 +760,7 @@ window.MODULOS = [
     opciones: {
       catalogos: [],
       registros: [],
-      mantenimientos: ['Ubicaciones'],
+      mantenimientos: [],
       procesos: [],
       reportes: [],
       ayuda: ['Manual del módulo', 'Preguntas frecuentes']
@@ -947,8 +973,8 @@ window.MODULOS = [
           { id: 'nom-feriados', nombre: 'Días feriados y no hábiles', icono: 'ti-calendar-event', descripcion: 'Asuetos nacionales y locales del año (Código de Trabajo art. 127).' }
         ] },
         { subgrupo: 'Tareas y actividades', icono: 'ti-checklist', pantallas: [
-          { id: 'nom-tareas', nombre: 'Tareas y Actividades', icono: 'ti-checklist', destacado: true, descripcion: 'Actividades por sistema y frecuencia (por horas, diaria, semanal, mensual o por rango de fechas), a quién le tocan, su planificación del mes y las justificaciones.' },
-          { id: 'nom-tareas-tipos', nombre: 'Tipos de actividades por negocio', icono: 'ti-category', descripcion: 'Catálogo por tipo de negocio (avícola, cultivo y los propios), en grupos: qué comprende cada tipo y cuántas actividades lo usan.' }
+          { id: 'nom-tareas-tipos', nombre: 'Tipos de actividades por negocio', icono: 'ti-category', destacado: true, descripcion: 'Una pestaña por negocio y una paleta por grupo: qué comprende cada tipo y qué actividades lo usan.' },
+          { id: 'nom-tareas', nombre: 'Tareas y Actividades', icono: 'ti-checklist', destacado: true, descripcion: 'Actividades por sistema y frecuencia (por horas, diaria, semanal, mensual o por rango de fechas), a quién le tocan, su planificación del mes y las justificaciones.' }
         ] }
       ],
       registros: [
@@ -1052,6 +1078,9 @@ window.MODULOS = [
           { id: 'dr-motivos', nombre: 'Incidencias y motivos', icono: 'ti-alert-triangle', descripcion: 'Códigos estándar de entregas fallidas, devoluciones, retrasos y desvíos; se eligen en Entregas y en Tiempos de recorrido.', separador: true },
           { id: 'dr-clientes', nombre: 'Clientes', icono: 'ti-users', descripcion: 'Clientes que se visitan en las rutas: la misma ficha de Facturación y ventas, solo con los que tienen marcado «Aplica Ruta».' },
           { id: 'dr-geo-clientes', nombre: 'Geolocalización de clientes', icono: 'ti-map-pin-search', descripcion: 'La IA interpreta la dirección de los clientes con «Aplica Ruta», busca su ubicación y la muestra en el mapa para confirmarla.' }
+        ] },
+        { subgrupo: 'Tareas y actividades', icono: 'ti-checklist', pantallas: [
+          { id: 'dr-tipos-actividades', nombre: 'Tipos de actividades de rutas', icono: 'ti-category', descripcion: 'Planificación, entrega, vehículos y cierre de ruta: qué comprende cada tipo y qué actividades lo usan.' }
         ] }
       ],
       registros: [
@@ -1159,6 +1188,9 @@ window.MODULOS = [
           { id: 'cul-requisitos', nombre: 'Requisitos por destino', icono: 'ti-file-certificate', descripcion: 'Documentos y pasos que debe cumplir un embarque.' },
           { id: 'cul-parametros', nombre: 'Parámetros generales', icono: 'ti-adjustments', descripcion: 'Calendario, empaque, IVA, contabilidad automática, categoría sanitaria y avisos de clima.' },
           { id: 'cul-cuentas', nombre: 'Cuentas contables', icono: 'ti-list-numbers', descripcion: 'Cuenta de cada concepto, general o propia de cada etapa.' }
+        ] },
+        { subgrupo: 'Tareas y actividades', icono: 'ti-checklist', pantallas: [
+          { id: 'cul-tipos-actividades', nombre: 'Tipos de actividades del cultivo', icono: 'ti-category', descripcion: 'Terreno, trasplante, labores, riego, sanidad, cosecha y cierre: qué comprende cada tipo y qué actividades lo usan.' }
         ] }
       ],
       mantenimientos: [
@@ -1285,6 +1317,9 @@ window.MODULOS = [
           { id: 'avi-requisitos', nombre: 'Requisitos por destino', icono: 'ti-world-check', descripcion: 'Papeles que pide el mercado local, Centroamérica u otro país.' },
           { id: 'avi-parametros', nombre: 'Parámetros generales', icono: 'ti-adjustments', descripcion: 'Reglas de la granja y límites que generan avisos.' },
           { id: 'avi-cuentas', nombre: 'Cuentas contables', icono: 'ti-list-numbers', descripcion: 'Cuenta de cada concepto para generar las pólizas.' }
+        ] },
+        { subgrupo: 'Tareas y actividades', icono: 'ti-checklist', pantallas: [
+          { id: 'avi-tipos-actividades', nombre: 'Tipos de actividades avícolas', icono: 'ti-category', descripcion: 'Producción de huevo, otras aves y alimento: qué comprende cada tipo y qué actividades lo usan.' }
         ] }
       ],
       mantenimientos: [
@@ -1423,6 +1458,9 @@ window.MODULOS = [
         { subgrupo: 'Parámetros', icono: 'ti-adjustments', pantallas: [
           { id: 'lot-parametros', nombre: 'Parámetros generales', icono: 'ti-adjustments', descripcion: 'Series, IVA, días de pago y contabilización.' },
           { id: 'lot-cuentas', nombre: 'Cuentas contables', icono: 'ti-list-numbers', descripcion: 'Cuenta de cada concepto para generar las partidas.' }
+        ] },
+        { subgrupo: 'Tareas y actividades', icono: 'ti-checklist', pantallas: [
+          { id: 'lot-tipos-actividades', nombre: 'Tipos de actividades de lotificaciones', icono: 'ti-category', descripcion: 'Obra, venta, cobros y servicios: qué comprende cada tipo y qué actividades lo usan.' }
         ] }
       ],
       mantenimientos: [
@@ -1511,6 +1549,9 @@ window.MODULOS = [
         { subgrupo: 'Parámetros', icono: 'ti-adjustments', pantallas: [
           { id: 'cre-parametros', nombre: 'Parámetros generales', icono: 'ti-adjustments', descripcion: 'Días de gracia, base de la mora, series de recibos, pago inicial y mínimo de certificados.' },
           { id: 'cre-cuentas', nombre: 'Cuentas contables', icono: 'ti-list-numbers', descripcion: 'Cuenta de cada concepto para generar las partidas.' }
+        ] },
+        { subgrupo: 'Tareas y actividades', icono: 'ti-checklist', pantallas: [
+          { id: 'cre-tipos-actividades', nombre: 'Tipos de actividades de créditos', icono: 'ti-category', descripcion: 'Atención al asociado, otorgamiento, recuperación y cartera: qué comprende cada tipo y qué actividades lo usan.' }
         ] }
       ],
       registros: [
@@ -1677,6 +1718,9 @@ window.MODULOS = [
           { id: 'hos-camas', nombre: 'Áreas, habitaciones y camas', icono: 'ti-bed', descripcion: 'Áreas y camas con su tarifa diaria y estado.' },
           { id: 'hos-servicios', nombre: 'Servicios y tarifas', icono: 'ti-list-check', descripcion: 'Procedimientos, laboratorio, imagenología, honorarios, quirófano e insumos con su precio.' },
           { id: 'hos-aseguradoras', nombre: 'Aseguradoras y convenios', icono: 'ti-shield-heart', descripcion: 'Aseguradoras con deducible, coaseguro y días de crédito.' }
+        ] },
+        { subgrupo: 'Tareas y actividades', icono: 'ti-checklist', pantallas: [
+          { id: 'hos-tipos-actividades', nombre: 'Tipos de actividades del hospital', icono: 'ti-category', descripcion: 'Pacientes, quirófano, limpieza, farmacia y administración: qué comprende cada tipo y qué actividades lo usan.' }
         ] }
       ],
       registros: [
@@ -1733,6 +1777,9 @@ window.MODULOS = [
         { subgrupo: 'Clínico', icono: 'ti-vaccine', pantallas: [
           { id: 'cli-diagnosticos', nombre: 'Diagnósticos CIE-10', icono: 'ti-vaccine', descripcion: 'Catálogo CIE-10 con los diagnósticos más frecuentes de consulta externa.' },
           { id: 'cli-vademecum', nombre: 'Medicamentos y plantillas', icono: 'ti-pill', descripcion: 'Vademécum para recetas y plantillas de historia y examen físico por especialidad.' }
+        ] },
+        { subgrupo: 'Tareas y actividades', icono: 'ti-checklist', pantallas: [
+          { id: 'cli-tipos-actividades', nombre: 'Tipos de actividades de clínicas', icono: 'ti-category', descripcion: 'Atención, apoyo clínico, limpieza y administración: qué comprende cada tipo y qué actividades lo usan.' }
         ] }
       ],
       registros: [
@@ -1810,7 +1857,7 @@ window.MODULOS = [
   const inv = mod('inventarios'), com = mod('compras'), fac = mod('facturacion');
   if (!inv || !com || !fac) return;
   inv.subgrupos.catalogos = [
-    ...(com.subgrupos.catalogos || []),
+    ...(com.subgrupos.catalogos || []).filter((s) => s.subgrupo !== 'Condiciones de compra'),
     ...(fac.subgrupos.catalogos || []).filter((s) => s.subgrupo === 'Productos')
   ];
 })();

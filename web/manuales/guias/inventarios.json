@@ -11944,5 +11944,15 @@
     ]
    }
   ]
+ },
+ "ubicaciones": {
+  "puntos": [
+   "Dice en qué estante, fila y bloque está cada producto y cuáles no tienen lugar asignado. La ubicación sale en las etiquetas."
+  ],
+  "pasos": [
+   "Entra a Inventarios › Mantenimientos › Ubicaciones y elige {empresa}.",
+   "Marca los productos y pulsa «Ubicar marcados» para ponerlos juntos en el mismo lugar.",
+   "En «Estantes» ves qué hay en cada uno."
+  ]
  }
 }
