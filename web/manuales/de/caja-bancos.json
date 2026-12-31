@@ -2377,5 +2377,6 @@
  "Botón": "Schaltfläche",
  "Quita la carga con su motivo y la guarda para volver a aplicarla.": "Entfernt den Upload mit Begründung und bewahrt ihn zum erneuten Anwenden auf.",
  "Cargas reversadas": "Stornierte Uploads",
- "Historial: archivo, cuenta, líneas, motivo, quién y cuándo, y «Volver a aplicar».": "Verlauf: Datei, Konto, Zeilen, Grund, wer und wann, und «Erneut anwenden»."
+ "Historial: archivo, cuenta, líneas, motivo, quién y cuándo, y «Volver a aplicar».": "Verlauf: Datei, Konto, Zeilen, Grund, wer und wann, und «Erneut anwenden».",
+ "«Cruzar» también enlaza los documentos que ya estaban conciliados si su número y su valor son exactamente los de la línea; si después reversas la carga, conservan su marca de conciliados. Para enlazar uno solo, haz clic en «Ya registrado» y presiona «Enlazar con esta línea».": "«Abgleichen» verknüpft auch bereits abgeglichene Belege, wenn Nummer und Betrag genau denen der Zeile entsprechen; wird der Upload später storniert, behalten sie ihre Abgleichsmarkierung. Um nur einen zu verknüpfen, klicken Sie auf «Bereits erfasst» und dann auf «Mit dieser Zeile verknüpfen»."
 }

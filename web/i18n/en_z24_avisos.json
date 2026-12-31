@@ -298,5 +298,7 @@
  "El mes {*} de bancos está cerrado: reábrelo para volver a aplicar la carga.": "Bank month {*} is closed: reopen it to apply the upload again.",
  "La cuenta ya tiene un estado de cuenta cargado en {*}: reversa esa carga antes de aplicar esta.": "The account already has a statement loaded for {*}: reverse that upload before applying this one.",
  "Solo un administrador puede reversar cargas de estados de cuenta.": "Only an administrator can reverse bank statement uploads.",
- "Solo un administrador puede volver a aplicar cargas de estados de cuenta.": "Only an administrator can apply bank statement uploads again."
+ "Solo un administrador puede volver a aplicar cargas de estados de cuenta.": "Only an administrator can apply bank statement uploads again.",
+ "Enlazar con esta línea": "Link to this line",
+ "Ese documento ya está enlazado a otra línea de un estado de cuenta.": "That document is already linked to another bank statement line."
 }

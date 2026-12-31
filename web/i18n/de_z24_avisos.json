@@ -298,5 +298,7 @@
  "El mes {*} de bancos está cerrado: reábrelo para volver a aplicar la carga.": "Der Bankmonat {*} ist abgeschlossen: öffnen Sie ihn, um den Upload erneut anzuwenden.",
  "La cuenta ya tiene un estado de cuenta cargado en {*}: reversa esa carga antes de aplicar esta.": "Das Konto hat für {*} bereits einen Kontoauszug: stornieren Sie jenen Upload zuerst.",
  "Solo un administrador puede reversar cargas de estados de cuenta.": "Nur ein Administrator kann Uploads von Kontoauszügen stornieren.",
- "Solo un administrador puede volver a aplicar cargas de estados de cuenta.": "Nur ein Administrator kann Uploads von Kontoauszügen erneut anwenden."
+ "Solo un administrador puede volver a aplicar cargas de estados de cuenta.": "Nur ein Administrator kann Uploads von Kontoauszügen erneut anwenden.",
+ "Enlazar con esta línea": "Mit dieser Zeile verknüpfen",
+ "Ese documento ya está enlazado a otra línea de un estado de cuenta.": "Dieser Beleg ist bereits mit einer anderen Auszugszeile verknüpft."
 }

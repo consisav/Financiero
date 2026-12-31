@@ -243,7 +243,7 @@
         reaplicar: () => ['ti-reload', 'Volver a aplicar la carga', `${v.x.archivo || ''}`, `${nota('ti-arrows-shuffle', 'Se cargan de nuevo sus líneas, con lo que ya habías trabajado, y se cruzan con los documentos del sistema.')}${elegir(v.x.cuenta_bancaria_id)}`, 'Volver a aplicar', 'ti-reload'],
         reversadas: () => ['ti-history', 'Cargas reversadas', '', tablaRevs(revs)],
         registros: () => ['ti-map-pin-check', 'Dónde está registrado el documento', `${v.l.documento || ''} · ${fmt.fechaDia(v.l.fecha)} · ${monedaCta()?.simbolo || 'Q'} ${fmt.monto(v.l.debito || v.l.credito)}`, `<ul class="bec-dr">${(regs.get(v.l.id) || []).map((x, i) => `<li><i class="ti ${AREAS[x.area]?.[2] || 'ti-file'}" aria-hidden="true"></i><div><b><span>${esc(areaDe(x, v.l))}</span> <span data-no-traducir>${esc(x.documento || '')}</span></b><small><span>Área:</span> <span>${esc(AREAS[x.area]?.[1] || '')}</span></small><small data-no-traducir>${esc(cuentaTx(x.cuenta_bancaria_id))}</small><small><span>${fmt.fechaDia(x.fecha)}</span>${x.tercero ? ` · <span data-no-traducir>${esc(x.tercero)}</span>` : ''}${x.usuario ? ` · <span data-no-traducir>${esc(x.usuario)}</span>` : ''}</small></div>
-          <div class="bec-dr-d"><span class="bec-chip ${x.exacto ? 'ok' : 'amb'}">${x.exacto ? 'Mismo número y valor' : 'Mismo valor, fecha cercana'}</span>${x.conciliado ? '<span class="bec-chip gr">Conciliado</span>' : ''}${x.area === 'RECIBO' ? '' : `<button type="button" class="boton secundario-sm" data-abrir-reg="${i}"><i class="ti ti-external-link" aria-hidden="true"></i> Abrir</button>`}</div></li>`).join('')}</ul>`]
+          <div class="bec-dr-d"><span class="bec-chip ${x.exacto ? 'ok' : 'amb'}">${x.exacto ? 'Mismo número y valor' : 'Mismo valor, fecha cercana'}</span>${x.conciliado ? '<span class="bec-chip gr">Conciliado</span>' : ''}${editable() && x.cuenta_bancaria_id === f.cuenta && ['CHEQUE', 'DEPOSITO', 'NOTA_DEBITO', 'NOTA_CREDITO'].includes(x.area) ? `<button type="button" class="boton primario-sm" data-enlazar-reg="${x.registro_id}"><i class="ti ti-link" aria-hidden="true"></i> Enlazar con esta línea</button>` : ''}${x.area === 'RECIBO' ? '' : `<button type="button" class="boton secundario-sm" data-abrir-reg="${i}"><i class="ti ti-external-link" aria-hidden="true"></i> Abrir</button>`}</div></li>`).join('')}</ul>`]
       }[v.t]();
       velo.innerHTML = `<div class="modal bec-v ${v.t === 'reversadas' ? 'ancha' : ''}" role="dialog" aria-modal="true"><header class="bec-liq-cab"><span class="bec-logo"><i class="ti ${T[0]}" aria-hidden="true"></i></span><div class="bec-vt"><h3>${T[1]}</h3>${T[2] ? `<small data-no-traducir>${esc(T[2])}</small>` : ''}</div><button type="button" class="icono-boton" data-v="cerrar" title="Cerrar" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></header>
         <div class="bec-vc">${T[3]}<p class="modal-error" role="alert"></p></div>${T[4] ? `<footer class="modal-pie"><button type="button" class="boton secundario" data-v="cerrar">Cancelar</button><button type="button" class="boton primario" data-v="ok"><i class="ti ${T[5]}" aria-hidden="true"></i> ${T[4]}</button></footer>` : ''}</div>`;
@@ -271,6 +271,7 @@
     cont.addEventListener('click', (e) => {
       const rg = e.target.closest('[data-reg]'); if (rg) return ventana({ t: 'registros', l: lineas.find((x) => x.id === Number(rg.dataset.reg)) });
       const re = e.target.closest('[data-reaplicar]'); if (re) return ventana({ t: 'reaplicar', x: revs.find((x) => x.id === Number(re.dataset.reaplicar)) });
+      const en = e.target.closest('[data-enlazar-reg]'); if (en) return enlazarReg(Number(en.dataset.enlazarReg), en);
       const ar = e.target.closest('[data-abrir-reg]');
       if (ar) {
         const x = regs.get(vent.l.id)[Number(ar.dataset.abrirReg)];
@@ -282,6 +283,15 @@
       const b = e.target.closest('[data-v]'); if (b) { if (b.dataset.v === 'ok') confirmarVent(); else ventana(null); }
     });
     cont.addEventListener('keydown', (e) => { if (vent && e.key === 'Escape') ventana(null); });
+    async function enlazarReg(mid, b) {
+      const mal = (t) => { cont.querySelector('.bec-vent .modal-error').textContent = t; b.disabled = false; }; b.disabled = true;
+      const u = await sb.from('banco_ec_lineas').select('id').eq('movimiento_id', mid).range(0, 0);
+      if (u.error) return mal(window.UI.traducirError(u.error));
+      if (u.data?.length) return mal('Ese documento ya está enlazado a otra línea de un estado de cuenta.');
+      const r = await sb.from('banco_ec_lineas').update({ movimiento_id: mid, estado: 'ENLAZADA', automatica: false }).eq('id', vent.l.id);
+      if (r.error) return mal(window.UI.traducirError(r.error));
+      ventana(null); window.FIN.aviso('Línea enlazada'); return cargar();
+    }
     // Antes de crear otro documento por una línea que ya lo tiene.
     const otraVez = (l) => { const x = yaReg(l)[0]; return !x || confirm(`El documento ${l.documento} ya está registrado: ${areaDe(x, l)} ${x.documento || ''} del ${fmt.fechaDia(x.fecha)} en ${cuentaTx(x.cuenta_bancaria_id)}. Si continúas quedará duplicado. ¿Continuar?`); };
     const editable = () => ctx.admin && !cerrado && ec?.estado !== 'APLICADO';

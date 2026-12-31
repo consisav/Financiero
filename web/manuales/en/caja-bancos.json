@@ -2405,5 +2405,6 @@
  "Botón": "Button",
  "Quita la carga con su motivo y la guarda para volver a aplicarla.": "Removes the upload with its reason and keeps it to apply it again.",
  "Cargas reversadas": "Reversed uploads",
- "Historial: archivo, cuenta, líneas, motivo, quién y cuándo, y «Volver a aplicar».": "History: file, account, lines, reason, who and when, and «Apply again»."
+ "Historial: archivo, cuenta, líneas, motivo, quién y cuándo, y «Volver a aplicar».": "History: file, account, lines, reason, who and when, and «Apply again».",
+ "«Cruzar» también enlaza los documentos que ya estaban conciliados si su número y su valor son exactamente los de la línea; si después reversas la carga, conservan su marca de conciliados. Para enlazar uno solo, haz clic en «Ya registrado» y presiona «Enlazar con esta línea».": "«Match» also links documents that were already reconciled if their number and amount are exactly those of the line; if you later reverse the upload, they keep their reconciled mark. To link just one, click «Already recorded» and press «Link to this line»."
 }
