@@ -20,15 +20,16 @@
   const valorDe = (ds, sim) => totales(ds.filter((d) => d.linea), sim);
   const datoM = (t, v, c = '') => `<span class="bbm-d ${c}"><small>${t}</small><b>${v}</b></span>`;
   const maestroHtml = (ds, sim, nomB, codigo = true) => { const m = ds[0], ok = ds.filter((d) => d.linea).length, no = ds.length - ok;
-    return `<div class="bbm">${codigo ? datoM('Carga', `<button type="button" class="rp-enlace notranslate" data-maestro="${m.maestro_id}" title="Ver la carga completa">${ico('ti-folder')} ${esc(m.codigo)}</button>`) : ''}${datoM('Banco', `<span class="notranslate">${esc(nomB(m))}</span>`)}${datoM('Aplicada por', `<span class="notranslate">${esc(m.usuario || '—')}</span>`)}${datoM('Fecha y hora', fmt.fechaHora(m.cargada_en))}${datoM('Documentos', ds.length)}${datoM('Cargados', ok)}${datoM('No se cargaron', no, no ? 'mal' : '')}${datoM('Resultado', `<span>${esc(cuentaEst(ds))}</span>`, 'bbm-r')}${datoM('Valor total', esc(valorDe(ds, sim)), 'bbm-v')}${valorDe(ds, sim) === totales(ds.filter(viva), sim) ? '' : datoM('Vigente', esc(totales(ds.filter(viva), sim)))}</div>`; };
+    return `<div class="bbm">${codigo ? datoM('Carga', `<button type="button" class="rp-enlace notranslate" data-maestro="${m.maestro_id}" title="Ver la carga completa">${ico('ti-folder')} ${esc(m.codigo)}</button>`) : ''}${datoM('Banco', `<span class="notranslate">${esc(nomB(m))}</span>`)}${datoM('Aplicada por', `<span class="notranslate">${esc(m.usuario || '—')}</span>`)}${datoM('Fecha y hora', fmt.fechaHora(m.cargada_en))}${datoM('Documentos', ds.length)}${datoM('Cargados', ok)}${no ? datoM('No se cargaron', no, 'mal') : ''}${datoM('Resultado', `<span>${esc(cuentaEst(ds))}</span>`, 'bbm-r')}${datoM('Valor total', esc(valorDe(ds, sim)), 'bbm-v')}${valorDe(ds, sim) === totales(ds.filter(viva), sim) ? '' : datoM('Vigente', esc(totales(ds.filter(viva), sim)))}</div>`; };
   const maestroTxt = (ds, sim, nomB) => { const m = ds[0]; return `Carga ${m.codigo} · ${nomB(m)} · Aplicada por ${m.usuario || '—'} · ${fmt.fechaHora(m.cargada_en)} · ${plu(ds.length, 'documento', 'documentos')} · ${cuentaEst(ds)} · ${valorDe(ds, sim)}`; };
   // Todos los documentos de las cargas indicadas, para que el maestro siempre diga el total.
   async function completas(sb, ids) { const xs = [...new Set(ids.filter(Boolean))], ps = []; for (let i = 0; i < xs.length; i += 150) ps.push(window.UI.todo(sb.from('banco_boleta_cargas_reporte').select('*').in('maestro_id', xs.slice(i, i + 150)).order('id'))); const rs = await Promise.all(ps), e = rs.find((r) => r.error); if (e) throw e.error; return new Map(porCarga(rs.flatMap((r) => r.data || [])).map((g) => [g[0].maestro_id, g.sort(orden)])); }
 
   // Código de cada boleta («B12») y de cada documento por registrar («C34»).
   async function mapa(sb, loc) {
-    const { data } = await window.UI.todo(sb.from('banco_boleta_cargas_reporte').select('id, maestro_id, codigo, documento, boleta_id, carga_id').eq('localidad_id', loc).eq('resultado', 'CARGADO').neq('estado', 'ELIMINADA').order('id')), m = new Map();
-    (data || []).forEach((d) => { if (d.boleta_id) m.set(`B${d.boleta_id}`, d); if (d.carga_id) m.set(`C${d.carga_id}`, d); }); return m;
+const { data } = await window.UI.todo(sb.from('banco_boleta_cargas_reporte').select('*').eq('localidad_id', loc).order('id')), m = new Map();
+    (data || []).forEach((d) => { if (d.resultado !== 'CARGADO' || d.estado === 'ELIMINADA') return; if (d.boleta_id) m.set(`B${d.boleta_id}`, d); if (d.carga_id) m.set(`C${d.carga_id}`, d); });
+    m.maestros = new Map(porCarga((data || []).filter((d) => d.maestro_id)).map((g) => [g[0].maestro_id, g.sort(orden)])); return m;
   }
 
   // ---------- Acción sobre una carga completa ----------
@@ -108,5 +109,5 @@
   // Constancia de una reversión.
   async function verReversion(sb, id) { const { data: v, error } = await sb.from('banco_boleta_reversiones').select('*').eq('id', id).single(); if (error) return window.FIN.aviso(errorDe(error)); let n = null; if (v.reaplicada_movimiento_id) n = (await sb.from('movimientos_bancarios').select('id, folio').eq('id', v.reaplicada_movimiento_id).maybeSingle()).data?.folio; return V.documento(v, n); }
 
-  window.BOLETA_CARGAS = { completas, EST, mapa, ventana, accion, vista, viva, imprimir, hojas, bitacora, exportarB, hojaB, verReversion, pendE, esE };
+  window.BOLETA_CARGAS = { completas, maestroHtml, valorDe, cuentaEst, obs, chip,  EST, mapa, ventana, accion, vista, viva, imprimir, hojas, bitacora, exportarB, hojaB, verReversion, pendE, esE };
 })();

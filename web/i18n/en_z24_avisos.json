@@ -198,5 +198,16 @@
  "Vigente": "In force",
  "Abriendo la pantalla…": "Opening the screen…",
  "{*}: la pantalla no terminó de cargar.": "{*}: the screen did not finish loading.",
- "Volver a cargar": "Load again"
+ "Volver a cargar": "Load again",
+ "Detalle de la carga": "Upload detail",
+ "{*} operación": "{*} transaction",
+ "{*} operaciones": "{*} transactions",
+ "{*} factura": "{*} invoice",
+ "{*} boleta": "{*} slip",
+ "{*} boletas": "{*} slips",
+ "Maestro de la carga": "Upload master",
+ "Aplicación del documento": "Document application",
+ "Por registrar · {*}": "To register · {*}",
+ "nota de débito, documento": "debit note, document",
+ "nota de crédito, documento": "credit note, document"
 }

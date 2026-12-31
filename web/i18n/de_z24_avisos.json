@@ -198,5 +198,16 @@
  "Vigente": "Gültig",
  "Abriendo la pantalla…": "Bildschirm wird geöffnet…",
  "{*}: la pantalla no terminó de cargar.": "{*}: Der Bildschirm wurde nicht vollständig geladen.",
- "Volver a cargar": "Erneut laden"
+ "Volver a cargar": "Erneut laden",
+ "Detalle de la carga": "Details des Uploads",
+ "{*} operación": "{*} Vorgang",
+ "{*} operaciones": "{*} Vorgänge",
+ "{*} factura": "{*} Rechnung",
+ "{*} boleta": "{*} Beleg",
+ "{*} boletas": "{*} Belege",
+ "Maestro de la carga": "Upload-Kopf",
+ "Aplicación del documento": "Verbuchung des Belegs",
+ "Por registrar · {*}": "Zu registrieren · {*}",
+ "nota de débito, documento": "Lastschrift, Dokument",
+ "nota de crédito, documento": "Gutschrift, Dokument"
 }

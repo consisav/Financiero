@@ -11493,14 +11493,14 @@
    "Pulsa el código para ver la carga completa. Desde ahí un administrador puede «Eliminar la carga» o «Reversar la carga» de una sola vez, con un motivo; al final un resumen dice qué documentos pasaron y cuáles no. Lo eliminado se restaura completo desde la «Bitácora», o se vuelven a cargar los archivos: reciben una carga nueva y la bitácora indica cuál."
   ],
   "pasos": [
-   "Entra a Caja y Bancos › Procesos › Boletas de Pago a Proveedores y elige {empresa}. La pantalla abre en la pestaña «Boletas»: a la izquierda la lista y a la derecha la boleta elegida.",
+   "Entra a Caja y Bancos › Procesos › Boletas de Pago a Proveedores y elige {empresa}. La pantalla abre en la pestaña «Boletas»: a la izquierda las cargas y a la derecha, de arriba abajo, el maestro de la carga, su detalle y las paletas de aplicación del documento elegido.",
    "La primera vez abre la pestaña «Contabilización automática» › «Reglas de la empresa»: elige cuándo se contabiliza, asigna las cuentas contables y pulsa «Guardar reglas».",
    "Arrastra una o varias boletas a «Arrastra aquí las boletas» o pulsa «Elegir archivos» (PDF, JPG, PNG o WebP de hasta 10 MB). Cada documento queda guardado como «Cargada» y aparece en «Por registrar», aunque cierres la pantalla.",
    "Revisa el encabezado: banco y cuenta debitada, «No. de lote y fecha», moneda, tipo de cambio si la cuenta está en dólares y «Monto total». Corrige los campos marcados y compara con «Ver documento».",
    "En «Pagos y facturas» confirma el proveedor de cada pago y el valor de cada factura. Usa «Pendientes» para marcar sus facturas por pagar, «Factura» para agregar una y «Cuenta» cuando el pago sea un impuesto, un anticipo o un gasto. Cada línea debe terminar en «Cuadra».",
    "Si aparece el aviso de que ya hay una nota de débito por el mismo valor, responde «Sí, enlazar» cuando sea el mismo pago (no se duplica) o «Es otro pago» para crear una nueva.",
    "Mira «Aplicación a cuentas por pagar» y «Asiento contable» para ver cómo quedarán los saldos y la partida; el asiento debe decir «Cuadrado».",
-   "Marca las boletas listas en la lista y pulsa «Registrar». Según la regla elegida, se contabilizan en ese momento o quedan «Por contabilizar».",
+   "Marca las boletas listas en «Detalle de la carga» y pulsa «Registrar», arriba a la izquierda. Según la regla elegida, se contabilizan en ese momento o quedan «Por contabilizar».",
    "Para completar una boleta pendiente, elige el estado «Pendientes de aplicar», ábrela, pulsa «Modificar», indica el proveedor o la cuenta contable y pulsa «Guardar». Si el documento no dice el nombre, el sistema muestra las facturas por pagar y los pagos anteriores del mismo valor.",
    "Abre la boleta registrada, compárala con el documento y pulsa «Verificar». Si no se contabilizó sola, pulsa «Contabilizar»: verás el número de la nota de débito y de la partida.",
    "Si dice «por liquidar», registra en Compras las facturas que faltan: se liquidan solas al volver a entrar, o de inmediato con «Liquidar».",
@@ -11614,8 +11614,26 @@
     ]
    },
    {
-    "grupo": "Lista de boletas",
+    "grupo": "Cargas, maestro y detalle",
     "filas": [
+     [
+      "Cargas",
+      "Lista",
+      "BCO-2026-12-007",
+      "Una tarjeta por carga: código, valor, fecha y hora, quién la aplicó y cómo están sus documentos. La marca ámbar indica que algo falta por hacer."
+     ],
+     [
+      "Maestro de la carga",
+      "Bloque",
+      "5 documentos",
+      "Banco, usuario que la aplicó, fecha y hora, documentos cargados y no cargados, resultado y valor total."
+     ],
+     [
+      "Detalle de la carga",
+      "Tabla",
+      "",
+      "Todos los documentos con su número, lote, boleta, valor y estado. Al pulsar uno se abren abajo sus paletas; si es un duplicado, se abre el original."
+     ],
      [
       "Elegir archivos",
       "Botón",
