@@ -1,5 +1,5 @@
 // Marcaje de ingresos y salidas desde el celular del empleado (script 673). Quien trabaja
-// fuera (ruteros, técnicos) marca también la llegada y la salida de cada lugar que visita (script 674). La clave del enlace va después de «#»: no viaja en la
+// fuera (ruteros, técnicos; las actividades del día, script 771, van debajo de los botones) marca también la llegada y la salida de cada lugar que visita (script 674). La clave del enlace va después de «#»: no viaja en la
 // dirección que ven los servidores. La hora que vale es la del servidor; el reloj de la página se ajusta a ella.
 (function () {
   const $ = (id) => document.getElementById(id), C = window.FIN_CONFIG, clave = location.hash.slice(1), ZONA = 'America/Guatemala';
@@ -27,11 +27,22 @@
     $('nombre').textContent = d.nombre; $('sub').textContent = [d.empresa, d.turno && `Turno ${d.turno.inicio} a ${d.turno.fin}`, d.turno?.almuerzo && `Almuerzo ${d.turno.almuerzo}`].filter(Boolean).join(' · ');
     const sig = TIPOS.findIndex(([k], i) => i >= d.ultimo && !d.marcajes.some((x) => x.tipo === k) && FALTA(d, i) < 0);
     $('botones').replaceChildren(...TIPOS.map(([k, t], i) => { const m = d.marcajes.find((x) => x.tipo === k), b = nodo('button', t); b.type = 'button'; b.dataset.i = i; b.disabled = !!m || i < d.ultimo || FALTA(d, i) >= 0; b.className = m ? 'hecho' : i === sig ? 'sig' : ''; if (m) b.append(nodo('small', `${hora(m.en)}${m.manual ? ' · corregido' : ''}`)); return b; }));
+    leerActs();
     $('nota').textContent = `${d.fuera ? 'Trabajas fuera de la empresa: marca la llegada y la salida de cada lugar. Tu ubicación se toma solo al tocar un botón; si el teléfono no la da, igual puedes marcar.' : 'Tu ubicación se toma solo al tocar un botón, para comprobar que estás en la empresa.'} Este enlace es personal y queda ligado a este teléfono: no lo compartas.`;
     tic();
   }
   function tic() { if (!datos?.ok) return; const a = Date.now() + ajuste; $('hora').textContent = hora(a); $('fecha').textContent = new Date(a).toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: ZONA }); }
   const leer = async () => { const d = await llamar('nom_marcaje_datos', {}); pintar(d); if (d?.ok && d.fuera) { lug = await llamar('nom_marcaje_puntos', {}); lugares(); } };
+
+  // ---------- Mis actividades (mis_tareas.js) ----------
+  // Se leen aparte: si fallan o la empresa no las usa, el marcaje sigue igual. No se redibujan mientras el empleado escribe en ellas.
+  let acts = null, leyendo = false;
+  async function leerActs() {
+    if (leyendo || !window.MIS_TAREAS || $('acts').contains(document.activeElement)) return; leyendo = true;
+    try { acts = await llamar('nom_tareas_mias', {}); } catch (_) { /* se queda lo que había */ } leyendo = false;
+    const hay = !!acts?.ok && (acts.tareas.length || acts.proximas.length); $('actividades').hidden = !hay; if (!hay || $('acts').contains(document.activeElement)) return;
+    window.MIS_TAREAS.pintar($('acts'), acts, { marcar: (id, estado, motivo, obs) => llamar('nom_tarea_marcar', { p_id: id, p_estado: estado, p_motivo: motivo, p_observacion: obs }) });
+  }
 
   // ---------- Lugares de trabajo ----------
   function boton(clase, texto, detalle, datosBoton) { const b = nodo('button', texto); b.type = 'button'; b.className = clase; Object.assign(b.dataset, datosBoton); if (detalle) b.append(nodo('small', detalle)); return b; }

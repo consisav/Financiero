@@ -79,12 +79,13 @@
     const h = abrir('cuenta', 'Mi cuenta', `<div class="mb-quien"><span class="avatar">${esc($('avatar')?.textContent)}</span><span><b>${esc($('quien-nombre')?.textContent)}</b><small>${esc($('quien-rol')?.textContent)}</small></span></div>
       ${sel ? `<label class="mb-campo">Empresa<select data-empresa-mb>${sel.innerHTML}</select></label>` : `<p class="mb-campo">Empresa<b>${esc(document.querySelector('.marca-texto b')?.textContent || '')}</b></p>`}
       ${idiomas.length ? `<div class="mb-campo">Idioma<div class="mb-idiomas notranslate">${idiomas.map((b, i) => `<button type="button" data-idioma-mb="${i}" aria-pressed="${b.getAttribute('aria-pressed') === 'true' || b.classList.contains('activo')}">${b.innerHTML}</button>`).join('')}</div></div>` : ''}
-      <ul>${document.querySelector('#nav-admin:not([hidden])') ? `<li><a class="mb-op" href="#/usuarios"><span class="mb-op-i">${ico('ti-user-cog')}</span><span>Usuarios</span>${ico('ti-chevron-right')}</a></li>` : ''}
+      <ul>${window.MIS_TAREAS?.hay() != null ? `<li><button type="button" class="mb-op" data-mis-act-mb><span class="mb-op-i">${ico('ti-checklist')}</span><span>Mis actividades<small>${window.MIS_TAREAS.hay() ? `${window.MIS_TAREAS.hay()} por registrar` : 'Todo registrado'}</small></span>${ico('ti-chevron-right')}</button></li>` : ''}${document.querySelector('#nav-admin:not([hidden])') ? `<li><a class="mb-op" href="#/usuarios"><span class="mb-op-i">${ico('ti-user-cog')}</span><span>Usuarios</span>${ico('ti-chevron-right')}</a></li>` : ''}
       <li><button type="button" class="mb-op" data-clave-mb><span class="mb-op-i">${ico('ti-key')}</span><span>Cambiar mi clave</span>${ico('ti-chevron-right')}</button></li>
       <li><button type="button" class="mb-op salir" data-salir-mb><span class="mb-op-i">${ico('ti-logout')}</span><span>Cerrar sesión</span></button></li></ul>`); if (!h) return;
     const se = h.querySelector('[data-empresa-mb]'); if (se) { se.selectedIndex = sel.selectedIndex; se.addEventListener('change', () => { sel.selectedIndex = se.selectedIndex; cerrar(); sel.dispatchEvent(new Event('change', { bubbles: true })); }); }
     h.addEventListener('click', (e) => {
       const i = e.target.closest('[data-idioma-mb]'); if (i) { cerrar(); idiomas[+i.dataset.idiomaMb].click(); return; }
+      if (e.target.closest('[data-mis-act-mb]')) { cerrar(); window.MIS_TAREAS.abrir(); }
       if (e.target.closest('[data-clave-mb]')) { cerrar(); document.querySelector('.lateral-usuario [data-mi-clave]')?.click(); }
       if (e.target.closest('[data-salir-mb]')) { cerrar(); document.querySelector('.lateral-usuario [data-salir]')?.click(); }
     });

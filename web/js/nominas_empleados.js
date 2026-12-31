@@ -22,7 +22,10 @@
   const err = (e) => (/nom_(tipos_empleado|turnos|empleado_conceptos|empleado_registros)|persona_id|tipo_empleado_id|turno_id/.test(e?.message || '') ? AVISO402 : window.UI.traducirError(e));
   const sigCod = (f) => Math.max(0, ...f.map((x) => Number(x.codigo) || 0)) + 1;
   const SANGRE = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
-  const PESTANAS = [['descuentos', 'Descuentos'], ['bonificaciones', 'Bonificaciones'], ['responsabilidades', 'Responsabilidades'], ['suspensiones', 'Suspensiones'], ['inasistencias', 'Inasistencias'], ['vacaciones', 'Vacaciones'], ['records', 'Records'], ['historia', 'Historia'], ['confidencial', 'Cuentas/Confidencial']];
+  const PESTANAS = [['descuentos', 'Descuentos'], ['bonificaciones', 'Bonificaciones'], ['responsabilidades', 'Responsabilidades'], ['suspensiones', 'Suspensiones'], ['inasistencias', 'Inasistencias'], ['vacaciones', 'Vacaciones'], ['records', 'Records'], ['historia', 'Historia'], ['confidencial', 'Cuentas/Confidencial'], ['tareas', 'Plan de tareas']];
+  // Plan de tareas y actividades (script 771): si lo ejecuta, con qué frecuencias, su sucursal y su usuario del sistema.
+  const FREC = [['POR HORAS', 'Por horas'], ['DIARIA', 'Diaria'], ['SEMANAL', 'Semanal'], ['MENSUAL', 'Mensual'], ['POR RANGO', 'Por rango de fechas'], ['UNA VEZ', 'Una sola vez']];
+  const EN_FORM = ['confidencial', 'tareas'];
   const CLASES = {
     RESPONSABILIDAD: ['EQUIPO', 'HERRAMIENTA', 'VEHÍCULO', 'FONDO O CAJA', 'LLAVES', 'UNIFORME', 'OTRO'],
     RECORD: ['RECONOCIMIENTO', 'LLAMADA DE ATENCIÓN', 'AMONESTACIÓN', 'CAPACITACIÓN', 'EVALUACIÓN', 'OTRO']
@@ -86,6 +89,8 @@
           sb.from('personas_catalogos').select('id, tipo, codigo, nombre').eq('organizacion_id', org)]);
         X.bancos = bp.error ? [] : bp.data || []; X.personas = pe.error ? [] : pe.data || []; X.cat = ca.error ? [] : ca.data || [];
         X.ok400 = B.jornadas.length > 0;
+        const [su, us] = await Promise.all([sb.from('sucursales').select('id, codigo, nombre').eq('localidad_id', loc).eq('activo', true).order('codigo'), ctx.admin ? sb.rpc('nom_tareas_usuarios', { p_localidad: loc }) : { data: [] }]);
+        X.sucursales = su.error ? [] : su.data || []; X.usuarios = us.error ? [] : us.data || [];
       }
 
       function elegirInicial() {
@@ -120,6 +125,16 @@
 
       // Unidad organizacional por omisión del empleado nuevo: ADMINISTRACIÓN (si existe y está activa); se cambia con su lista.
       const unidadAdmin = () => (B.deptos || []).find((d) => d.activo !== false && /^\s*ADMINISTRACI[OÓ]N\s*$/i.test(d.nombre))?.id || null;
+
+      const conPlan = () => !B.empleados.length || B.empleados.some((x) => 'ejecuta_tareas' in x);
+      function planTareas(v, check, campo, sel, dis) {
+        if (!conPlan()) return '<p class="ne-nota">Falta instalar el script 771 (Tareas y Actividades) en Supabase.</p>';
+        // Sin tocar la ficha, las frecuencias salen del empleado (nulo = todas); con cambios sin guardar, de la ficha.
+        const w = { ...v }; if (w.ejecuta_tareas === undefined) w.ejecuta_tareas = true; FREC.forEach(([k]) => { w[`tf_${k}`] ??= !v.tareas_frecuencias || v.tareas_frecuencias.includes(k); });
+        const ck = (k, l, clase = '') => `<label class="ne-chk ${clase}"><input type="checkbox" name="${k}" ${w[k] ? 'checked' : ''} ${dis}><span>${l}</span></label>`;
+        return `<div class="ne-plan-g"><section class="ne-sec-c"><h4><i class="ti ti-checklist" aria-hidden="true"></i> Tareas y actividades</h4>${ck('ejecuta_tareas', '<b>Ejecuta plan de tareas y actividades</b>')}<fieldset class="ne-plan-f" ${w.ejecuta_tareas ? '' : 'disabled'}><legend>Frecuencias que le corresponden</legend>${FREC.map(([k, t]) => ck(`tf_${k}`, t)).join('')}</fieldset><p class="ne-nota">Las actividades se definen en Catálogos › Tareas y Actividades.</p></section>
+          <section class="ne-sec-c"><h4><i class="ti ti-user-check" aria-hidden="true"></i> Sucursal y usuario</h4><div class="ne-g2">${campo('Sucursal', sel('sucursal_id', X.sucursales.map((s) => [s.id, `${s.codigo} · ${s.nombre}`]), X.sucursales.length ? 'Sin sucursal' : 'La empresa no tiene sucursales'))}${campo('Usuario del sistema', sel('perfil_id', X.usuarios.map((u) => [u.id, `${u.nombre}${u.usuario ? ` (${u.usuario})` : ''}`]), 'Sin usuario'))}</div><p class="ne-nota">Con su usuario enlazado, al ingresar al sistema se abre sola su planificación del día para que la registre.</p></section></div>`;
+      }
 
       function ficha(e) {
         const base = e || { codigo: sigCod(B.empleados), fecha_ingreso: fmt.hoy(), inicio_puesto: fmt.hoy(), tipo_contrato: 'INDEFINIDO', jornada: 'DIURNA', salario_base: B.par.salario_minimo || 0, bonificacion: B.par.bonificacion_incentivo || 250, forma_pago: 'TRANSFERENCIA', estado: 'ACTIVO', dias_vacaciones: 15, tipo_cuenta: 'MONETARIA', tipo_empleado_id: X.tipos[0]?.id || null, departamento_id: unidadAdmin() };
@@ -193,7 +208,8 @@
           <div class="ne-tabs-c">
             <nav class="ne-tabs" role="tablist">${PESTANAS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" class="${st.tab === k ? 'activa' : ''}" aria-selected="${st.tab === k}">${t}</button>`).join('')}${actualiza ? `<span class="ne-actualiza" title="Última modificación"><i class="ti ti-history" aria-hidden="true"></i> Actualizó ${esc(actualiza)}</span>` : ''}</nav>
             <div class="ne-panel">
-              <div class="ne-tabcont" ${st.tab === 'confidencial' ? 'hidden' : ''}></div>
+              <div class="ne-tabcont" ${EN_FORM.includes(st.tab) ? 'hidden' : ''}></div>
+              <div class="ne-plan" ${st.tab === 'tareas' ? '' : 'hidden'}>${planTareas(v, check, campo, sel, dis)}</div>
               <div class="ne-conf" ${st.tab === 'confidencial' ? '' : 'hidden'}>${confidencial(v, inp, sel, dis)}</div>
             </div>
           </div>
@@ -225,7 +241,7 @@
       // ---------- Pestañas ----------
       async function cargarTab() {
         const caja = ctx.pDet.querySelector('.ne-tabcont'); if (!caja) return;
-        const t = st.tab; if (t === 'confidencial') return;
+        const t = st.tab; if (EN_FORM.includes(t)) return;
         const e = st.nuevo ? null : actual();
         if (!e) { caja.innerHTML = '<p class="ne-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> Guarda el empleado para ver y registrar esta pestaña.</p>'; return; }
         caja.innerHTML = '<p class="ne-nota">Cargando…</p>';
@@ -442,6 +458,9 @@
         if (B.empleados.some((x) => 'igss_condicion' in x)) Object.assign(v, { igss_condicion: o.igss_condicion === 'T' ? 'T' : 'P', igss_tiempo_contrato: o.igss_tiempo_contrato === 'TP' ? 'TP' : 'TC' });
         // Marcaje desde el celular (script 673): vacío, se copia el teléfono y el lugar sale del puesto.
         if (!B.empleados.length || B.empleados.some((x) => 'lugar_trabajo' in x)) Object.assign(v, { celular_marcaje: nul('celular_marcaje'), lugar_trabajo: nul('lugar_trabajo') });
+        // Plan de tareas (script 771).
+        if (conPlan()) Object.assign(v, { ejecuta_tareas: !!o.ejecuta_tareas, tareas_frecuencias: FREC.map(([k]) => k).filter((k) => o[`tf_${k}`]), sucursal_id: Number(o.sucursal_id) || null, perfil_id: nul('perfil_id') });
+        if (v.ejecuta_tareas && !v.tareas_frecuencias.length) { st.tab = 'tareas'; return msg('Plan de tareas: marca al menos una frecuencia o quita la casilla.'); }
         // Área y frecuencia de pago (script 742).
         if (!B.empleados.length || N.conArea(B)) Object.assign(v, { area: o.area || 'ADMINISTRATIVA', frecuencia_pago: nul('frecuencia_pago') });
         if (e) Object.assign(v, { estado: o.estado, fecha_baja: nul('fecha_baja'), motivo_baja: o.estado === 'BAJA' ? up('motivo_baja') : nul('motivo_baja') });
@@ -529,6 +548,7 @@
         if (t.matches('[data-foto]')) { const fl = t.files?.[0]; t.value = ''; return elegirFoto(fl); }
         if (t.matches('select[data-mini]')) { const m = t.previousElementSibling; if (m) m.value = t.selectedOptions[0]?.dataset.cod || ''; }
         if (t.name === 'puesto_id') { const p = B.puestos.find((x) => x.id === Number(t.value)), d = t.form?.elements.departamento_id; if (p?.departamento_id && d && (!d.value || String(d.value) === String(unidadAdmin()))) { d.value = p.departamento_id; d.dispatchEvent(new Event('change', { bubbles: true })); } }
+        if (t.name === 'ejecuta_tareas' && t.form) t.form.querySelector('.ne-plan-f').disabled = !t.checked;
         if (t.name === 'estado' && t.form) { const m = t.form.querySelector('.ne-motivo'); if (m) m.hidden = t.value !== 'BAJA'; }
         if (t.name === 'per_tipo' && t.form) { st.perTipo = t.value || ''; const i = t.form.elements.persona; listaPer(i, true); i.focus(); return; }
         if (t.name === 'persona' && t.form) {
@@ -569,14 +589,14 @@
         if (tab) {
           st.tab = tab.dataset.tab; const f = tab.closest('form');
           f.querySelectorAll('[data-tab]').forEach((b) => { b.classList.toggle('activa', b === tab); b.setAttribute('aria-selected', b === tab); });
-          f.querySelector('.ne-conf').hidden = st.tab !== 'confidencial'; f.querySelector('.ne-tabcont').hidden = st.tab === 'confidencial';
+          f.querySelector('.ne-conf').hidden = st.tab !== 'confidencial'; f.querySelector('.ne-tabcont').hidden = EN_FORM.includes(st.tab); f.querySelector('.ne-plan').hidden = st.tab !== 'tareas';
           return cargarTab();
         }
         const nv = ev.target.closest('[data-nav]');
         if (nv) { const l = lista0(); if (!l.length) return; const i = l.findIndex((x) => x.id === st.actualId); const j = i < 0 ? 0 : (i + Number(nv.dataset.nav) + l.length) % l.length; return abrirEmp(l[j].id); }
         const b = ev.target.closest('[data-accion]'), a = b?.dataset.accion;
         if (a === 'quitar-foto') return quitarFoto();
-        if (a === 'nuevo') { st.nuevo = true; st.actualId = null; st.borrador = null; st.fotoNueva = null; if (st.tab !== 'confidencial') st.tab = 'confidencial'; return pintar(); }
+        if (a === 'nuevo') { st.nuevo = true; st.actualId = null; st.borrador = null; st.fotoNueva = null; if (!EN_FORM.includes(st.tab)) st.tab = 'confidencial'; return pintar(); }
         if (a === 'cancelar') { st.nuevo = false; st.borrador = null; st.fotoNueva = null; elegirInicial(); return pintar(); }
         if (a === 'nueva-persona') { st.borrador = leerForm(); return verPersona(null); }
         if (a === 'ver-persona') { const o = leerForm(); if (!o?.persona_id) return; st.borrador = o; return verPersona(o.persona_id); }

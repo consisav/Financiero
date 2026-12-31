@@ -50,7 +50,7 @@
     }
     function filtros() {
       ctx.filtros(`${['dia', 'visitas', 'rechazos'].includes(tab) ? `<label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${f.fecha}" max="${fmt.hoy()}"></label>` : ''}${tab === 'lugares' ? '' : `<label class="campo"><span>Buscar</span><input type="search" name="q" value="${esc(f.q)}" placeholder="Código o empleado"></label>`}`,
-        `${tab === 'dia' && ctx.admin ? boton('corregir', 'Agregar corrección', 'ti-pencil-plus') : ''}${tab === 'visitas' && ctx.admin ? boton('nueva-visita', 'Agregar lugar', 'ti-map-pin-plus') : ''}<a class="boton secundario-sm" href="#/nominas/nom-rep-marcaje">${ico('ti-report-analytics')} Reporte de marcaje</a>${['dia', 'visitas'].includes(tab) ? botonesExp : ''}`);
+        `${tab === 'dia' && ctx.admin ? boton('corregir', 'Agregar corrección', 'ti-pencil-plus') : ''}${tab === 'visitas' && ctx.admin ? boton('nueva-visita', 'Agregar lugar', 'ti-map-pin-plus') : ''}<a class="boton secundario-sm" href="#/nominas/nom-tareas-registro">${ico('ti-list-check')} Actividades</a><a class="boton secundario-sm" href="#/nominas/nom-rep-marcaje">${ico('ti-report-analytics')} Reporte de marcaje</a>${['dia', 'visitas'].includes(tab) ? botonesExp : ''}`);
     }
     const conUbic = () => lugares.filter((l) => l.latitud != null).length;
     function pintar() {

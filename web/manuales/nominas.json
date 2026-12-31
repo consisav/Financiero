@@ -1,5 +1,5 @@
 {
- "version": "2026.12b",
+ "version": "2026.12c",
  "titulo": "Manual del módulo Nóminas",
  "resumen": "Personal, novedades, movimientos de personal, órdenes de trabajo y comisiones del departamento técnico, planillas, prestaciones, tablas legales, cierre y reportes laborales de Guatemala.",
  "nombresTablas": {
@@ -27,6 +27,7 @@
     "Mantenimientos › Tabla de ISR, Salarios mínimos, Días de asueto y Cuotas IGSS",
     "Procesos › Planillas, Liquidación laboral, Detalle de salarios, Nóminas especiales, Liquidación de Bono 14, Aguinaldo y Vacaciones, Liquidación por persona y Cambio de estado; Provisión de prestaciones, Pago bancario, Ajuste anual de ISR y Cierre",
     "Reportes › Planilla, Boletas, Planilla del IGSS (archivo de la planilla electrónica), ISR, Libro de salarios, Costo y Provisión; Tablero, Informe del Empleador, Constancias y Pendientes",
+    "Tareas y actividades › Catálogo con su frecuencia y planificación, Registro del día, Tablero en vivo (Consultas) y Reporte de cumplimiento y eficiencia",
     "Ayuda › Manual del módulo y Preguntas frecuentes"
    ]
   },
@@ -464,6 +465,30 @@
    "p": "¿Cómo sé de dónde sale una cifra de la planilla?",
    "r": "Tócala. Los indicadores, los renglones y los totales abren una ventana con los registros que la forman, y desde ahí llegas al documento.",
    "pantalla": "nom-planilla"
+  },
+  {
+   "tema": "Tareas y actividades",
+   "p": "¿Cómo hago que a un usuario se le abra su planificación al ingresar?",
+   "r": "Enlázalo con su empleado: en Empleados, pestaña «Plan de tareas», elige su «Usuario del sistema», o hazlo en Tareas y Actividades › «Empleados y usuarios». Desde su siguiente ingreso, si tiene actividades por registrar, su planificación del día se abre sola.",
+   "pantalla": "nom-tareas"
+  },
+  {
+   "tema": "Tareas y actividades",
+   "p": "Un empleado no usa el sistema, ¿cómo registra sus actividades?",
+   "r": "Desde su mismo enlace de marcaje: debajo de los botones de entrada y salida aparece «Mis actividades», con «Realizada», «No realizada» y observaciones.",
+   "pantalla": "nom-tareas"
+  },
+  {
+   "tema": "Tareas y actividades",
+   "p": "¿Cómo saco a un empleado del plan de tareas?",
+   "r": "En su ficha, pestaña «Plan de tareas», quita «Ejecuta plan de tareas y actividades». Si solo le tocan algunas, deja marcadas sus frecuencias. Lo que ya se registró se conserva.",
+   "pantalla": "nom-tareas"
+  },
+  {
+   "tema": "Tareas y actividades",
+   "p": "En el tablero una actividad aparece en «Sin invernadero» o «Sin nave», ¿por qué?",
+   "r": "Porque la actividad no tiene lugar. Modifícala en Tareas y Actividades y elige el invernadero, la nave o el lote en «¿Dónde se realiza?».",
+   "pantalla": "nom-tareas-tablero"
   }
  ]
 }

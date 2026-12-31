@@ -10,8 +10,10 @@
   <meta name="apple-mobile-web-app-title" content="Marcaje">
   <link rel="apple-touch-icon" href="img/icono-180.png">
   <title>Marcaje Ingresos y Salidas</title>
-  <script src="js/idioma.js?v=20261231a4"></script>
+  <script src="js/idioma.js?v=20261231a6"></script>
+  <link rel="stylesheet" href="css/mis_tareas.css?v=20261231a6">
   <style>
+    #actividades { margin-bottom: 14px; padding: 14px; border: 1px solid #d5deea; border-radius: 18px; background: #fff; } #actividades h2 { margin: 0 0 10px; font-size: 17px; } #actividades .mt-t { border-radius: 14px; }
     .idiomas { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 8px; } .idiomas button, .idiomas button:focus-visible { flex: none; width: 44px; min-height: 36px; padding: 0; border: 1px solid #c9d2df; border-radius: 10px; background: #fff; display: grid; place-items: center; } .idiomas button.actual { border: 2px solid #1d5fc2; } .idiomas span { display: none !important; }
     * { box-sizing: border-box; } [hidden] { display: none !important; }
     body { margin: 0; min-height: 100vh; background: #f1f4f9; color: #0c2340; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; justify-content: center; padding: 20px 16px; }
@@ -41,10 +43,12 @@
     <div id="res" class="r" role="status" aria-live="polite" hidden></div>
     <div id="botones" class="b" hidden></div>
     <section id="lugares" hidden aria-labelledby="t-lug"><h2 id="t-lug">Lugares de trabajo</h2><div id="punto"></div><ol id="visitas"></ol></section>
+    <section id="actividades" hidden aria-labelledby="t-act"><h2 id="t-act">Mis actividades</h2><div id="acts"></div></section>
     <p class="n" id="nota" hidden></p>
   </main>
   <script src="js/config.js"></script>
   <script src="js/ubicar.js?v=20261224za"></script>
-  <script src="js/marcaje_empleado.js?v=20261227m1"></script>
+  <script src="js/mis_tareas.js?v=20261231a6"></script>
+  <script src="js/marcaje_empleado.js?v=20261231a6"></script>
 </body>
 </html>

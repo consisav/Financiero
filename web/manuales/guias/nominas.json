@@ -17256,5 +17256,104 @@
   },
   "voz": "La asistencia fue del noventa y cinco por ciento, con tres entradas tarde y dos ausencias.",
   "nota": "El reporte no descuenta nada por sí solo: las ausencias y horas extra se registran en Nóminas. La jornada se revisa según los artículos 116 a 124 del Código de Trabajo."
+ },
+ "nom-tareas": {
+  "puntos": [
+   "Aquí se define qué actividades hay que hacer, de qué sistema son, cada cuánto se repiten, dónde se realizan y a quién le tocan.",
+   "Hay seis tipos: por horas, diaria, semanal, mensual, por rango de fechas (cada dos o tres semanas, por ejemplo) y una sola vez.",
+   "Cada día el sistema crea solo las actividades de cada empleado, todas pendientes. No las crea en vacaciones, suspensiones ni descansos.",
+   "Modificar una actividad aplica desde hoy: lo que ya se registró no cambia."
+  ],
+  "pasos": [
+   "Entra a Nóminas y planillas › Tareas y Actividades y elige {empresa}.",
+   "Pulsa «Nueva actividad», escribe su nombre, el sistema al que pertenece y cómo se realiza.",
+   "Elige el tipo de actividad y completa su frecuencia: cada cuánto, qué días, a qué hora y desde qué fecha.",
+   "En «Días para registrarla» indica cuántos días después todavía se puede marcar; con 0, solo el mismo día.",
+   "Si es del cultivo o la avícola, elige el invernadero, la nave o el lote donde se realiza.",
+   "En «¿A quién le toca?» elige tipo de empleado, sucursal, área, puesto o un empleado; abajo se ve a cuántos alcanza.",
+   "Guarda y revisa el mes en la pestaña «Planificación»: toca un día para ver sus actividades y empleados.",
+   "En «Empleados y usuarios» marca quién ejecuta el plan, con qué frecuencias, su sucursal y su usuario del sistema."
+  ],
+  "elementos": [
+   {
+    "grupo": "Pestañas",
+    "filas": [
+     [
+      "Actividades",
+      "Pestaña",
+      "",
+      "Lista de las definidas; se modifican o se copian como nuevas."
+     ],
+     [
+      "Planificación",
+      "Pestaña",
+      "",
+      "Calendario del mes con lo que toca cada día."
+     ],
+     [
+      "Empleados y usuarios",
+      "Pestaña",
+      "",
+      "Quién ejecuta el plan y con qué usuario entra al sistema."
+     ],
+     [
+      "Justificaciones",
+      "Pestaña",
+      "",
+      "Motivos que se eligen cuando no se realizó."
+     ]
+    ]
+   }
+  ],
+  "nota": "Para repetir la misma actividad en otro invernadero o nave, usa «Copiar como nueva» y cambia solo el lugar."
+ },
+ "nom-tareas-registro": {
+  "puntos": [
+   "Muestra las actividades del día de cada empleado. Todas empiezan pendientes hasta que se marcan.",
+   "El empleado las marca desde su enlace de marcaje o desde su usuario del sistema; aquí la administración las revisa o las registra por él.",
+   "Lo no realizado siempre lleva una justificación, y cada renglón admite observaciones."
+  ],
+  "pasos": [
+   "Entra a Nóminas y planillas › Registro de tareas y actividades, elige {empresa} y la fecha.",
+   "Filtra por empleado, área de trabajo, sistema, tipo de actividad o estado si lo necesitas.",
+   "Pulsa «Realizada» en el renglón, o «No realizada» y elige la justificación.",
+   "Escribe la observación del renglón; se guarda al salir de la casilla.",
+   "Para marcar varias a la vez, selecciona sus casillas y usa los botones de arriba de la tabla.",
+   "Revisa «Pendientes de días anteriores» para completar lo que nadie marcó."
+  ],
+  "nota": "Tocar de nuevo un botón marcado regresa la actividad a pendiente. El sistema guarda quién hizo cada cambio y a qué hora."
+ },
+ "nom-tareas-tablero": {
+  "puntos": [
+   "Muestra en este momento qué tiene cada empleado: lo atrasado, lo que le toca ahora, lo pendiente, lo realizado y lo que no se realizó.",
+   "Se separa por área: administrativas, cultivo y avícola. Cada una se agrupa por unidad, puesto, tipo de empleado, empresa, sucursal u organización.",
+   "El cultivo también se agrupa por invernadero y lote; la avícola, por nave y lote; y todas, por actividad y tipo de actividad.",
+   "Se actualiza solo cada minuto."
+  ],
+  "pasos": [
+   "Entra a Nóminas y planillas › Consultas › Tablero de actividades y elige la organización y la empresa, o todas.",
+   "Toca el área que quieres ver y elige «Agrupar por».",
+   "Limita por estado, por ejemplo «Atrasada», o busca un empleado o una actividad.",
+   "Toca a un empleado para ver todas sus actividades con su hora, lugar, justificación y observaciones.",
+   "Descarga el tablero en PDF o Excel tal como está agrupado."
+  ],
+  "nota": "Una actividad con hora se considera atrasada cuando pasa su duración estimada, con un mínimo de una hora."
+ },
+ "nom-rep-tareas": {
+  "puntos": [
+   "Compara lo asignado contra lo ejecutado en un período, de una o de todas las organizaciones, empresas, sucursales y empleados.",
+   "Cumplimiento: de lo que ya debía estar hecho, cuánto se realizó. Eficiencia: cuánto se realizó en su mismo día.",
+   "Lo pendiente que todavía está en plazo no baja el porcentaje; lo vencido sin marcar sí."
+  ],
+  "pasos": [
+   "Entra a Nóminas y planillas › Reporte de tareas y actividades y elige organización, empresa, sucursal y empleado, o todos.",
+   "Elige el período, el tipo de actividad y el sistema.",
+   "En «Resumen» cambia «Comparar por» para ver el cumplimiento y la eficiencia por organización, empresa, sucursal, área o empleado.",
+   "En «Consolidado» comprueba que asignado menos ejecutado cuadre con lo no realizado, lo vencido y lo pendiente.",
+   "En «Comparación de empleados» ve la posición de cada uno y su diferencia contra el promedio de los demás de su empresa.",
+   "Revisa «Justificaciones» y «Detalle» para saber qué no se hizo y por qué.",
+   "Descarga la pestaña en PDF o Excel con sus gráficas."
+  ],
+  "nota": "Antes de sacar conclusiones sobre un empleado, revisa sus justificaciones: la falta de materiales o de tiempo no depende solo de quien ejecuta."
  }
 }

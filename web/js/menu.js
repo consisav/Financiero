@@ -905,6 +905,12 @@ window.MODULOS = [
     nombre: 'Nóminas y planillas',
     icono: 'ti-users',
     descripcion: 'Empleados, planillas, IGSS, ISR y prestaciones.',
+    grupos: [
+      ...window.GRUPOS.filter((g) => !['reportes', 'ayuda'].includes(g.id)),
+      { id: 'consultas', nombre: 'Consultas', icono: 'ti-file-search' },
+      window.GRUPOS.find((g) => g.id === 'reportes'),
+      window.GRUPOS.find((g) => g.id === 'ayuda')
+    ],
     subgrupos: {
       catalogos: [
         { subgrupo: 'Personal', icono: 'ti-users', pantallas: [
@@ -932,6 +938,9 @@ window.MODULOS = [
           { id: 'nom-tipos-bonificacion', nombre: 'Tipos de bonificaciones', icono: 'ti-gift', descripcion: 'Comisiones, bonos y otros ingresos, con su afectación a IGSS, ISR y prestaciones.' },
           { id: 'nom-operaciones-liquidacion', nombre: 'Operaciones para liquidaciones', icono: 'ti-file-certificate', descripcion: 'Rubros de la liquidación laboral y en qué casos aplica cada uno (renuncia, despido, fin de contrato).', separador: true },
           { id: 'nom-feriados', nombre: 'Días feriados y no hábiles', icono: 'ti-calendar-event', descripcion: 'Asuetos nacionales y locales del año (Código de Trabajo art. 127).' }
+        ] },
+        { subgrupo: 'Tareas y actividades', icono: 'ti-checklist', pantallas: [
+          { id: 'nom-tareas', nombre: 'Tareas y Actividades', icono: 'ti-checklist', destacado: true, descripcion: 'Actividades por sistema y frecuencia (por horas, diaria, semanal, mensual o por rango de fechas), a quién le tocan, su planificación del mes y las justificaciones.' }
         ] }
       ],
       registros: [
@@ -947,6 +956,9 @@ window.MODULOS = [
         ] },
         { subgrupo: 'Asistencia', icono: 'ti-fingerprint', pantallas: [
           { id: 'nom-marcaje', nombre: 'Marcaje Ingresos y Salidas', icono: 'ti-fingerprint', descripcion: 'Entrada, almuerzo y salida que cada empleado marca con su celular, verificados con la ubicación, y los lugares que visitan ruteros y técnicos.' }
+        ] },
+        { subgrupo: 'Tareas y actividades', icono: 'ti-checklist', pantallas: [
+          { id: 'nom-tareas-registro', nombre: 'Registro de tareas y actividades', icono: 'ti-list-check', destacado: true, descripcion: 'Actividades del día de cada empleado, pendientes hasta que se marcan realizadas o no realizadas con su justificación y observaciones.' }
         ] },
         { subgrupo: 'Departamento técnico', icono: 'ti-tool', pantallas: [
           { id: 'nom-ordenes-trabajo', nombre: 'Órdenes de trabajo', icono: 'ti-tool', descripcion: 'Órdenes del departamento técnico: cliente, equipo, trabajos realizados, técnicos y materiales, con su PDF para que lo firme el cliente.' },
@@ -980,6 +992,11 @@ window.MODULOS = [
           { id: 'nom-cierre', nombre: 'Cierre de nómina', icono: 'ti-lock', descripcion: 'Revisión y cierre del mes: un mes cerrado no acepta movimientos.' }
         ] }
       ],
+      consultas: [
+        { subgrupo: 'Tareas y actividades', icono: 'ti-checklist', pantallas: [
+          { id: 'nom-tareas-tablero', nombre: 'Tablero de actividades', icono: 'ti-layout-kanban', destacado: true, descripcion: 'Lo que tiene cada empleado en este momento, por unidad, puesto, empresa u organización; en cultivo por invernadero y lote, y en avícola por nave y lote.' }
+        ] }
+      ],
       reportes: [
         { subgrupo: 'Reportes', icono: 'ti-report', pantallas: [
           { id: 'nom-reporte-planilla', nombre: 'Planilla del período', icono: 'ti-file-spreadsheet', descripcion: 'Planilla por departamento con ingresos, descuentos, líquido y cuota patronal. PDF y Excel.' },
@@ -992,6 +1009,9 @@ window.MODULOS = [
         ] },
         { subgrupo: 'Asistencia', icono: 'ti-fingerprint', pantallas: [
           { id: 'nom-rep-marcaje', nombre: 'Reporte de marcaje', icono: 'ti-clock-check', descripcion: 'Marcajes de uno o todos los empleados comparados con el horario de su turno: tardanzas, salidas antes de hora y ausencias.' }
+        ] },
+        { subgrupo: 'Tareas y actividades', icono: 'ti-checklist', pantallas: [
+          { id: 'nom-rep-tareas', nombre: 'Reporte de tareas y actividades', icono: 'ti-report-analytics', destacado: true, descripcion: 'Asignado contra ejecutado, cumplimiento, eficiencia y comparación de empleados por organización, empresa y sucursal, con gráficas y detalle.' }
         ] },
         { subgrupo: 'Personal', icono: 'ti-users', pantallas: [
           { id: 'nom-tablero', nombre: 'Tablero de personal', icono: 'ti-layout-dashboard', descripcion: 'Empleados, altas, bajas, rotación, antigüedad y costo de personal con gráficas.' },
