@@ -1,5 +1,5 @@
 {
- "version": "2026.12b",
+ "version": "2026.12c",
  "titulo": "Manual del módulo Administración",
  "resumen": "Usuarios y claves, módulos y roles con sus permisos, geografía, organizaciones y localidades, acceso a sistemas, datos de personas, tickets, backup y reportes administrativos.",
  "nombresTablas": {
@@ -341,6 +341,12 @@
    "p": "¿Puedo cambiar la forma de las gráficas de tickets?",
    "r": "Sí. En Visualización General presiona «Barras», «Círculo» o «Pay» junto a las gráficas. El cambio se aplica a las dos y también al PDF.",
    "pantalla": "tickets-visualizacion"
+  },
+  {
+   "tema": "Permisos",
+   "p": "¿Por qué no me deja aprobar una orden de compra?",
+   "r": "Su monto está en un nivel que aprueba otra persona, o la elaboraste tú y el nivel no lo permite. El mensaje dice quién puede aprobarla; los niveles están en Mantenimientos › Niveles de aprobación.",
+   "pantalla": "niveles-aprobacion"
   }
  ]
 }

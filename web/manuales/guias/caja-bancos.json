@@ -12244,5 +12244,34 @@
   },
   "voz": "Hay tres boletas por veinte mil quetzales: una cerrada, una con una factura por liquidar y una pendiente de contabilizar.",
   "nota": "Revísalo cada semana con el estado «Con facturas por liquidar»: son pagos ya hechos cuya factura falta registrar en Compras."
+ },
+ "chequeras": {
+  "puntos": [
+   "Muestra los talonarios de cada cuenta bancaria: numeración, cheques usados, anulados y disponibles, y los números que no tienen cheque en el sistema.",
+   "La numeración que ya tenía cada cuenta aparece sola; regístrala para anotar cuándo se recibió y quién la resguarda."
+  ],
+  "pasos": [
+   "Entra a Caja y Bancos › Cheques › Chequeras y elige {empresa}.",
+   "Con «Registrar chequera» agrega el talonario nuevo: cuenta, primer y último cheque, serie, fecha y quién lo resguarda.",
+   "Cuando se termine la chequera actual, pulsa «Poner en uso» en la nueva: desde ese momento los cheques toman sus números.",
+   "Presiona una chequera para ver cada cheque con su beneficiario, valor y estado, y los números que faltan.",
+   "Revisa los números «Sin registro» contra el talonario: el cheque puede estar anulado sin haberse registrado."
+  ],
+  "nota": "Una chequera con cheques emitidos no cambia su numeración ni se anula."
+ },
+ "arqueo-de-caja": {
+  "puntos": [
+   "Compara lo que hay en la caja (efectivo, documentos sin liquidar y vales) con su fondo asignado y dice si cuadra, sobra o falta.",
+   "Es una constancia para el control interno: no genera póliza ni cambia los documentos de la caja."
+  ],
+  "pasos": [
+   "Entra a Caja y Bancos › Cajas › Arqueo de caja, elige {empresa} y la caja.",
+   "Escribe cuántos billetes y monedas hay de cada valor; el total se calcula solo.",
+   "Marca las subcajas cuyos documentos están físicamente en la caja y todavía no se reintegran.",
+   "Agrega los vales firmados con «Vale» y confirma el fondo asignado.",
+   "Si hay sobrante o faltante, explícalo en las observaciones y pulsa «Guardar arqueo».",
+   "En «Arqueos» presiona uno para imprimir su acta con las firmas."
+  ],
+  "nota": "Un arqueo guardado no se modifica: si tiene un error, anúlalo con su motivo y haz otro."
  }
 }

@@ -1,5 +1,5 @@
 {
- "version": "2026.12b",
+ "version": "2026.12c",
  "titulo": "Manual del módulo Caja y Bancos",
  "resumen": "Cuentas bancarias, depósitos, notas de crédito y débito, cheques, pagos automáticos a proveedores, conciliación, carga del estado de cuenta, cierre mensual, disponibilidad y cajas chicas.",
  "nombresTablas": {
@@ -479,6 +479,18 @@
    "p": "¿Cómo veo en qué se gasta la caja chica?",
    "r": "Abre la paleta «Gráficas» en Cajas chicas o en Liquidación de Cajas Chicas. Compara los últimos 12 meses con movimiento por mes, cuenta contable, caja y proveedor.",
    "pantalla": "cajas-chicas"
+  },
+  {
+   "tema": "Cheques",
+   "p": "¿Cómo cambio de chequera cuando se termina?",
+   "r": "En Cheques › Chequeras registra la nueva y pulsa «Poner en uso». El próximo cheque de la cuenta toma su primer número disponible.",
+   "pantalla": "chequeras"
+  },
+  {
+   "tema": "Cajas chicas",
+   "p": "¿Cómo hago el arqueo de una caja chica?",
+   "r": "En Cajas › Arqueo de caja elige la caja, cuenta billetes y monedas, marca los documentos sin liquidar y agrega los vales. El sistema muestra el sobrante o el faltante y guarda el acta.",
+   "pantalla": "arqueo-de-caja"
   }
  ]
 }

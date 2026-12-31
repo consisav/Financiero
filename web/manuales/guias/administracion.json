@@ -6499,5 +6499,20 @@
    ],
    "nota": "Resume la gráfica «Tickets asignados por usuario»: 8 de 12 tickets asignados. Los 4 sin asignar deben pasar por Tickets › Asignación."
   }
+ },
+ "niveles-aprobacion": {
+  "puntos": [
+   "Define quién aprueba las órdenes de compra y las solicitudes de cheque de cada empresa según su monto en quetzales.",
+   "El sistema lo revisa en el momento de aprobar: si no le toca a esa persona, no deja y dice quién puede hacerlo.",
+   "Sin niveles, cualquier administrador aprueba, como hasta ahora."
+  ],
+  "pasos": [
+   "Entra a Administración › Mantenimientos › Niveles de aprobación y elige {empresa}.",
+   "Pulsa «Nuevo nivel», elige el documento y el rango: más de un monto y hasta otro. Deja vacío «Hasta» si no tiene límite.",
+   "Elige a la persona que aprueba y hasta tres más; basta con que apruebe una.",
+   "Decide si quien elabora el documento también puede aprobarlo.",
+   "En «Por aprobar» revisa qué está esperando, desde cuándo y a quién le toca; presiona un documento para ir a aprobarlo."
+  ],
+  "nota": "Los montos sin nivel los aprueba cualquier administrador. Un administrador global siempre puede aprobar."
  }
 }

@@ -60,6 +60,11 @@ window.MODULOS = [
           { id: 'consulta-personas', nombre: 'Consulta Personas', icono: 'ti-users', descripcion: 'Resumen de las personas de la organización por tipo, estado, documento y empresa, con búsqueda, posibles duplicados, clientes asociados y reporte en Excel.' }
         ] }
       ],
+      mantenimientos: [
+        { subgrupo: 'Controles', icono: 'ti-shield-check', pantallas: [
+          { id: 'niveles-aprobacion', nombre: 'Niveles de aprobación', icono: 'ti-stairs-up', descripcion: 'Quién aprueba las órdenes de compra y las solicitudes de cheque según su monto, documentos por aprobar y su historial.' }
+        ] }
+      ],
       procesos: [
         {
           subgrupo: 'Procesos',
@@ -97,7 +102,7 @@ window.MODULOS = [
     },
     opciones: {
       registros: ['Solicitudes', 'Órdenes de compra', 'Contratos'],
-      mantenimientos: ['Parámetros administrativos', 'Niveles de aprobación'],
+      mantenimientos: ['Parámetros administrativos'],
       procesos: ['Aprobaciones', 'Cierre administrativo'],
       ayuda: ['Manual del módulo', 'Preguntas frecuentes']
     }
@@ -292,6 +297,7 @@ window.MODULOS = [
             { id: 'solicitud-de-cheques', nombre: 'Solicitud de cheques', icono: 'ti-file-dollar', descripcion: 'Requisición de cheques: beneficiario, monto y motivo del pago, con su aprobación y seguimiento hasta la emisión.', separador: true },
             { id: 'emision-de-cheques', nombre: 'Emisión de cheques', icono: 'ti-writing', descripcion: 'Cheques de cada cuenta bancaria con el número de su chequera, beneficiario, detalle contable, facturas pagadas e impresión.' },
             { id: 'consulta-de-cheques', nombre: 'Consulta de Cheques', icono: 'ti-file-search', descripcion: 'Resumen de los cheques de la empresa por cuenta, beneficiario, fechas y estado (vigentes, anulados, conciliados, sin partida), con su detalle contable y las compras que liquidó.', separador: true },
+            { id: 'chequeras', nombre: 'Chequeras', icono: 'ti-notebook', descripcion: 'Talonarios de cada cuenta bancaria: numeración, cheques usados, anulados y disponibles, números sin registro y cambio de la chequera en uso.', separador: true },
             { id: 'generacion-cheques', nombre: 'Generación cheques', icono: 'ti-files', descripcion: 'Cheques automáticos de las facturas y recibos de compra pendientes de pago, uno por proveedor o por factura.' },
             { id: 'generacion-transferencias', nombre: 'Generación transferencias', icono: 'ti-arrows-exchange', descripcion: 'Transferencias bancarias automáticas a los proveedores por sus facturas pendientes, con el lote para el banco.', separador: true },
             { id: 'facturas-de-compra', nombre: 'Facturas de compra por pagar', icono: 'ti-file-invoice', descripcion: 'Facturas y recibos de compra: proveedor, importe, bonificaciones, notas, forma de pago y detalle contable.' }
@@ -305,7 +311,8 @@ window.MODULOS = [
           pantallas: [
             { id: 'definicion-cajas', nombre: 'Definición de Cajas', icono: 'ti-settings', descripcion: 'Cajas de la empresa: tipo de movimiento, transacción, cuenta principal, monto asignado, usuario que liquida, vinculación de cuentas para la carga masiva y tipos de gasto con su cuenta.', separador: true },
             { id: 'cajas-chicas', nombre: 'Cajas chicas', icono: 'ti-cash-register', descripcion: 'Selección de la caja a operar y su administración: subcajas por mes, anticipo, adelanto y liquidación, documentos con su desglose fiscal, detalle contable y póliza.' },
-            { id: 'liquidacion-cajas-chicas', nombre: 'Liquidación de Cajas Chicas', icono: 'ti-file-check', descripcion: 'Subcajas por liquidar de una caja o de todas, con su anticipo y adelanto; se liquidan con una nota o un cheque y generan su póliza.' }
+            { id: 'liquidacion-cajas-chicas', nombre: 'Liquidación de Cajas Chicas', icono: 'ti-file-check', descripcion: 'Subcajas por liquidar de una caja o de todas, con su anticipo y adelanto; se liquidan con una nota o un cheque y generan su póliza.' },
+            { id: 'arqueo-de-caja', nombre: 'Arqueo de caja', icono: 'ti-zoom-money', descripcion: 'Conteo del efectivo por billetes y monedas, documentos sin liquidar y vales contra el fondo de la caja; muestra el sobrante o faltante e imprime el acta.' }
           ]
         }
       ],
@@ -331,8 +338,7 @@ window.MODULOS = [
       ]
     },
     opciones: {
-      cheques: ['Chequeras', 'Anulación de cheques', 'Cheques en circulación'],
-      cajas: ['Arqueo de caja'],
+      cheques: ['Anulación de cheques', 'Cheques en circulación'],
       ayuda: ['Manual del módulo', 'Preguntas frecuentes']
     }
   },
