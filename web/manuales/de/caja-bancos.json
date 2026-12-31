@@ -2343,8 +2343,8 @@
  "Lo eliminado y lo reversado por carga, con su justificación y el botón para restaurarlo.": "Gelöschtes und Storniertes je Upload, mit Begründung und Schaltfläche zum Wiederherstellen.",
  "Lote, nota, valor o código de la carga.": "Los, Note, Betrag oder Upload-Code.",
  "Bitácora": "Protokoll",
- "Entra a Caja y Bancos › Procesos › Boletas de Pago a Proveedores y elige {empresa}. La pantalla abre en la pestaña «Boletas»: a la izquierda las cargas y a la derecha, de arriba abajo, el maestro de la carga, su detalle y las paletas de aplicación del documento elegido.": "Öffnen Sie Kasse und Banken › Vorgänge › Zahlungsbelege an Lieferanten und wählen Sie {empresa}. Links stehen die Uploads; rechts von oben nach unten der Kopf des Uploads, seine Details und die Verbuchungsregister des gewählten Belegs.",
- "Marca las boletas listas en «Detalle de la carga» y pulsa «Registrar», arriba a la izquierda. Según la regla elegida, se contabilizan en ese momento o quedan «Por contabilizar».": "Markieren Sie die fertigen Belege unter «Details des Uploads» und drücken Sie oben links «Registrieren». Je nach Regel werden sie sofort gebucht oder bleiben «Zu buchen».",
+ "Entra a Caja y Bancos › Procesos › Boletas de Pago a Proveedores y elige {empresa}. La pantalla abre en la pestaña «Boletas»: a la izquierda las cargas y a la derecha, de arriba abajo, el maestro de la carga y, debajo, todas sus boletas junto a las paletas de aplicación de la elegida.": "Öffnen Sie Kasse und Banken › Vorgänge › Zahlungsbelege an Lieferanten und wählen Sie {empresa}. Links stehen die Uploads; rechts von oben nach unten der Kopf des Uploads und darunter alle Belege neben den Verbuchungsregistern des gewählten.",
+ "Marca las boletas listas en «Boletas de la carga» y pulsa «Registrar», arriba a la izquierda. Según la regla elegida, se contabilizan en ese momento o quedan «Por contabilizar».": "Markieren Sie die fertigen Belege unter «Belege des Uploads» und drücken Sie oben links «Registrieren». Je nach Regel werden sie sofort gebucht oder bleiben «Zu buchen».",
  "Cargas, maestro y detalle": "Uploads, Kopf und Details",
  "Cargas": "Uploads",
  "Lista": "Liste",
@@ -2353,7 +2353,9 @@
  "Bloque": "Block",
  "5 documentos": "5 Dokumente",
  "Banco, usuario que la aplicó, fecha y hora, documentos cargados y no cargados, resultado y valor total.": "Bank, ausführender Benutzer, Datum und Uhrzeit, geladene und nicht geladene Belege, Ergebnis und Gesamtbetrag.",
- "Detalle de la carga": "Details des Uploads",
+ "Boletas de la carga": "Belege des Uploads",
  "Tabla": "Tabelle",
- "Todos los documentos con su número, lote, boleta, valor y estado. Al pulsar uno se abren abajo sus paletas; si es un duplicado, se abre el original.": "Alle Belege mit Nummer, Los, Beleg, Betrag und Status. Ein Klick öffnet unten die Register; bei einem Duplikat öffnet sich das Original."
+ "Todas las boletas vigentes con su número, lote, fecha, valor y estado. Al pulsar una se abren al lado sus paletas; «Ver cuáles y por qué» muestra lo que no se cargó.": "Alle gültigen Belege mit Nummer, Los, Datum, Betrag und Status. Ein Klick öffnet daneben die Register; «Welche und warum anzeigen» zeigt, was nicht geladen wurde.",
+ "En la pantalla solo salen las cargas y las boletas vigentes, y el correlativo solo cuenta esas cargas: al eliminar una completa, su número queda libre y lo toma la siguiente. Las cargas ya numeradas no cambian.": "Es erscheinen nur gültige Uploads und Belege, und die laufende Nummer zählt nur diese: Wird ein Upload vollständig gelöscht, wird seine Nummer frei und der nächste übernimmt sie. Bereits nummerierte Uploads ändern sich nicht.",
+ "Las cargas eliminadas se revisan en la «Bitácora» con una serie aparte («BCO-2026-12-E001»). Desde ahí «Restaurar la carga» las aplica de nuevo: recuperan su número si sigue libre o toman el que sigue.": "Gelöschte Uploads stehen im «Protokoll» mit eigener Serie («BCO-2026-12-E001»). «Upload wiederherstellen» wendet sie erneut an: Sie erhalten ihre Nummer zurück, falls sie frei ist, sonst die nächste."
 }

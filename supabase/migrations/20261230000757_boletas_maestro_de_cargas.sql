@@ -3,7 +3,7 @@
 --     El correlativo empieza en 1 cada mes, por empresa y siglas del banco. Si se arrastran documentos de varios bancos a la
 --     vez, cada banco tiene su carga. El año y el mes son los del día en que se cargó. Sin banco reconocido: SIN.
 --   Detalle: cada documento de la carga lleva su número, de 1 en adelante. Los que no se cargaron (duplicados, formato) quedan
---     anotados sin número, con su motivo y el documento original. El código y el número no cambian ni se reutilizan.
+--     anotados sin número, con su motivo y el documento original. El código lo ajusta 758: solo cuentan las cargas activas.
 --   Bitácora: cada eliminación y cada reversión queda enlazada con el documento de su carga; lo restaurado conserva su número y
 --     lo que se vuelve a cargar recibe una carga nueva, y la bitácora dice cuál.
 -- Se puede volver a ejecutar; no borra nada.
@@ -25,6 +25,7 @@ create table if not exists public.banco_boleta_detalle (
   original_id bigint references public.banco_boleta_detalle(id), cuenta_bancaria_id bigint references public.cuentas_bancarias(id),
   ruta text, archivo text, lote text, fecha date, valor numeric(16, 2), motivo text, creado_en timestamptz not null default now(),
   unique (maestro_id, linea), check ((resultado = 'CARGADO') = (linea is not null)));
+alter table public.banco_boleta_maestro add column if not exists activa boolean not null default true; -- lo mantiene al día 758
 create index if not exists banco_boleta_maestro_org on public.banco_boleta_maestro (organizacion_id);
 create index if not exists banco_boleta_maestro_fecha on public.banco_boleta_maestro (localidad_id, creado_en);
 create index if not exists banco_boleta_maestro_sesion on public.banco_boleta_maestro (localidad_id, sesion);
@@ -70,7 +71,8 @@ begin
   select m.id into v_id from public.banco_boleta_maestro m where m.localidad_id = p_loc and m.siglas = v_s
     and ((p_sesion is not null and m.sesion = p_sesion) or (p_sesion is null and m.sesion is null and m.usuario is not distinct from p_usuario and p_en between m.creado_en and m.creado_en + interval '10 minutes')) order by m.id desc limit 1;
   if v_id is null then
-    select coalesce(max(correlativo), 0) + 1 into v_n from public.banco_boleta_maestro where localidad_id = p_loc and siglas = v_s and anio = extract(year from v_f)::integer and mes = extract(month from v_f)::integer;
+    -- El menor número libre entre las cargas activas del mes: las eliminadas no cuentan (758).
+    select min(n) into v_n from generate_series(1, (select count(*)::integer + 1 from public.banco_boleta_maestro)) n where not exists (select 1 from public.banco_boleta_maestro x where x.activa and x.correlativo = n and x.localidad_id = p_loc and x.siglas = v_s and x.anio = extract(year from v_f)::integer and x.mes = extract(month from v_f)::integer);
     insert into public.banco_boleta_maestro (organizacion_id, localidad_id, siglas, anio, mes, correlativo, sesion, usuario, creado_en)
     values (p_org, p_loc, v_s, extract(year from v_f)::integer, extract(month from v_f)::integer, v_n, p_sesion, p_usuario, p_en) returning id into v_id;
   end if;

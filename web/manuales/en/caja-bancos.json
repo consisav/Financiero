@@ -2371,8 +2371,8 @@
  "Lo eliminado y lo reversado por carga, con su justificación y el botón para restaurarlo.": "What was deleted and reversed by upload, with its reason and the button to restore it.",
  "Lote, nota, valor o código de la carga.": "Batch, note, amount or upload code.",
  "Bitácora": "Log",
- "Entra a Caja y Bancos › Procesos › Boletas de Pago a Proveedores y elige {empresa}. La pantalla abre en la pestaña «Boletas»: a la izquierda las cargas y a la derecha, de arriba abajo, el maestro de la carga, su detalle y las paletas de aplicación del documento elegido.": "Go to Cash and Banks › Processes › Supplier Payment Slips and choose {empresa}. The screen opens on the «Pay slips» tab: the uploads on the left and, on the right from top to bottom, the upload master, its detail and the application tabs of the chosen document.",
- "Marca las boletas listas en «Detalle de la carga» y pulsa «Registrar», arriba a la izquierda. Según la regla elegida, se contabilizan en ese momento o quedan «Por contabilizar».": "Tick the ready slips in «Upload detail» and press «Register», top left. Depending on the chosen rule, they are posted right then or stay «To post».",
+ "Entra a Caja y Bancos › Procesos › Boletas de Pago a Proveedores y elige {empresa}. La pantalla abre en la pestaña «Boletas»: a la izquierda las cargas y a la derecha, de arriba abajo, el maestro de la carga y, debajo, todas sus boletas junto a las paletas de aplicación de la elegida.": "Go to Cash and Banks › Processes › Supplier Payment Slips and choose {empresa}. The screen opens on the «Pay slips» tab: the uploads on the left and, on the right from top to bottom, the upload master and, below it, all its slips next to the application tabs of the chosen one.",
+ "Marca las boletas listas en «Boletas de la carga» y pulsa «Registrar», arriba a la izquierda. Según la regla elegida, se contabilizan en ese momento o quedan «Por contabilizar».": "Tick the ready slips in «Slips in the upload» and press «Register», top left. Depending on the chosen rule, they are posted right then or stay «To post».",
  "Cargas, maestro y detalle": "Uploads, master and detail",
  "Cargas": "Uploads",
  "Lista": "List",
@@ -2381,7 +2381,9 @@
  "Bloque": "Block",
  "5 documentos": "5 documents",
  "Banco, usuario que la aplicó, fecha y hora, documentos cargados y no cargados, resultado y valor total.": "Bank, user who applied it, date and time, documents loaded and not loaded, result and total amount.",
- "Detalle de la carga": "Upload detail",
+ "Boletas de la carga": "Slips in the upload",
  "Tabla": "Table",
- "Todos los documentos con su número, lote, boleta, valor y estado. Al pulsar uno se abren abajo sus paletas; si es un duplicado, se abre el original.": "All documents with their number, batch, slip, amount and status. Press one to open its tabs below; if it is a duplicate, the original opens."
+ "Todas las boletas vigentes con su número, lote, fecha, valor y estado. Al pulsar una se abren al lado sus paletas; «Ver cuáles y por qué» muestra lo que no se cargó.": "All current slips with number, batch, date, amount and status. Press one to open its tabs beside the list; «See which and why» shows what was not loaded.",
+ "En la pantalla solo salen las cargas y las boletas vigentes, y el correlativo solo cuenta esas cargas: al eliminar una completa, su número queda libre y lo toma la siguiente. Las cargas ya numeradas no cambian.": "The screen shows only current uploads and slips, and the sequence counts only those uploads: when a whole upload is deleted, its number is released and the next one takes it. Uploads already numbered do not change.",
+ "Las cargas eliminadas se revisan en la «Bitácora» con una serie aparte («BCO-2026-12-E001»). Desde ahí «Restaurar la carga» las aplica de nuevo: recuperan su número si sigue libre o toman el que sigue.": "Deleted uploads are reviewed in the «Log» with a separate series («BCO-2026-12-E001»). «Restore the upload» applies them again from there: they get their number back if it is still free, or take the next one."
 }

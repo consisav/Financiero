@@ -209,5 +209,11 @@
  "Aplicación del documento": "Document application",
  "Por registrar · {*}": "To register · {*}",
  "nota de débito, documento": "debit note, document",
- "nota de crédito, documento": "credit note, document"
+ "nota de crédito, documento": "credit note, document",
+ "Boletas de la carga": "Slips in the upload",
+ "Ver cuáles y por qué": "See which and why",
+ "1 documento no se cargó": "1 document was not loaded",
+ "{*} documentos no se cargaron": "{*} documents were not loaded",
+ "Registrar {*} boleta(s)": "Register {*} slip(s)",
+ "Registrar {*} boleta(s) · {*}": "Register {*} slip(s) · {*}"
 }

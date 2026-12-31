@@ -209,5 +209,11 @@
  "Aplicación del documento": "Verbuchung des Belegs",
  "Por registrar · {*}": "Zu registrieren · {*}",
  "nota de débito, documento": "Lastschrift, Dokument",
- "nota de crédito, documento": "Gutschrift, Dokument"
+ "nota de crédito, documento": "Gutschrift, Dokument",
+ "Boletas de la carga": "Belege des Uploads",
+ "Ver cuáles y por qué": "Welche und warum anzeigen",
+ "1 documento no se cargó": "1 Dokument wurde nicht geladen",
+ "{*} documentos no se cargaron": "{*} Dokumente wurden nicht geladen",
+ "Registrar {*} boleta(s)": "{*} Beleg(e) registrieren",
+ "Registrar {*} boleta(s) · {*}": "{*} Beleg(e) registrieren · {*}"
 }
