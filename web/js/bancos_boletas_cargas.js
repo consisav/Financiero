@@ -27,8 +27,9 @@
 
   // Código de cada boleta («B12») y de cada documento por registrar («C34»).
   async function mapa(sb, loc) {
-const { data } = await window.UI.todo(sb.from('banco_boleta_cargas_reporte').select('*').eq('localidad_id', loc).order('id')), m = new Map();
+    const { data } = await window.UI.todo(sb.from('banco_boleta_cargas_reporte').select('*').eq('localidad_id', loc).order('id')), m = new Map();
     (data || []).forEach((d) => { if (d.resultado !== 'CARGADO' || d.estado === 'ELIMINADA') return; if (d.boleta_id) m.set(`B${d.boleta_id}`, d); if (d.carga_id) m.set(`C${d.carga_id}`, d); });
+    m.todos = new Map((data || []).map((d) => [d.id, d])); // para el original de un duplicado, aunque ya no esté vigente
     // Solo lo vigente: lo eliminado se consulta y se restaura en la Bitácora.
     m.maestros = new Map(porCarga((data || []).filter((d) => d.maestro_id && d.estado !== 'ELIMINADA')).map((g) => [g[0].maestro_id, g.sort(orden)])); return m;
   }

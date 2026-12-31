@@ -11634,7 +11634,13 @@
       "Boletas de la carga",
       "Tabla",
       "",
-      "Todas las boletas vigentes con su número, lote, fecha, valor y estado. Al pulsar una se abren al lado sus paletas; «Ver cuáles y por qué» muestra lo que no se cargó."
+      "Todas las boletas vigentes con su número, lote, fecha, valor y estado. Al pulsar una se abren al lado sus paletas."
+     ],
+     [
+      "No registradas",
+      "Paleta",
+      "2",
+      "Los documentos de la carga que no se registraron, con su error. Al elegir uno se compara con su registro original: carga, número, lote, valor, estado, boleta, nota y partida, quién lo aplicó y cuándo."
      ],
      [
       "Elegir archivos",
