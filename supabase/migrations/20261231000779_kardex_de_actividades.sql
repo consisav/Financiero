@@ -27,6 +27,8 @@ create table if not exists public.nom_asignacion_recursos (
   cantidad numeric(14, 3) not null check (cantidad > 0), unidad text, valor numeric(14, 2) not null default 0, estado text not null default 'ASIGNADO' check (estado in ('ASIGNADO', 'APLICADO', 'ANULADO')), motivo_anulacion text,
   avi_mov_id bigint references public.avi_movs (id), cul_labor_id bigint references public.cul_labores (id), cul_costo_id bigint references public.cul_costos (id),
   creado_por uuid, creado_por_nombre text, creado_en timestamptz default now(), modificado_por uuid, modificado_por_nombre text, modificado_en timestamptz);
+-- Cantidad y valor asignados a cada persona (783).
+alter table public.nom_asignacion_empleados add column if not exists cantidad numeric(14, 3) check (cantidad >= 0), add column if not exists valor numeric(14, 2) check (valor >= 0);
 create index if not exists nom_asignaciones_fecha_idx on public.nom_asignaciones (localidad_id, fecha, tipo_id);
 create index if not exists nom_asignaciones_org_idx on public.nom_asignaciones (organizacion_id);
 create index if not exists nom_asignaciones_tipo_idx on public.nom_asignaciones (tipo_id);
@@ -166,7 +168,7 @@ begin
   select organizacion_id into v_org from public.localidades where id = p_loc; select * into t from public.nom_tarea_tipos where id = (p->>'tipo_id')::bigint and localidad_id = p_loc; if t.id is null then raise exception 'Elige el tipo de actividad.'; end if;
   if not public.nom_asig_puede(v_org, t.negocio) then raise exception 'No tienes permiso para asignar actividades en esta empresa.'; end if;
   a.fecha := (p->>'fecha')::date; if a.fecha is null then raise exception 'Escribe la fecha.'; end if;
-  a.actividad := left(coalesce(nullif(btrim(p->>'actividad'), ''), t.nombre), 200); a.area_trabajo := nullif(left(upper(btrim(p->>'area_trabajo')), 120), ''); a.hora_plan := nullif(p->>'hora_plan', '')::time; a.instrucciones := nullif(left(btrim(p->>'instrucciones'), 1000), '');
+  a.actividad := left(coalesce(nullif(btrim(p->>'actividad'), ''), t.nombre), 200); a.area_trabajo := nullif(left(upper(btrim(p->>'area_trabajo')), 500), ''); a.hora_plan := nullif(p->>'hora_plan', '')::time; a.instrucciones := nullif(left(btrim(p->>'instrucciones'), 1000), '');
   if t.negocio = 'AVÍCOLA' then
     a.galpon_id := nullif(p->>'galpon_id', '')::bigint; a.avi_lote_id := nullif(p->>'avi_lote_id', '')::bigint;
     if not exists (select 1 from public.avi_galpones where id = a.galpon_id and localidad_id = p_loc) then raise exception 'Elige la nave avícola.'; end if;
@@ -313,7 +315,7 @@ begin
         'lugar', coalesce('Nave ' || g.codigo || ' · ' || g.nombre, 'Invernadero ' || i.codigo || ' · ' || i.nombre), 'lote', coalesce(al.codigo, cl.codigo), 'area', a.area_trabajo, 'plan', to_char(a.hora_plan, 'HH24:MI'), 'instrucciones', a.instrucciones, 'estado', a.estado, 'motivo', a.motivo_anulacion, 'ejemplo', coalesce(g.es_ejemplo or al.es_ejemplo, cl.es_ejemplo, false), 'creado', a.creado_por_nombre, 'puede', public.nom_asig_puede(v_org, a.negocio)) order by a.fecha, a.numero)
       from public.nom_asignaciones a join public.nom_tarea_tipos t on t.id = a.tipo_id left join public.avi_galpones g on g.id = a.galpon_id left join public.avi_lotes al on al.id = a.avi_lote_id left join public.cul_invernaderos i on i.id = a.invernadero_id left join public.cul_lotes cl on cl.id = a.cul_lote_id
       where a.localidad_id = p_loc and a.fecha between p_desde and p_hasta and (p_negocio is null or a.negocio = p_negocio)), '[]'),
-    'empleados', coalesce((select jsonb_agg(jsonb_build_object('id', y.id, 'asig', y.asignacion_id, 'empleado_id', y.empleado_id, 'codigo', e.codigo, 'nombre', trim(e.nombres || ' ' || coalesce(e.apellidos, '')), 'estado', y.estado, 'inicio', to_char(y.hora_inicio, 'HH24:MI'), 'fin', to_char(y.hora_fin, 'HH24:MI'), 'horas', y.horas, 'observacion', y.observacion, 'origen', y.origen, 'usuario', y.usuario, 'enviada', coalesce(y.avi_jornada_id, y.cul_jornada_id) is not null, 'nota', y.nota_jornada,
+    'empleados', coalesce((select jsonb_agg(jsonb_build_object('id', y.id, 'asig', y.asignacion_id, 'empleado_id', y.empleado_id, 'codigo', e.codigo, 'nombre', trim(e.nombres || ' ' || coalesce(e.apellidos, '')), 'estado', y.estado, 'inicio', to_char(y.hora_inicio, 'HH24:MI'), 'fin', to_char(y.hora_fin, 'HH24:MI'), 'horas', y.horas, 'cantidad', y.cantidad, 'valor', case when public.nom_asig_puede(v_org, a.negocio) then y.valor end, 'observacion', y.observacion, 'origen', y.origen, 'usuario', y.usuario, 'enviada', coalesce(y.avi_jornada_id, y.cul_jornada_id) is not null, 'nota', y.nota_jornada,
         'costo', case when public.nom_asig_puede(v_org, a.negocio) then m.valor end, 'real', m.es_real) order by y.fecha, a.numero, y.hora_inicio nulls last, e.nombres)
       from public.nom_asignacion_empleados y join public.nom_asignaciones a on a.id = y.asignacion_id join public.nom_empleados e on e.id = y.empleado_id left join public.nom_asig_mo_int(p_loc, p_desde, p_hasta) m on m.id = y.id
       where a.localidad_id = p_loc and a.fecha between p_desde and p_hasta and (p_negocio is null or a.negocio = p_negocio)), '[]'),

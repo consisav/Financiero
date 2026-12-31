@@ -2587,7 +2587,8 @@
   "pasos": [
    "Elige el tipo de actividad. En el Maestro presiona «Cargar» y marca las naves o invernaderos con uno o varios lotes.",
    "Presiona un renglón para ver debajo sus áreas de trabajo y marca una o varias, o todo el lugar. «Igual en los marcados» copia esas áreas a los demás.",
-   "En el Detalle presiona «Cargar personal», marca a las personas y elige el área de cada una. Si trabajan en una sola área, escribe su inicio y su salida. Luego presiona «Asignar al personal».",
+   "En el Detalle presiona «Cargar personal», marca a las personas y escribe la cantidad y el valor de cada una, y sus horas si ya trabajó. Luego presiona «Asignar al personal». Cada persona queda en todas las áreas marcadas del lugar.",
+   "Con varias naves o invernaderos marcados, las horas, la cantidad y el valor se escriben después, en la ficha de cada asignación. La cantidad y el valor son informativos: no cambian la nómina ni la contabilidad.",
    "Presiona «Personal asignado» para ver quién está asignado en la fecha, con su área, su horario y su estado.",
    "En la ficha escribe la hora de inicio y la de salida, o deja que cada persona las marque desde «Mis actividades».",
    "En «Recursos asignados» agrega los productos, equipos y herramientas. Al descontar un producto sale de las existencias de ese sistema.",
@@ -2603,7 +2604,8 @@
   "pasos": [
    "En el Maestro presiona «Cargar», marca los lugares con su lote y elige debajo sus áreas de trabajo. Cada renglón muestra cuántas personas tiene asignadas en la fecha.",
    "Elige la actividad que se va a hacer.",
-   "En el Detalle presiona «Cargar personal», marca a las personas y elige el área de cada una. Si trabajan en una sola área, escribe su inicio y su salida. Luego presiona «Asignar al personal».",
+   "En el Detalle presiona «Cargar personal», marca a las personas y escribe la cantidad y el valor de cada una, y sus horas si ya trabajó. Luego presiona «Asignar al personal». Cada persona queda en todas las áreas marcadas del lugar.",
+   "Con varias naves o invernaderos marcados, las horas, la cantidad y el valor se escriben después, en la ficha de cada asignación. La cantidad y el valor son informativos: no cambian la nómina ni la contabilidad.",
    "Presiona «Personal asignado» para ver quién está asignado en la fecha, con su área, su horario y su estado."
   ],
   "nota": "Las horas terminadas pasan solas a las horas del personal de la nave o del lote y con ellas se reparte la nómina. Si la nómina de esa fecha ya estaba cargada, la ficha lo avisa."

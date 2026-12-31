@@ -185,5 +185,12 @@
  "Nadie está asignado a esta actividad en esta fecha.": "An diesem Datum ist niemand dieser Aktivität zugewiesen.",
  "Primero la nave con su lote y sus áreas, después la actividad y al final el personal. Muestra quién está asignado en cada nave.": "Zuerst der Stall mit Charge und Bereichen, dann die Aktivität und zuletzt das Personal. Zeigt, wer jedem Stall zugewiesen ist.",
  "Primero el invernadero con su lote y sus áreas, después la actividad y al final el personal. Muestra quién está asignado en cada invernadero.": "Zuerst das Gewächshaus mit Charge und Bereichen, dann die Aktivität und zuletzt das Personal. Zeigt, wer jedem Gewächshaus zugewiesen ist.",
- "Hora final": "Endzeit"
+ "Hora final": "Endzeit",
+ "{*} lugares": "{*} Orte",
+ "Con varios lugares marcados, las horas, la cantidad y el valor se escriben después en cada asignación.": "Bei mehreren markierten Orten werden Stunden, Menge und Wert später in jeder Zuweisung eingetragen.",
+ "Marca un solo lugar para escribir este dato": "Markieren Sie nur einen Ort, um diesen Wert einzutragen",
+ "Personal asignado: {*} personas en {*} lugares": "Personal zugewiesen: {*} Personen an {*} Orten",
+ "Personal asignado: {*} persona en {*} lugar": "Personal zugewiesen: {*} Person an {*} Ort",
+ "Personal asignado: {*} personas en {*} lugar": "Personal zugewiesen: {*} Personen an {*} Ort",
+ "Personal asignado: {*} persona en {*} lugares": "Personal zugewiesen: {*} Person an {*} Orten"
 }

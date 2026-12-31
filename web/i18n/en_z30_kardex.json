@@ -185,5 +185,12 @@
  "Nadie está asignado a esta actividad en esta fecha.": "Nobody is assigned to this activity on this date.",
  "Primero la nave con su lote y sus áreas, después la actividad y al final el personal. Muestra quién está asignado en cada nave.": "First the house with its batch and areas, then the activity and finally the staff. Shows who is assigned to each house.",
  "Primero el invernadero con su lote y sus áreas, después la actividad y al final el personal. Muestra quién está asignado en cada invernadero.": "First the greenhouse with its batch and areas, then the activity and finally the staff. Shows who is assigned to each greenhouse.",
- "Hora final": "End time"
+ "Hora final": "End time",
+ "{*} lugares": "{*} places",
+ "Con varios lugares marcados, las horas, la cantidad y el valor se escriben después en cada asignación.": "With several places selected, the hours, quantity and value are entered later in each assignment.",
+ "Marca un solo lugar para escribir este dato": "Select a single place to enter this value",
+ "Personal asignado: {*} personas en {*} lugares": "Staff assigned: {*} people in {*} places",
+ "Personal asignado: {*} persona en {*} lugar": "Staff assigned: {*} person in {*} place",
+ "Personal asignado: {*} personas en {*} lugar": "Staff assigned: {*} people in {*} place",
+ "Personal asignado: {*} persona en {*} lugares": "Staff assigned: {*} person in {*} places"
 }
