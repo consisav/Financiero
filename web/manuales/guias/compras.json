@@ -5203,7 +5203,8 @@
    "Completa lote, vencimiento y fabricación. Con «+» agregas otro lote del mismo producto.",
    "Lo que no aceptas va en «No aceptado», con su motivo y una observación.",
    "Pulsa «Recibir e ingresar al inventario», o «Guardar conteo» si alguien más lo revisará antes de aplicarlo.",
-   "En «Recepciones» abre el «Detalle» para aplicar un conteo guardado, imprimir etiquetas, sacarlo del inventario o anularlo."
+   "En «Recepciones» abre el «Detalle» para aplicar un conteo guardado, imprimir etiquetas, sacarlo del inventario o anularlo.",
+   "Si el proveedor ya no entregará lo que falta, abre la orden y pulsa «Cerrar saldo» con su motivo. Se reabre desde el «Detalle» de una de sus recepciones."
   ],
   "elementos": [
    {

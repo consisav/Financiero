@@ -45,7 +45,7 @@
       pintar();
     }
     function filtros() {
-      if (orden) return ctx.filtros('', `${boton('volver', 'Volver a las órdenes', 'ti-arrow-left')}${boton('hoja', 'Hoja de conteo', 'ti-printer')}${window.ETIQUETAS.boton()}`);
+      if (orden) return ctx.filtros('', `${boton('volver', 'Volver a las órdenes', 'ti-arrow-left')}${boton('hoja', 'Hoja de conteo', 'ti-printer')}${ctx.admin && orden.estado === 'RECIBIDA PARCIAL' ? boton('cerrar-saldo', 'Cerrar saldo', 'ti-lock') : ''}${window.ETIQUETAS.boton()}`);
       ctx.filtros(`${tab === 'ordenes' ? '' : `${campo('Desde', `<input type="date" name="desde" value="${f.desde}" max="${h}" required>`)}${campo('Hasta', `<input type="date" name="hasta" value="${f.hasta}" max="${h}" required>`)}${lista('Estado', 'estado', (tab === 'ingresos' ? ['VIGENTE', 'APLICADO', 'ANULADO'] : ['PENDIENTE', 'ACREDITADA', 'REPUESTA', 'DESCARTADA']).map((k) => [k, ROT[k]]), f.estado)}`}${campo('Buscar', `<input type="search" name="q" value="${esc(f.q)}" placeholder="Orden o producto">`)}`, `${boton('actualizar', 'Actualizar', 'ti-refresh')}${window.ETIQUETAS.boton()}${botonesExp}`);
     }
     const ords = () => O.ordenes.filter((o) => pv.pasa(o) && pasaQ(o.numero, o.folio, o.proveedor, o.bodega, o.observaciones));
@@ -138,14 +138,22 @@
     const hoja = () => window.CUENTAS_XLSX.pdf(base({ titulo: `Hoja de conteo de la orden ${orden.numero || orden.folio}`, hoja: 'Conteo', archivo: 'hoja_de_conteo', parametros: [`Proveedor: ${orden.proveedor}`, `Bodega: ${orden.bodega}`, `Fecha de la orden: ${fmt.fechaDia(orden.fecha)}`], columnas: [col('Código', 'texto', 15), col('Producto', 'texto', 48), col('Medida', 'texto', 16), col('Pendiente', 'numero', 11), col('Aceptado', 'texto', 12), col('Lote', 'texto', 14), col('Vencimiento', 'texto', 13), col('No aceptado', 'texto', 12), col('Motivo', 'texto', 20)], filas: prods.map((p) => ({ valores: [p.codigo, p.nombre, p.medida || '', libre(p), '', '', '', '', ''] })) }));
 
     // ---------- Una recepción ya guardada ----------
+    // El proveedor ya no entregará lo que falta: la orden deja de esperarlo. Se puede reabrir desde el detalle de una recepción.
+    async function saldo(id, cerrarlo) {
+      let motivo = null; if (cerrarlo) { motivo = prompt('Por qué ya no se espera lo pendiente de la orden:'); if (!motivo?.trim()) return false; }
+      const { error } = await sb.rpc('com_orden_saldo', { p_orden: id, p_cerrar: cerrarlo, p_motivo: motivo }); if (error) { window.FIN.aviso(falta(error)); return false; }
+      window.FIN.aviso(cerrarlo ? 'Saldo cerrado: la orden ya no espera más mercadería' : 'Saldo abierto de nuevo: la orden vuelve a Por recibir'); await cargar(); return true;
+    }
     function verIngreso(id) {
       const i = H.ingresos.find((x) => x.id === id); if (!i) return; const xs = H.reclamos.filter((d) => d.ingreso_id === id);
       const v = ventana(`Ingreso No. ${i.numero}`, [`Orden ${i.orden}`, i.proveedor, i.bodega, fmt.fechaDia(i.fecha), i.documento].filter(Boolean).join(' · '), `<p class="cr-est">${marca(i.estado)} ${i.estado === 'VIGENTE' ? 'Contado, pero todavía no suma en el inventario.' : i.estado === 'APLICADO' ? `Ya está en el inventario. ${i.compra ? `Factura de compra ${i.compra}.` : 'Falta registrar la factura en Ingreso de compras.'}` : esc(i.motivo || '')}</p>
         ${tabla([['Producto'], ['Lote'], ['Vencimiento'], ['Cantidad', 1], ['Costo', 1], ['Total', 1]], [...i.lineas.map((l) => `<tr><td class="nt-largo"><b class="notranslate">${esc(l.nombre)}</b><small>${esc(l.codigo)}</small></td><td>${esc(l.lote || '')}</td><td>${l.vence ? fmt.fechaDia(l.vence) : ''}</td><td class="num">${uds(l.cantidad)}</td><td class="num">${fmt.monto(l.costo)}</td><td class="num">${esc(i.simbolo)} ${fmt.monto(num(l.cantidad) * num(l.costo))}</td></tr>`), `<tr class="pr-t"><td>Total</td><td></td><td></td><td class="num">${uds(uIng(i))}</td><td></td><td class="num">${esc(i.simbolo)} ${fmt.monto(vIng(i))}</td></tr>`], '', 9999)}
         ${xs.length ? `<h3>No aceptado</h3><ul class="cr-rec">${xs.map((d) => `<li>${marca(d.estado)} <b>${uds(d.cantidad)}</b> <span class="notranslate">${esc(d.producto)}</span> · ${tipoTxt(d.tipo)}${d.observacion ? ` · <span class="notranslate">${esc(d.observacion)}</span>` : ''}</li>`).join('')}</ul>` : ''}${i.observaciones ? `<p class="notranslate">${esc(i.observaciones)}</p>` : ''}`,
       `${window.ETIQUETAS.boton()}${ctx.admin && i.estado === 'VIGENTE' ? `${boton('ANULAR', 'Anular', 'ti-ban')}${boton('APLICAR', 'Ingresar al inventario', 'ti-package-import', 'primario-sm')}` : ''}${ctx.admin && i.estado === 'APLICADO' && !i.compra ? boton('REVERTIR', 'Sacar del inventario', 'ti-arrow-back-up') : ''}<button type="button" class="boton secundario-sm" data-c>Cerrar</button>`);
+      sb.from('ordenes_compra').select('saldo_cerrado, saldo_cerrado_motivo, saldo_cerrado_por').eq('id', i.orden_id).maybeSingle().then(({ data }) => { if (data?.saldo_cerrado && v.isConnected) v.querySelector('.cr-est').insertAdjacentHTML('afterend', `<p class="cr-est">${ico('ti-lock')} <span>Saldo de la orden cerrado:</span> <span class="notranslate">${esc(data.saldo_cerrado_motivo || '')} (${esc(data.saldo_cerrado_por || '')})</span> ${ctx.admin ? boton('reabrir-saldo', 'Reabrir saldo', 'ti-lock-open') : ''}</p>`); });
       v.addEventListener('click', async (e) => {
         const a = e.target.closest('[data-accion]')?.dataset.accion; if (!a) return; if (a === 'etiquetas') { v.cerrar(); return window.ETIQUETAS.deDocumento(ctx.sel.loc, `Ingreso ${i.numero}`, i.lineas.map((l) => ({ ...l, fecha_vencimiento: l.vence }))); }
+        if (a === 'reabrir-saldo') { if (await saldo(i.orden_id, false)) v.cerrar(); return; }
         let motivo = null; if (a === 'ANULAR') { motivo = prompt(`Motivo de la anulación del ingreso ${i.numero}:`); if (!motivo?.trim()) return; } else if (!confirm(a === 'APLICAR' ? `¿Ingresar al inventario el ingreso ${i.numero}?` : `¿Sacar del inventario el ingreso ${i.numero}? Quedará sin aplicar para corregirlo o anularlo.`)) return;
         const bs = v.querySelectorAll('footer button'); bs.forEach((b) => { b.disabled = true; }); const { error } = await sb.rpc('procesar_ingreso', { p_id: i.id, p_accion: a, p_generar_compra: false, p_motivo: motivo });
         if (error) { bs.forEach((b) => { b.disabled = false; }); return v.error(error); }
@@ -184,7 +192,7 @@
       const o = q('[data-otro]'); if (o) { const k = Number(o.dataset.otro), p = filas[k].p; let u = filas.findLastIndex((y) => y.p === p) + 1; filas.splice(u, 0, nueva(p)); foco = u; pintarConteo(); return ctx.pDet.querySelector(`[name=cantidad][data-i="${u}"]`).focus(); }
       const d = q('[data-quitar]'); if (d) { filas.splice(Number(d.dataset.quitar), 1); foco = 0; return pintarConteo(); }
       const a = q('[data-accion]')?.dataset.accion; if (!a) return; if (a === 'actualizar') return cargar(); if (a === 'mas') { tope += 500; return pintar(); } if (a === 'etiquetas') return etiquetas(); if (!orden) return;
-      if (a === 'volver') { if (dejar()) { orden = null; filtros(); pintar(); } return; } if (a === 'hoja') return hoja(); if (a === 'guardar') return guardar(false); if (a === 'aplicar') return guardar(true);
+      if (a === 'volver') { if (dejar()) { orden = null; filtros(); pintar(); } return; } if (a === 'hoja') return hoja(); if (a === 'cerrar-saldo') return dejar() && saldo(orden.id, true); if (a === 'guardar') return guardar(false); if (a === 'aplicar') return guardar(true);
       if (a === 'todo') { prods.forEach((p) => { const k = filas.findIndex((y) => y.p === p), otras = sum(filas.filter((y, z) => y.p === p && z !== k).map((y) => num(y.cantidad))), mal = sum(filas.filter((y) => y.p === p).map((y) => num(y.rechazo))); filas[k].cantidad = Math.max(0, libre(p) - otras - mal) || ''; }); return pintarConteo(); }
       if (a === 'limpiar' && (!contado() || confirm('¿Borrar todo lo contado de esta orden?'))) { filas = prods.map(nueva); foco = 0; pintarConteo(); }
     });

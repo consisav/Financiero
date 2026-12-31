@@ -161,5 +161,13 @@
  "Solo un administrador puede registrar notas de proveedores.": "Only an administrator can record supplier notes.",
  "Un reclamo ya se cerró o es de otro proveedor, empresa o moneda. Actualiza la pantalla.": "A claim was already closed or belongs to another supplier, company or currency. Refresh the screen.",
  "Un reclamo ya tiene su nota de crédito: anula primero la nota.": "A claim already has its credit note: void the note first.",
- "Ya está vencido y no se puede aceptar: {*}.": "Already expired and cannot be accepted: {*}."
+ "Ya está vencido y no se puede aceptar: {*}.": "Already expired and cannot be accepted: {*}.",
+ "Cerrar saldo": "Close balance",
+ "Reabrir saldo": "Reopen balance",
+ "Saldo de la orden cerrado:": "Order balance closed:",
+ "Por qué ya no se espera lo pendiente de la orden:": "Why the rest of the order is no longer expected:",
+ "Saldo cerrado: la orden ya no espera más mercadería": "Balance closed: the order expects no more goods",
+ "Saldo abierto de nuevo: la orden vuelve a Por recibir": "Balance reopened: the order is back in To receive",
+ "Solo se cierra el saldo de una orden recibida en parte. Si no ha llegado nada, anula la orden.": "Only a partially received order can have its balance closed. If nothing has arrived, void the order.",
+ "La orden tiene un conteo sin aplicar: aplícalo o anúlalo primero.": "The order has an unposted count: post or void it first."
 }
