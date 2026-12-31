@@ -40,8 +40,11 @@
       aplicada = provs.find((p) => p.mes === f.mes && p.estado === 'APLICADA') || null;
       lineasAp = aplicada ? (await sb.from('nom_provision_lineas').select('*').eq('provision_id', aplicada.id)).data || [] : [];
       const fin = ultimoDia(f.anio, f.mes);
+      // A destajo: la base es lo ganado en el mes o, sin planilla todavía, su promedio del último año.
+      let H; try { H = await window.NOM.historialDestajo(sb, ctx.sel.loc, B.empleados, `${f.anio - 1}-${String(f.mes).padStart(2, '0')}-01`, fin); } catch (e) { return falta(ctx, e); }
+      const baseDe = (e) => { if (e.modalidad_pago !== 'DESTAJO') return num(e.salario_base); const h = H.get(e.id) || [], y = h.find((z) => z.anio === f.anio && z.mes === f.mes); return r2(y ? y.salario : window.NOM.salarioMes(e, f.anio, f.mes, h)); };
       calc = B.empleados.filter((e) => !(e.frecuencia_pago === 'QUINCENAL' && B.par.frecuencia !== 'QUINCENAL') && e.fecha_ingreso <= fin && (e.estado !== 'BAJA' || (e.fecha_baja && e.fecha_baja >= `${f.anio}-${String(f.mes).padStart(2, '0')}-01`))).map((e) => {
-        const base = num(e.salario_base), l = { empleado_id: e.id, departamento_id: e.departamento_id, base };
+        const base = baseDe(e), l = { empleado_id: e.id, departamento_id: e.departamento_id, base };
         CONC.forEach(([k]) => { l[k] = r2(base * num(B.par[`prov_pct_${k}`]) / 100); });
         l.total = r2(sum(CONC.map(([k]) => l[k]))); return l;
       });

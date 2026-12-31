@@ -321,5 +321,13 @@
  "Incluido en la nómina {*}": "Included in payroll {*}",
  "{*} actividades": "{*} activities",
  "{*} actividades · {*} sin valor": "{*} activities · {*} without value",
- "No se pudo leer el destajo.": "The piecework could not be read."
+ "No se pudo leer el destajo.": "The piecework could not be read.",
+ "Destajo": "Piecework",
+ "Salario mínimo por esas horas": "Minimum wage for those hours",
+ "Falta para el mínimo": "Short of the minimum",
+ "{*} actividades · Mínimo por {*} horas: Q {*}": "{*} activities · Minimum for {*} hours: Q {*}",
+ "Planilla calculada: {*} empleado(s) · A destajo bajo el salario mínimo: {*}": "Payroll calculated: {*} employee(s) · Piecework below minimum wage: {*}",
+ "Nómina generada: {*} empleado(s) · A destajo bajo el salario mínimo: {*}": "Payroll generated: {*} employee(s) · Piecework below minimum wage: {*}",
+ "¿Aprobar la planilla? · A destajo bajo el salario mínimo: {*}": "Approve the payroll? · Piecework below minimum wage: {*}",
+ "Destajo incluido": "Piecework included"
 }

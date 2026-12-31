@@ -201,7 +201,7 @@
       if (error) return window.FIN.aviso(err(error));
       await totales(p.id);
       await cargarPlas(p.id);
-      window.NOM_POLIZA.avisar(pol, `Nómina generada: ${ls.length} empleado(s)`);
+      window.NOM_POLIZA.avisar(pol, `Nómina generada: ${ls.length} empleado(s)${N.bajoMinimo(ls)}`);
     }
     async function nuevaNomina() {
       const tp = tipo(); if (!tp) return;

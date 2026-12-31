@@ -33,14 +33,15 @@
     while (a < aF || (a === aF && m <= mF)) { meses.push({ anio: a, mes: m }); m++; if (m > 12) { m = 1; a++; } }
     const pr = await sb.from('nom_planillas').select('id, anio, mes').eq('localidad_id', loc).eq('tipo', 'ORDINARIA').gte('anio', Number(desde.slice(0, 4))).lte('anio', aF).neq('estado', 'ANULADA');
     const ps = (pr.data || []).filter((p) => meses.some((k) => k.anio === p.anio && k.mes === p.mes));
-    const ls = ps.length ? await leerTodo(() => sb.from('nom_planilla_lineas').select('planilla_id, salario, monto_horas_extra, bonificacion').eq('empleado_id', e.id).in('planilla_id', ps.map((p) => p.id))) : [];
+    const ls = ps.length ? await leerTodo(() => sb.from('nom_planilla_lineas').select('planilla_id, salario, monto_horas_extra, bonificacion, dias').eq('empleado_id', e.id).in('planilla_id', ps.map((p) => p.id))) : [];
+    const hist = ls.map((l) => ({ ...ps.find((p) => p.id === l.planilla_id), salario: l.salario, dias: l.dias }));
     return meses.map((k) => {
       const ini = maxF(`${k.anio}-${String(k.mes).padStart(2, '0')}-01`, maxF(desde, e.fecha_ingreso || desde)), fin = minF(finMes(k.anio, k.mes), minF(hasta, e.fecha_baja || hasta));
       const d = diasEntre(ini, fin), dm = diasEntre(`${k.anio}-${String(k.mes).padStart(2, '0')}-01`, finMes(k.anio, k.mes));
       const ids = ps.filter((p) => p.anio === k.anio && p.mes === k.mes).map((p) => p.id), mis = ls.filter((l) => ids.includes(l.planilla_id));
       if (mis.length) return { ...k, dias: d, salario: r2(sum(mis.map((l) => l.salario))), extra: r2(sum(mis.map((l) => l.monto_horas_extra))), bonificacion: r2(sum(mis.map((l) => l.bonificacion))), origen: 'PLANILLA' };
       if (!d) return { ...k, dias: 0, salario: 0, extra: 0, bonificacion: 0, origen: '' };
-      return { ...k, dias: d, salario: r2(num(e.salario_base) * d / dm), extra: 0, bonificacion: r2(num(e.bonificacion) * d / dm), origen: 'ESTIMADO' };
+      return { ...k, dias: d, salario: r2(window.NOM.salarioMes(e, k.anio, k.mes, hist) * d / dm), extra: 0, bonificacion: r2(num(e.bonificacion) * d / dm), origen: 'ESTIMADO' };
     });
   }
   const promedio = (ms, k) => { const c = ms.filter((m) => m.dias > 0); return c.length ? r2(sum(c.map((m) => m[k])) / c.length) : 0; };

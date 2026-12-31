@@ -321,5 +321,13 @@
  "Incluido en la nómina {*}": "In Abrechnung {*} enthalten",
  "{*} actividades": "{*} Aktivitäten",
  "{*} actividades · {*} sin valor": "{*} Aktivitäten · {*} ohne Wert",
- "No se pudo leer el destajo.": "Der Akkordlohn konnte nicht gelesen werden."
+ "No se pudo leer el destajo.": "Der Akkordlohn konnte nicht gelesen werden.",
+ "Destajo": "Akkord",
+ "Salario mínimo por esas horas": "Mindestlohn für diese Stunden",
+ "Falta para el mínimo": "Fehlt zum Mindestlohn",
+ "{*} actividades · Mínimo por {*} horas: Q {*}": "{*} Aktivitäten · Minimum für {*} Stunden: Q {*}",
+ "Planilla calculada: {*} empleado(s) · A destajo bajo el salario mínimo: {*}": "Abrechnung berechnet: {*} Mitarbeiter · Akkord unter dem Mindestlohn: {*}",
+ "Nómina generada: {*} empleado(s) · A destajo bajo el salario mínimo: {*}": "Abrechnung erstellt: {*} Mitarbeiter · Akkord unter dem Mindestlohn: {*}",
+ "¿Aprobar la planilla? · A destajo bajo el salario mínimo: {*}": "Abrechnung genehmigen? · Akkord unter dem Mindestlohn: {*}",
+ "Destajo incluido": "Davon Akkord"
 }

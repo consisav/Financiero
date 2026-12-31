@@ -71,12 +71,13 @@
       const p = periodo(TIPO, f.anio);
       const desde = maxF(p.desde, e.fecha_ingreso), hasta = minF(p.hasta, e.fecha_baja || p.hasta);
       if (desde > hasta) return null;
+      const hist = mesesPeriodo(TIPO, f.anio).map((m) => ({ anio: m.anio, mes: m.mes, ...H.get(`${e.id}|${m.anio}|${m.mes}`) })).filter((h) => h.dias);
       const meses = mesesPeriodo(TIPO, f.anio).map((m) => {
         const d = diasEntre(maxF(m.ini, desde), minF(m.fin, hasta)), dm = diasEntre(m.ini, m.fin);
         const hh = H.get(`${e.id}|${m.anio}|${m.mes}`);
         if (hh) return { anio: m.anio, mes: m.mes, dias: d, bonificacion: r2(hh.bonificacion), salario: r2(hh.salario), origen: 'PLANILLA' };
         if (!d) return { anio: m.anio, mes: m.mes, dias: 0, bonificacion: 0, salario: 0, origen: '' };
-        return { anio: m.anio, mes: m.mes, dias: d, bonificacion: r2(num(e.bonificacion) * d / dm), salario: r2(num(e.salario_base) * d / dm), origen: 'ESTIMADO' };
+        return { anio: m.anio, mes: m.mes, dias: d, bonificacion: r2(num(e.bonificacion) * d / dm), salario: r2(window.NOM.salarioMes(e, m.anio, m.mes, hist) * d / dm), origen: 'ESTIMADO' };
       });
       const totS = r2(sum(meses.map((m) => m.salario))), totB = r2(sum(meses.map((m) => m.bonificacion))), dTot = Math.min(365, sum(meses.map((m) => m.dias)));
       const monto = r2(totS / 12);

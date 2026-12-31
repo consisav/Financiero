@@ -82,7 +82,7 @@
       const oI = num(l.otros_ingresos) - sum(ing.map((x) => x[2])) - num(d.devolucion_isr) - num(d.comision), oD = num(l.otros_descuentos) - sum([...des, ...emb].map((x) => x[2]));
       let pres = [['Indemnización', 'indemnizacion'], ['Aguinaldo', 'aguinaldo'], ['Bono 14', 'bono14'], ['Vacaciones', 'vacaciones']].map(([t, k]) => [t, '', num(d[k])]);
       if (Math.abs(sum(pres.map((x) => x[2])) - num(l.prestaciones)) > 0.05) pres = [['Prestaciones', d.periodo ? `Período ${d.periodo}` : '', num(l.prestaciones), d.meses?.length ? detMeses('Promedio de salarios', d.meses, [dm('Salario', 'salario')], { sub, nota: `Total de salarios del período ÷ 12 = Q ${fmt.monto(l.prestaciones)}` }) : null]];
-      const dj = d.destajo, sal = dj ? [['Pago a destajo', `${num(dj.tareas)} actividades${num(dj.sin_valor) ? ` · ${num(dj.sin_valor)} sin valor` : ''}`, num(dj.valor), detLista('Actividades a destajo', dj.filas || [], [['Fecha', 'texto', (x) => fmt.fechaDia(x.fecha)], ['Actividad', 'texto', (x) => x.actividad || ''], ['Cantidad', 'numero', (x) => (x.cantidad == null ? '' : num(x.cantidad))], ['Horas', 'numero', (x) => num(x.horas)], ['Valor', 'monto', (x) => num(x.valor)]], { sub })], ['Salario ordinario', `${num(dj.dias_fijo)} días`, num(l.salario) - num(dj.valor)]] : [['Salario ordinario', `${num(l.dias)} días`, num(l.salario)]];
+      const dj = d.destajo, sal = dj ? [['Pago a destajo', `${num(dj.tareas)} actividades${num(dj.sin_valor) ? ` · ${num(dj.sin_valor)} sin valor` : ''}${num(dj.minimo) > num(dj.valor) ? ` · Mínimo por ${num(dj.horas)} horas: Q ${fmt.monto(dj.minimo)}` : ''}`, num(dj.valor), detLista('Actividades a destajo', dj.filas || [], [['Fecha', 'texto', (x) => fmt.fechaDia(x.fecha)], ['Actividad', 'texto', (x) => x.actividad || ''], ['Cantidad', 'numero', (x) => (x.cantidad == null ? '' : num(x.cantidad))], ['Horas', 'numero', (x) => num(x.horas)], ['Valor', 'monto', (x) => num(x.valor)]], { sub })], ['Salario ordinario', `${num(dj.dias_fijo)} días`, num(l.salario) - num(dj.valor)]] : [['Salario ordinario', `${num(l.dias)} días`, num(l.salario)]];
       const I = cuadrar([...sal, ['Horas extra', `${num(l.horas_extra)} horas`, num(l.monto_horas_extra)], ['Bonificación incentivo', 'Decreto 37-2001', num(l.bonificacion)], ['Comisión por órdenes de trabajo', `${(d.ordenes || []).length} órdenes`, num(d.comision)], ...ing, ['Devolución de ISR', '', num(d.devolucion_isr)], ['Otros ingresos', d.concepto_otros_ingresos || '', oI, detNovedades(B, l, p, 'INGRESO', oI)], ...pres], l.total_ingresos, 'Sin desglosar');
       const X = cuadrar([['IGSS laboral', pct(l.igss_laboral, d.afecto_igss), num(l.igss_laboral)], ['ISR', num(d.afecto_isr) ? `Renta afecta Q ${fmt.monto(d.afecto_isr)}` : '', num(l.isr)], ['Préstamos y anticipos', '', num(l.prestamos)], ...des, ...emb, ['Otros descuentos', d.concepto_otros_descuentos || '', oD, detNovedades(B, l, p, 'DESCUENTO', oD)]], l.total_descuentos, 'Sin desglosar');
       return { titulo: 'Detalle del empleado', sub, secciones: [detPartes('Ingresos', I)(), detPartes('Descuentos', X)(),
@@ -210,11 +210,38 @@
     return { empleado_id: e.id, departamento_id: e.departamento_id, dias: r2(dLab), salario: r2(salario), horas_extra: r2(hx + ha), monto_horas_extra: r2(extra), bonificacion: r2(bono), otros_ingresos: r2(otros + devIsr), prestaciones: 0, total_ingresos: r2(ti), igss_laboral: r2(igss), isr: r2(isr), prestamos: r2(pres), otros_descuentos: r2(otrosD), total_descuentos: r2(td), liquido: r2(ti - td), igss_patronal: r2(patronal), detalle: { devolucion_isr: r2(devIsr), afecto_igss: r2(afectoIgss), afecto_isr: r2(afectoIsr), ausencias: aus, suspension: susp, horas_asueto: ha, ajuste_isr: r2(ajusteIsr), embargos, fijos, ...(dj ? { destajo: { ...dj, valor: r2(dj.valor), fijo: r2(fijo), dias_fijo: r2(dFijo) } } : {}), tipo_planilla: tp ? `${tp.codigo} · ${tp.nombre}` : null } };
   }
   // Bono 14 y aguinaldo: un salario por año de servicio en el período legal, proporcional a los días.
-  function calcularPrestacion(e, tipo, anio) {
+  // A destajo no hay salario fijo: un mes sin planilla se estima con lo que ganó por día en las planillas de esa modalidad.
+  // hist = [{ anio, mes, salario, dias }] de sus planillas ordinarias.
+  const claveMes = (a, m) => `${a}-${String(m).padStart(2, '0')}`;
+  function salarioMes(e, anio, mes, hist) {
+    if (e.modalidad_pago !== 'DESTAJO' || claveMes(anio, mes) < String(e.destajo_desde).slice(0, 7)) return num(e.salario_base);
+    const xs = (hist || []).filter((h) => claveMes(h.anio, h.mes) >= String(e.destajo_desde).slice(0, 7)), d = sum(xs.map((h) => num(h.dias)));
+    return d ? sum(xs.map((h) => num(h.salario))) / d * 30 : num(e.salario_base);
+  }
+  // Planillas ordinarias de los empleados a destajo entre dos fechas: id → [{ anio, mes, salario, dias }].
+  async function historialDestajo(sb, loc, empleados, desde, hasta) {
+    const ids = empleados.filter((e) => e.modalidad_pago === 'DESTAJO').map((e) => e.id), H = new Map(ids.map((i) => [i, []])); if (!ids.length) return H;
+    const p = await sb.from('nom_planillas').select('id, anio, mes').eq('localidad_id', loc).eq('tipo', 'ORDINARIA').neq('estado', 'ANULADA').gte('anio', Number(desde.slice(0, 4))).lte('anio', Number(hasta.slice(0, 4))); if (p.error) throw p.error;
+    const ps = new Map(p.data.filter((x) => claveMes(x.anio, x.mes) >= desde.slice(0, 7) && claveMes(x.anio, x.mes) <= hasta.slice(0, 7)).map((x) => [x.id, x])); if (!ps.size) return H;
+    const ls = await leerTodo(() => sb.from('nom_planilla_lineas').select('planilla_id, empleado_id, salario, dias').in('planilla_id', [...ps.keys()]).in('empleado_id', ids).order('id'));
+    ls.forEach((l) => { const x = ps.get(l.planilla_id), h = H.get(l.empleado_id), y = h.find((z) => z.anio === x.anio && z.mes === x.mes); if (y) { y.salario += num(l.salario); y.dias += num(l.dias); } else h.push({ anio: x.anio, mes: x.mes, salario: num(l.salario), dias: num(l.dias) }); });
+    return H;
+  }
+  function calcularPrestacion(e, tipo, anio, hist) {
     const [a, b] = tipo === 'BONO 14' ? [`${anio - 1}-07-01`, `${anio}-06-30`] : [`${anio - 1}-12-01`, `${anio}-11-30`];
     const desde = maxF(a, e.fecha_ingreso), hasta = minF(b, e.fecha_baja || b);
     if (desde > hasta) return null;
-    const d = Math.min(365, dias(desde, hasta)), monto = num(e.salario_base) * d / 365;
+    const d = Math.min(365, dias(desde, hasta)); let monto = num(e.salario_base) * d / 365;
+    // A destajo: el promedio de lo ganado en el período.
+    if (e.modalidad_pago === 'DESTAJO') {
+      let t = 0;
+      for (let x = desde.slice(0, 7); x <= hasta.slice(0, 7);) {
+        const [y, m] = x.split('-').map(Number), ya = (hist || []).find((h) => h.anio === y && h.mes === m), f1 = `${x}-01`, f2 = new Date(y, m, 0).toLocaleDateString('en-CA');
+        t += ya ? ya.salario : salarioMes(e, y, m, hist) * traslape(f1, f2, desde, hasta) / dias(f1, f2);
+        x = claveMes(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1);
+      }
+      monto = t / 12;
+    }
     return { empleado_id: e.id, departamento_id: e.departamento_id, dias: d, salario: 0, horas_extra: 0, monto_horas_extra: 0, bonificacion: 0, otros_ingresos: 0, prestaciones: r2(monto), total_ingresos: r2(monto), igss_laboral: 0, isr: 0, prestamos: 0, otros_descuentos: 0, total_descuentos: 0, liquido: r2(monto), igss_patronal: 0, detalle: { periodo: `${a} al ${b}`, desde, hasta } };
   }
   // Lo que las nóminas ordinarias del mes de la baja ya le pagaron: la liquidación no lo vuelve a pagar.
@@ -255,6 +282,7 @@
   }
 
   // Datos del período para el motor (si falta el script 400, quedan vacíos y la planilla se calcula como antes).
+  const bajoMinimo = (ls) => { const n = ls.filter((l) => num(l.detalle?.destajo?.minimo) > num(l.detalle?.destajo?.valor)).length; return n ? ` · A destajo bajo el salario mínimo: ${n}` : ''; };
   async function extrasPeriodo(sb, loc, anio, mes, B, quincena = 0) {
     const fin = new Date(anio, mes, 0).toLocaleDateString('en-CA'), ini = `${anio}-${String(mes).padStart(2, '0')}-01`;
     const ok = (r) => (r.error ? [] : r.data || []);
@@ -274,6 +302,9 @@
       const d = await sb.rpc('nom_destajo_periodo', { p_loc: loc, p_anio: anio, p_mes: mes, p_quincena: quincena || 0 });
       if (d.error) { window.FIN.aviso(window.UI.traducirError(d.error)); throw d.error; }
       destajo = d.data || {};
+      // Salario mínimo por hora: el de los parámetros o el del catálogo (agrícola para producción; el más reciente hasta ese año).
+      const mn = ok(await sb.from('nom_salarios_minimos').select('anio, actividad, circunscripcion, salario_diario').lte('anio', anio).order('anio', { ascending: false }).order('circunscripcion').limit(12));
+      B.empleados.forEach((e) => { const x = destajo[e.id]; if (!x) return; const act = e.area && e.area !== 'ADMINISTRATIVA' ? 'AGRÍCOLA' : 'NO AGRÍCOLA', m = mn.find((y) => y.actividad === act), dia = num(B.par.salario_minimo) / 30 || num(m?.salario_diario); x.horas = r2(sum((x.filas || []).map((y) => num(y.horas)))); x.minimo = r2(dia / 8 * x.horas); });
     }
     return { destajo, suspensiones: ok(s), embargos: ok(g), isr: t.error ? null : t.data, cuota: ok(c)[0] || null, jornadas: B.jornadas || [], fijos: ok(fj), tipoPlanilla, operaciones: ok(op) };
   }
@@ -593,6 +624,7 @@
       const ord = p.tipo === 'ORDINARIA', v = window.NOM_POLIZA.vigente(pol), falta = p.partida_error && !v;
       return `<section class="pn-res" aria-label="Resultado del proceso"><header><b>Resultado del proceso</b><span class="pn-l pn-ing">Ingresos</span><span class="pn-l pn-des">Descuentos</span><span class="pn-l pn-emp">Costo de la empresa</span><span class="pn-l pn-pol">Contabilidad</span><span class="pn-sel" data-gr-aqui></span></header><div class="pn-g">
         ${p.tipo === 'ORDINARIA' || tot('salario') ? el('pn-ing', 'ti-user-dollar', 'Sueldos', 'salario', [['Días', 'numero', (l) => num(l.dias)], dm('Sueldo', 'salario')]) : ''}
+        ${lineas.some((l) => l.detalle?.destajo) ? (() => { const xs = lineas.filter((l) => l.detalle?.destajo), g = (k) => (l) => num(l.detalle.destajo[k]), b = xs.filter((l) => g('minimo')(l) > g('valor')(l)).length; return tarj(b ? 'pn-mal' : 'pn-ing', 'ti-hammer', 'Destajo incluido', q(sum(xs.map(g('valor')))), b ? `${b} bajo el mínimo` : emps(xs.length), true, detEmpleados(B, 'Pago a destajo', xs, [['Actividades', 'numero', g('tareas')], ['Sin valor', 'numero', g('sin_valor')], ['Horas', 'numero', g('horas')], ['Destajo', 'monto', g('valor')], ['Salario mínimo por esas horas', 'monto', g('minimo')], ['Falta para el mínimo', 'monto', (l) => Math.max(0, r2(g('minimo')(l) - g('valor')(l)))]], op)); })() : ''}
         ${ord ? el('pn-ing', 'ti-clock-plus', 'Horas extra', 'monto_horas_extra', [['Horas', 'numero', (l) => num(l.horas_extra)], dm('Monto', 'monto_horas_extra')], `${tot('horas_extra')} horas`) : ''}
         ${ord || tot('bonificacion') ? el('pn-ing', 'ti-gift', 'Bonificación', 'bonificacion') : ''}
         ${ord || tot('otros_ingresos') ? el('pn-ing', 'ti-circle-plus', 'Otros ingresos', 'otros_ingresos') : ''}
@@ -653,7 +685,11 @@
         const novs = (n.data || []).filter((x) => !f.quincena || !x.quincena || x.quincena === f.quincena);
         const X = await extrasPeriodo(sb, ctx.sel.loc, f.anio, f.mes, B, f.quincena);
         ls = act.map((e) => calcularOrdinaria(e, B.par, novs, p.data || [], B.conceptos, f.anio, f.mes, f.quincena, X)).filter(Boolean);
-      } else ls = act.map((e) => calcularPrestacion(e, f.tipo, f.anio)).filter(Boolean);
+      } else {
+        const H = await historialDestajo(sb, ctx.sel.loc, act, `${f.anio - 1}-07-01`, `${f.anio}-11-30`).catch((e) => { window.FIN.aviso(window.UI.traducirError(e)); return null; }); if (!H) return;
+        const enPer = (h) => (f.tipo === 'BONO 14' ? claveMes(h.anio, h.mes) <= `${f.anio}-06` : claveMes(h.anio, h.mes) >= `${f.anio - 1}-12`);
+        ls = act.map((e) => calcularPrestacion(e, f.tipo, f.anio, (H.get(e.id) || []).filter(enPer))).filter(Boolean);
+      }
       if (!ls.length) return window.FIN.aviso('No hay empleados para la planilla (revisa el catálogo de empleados)');
       let id = actual && actual.estado === 'CALCULADA' && actual.tipo === f.tipo && actual.mes === f.mes && actual.quincena === f.quincena ? actual.id : null;
       if (f.tipo === 'ORDINARIA' && !(await window.NOM_REPETIDA(sb, ctx.sel.loc, { anio: f.anio, mes: f.mes, quincena: f.quincena, empleados: ls.map((l) => l.empleado_id), excepto: id }))) return;
@@ -661,7 +697,7 @@
       else await sb.from('nom_planilla_lineas').delete().eq('planilla_id', id);
       const { error } = await sb.from('nom_planilla_lineas').insert(ls.map((l) => ({ ...l, planilla_id: id })));
       if (error) return window.FIN.aviso(window.UI.traducirError(error));
-      await cargar(id); window.NOM_POLIZA.avisar(pol, `Planilla calculada: ${ls.length} empleado(s)`);
+      await cargar(id); window.NOM_POLIZA.avisar(pol, `Planilla calculada: ${ls.length} empleado(s)${bajoMinimo(ls)}`);
     }
     cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); const n = e.target.name; if (!e.target.closest('.bk-filtros')) return; if (n === 'tipo') { f.tipo = e.target.value; if (f.tipo === 'BONO 14') f.mes = 7; if (f.tipo === 'AGUINALDO') f.mes = 12; return cargar(null); } if (['anio', 'mes', 'quincena'].includes(n)) { f[n] = Number(e.target.value); return cargar(null); } if (n === 'clase') { f.clase = e.target.value; return cargar(null); } if (n === 'pla') return cargar(Number(e.target.value)); });
     cont.addEventListener('click', async (e) => {
@@ -672,7 +708,7 @@
       // Detalle de salarios abre esta misma nómina.
       if (a === 'detalle') { window.NOM.abrirDetalle = { loc: ctx.sel.loc, id: actual.id }; location.hash = '#/nominas/nom-detalle-salarios'; return; }
       let motivo = null;
-      if (a === 'ANULAR') { motivo = prompt('Motivo de la anulación:'); if (!motivo) return; } else if (!confirm({ APROBAR: '¿Aprobar la planilla?', PAGAR: '¿Registrar el pago de la planilla? Se descuentan las cuotas de préstamos y se cierran las novedades.' }[a])) return;
+      if (a === 'ANULAR') { motivo = prompt('Motivo de la anulación:'); if (!motivo) return; } else if (!confirm({ APROBAR: `¿Aprobar la planilla?${bajoMinimo(lineas)}`, PAGAR: '¿Registrar el pago de la planilla? Se descuentan las cuotas de préstamos y se cierran las novedades.' }[a])) return;
       const { error } = await sb.rpc('nom_cambiar_estado_planilla', { p_id: actual.id, p_accion: a, p_motivo: motivo });
       if (error) return window.FIN.aviso(window.UI.traducirError(error));
       await cargar();
@@ -882,6 +918,6 @@
     const ok = a && !mal; t.textContent = ok ? a.name : t.dataset.texto; caja.classList.toggle('con', !!ok);
   }, true);
 
-  window.NOM = { AREAS, areaTxt, conArea, areaDe, pagaQuincena, hayQuincena, enNomina, claseTxt, claseDe, selClase, hayFincas, respaldo, MES, M3, r2, q, num, sum, col, kpi, G, empresaDe, faltaScript, nombre, dias, maxF, minF, marca, leerTodo, botonesExp, tabla, exportar, baseNomina, deptoTxt, periodoFiltros, isrPeriodo, parPeriodo, extrasPeriodo, calcularOrdinaria, calcularPrestacion, HORAS, traslape, masDias,
+  window.NOM = { calcularPrestacion, salarioMes, historialDestajo, bajoMinimo, AREAS, areaTxt, conArea, areaDe, pagaQuincena, hayQuincena, enNomina, claseTxt, claseDe, selClase, hayFincas, respaldo, MES, M3, r2, q, num, sum, col, kpi, G, empresaDe, faltaScript, nombre, dias, maxF, minF, marca, leerTodo, botonesExp, tabla, exportar, baseNomina, deptoTxt, periodoFiltros, isrPeriodo, parPeriodo, extrasPeriodo, calcularOrdinaria, calcularPrestacion, HORAS, traslape, masDias,
     detLista, dm, detEmpleados, detPartes, planTxt, detMeses, detLinea, detEmpleado, porEmp, detsPlanilla, detPlanilla, detPrestamos, detVacaciones, detOrden, cuadrar };
 })();
