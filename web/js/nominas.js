@@ -82,7 +82,8 @@
       const oI = num(l.otros_ingresos) - sum(ing.map((x) => x[2])) - num(d.devolucion_isr) - num(d.comision), oD = num(l.otros_descuentos) - sum([...des, ...emb].map((x) => x[2]));
       let pres = [['Indemnización', 'indemnizacion'], ['Aguinaldo', 'aguinaldo'], ['Bono 14', 'bono14'], ['Vacaciones', 'vacaciones']].map(([t, k]) => [t, '', num(d[k])]);
       if (Math.abs(sum(pres.map((x) => x[2])) - num(l.prestaciones)) > 0.05) pres = [['Prestaciones', d.periodo ? `Período ${d.periodo}` : '', num(l.prestaciones), d.meses?.length ? detMeses('Promedio de salarios', d.meses, [dm('Salario', 'salario')], { sub, nota: `Total de salarios del período ÷ 12 = Q ${fmt.monto(l.prestaciones)}` }) : null]];
-      const I = cuadrar([['Salario ordinario', `${num(l.dias)} días`, num(l.salario)], ['Horas extra', `${num(l.horas_extra)} horas`, num(l.monto_horas_extra)], ['Bonificación incentivo', 'Decreto 37-2001', num(l.bonificacion)], ['Comisión por órdenes de trabajo', `${(d.ordenes || []).length} órdenes`, num(d.comision)], ...ing, ['Devolución de ISR', '', num(d.devolucion_isr)], ['Otros ingresos', d.concepto_otros_ingresos || '', oI, detNovedades(B, l, p, 'INGRESO', oI)], ...pres], l.total_ingresos, 'Sin desglosar');
+      const dj = d.destajo, sal = dj ? [['Pago a destajo', `${num(dj.tareas)} actividades${num(dj.sin_valor) ? ` · ${num(dj.sin_valor)} sin valor` : ''}`, num(dj.valor), detLista('Actividades a destajo', dj.filas || [], [['Fecha', 'texto', (x) => fmt.fechaDia(x.fecha)], ['Actividad', 'texto', (x) => x.actividad || ''], ['Cantidad', 'numero', (x) => (x.cantidad == null ? '' : num(x.cantidad))], ['Horas', 'numero', (x) => num(x.horas)], ['Valor', 'monto', (x) => num(x.valor)]], { sub })], ['Salario ordinario', `${num(dj.dias_fijo)} días`, num(l.salario) - num(dj.valor)]] : [['Salario ordinario', `${num(l.dias)} días`, num(l.salario)]];
+      const I = cuadrar([...sal, ['Horas extra', `${num(l.horas_extra)} horas`, num(l.monto_horas_extra)], ['Bonificación incentivo', 'Decreto 37-2001', num(l.bonificacion)], ['Comisión por órdenes de trabajo', `${(d.ordenes || []).length} órdenes`, num(d.comision)], ...ing, ['Devolución de ISR', '', num(d.devolucion_isr)], ['Otros ingresos', d.concepto_otros_ingresos || '', oI, detNovedades(B, l, p, 'INGRESO', oI)], ...pres], l.total_ingresos, 'Sin desglosar');
       const X = cuadrar([['IGSS laboral', pct(l.igss_laboral, d.afecto_igss), num(l.igss_laboral)], ['ISR', num(d.afecto_isr) ? `Renta afecta Q ${fmt.monto(d.afecto_isr)}` : '', num(l.isr)], ['Préstamos y anticipos', '', num(l.prestamos)], ...des, ...emb, ['Otros descuentos', d.concepto_otros_descuentos || '', oD, detNovedades(B, l, p, 'DESCUENTO', oD)]], l.total_descuentos, 'Sin desglosar');
       return { titulo: 'Detalle del empleado', sub, secciones: [detPartes('Ingresos', I)(), detPartes('Descuentos', X)(),
         detPartes('Líquido a recibir', cuadrar([['Total ingresos', '', num(l.total_ingresos)], ['(−) Total descuentos', '', -num(l.total_descuentos)]], l.liquido, 'Sin desglosar'))(),
@@ -156,7 +157,12 @@
       .map((x) => traslape(ini, fin, masDias(x.desde, num(x.dias_empresa)), x.hasta)));
     dLab = Math.max(0, dLab - aus - Math.min(perDias, susp));
     const base = num(e.salario_base);
-    const salario = base * factor * dLab / perDias;
+    // A destajo (script 785): se paga el valor de sus actividades terminadas; los días anteriores a esa modalidad, su salario.
+    const aDestajo = e.modalidad_pago === 'DESTAJO' && e.destajo_desde <= fin;
+    if (aDestajo && !X.destajo) throw new Error('No se pudo leer el destajo.');
+    const dj = aDestajo ? X.destajo[e.id] || { valor: 0, tareas: 0, sin_valor: 0, ids: [], filas: [] } : null;
+    const dFijo = aDestajo ? Math.min(dLab, e.destajo_desde > ini ? traslape(ini, masDias(e.destajo_desde, -1), e.fecha_ingreso, fin) : 0) : dLab;
+    const fijo = base * factor * dFijo / perDias, salario = aDestajo ? r2(r2(fijo) + num(dj.valor)) : fijo;
     const hx = sum(mias.filter((n) => n.clase === 'HORAS EXTRA').map((n) => n.cantidad));
     const ha = sum(mias.filter((n) => n.clase === 'HORAS ASUETO').map((n) => n.cantidad));
     const hDia = num((X.jornadas || []).find((j) => j.codigo === e.jornada)?.horas_dia) || HORAS[e.jornada] || 8, vHora = base / 30 / hDia;
@@ -164,7 +170,7 @@
     const extra = hx * vHora * 1.5 + ha * vHora * 2;
     // Tipo de planilla (script 404/407): qué calcula y sus operaciones por nómina. Sin tipo, se calcula todo como antes.
     const tp = X.tipoPlanilla || null;
-    const bono = tp && tp.incluye_bonificacion === false ? 0 : num(e.bonificacion) * factor * dLab / perDias;
+    const bono = tp && tp.incluye_bonificacion === false ? 0 : num(e.bonificacion) * factor * (dj && !num(dj.valor) ? dFijo : dLab) / perDias;
     // Descuentos y bonificaciones fijas de la ficha del empleado (script 402): % del salario del período o monto mensual
     // (la quincena toma la mitad); los suspendidos no se aplican.
     const cDe = (id) => conceptos.find((c) => c.id === id);
@@ -201,7 +207,7 @@
       if (m > 0) { embargos.push({ id: g.id, monto: m, tipo: g.tipo }); disponible -= m; otrosD += m; }
     });
     const td = igss + isr + pres + otrosD;
-    return { empleado_id: e.id, departamento_id: e.departamento_id, dias: r2(dLab), salario: r2(salario), horas_extra: r2(hx + ha), monto_horas_extra: r2(extra), bonificacion: r2(bono), otros_ingresos: r2(otros + devIsr), prestaciones: 0, total_ingresos: r2(ti), igss_laboral: r2(igss), isr: r2(isr), prestamos: r2(pres), otros_descuentos: r2(otrosD), total_descuentos: r2(td), liquido: r2(ti - td), igss_patronal: r2(patronal), detalle: { devolucion_isr: r2(devIsr), afecto_igss: r2(afectoIgss), afecto_isr: r2(afectoIsr), ausencias: aus, suspension: susp, horas_asueto: ha, ajuste_isr: r2(ajusteIsr), embargos, fijos, tipo_planilla: tp ? `${tp.codigo} · ${tp.nombre}` : null } };
+    return { empleado_id: e.id, departamento_id: e.departamento_id, dias: r2(dLab), salario: r2(salario), horas_extra: r2(hx + ha), monto_horas_extra: r2(extra), bonificacion: r2(bono), otros_ingresos: r2(otros + devIsr), prestaciones: 0, total_ingresos: r2(ti), igss_laboral: r2(igss), isr: r2(isr), prestamos: r2(pres), otros_descuentos: r2(otrosD), total_descuentos: r2(td), liquido: r2(ti - td), igss_patronal: r2(patronal), detalle: { devolucion_isr: r2(devIsr), afecto_igss: r2(afectoIgss), afecto_isr: r2(afectoIsr), ausencias: aus, suspension: susp, horas_asueto: ha, ajuste_isr: r2(ajusteIsr), embargos, fijos, ...(dj ? { destajo: { ...dj, valor: r2(dj.valor), fijo: r2(fijo), dias_fijo: r2(dFijo) } } : {}), tipo_planilla: tp ? `${tp.codigo} · ${tp.nombre}` : null } };
   }
   // Bono 14 y aguinaldo: un salario por año de servicio en el período legal, proporcional a los días.
   function calcularPrestacion(e, tipo, anio) {
@@ -262,7 +268,14 @@
     const tps = await sb.from('nom_tipos_planilla').select('*').eq('localidad_id', loc).eq('clase', 'ORDINARIA').eq('frecuencia', quincena ? 'QUINCENAL' : 'MENSUAL').eq('activo', true).order('codigo').limit(1);
     const tipoPlanilla = ok(tps)[0] || null;
     const op = tipoPlanilla ? await sb.from('nom_tipo_planilla_operaciones').select('*').eq('tipo_planilla_id', tipoPlanilla.id).eq('activo', true) : { data: [] };
-    return { suspensiones: ok(s), embargos: ok(g), isr: t.error ? null : t.data, cuota: ok(c)[0] || null, jornadas: B.jornadas || [], fijos: ok(fj), tipoPlanilla, operaciones: ok(op) };
+    // Si alguien se paga a destajo y no se puede leer, la nómina no se genera: saldría en cero.
+    let destajo = null;
+    if ((B.empleados || []).some((e) => e.modalidad_pago === 'DESTAJO')) {
+      const d = await sb.rpc('nom_destajo_periodo', { p_loc: loc, p_anio: anio, p_mes: mes, p_quincena: quincena || 0 });
+      if (d.error) { window.FIN.aviso(window.UI.traducirError(d.error)); throw d.error; }
+      destajo = d.data || {};
+    }
+    return { destajo, suspensiones: ok(s), embargos: ok(g), isr: t.error ? null : t.data, cuota: ok(c)[0] || null, jornadas: B.jornadas || [], fijos: ok(fj), tipoPlanilla, operaciones: ok(op) };
   }
 
   // ---------- Base común: empleados, parámetros, conceptos ----------
@@ -804,7 +817,7 @@
       const p = cfg.p; if (!p || !lineas.length) return window.FIN.aviso('Elige una planilla con empleados');
       const fila = (t, v) => (num(v) ? `<tr><td>${esc(t)}</td><td class="n">${fmt.monto(v)}</td></tr>` : '');
       const html = lineas.map((l) => { const e = emp(l.empleado_id); return `<div class="boleta"><h3>Boleta de pago · ${esc(empresaDe(ctx))}</h3><p><b>${esc(nombre(e))}</b> · código ${e?.codigo} · ${esc(deptoTxt(B, l.departamento_id))}<br>Planilla ${p.numero} · ${p.tipo} · ${MES[p.mes - 1]} ${p.anio}${p.quincena ? ` · ${p.quincena}.ª quincena` : ''} · ${num(l.dias)} días · pago ${fmt.fechaDia(p.fecha_pago)}</p>
-        <div class="cols"><table><tr><th colspan="2">Ingresos</th></tr>${fila('Salario ordinario', l.salario)}${fila(`Horas extra (${num(l.horas_extra)})`, l.monto_horas_extra)}${fila('Bonificación incentivo', l.bonificacion)}${fila('Otros ingresos', l.otros_ingresos)}${fila('Prestaciones', l.prestaciones)}<tr class="t"><td>Total ingresos</td><td class="n">${fmt.monto(l.total_ingresos)}</td></tr></table>
+        <div class="cols"><table><tr><th colspan="2">Ingresos</th></tr>${fila(l.detalle?.destajo ? 'Pago a destajo' : 'Salario ordinario', l.salario)}${fila(`Horas extra (${num(l.horas_extra)})`, l.monto_horas_extra)}${fila('Bonificación incentivo', l.bonificacion)}${fila('Otros ingresos', l.otros_ingresos)}${fila('Prestaciones', l.prestaciones)}<tr class="t"><td>Total ingresos</td><td class="n">${fmt.monto(l.total_ingresos)}</td></tr></table>
         <table><tr><th colspan="2">Descuentos</th></tr>${fila('IGSS laboral', l.igss_laboral)}${fila('ISR', l.isr)}${fila('Préstamos y anticipos', l.prestamos)}${fila('Otros descuentos', l.otros_descuentos)}<tr class="t"><td>Total descuentos</td><td class="n">${fmt.monto(l.total_descuentos)}</td></tr></table></div>
         <p class="liq">Líquido a recibir: <b>Q ${fmt.monto(l.liquido)}</b></p><div class="firmas"><div>Recibí conforme: ${esc(nombre(e))}</div><div>Autorizó</div></div></div>`; }).join('');
       imprimir(`Boletas de pago · planilla ${p.numero}`, `<style>.boleta{border:1px solid #999;border-radius:6px;padding:10px 14px;margin:0 0 10px;break-inside:avoid;font-size:11px}.boleta h3{margin:0 0 4px;font-size:13px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.boleta table{width:100%;border-collapse:collapse}.boleta td,.boleta th{border:1px solid #ccc;padding:2px 6px}.boleta .n{text-align:right}.boleta tr.t td{font-weight:bold}.liq{font-size:13px;text-align:right;margin:6px 0}.firmas{margin-top:26px}</style>${html}`, { orgId: ctx.sel.org, locId: ctx.sel.loc });

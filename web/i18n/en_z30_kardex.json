@@ -307,5 +307,19 @@
  "ejes": "stems",
  "trampas": "traps",
  "registros": "records",
- "camas": "beds"
+ "camas": "beds",
+ "Modalidad de pago": "Payment type",
+ "Fijo en planilla": "Fixed on payroll",
+ "A destajo": "Piecework",
+ "A destajo desde": "Piecework since",
+ "La nómina le paga el valor de sus actividades terminadas en lugar del salario mensual.": "Payroll pays the value of finished activities instead of the monthly salary.",
+ "Pago a destajo": "Piecework pay",
+ "Actividades a destajo": "Piecework activities",
+ "A destajo: pendiente de nómina": "Piecework: awaiting payroll",
+ "A destajo: falta el valor": "Piecework: value missing",
+ "Fijo en planilla: el valor no se paga": "Fixed on payroll: the value is not paid",
+ "Incluido en la nómina {*}": "Included in payroll {*}",
+ "{*} actividades": "{*} activities",
+ "{*} actividades · {*} sin valor": "{*} activities · {*} without value",
+ "No se pudo leer el destajo.": "The piecework could not be read."
 }

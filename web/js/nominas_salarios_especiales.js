@@ -244,7 +244,7 @@
         <h3>${x(empresaDe(ctx))}</h3><h4>Recibo de pago · nómina ${p.numero} · del ${fmt.fechaDia(pr.ini)} al ${fmt.fechaDia(pr.fin)}</h4>
         <table><tr><td><b>Empleado:</b> ${e?.codigo ?? ''} · ${x(nombre(e))}</td><td><b>DPI:</b> ${x(e?.dpi || '—')}</td><td><b>Días:</b> ${num(l.dias)}</td>${N.conArea(B) ? `<td><b>Área:</b> ${N.areaTxt(N.areaDe(B, l))}</td>` : ''}</tr></table>
         <table><thead><tr><th>Ingresos</th><th class="n">Monto</th><th>Descuentos</th><th class="n">Monto</th></tr></thead><tbody>
-          <tr><td>Salario ordinario</td><td class="n">${fmt.monto(l.salario)}</td><td>IGSS laboral</td><td class="n">${fmt.monto(l.igss_laboral)}</td></tr>
+          <tr><td>${l.detalle?.destajo ? 'Pago a destajo' : 'Salario ordinario'}</td><td class="n">${fmt.monto(l.salario)}</td><td>IGSS laboral</td><td class="n">${fmt.monto(l.igss_laboral)}</td></tr>
           <tr><td>Horas extra (${num(l.horas_extra)})</td><td class="n">${fmt.monto(l.monto_horas_extra)}</td><td>ISR</td><td class="n">${fmt.monto(l.isr)}</td></tr>
           <tr><td>Bonificación incentivo</td><td class="n">${fmt.monto(l.bonificacion)}</td><td>Préstamos</td><td class="n">${fmt.monto(l.prestamos)}</td></tr>
           <tr><td>Otros ingresos</td><td class="n">${fmt.monto(num(l.otros_ingresos) + num(l.prestaciones))}</td><td>Otros descuentos</td><td class="n">${fmt.monto(l.otros_descuentos)}</td></tr>

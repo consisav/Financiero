@@ -12849,3 +12849,6 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion] { field-sizi
 .ra-todos { white-space: nowrap; } .ra-pantalla .ra-todos input { flex: 0 0 96px; } @media (min-width: 901px) { .ra-pantalla .bk-filtros select { max-width: 150px; } .ra-pantalla .bk-filtros :is(select[name=lote], select[name=ver]) { max-width: 118px; } }
 @media (min-width: 901px) and (max-width: 1699px) { .ra-pantalla .av-tb :is(th, td) { padding-left: 4px; padding-right: 4px; } .ra-p input[type=time] { min-width: 78px; } .ra-p input[type=number] { min-width: 48px; } .ra-p input[data-ob] { min-width: 68px; } .ra-p th { font-size: 10.5px; } .ra-pantalla :is(.ra-p input:not([type=checkbox])) { padding: 0 5px; } }
 .ra-pantalla .av-tb thead th { overflow-wrap: normal !important; word-break: normal !important; } .ra-dos [data-t=actividades] td span[data-st] > *, .ra-dos [data-t=actividades] td span[data-sg] > * { white-space: normal; }
+/* Fijo en planilla o a destajo */
+.ka-pg { grid-column: 1 / -1; color: var(--suave); font-size: 11.5px; } .ka-pg:empty { display: none; } .ka-dj, .av-nom small.ka-dj { color: #0f7a4d; font-weight: 600; } .ne-sec-c [data-destajo][hidden] { display: none; }
+@media (max-width: 900px) { .ka-ficha .ka-h .ka-pg { order: 1; } }

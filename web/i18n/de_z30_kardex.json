@@ -307,5 +307,19 @@
  "ejes": "Triebe",
  "trampas": "Fallen",
  "registros": "Einträge",
- "camas": "Beete"
+ "camas": "Beete",
+ "Modalidad de pago": "Vergütungsart",
+ "Fijo en planilla": "Fest in der Lohnabrechnung",
+ "A destajo": "Im Akkord",
+ "A destajo desde": "Im Akkord seit",
+ "La nómina le paga el valor de sus actividades terminadas en lugar del salario mensual.": "Die Lohnabrechnung zahlt den Wert der beendeten Aktivitäten statt des Monatsgehalts.",
+ "Pago a destajo": "Akkordlohn",
+ "Actividades a destajo": "Akkordaktivitäten",
+ "A destajo: pendiente de nómina": "Akkord: noch nicht abgerechnet",
+ "A destajo: falta el valor": "Akkord: Wert fehlt",
+ "Fijo en planilla: el valor no se paga": "Fest in der Lohnabrechnung: Der Wert wird nicht ausgezahlt",
+ "Incluido en la nómina {*}": "In Abrechnung {*} enthalten",
+ "{*} actividades": "{*} Aktivitäten",
+ "{*} actividades · {*} sin valor": "{*} Aktivitäten · {*} ohne Wert",
+ "No se pudo leer el destajo.": "Der Akkordlohn konnte nicht gelesen werden."
 }

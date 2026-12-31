@@ -229,6 +229,7 @@
         return `<div class="ne-conf-g${X.ok400 ? '' : ' sin400'}">
           <section class="ne-sec-c"><h4><i class="ti ti-lock" aria-hidden="true"></i> Salario y contrato</h4><div class="ne-g2">
             ${n('salario_base', 'Salario mensual Q *')}${n('bonificacion', 'Bonif. incentivo Q')}${s('tipo_contrato', 'Contrato', [['INDEFINIDO', 'Indefinido'], ['PLAZO FIJO', 'Plazo fijo'], ['POR OBRA', 'Por obra']], null)}
+            ${conDestajo() ? `${s('modalidad_pago', 'Modalidad de pago', [['FIJO', 'Fijo en planilla'], ['DESTAJO', 'A destajo']], null)}<label class="ne-f" data-destajo ${v.modalidad_pago === 'DESTAJO' ? '' : 'hidden'}><span>A destajo desde</span><input type="date" name="destajo_desde" value="${esc(String(v.destajo_desde || ''))}" ${dis}></label><p class="ne-nota ne-ancho" data-destajo ${v.modalidad_pago === 'DESTAJO' ? '' : 'hidden'}>La nómina le paga el valor de sus actividades terminadas en lugar del salario mensual.</p>` : ''}
             ${X.ok400 ? s('tipo_cuenta', 'Tipo de cuenta', [['MONETARIA', 'Monetaria'], ['AHORRO', 'Ahorro']], null) : ''}</div></section>
           ${X.ok400 ? `<section class="ne-sec-c"><h4><i class="ti ti-file-certificate" aria-hidden="true"></i> Informe del Empleador y emergencias</h4><div class="ne-g4">
             ${n('hijos', 'Hijos', '1')}${s('pueblo', 'Pueblo de pertenencia', ['MAYA', 'GARÍFUNA', 'XINCA', 'LADINO / MESTIZO', 'OTRO'])}${t('idioma', 'Idioma')}${s('discapacidad', 'Discapacidad', [['false', 'No'], ['true', 'Sí']], null)}
@@ -442,6 +443,7 @@
         o.persona_id = Number(o.persona_id) || null; ['departamento_id', 'puesto_id', 'tipo_empleado_id', 'turno_id', 'clasificacion_id'].forEach((k) => { o[k] = Number(o[k]) || null; });
         return o;
       }
+      const conDestajo = () => !B.empleados.length || B.empleados.some((x) => 'modalidad_pago' in x);
       async function guardar(form) {
         const msg = (t) => { form.querySelector('.modal-error').textContent = t; };
         if (!X.ok402) return msg(AVISO402);
@@ -457,6 +459,8 @@
           salario_base: num(o.salario_base), bonificacion: num(o.bonificacion), tipo_contrato: o.tipo_contrato || 'INDEFINIDO' };
         // Planilla electrónica del IGSS (script 416): solo si la base ya tiene las columnas.
         if (B.empleados.some((x) => 'igss_condicion' in x)) Object.assign(v, { igss_condicion: o.igss_condicion === 'T' ? 'T' : 'P', igss_tiempo_contrato: o.igss_tiempo_contrato === 'TP' ? 'TP' : 'TC' });
+        // Fijo en planilla o a destajo (script 785).
+        if (conDestajo()) { v.modalidad_pago = o.modalidad_pago === 'DESTAJO' ? 'DESTAJO' : 'FIJO'; v.destajo_desde = v.modalidad_pago === 'DESTAJO' ? nul('destajo_desde') || fmt.hoy() : null; }
         // Marcaje desde el celular (script 673): vacío, se copia el teléfono y el lugar sale del puesto.
         if (!B.empleados.length || B.empleados.some((x) => 'lugar_trabajo' in x)) Object.assign(v, { celular_marcaje: nul('celular_marcaje'), lugar_trabajo: nul('lugar_trabajo') });
         // Plan de tareas (script 771).
@@ -542,6 +546,7 @@
       });
 
       cont.addEventListener('change', async (ev) => {
+        if (ev.target.name === 'modalidad_pago') ev.target.form.querySelectorAll('[data-destajo]').forEach((x) => { x.hidden = ev.target.value !== 'DESTAJO'; });
         const t = ev.target;
         if (t.matches('[data-rd]')) { await N.respaldo.atender(ev, () => st.susp || [], cargarTab); return; }
         const cm = ctx.cambioOrgLoc(ev); if (cm === 'org' || cm === 'loc') { st.actualId = null; st.nuevo = false; st.borrador = null; return cargar(); }
