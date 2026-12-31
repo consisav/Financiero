@@ -754,6 +754,18 @@
     subgrupos: subgruposDe(m, g.id).map((s) => ({ subgrupo: s.subgrupo, pantallas: hojas(s).map((h) => ({ id: h.p.id, nombre: h.p.nombre, descripcion: h.p.descripcion || '', ruta: h.ruta })) }))
   })).filter((g) => g.subgrupos.length || g.opciones.length);
 
+  // Mientras una pantalla no muestra nada se avisa que está cargando; si tarda demasiado, se ofrece volver a cargarla. Nunca queda en blanco.
+  let vigia;
+  function vigilar(caja) {
+    clearInterval(vigia); document.getElementById('pantalla-espera')?.remove(); const t0 = Date.now();
+    vigia = setInterval(() => {
+      const pasan = Date.now() - t0, lleno = !caja.isConnected || caja.innerText.trim() || caja.querySelector('canvas, img, svg'); let e = document.getElementById('pantalla-espera');
+      if (lleno) { e?.remove(); return clearInterval(vigia); }
+      if (!e) { e = document.createElement('section'); e.id = 'pantalla-espera'; e.className = 'panel'; e.innerHTML = '<p class="vacio">Cargando la información…</p>'; caja.after(e); }
+      if (pasan > 20000 && !e.querySelector('button')) { e.innerHTML = '<p class="vacio">La información está tardando más de lo normal.</p><p class="vacio"><button type="button" class="boton primario">Volver a cargar</button></p>'; e.querySelector('button').onclick = () => location.reload(); }
+    }, 400);
+  }
+
   // Pantalla de un subgrupo dentro de un módulo: #/<modulo>/<pantalla>
   function pantalla(m, p, extra) {
     migas.innerHTML = `<a href="#/">Panel</a><i class="ti ti-chevron-right" aria-hidden="true"></i>
@@ -766,14 +778,17 @@
     marcarActivo(p.id === 'usuarios' ? 'usuarios' : m.id);
     // Una pantalla propia del módulo ("modulo/pantalla") tiene prioridad sobre la de mismo id de otro módulo.
     const fn = window.PANTALLAS[`${m.id}/${p.id}`] || window.PANTALLAS[p.id];
+    vigilar($('pantalla'));
     if (fn) return fn($('pantalla'), m, extra);
     // La pantalla no llegó completa: se vuelve a pedir y se abre sola; si no se puede, se dice cómo seguir.
     const caja = $('pantalla'), hay = () => window.PANTALLAS[`${m.id}/${p.id}`] || window.PANTALLAS[p.id];
     caja.innerHTML = '<section class="panel"><p class="vacio">Abriendo la pantalla…</p></section>';
     // Con señal lenta los archivos todavía vienen en camino: se espera a que termine la carga antes de darla por incompleta.
     const llega = new Promise((ok) => { const ver = () => (hay() || !caja.isConnected || document.readyState === 'complete' ? ok() : setTimeout(ver, 250)); ver(); });
-    llega.then(() => (hay() ? null : window.RECUPERAR?.())).then(() => {
+    llega.then(() => (hay() ? null : window.RECUPERAR?.())).then((completo) => {
       if (!caja.isConnected) return; const f = hay(); if (f) { caja.innerHTML = ''; return f(caja, m, extra); }
+      // Todos los archivos llegaron y la pantalla no existe: está en el menú, pero todavía no se ha hecho.
+      if (completo !== false) { caja.innerHTML = `<section class="panel"><p class="vacio">${esc(p.nombre)}: esta pantalla todavía no está disponible.</p></section>`; return; }
       caja.innerHTML = `<section class="panel"><p class="vacio">${esc(p.nombre)}: la pantalla no terminó de cargar.</p><p class="vacio"><button type="button" class="boton primario" data-recargar>Volver a cargar</button></p></section>`;
       caja.querySelector('[data-recargar]').onclick = async () => { try { await fetch(location.pathname, { cache: 'reload' }); } catch (_) { /* sin red */ } location.reload(); };
     });

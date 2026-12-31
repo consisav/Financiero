@@ -172,7 +172,7 @@
     const elegir = (ctx, id) => { sel = id; nuevo = previa = null; turno++; maestro(ctx, true); forma(ctx); cambios(ctx); };
     async function leer(ctx) {
       ms = await C.leerTodo(() => ctx.sb.from('cre_abonos_capital').select('*').eq('localidad_id', ctx.sel.loc).order('fecha', { ascending: false }).order('creado_en', { ascending: false }).order('id', { ascending: false })).catch((e) => { throw falta669(e); });
-      ms.forEach((m) => { const b = B.bancarias.find((x) => x.id === m.cuenta_bancaria_id); if (b) m.cuentas_bancarias = { numero: b.numero, bancos: ctx.banco?.(b.banco_id) || null }; }); poner();
+      await ctx.bancosListos; ms.forEach((m) => { const b = B.bancarias.find((x) => x.id === m.cuenta_bancaria_id); if (b) m.cuentas_bancarias = { numero: b.numero, bancos: ctx.banco?.(b.banco_id) || null }; }); poner();
     }
     C.pantalla(cont, {
       titulo: 'Movimiento de abonos a capital', icono: 'ti-arrow-down-circle', grupo: 'Créditos Cooperativa', f: { desde: cx ? '' : `${C.hoy().slice(0, 4)}-01-01`, hasta: '', estado: '' }, empresa: () => { sel = nuevo = previa = cx = null; },

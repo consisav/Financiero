@@ -792,5 +792,11 @@
  "empleado {*}": "Mitarbeiter {*}",
  "beneficiario": "Empfänger",
  "cuenta del beneficiario": "Konto des Empfängers",
- "La consulta no trae la comisión del banco: se propone la de la transferencia anterior ({*}). Corrígela o quítala si no se cobró.": "Die Abfrage enthält die Bankgebühr nicht: Die der vorherigen Überweisung wird vorgeschlagen ({*}). Korrigiere oder entferne sie, wenn sie nicht berechnet wurde."
+ "La consulta no trae la comisión del banco: se propone la de la transferencia anterior ({*}). Corrígela o quítala si no se cobró.": "Die Abfrage enthält die Bankgebühr nicht: Die der vorherigen Überweisung wird vorgeschlagen ({*}). Korrigiere oder entferne sie, wenn sie nicht berechnet wurde.",
+ "Cargando la información…": "Informationen werden geladen…",
+ "La información está tardando más de lo normal.": "Die Informationen brauchen länger als gewöhnlich.",
+ "Volver a intentar": "Erneut versuchen",
+ "esta pantalla todavía no está disponible.": "diese Ansicht ist noch nicht verfügbar.",
+ "Recepción de mercadería: esta pantalla todavía no está disponible.": "Wareneingang: Diese Ansicht ist noch nicht verfügbar.",
+ "Notas de crédito de proveedores: esta pantalla todavía no está disponible.": "Lieferantengutschriften: Diese Ansicht ist noch nicht verfügbar."
 }

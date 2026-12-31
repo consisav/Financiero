@@ -19,6 +19,23 @@
   const seleccion = { org: null, loc: null };
 
   // Arma la pantalla y devuelve sus piezas y datos comunes.
+  // Catálogo de bancos de todas las empresas (miles de registros): se lee una vez y sirve para todas las pantallas durante diez minutos.
+  const catalogo = { de: null, t: 0, p: null };
+  function leerBancos(sb, yo, nuevo) {
+    if (!nuevo && catalogo.p && catalogo.de === yo.id && Date.now() - catalogo.t < 6e5) return catalogo.p;
+    const pagina = (i) => sb.from('bancos').select('*').order('codigo').order('id').range(i, i + 999);
+    const p = (async () => {
+      const out = [];
+      for (let i = 0; ; i += 5000) {
+        const rs = await Promise.all([0, 1, 2, 3, 4].map((k) => pagina(i + k * 1000))), mal = rs.find((r) => r.error);
+        if (mal) { if (catalogo.p === p) catalogo.p = null; return { data: null, error: mal.error }; }
+        rs.forEach((r) => out.push(...(r.data || []))); if ((rs[4].data || []).length < 1000) return { data: out, error: null };
+      }
+    })();
+    Object.assign(catalogo, { de: yo.id, t: Date.now(), p }); p.catch(() => { if (catalogo.p === p) catalogo.p = null; });
+    return p;
+  }
+
   function montar(cont, { titulo, icono, clase = '', grupo = 'Bancos' }) {
     const sb = window.FIN.sb;
     const yo = window.FIN.perfil();
@@ -59,7 +76,8 @@
         sb.from('monedas').select('id, codigo, nombre, simbolo, iso').eq('activo', true).order('codigo'),
         sb.from('tipos_cambio').select('moneda_id, valor_venta, fecha').order('fecha', { ascending: false }).limit(200),
         // Cada empresa tiene su catálogo de bancos: juntos pasan de las 1,000 filas que da una consulta, por eso se leen por partes.
-        window.UI.todo(sb.from('bancos').select('*').order('codigo').order('id')),
+        // Las pantallas que no los necesitan para mostrarse (bancosDespues) no los esperan.
+        ctx.bancosDespues ? { data: [], error: null } : leerBancos(sb, yo),
         sb.from('cuentas_bancarias').select('id').limit(1)
       ]);
       if (b.error || prueba.error) {
@@ -78,6 +96,7 @@
       }
       ctx.monedas = (m.data || []).map((x) => ({ ...x, cambio: x.iso === 'GTQ' ? 1 : Number((tc.data || []).find((c) => c.moneda_id === x.id)?.valor_venta || 1) }));
       ctx.bancos = b.data || [];
+      ctx.bancosListos = ctx.bancosDespues ? leerBancos(sb, yo).then((r) => { ctx.bancos = r.data || []; }, () => {}) : Promise.resolve();
       if (!seleccion.org) seleccion.org = ctx.organizaciones[0]?.id || null;
       if (ctx.localidad(seleccion.loc)) seleccion.org = ctx.localidad(seleccion.loc).organizacion_id;
       if (!ctx.localidades.some((x) => x.id === seleccion.loc && x.organizacion_id === seleccion.org)) {
@@ -547,7 +566,7 @@
           if (d.siglas) d.siglas = d.siglas.toUpperCase();
           const r = b ? await sb.from('bancos').update(d).eq('id', b.id) : await sb.from('bancos').insert({ ...d, localidad_id: seleccion.loc });
           if (r.error) throw /bancos_localidad_codigo_uk/.test(r.error.message) ? new Error('Ya existe un banco con ese código en la localidad.') : /bancos_localidad_nombre_uk/.test(r.error.message) ? new Error('Ya existe un banco con ese nombre en la localidad.') : r.error;
-          const { data } = await window.UI.todo(sb.from('bancos').select('*').order('codigo').order('id'));
+          const { data } = await leerBancos(sb, yo, true);
           ctx.bancos = data || [];
           window.FIN.aviso('Banco guardado');
           pintarMaestro();

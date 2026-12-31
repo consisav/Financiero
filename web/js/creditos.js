@@ -243,7 +243,9 @@
   // Los filtros llevan data-f="nombre"; si cambia uno con data-leer se vuelve a leer, si no solo se dibuja.
   function pantalla(cont, op) {
     const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: `cre-esp ${op.dos ? 'cre-dos' : 'bm-solo cre-uno'}`, grupo: op.grupo });
-    const f = { ...(op.f || {}) }; let turno = 0;
+    const f = { ...(op.f || {}) }; let turno = 0; ctx.bancosDespues = true;
+    // Si algo falla, se dice qué pasó y se puede volver a intentar: la pantalla nunca queda en blanco.
+    const fallo = (e) => { if (!cont.isConnected) return; console.error(e); falta(ctx, e); ctx.pDet.firstElementChild?.insertAdjacentHTML('beforeend', '<p class="vacio"><button type="button" class="boton secundario-sm" data-otra>Volver a intentar</button></p>'); };
     ctx.espacio.classList.remove('ta-apilado');
     ctx.f = f; ctx.ed = edita();
     const filtros = () => {
@@ -255,9 +257,9 @@
     ctx.recargar = async () => {
       const t = ++turno;
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', op.icono); return; }
-      try { await op.cargar(ctx, f); } catch (e) { if (t === turno) { ctx.filtros(''); falta(ctx, e); } return; }
+      try { await op.cargar(ctx, f); } catch (e) { if (t === turno) { ctx.filtros(''); fallo(e); } return; }
       if (t !== turno || !cont.isConnected) return;
-      filtros(); await ctx.pintar();
+      try { filtros(); await ctx.pintar(); } catch (e) { if (t === turno) fallo(e); }
     };
     let espera;
     cont.addEventListener('input', (e) => { if (e.target.dataset.f !== 'q') return; f.q = e.target.value; clearTimeout(espera); espera = setTimeout(() => ctx.pintar(), 220); });
@@ -272,6 +274,7 @@
       op.cambio?.(e, ctx, f);
     });
     cont.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-otra]')) { ctx.pDet.innerHTML = '<p class="vacio">Cargando…</p>'; return iniciar(); }
       const b = e.target.closest('[data-a]');
       if (b?.dataset.a === 'foto') return ctx.pDet.querySelector('.cre-foto-m input')?.click();
       if (b && !b.disabled) {
@@ -283,7 +286,8 @@
       const t = e.target.closest('.cre-tj'); if (t && ctx.pMae.contains(t)) { f.sel = Number(t.dataset.id); return ctx.pintar(true); }
       op.clic?.(e, ctx, f);
     });
-    (async () => { if (await ctx.cargarBase()) { ctx.nombreCuentaBancaria ||= (b) => b.nombre; await op.base?.(ctx); await ctx.recargar(); } })();
+    async function iniciar() { try { if (await ctx.cargarBase()) { ctx.nombreCuentaBancaria ||= (b) => b.nombre; await op.base?.(ctx); await ctx.recargar(); } } catch (e) { fallo(e); } }
+    iniciar();
     return ctx;
   }
   const fSel = (k, t, op, { leer, todos } = {}) => `<label class="campo"><span>${t}</span><select data-f="${k}" ${leer ? 'data-leer' : ''}>${todos ? `<option value="">${todos}</option>` : ''}${lista2(op).map(([a, x]) => `<option value="${esc(String(a))}">${esc(x)}</option>`).join('')}</select></label>`;

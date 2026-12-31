@@ -791,5 +791,11 @@
  "empleado {*}": "employee {*}",
  "beneficiario": "beneficiary",
  "cuenta del beneficiario": "beneficiary account",
- "La consulta no trae la comisión del banco: se propone la de la transferencia anterior ({*}). Corrígela o quítala si no se cobró.": "The inquiry does not include the bank fee: the one from the previous transfer is proposed ({*}). Correct or remove it if it was not charged."
+ "La consulta no trae la comisión del banco: se propone la de la transferencia anterior ({*}). Corrígela o quítala si no se cobró.": "The inquiry does not include the bank fee: the one from the previous transfer is proposed ({*}). Correct or remove it if it was not charged.",
+ "Cargando la información…": "Loading the information…",
+ "La información está tardando más de lo normal.": "The information is taking longer than usual.",
+ "Volver a intentar": "Try again",
+ "esta pantalla todavía no está disponible.": "this screen is not available yet.",
+ "Recepción de mercadería: esta pantalla todavía no está disponible.": "Goods receipt: this screen is not available yet.",
+ "Notas de crédito de proveedores: esta pantalla todavía no está disponible.": "Supplier credit notes: this screen is not available yet."
 }

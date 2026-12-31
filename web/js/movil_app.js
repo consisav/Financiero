@@ -182,9 +182,13 @@
   }
   // El nombre de la pantalla ya sale en el encabezado: se oculta el título repetido.
   function repetido(v) {
-    const { p } = actual(), z = $('pantalla'); if (!p || !z || z.querySelector('.mb-repetido')) return; const n = plano(p.nombre).replace(/[^a-z0-9]/g, '');
+    const { p } = actual(), z = $('pantalla'); if (!p || !z) return;
+    // Solo se oculta un bloque que no tenga nada más que el título: ni datos ni partes que se llenan después.
+    const PARTES = 'button, input, select, table, svg:not(.ti), textarea, canvas, section, article, form, [class*="ta-cuerpo"], .bk-filtros', solo = (e) => !e.matches('section, article, form, .bk-filtros, .ta-espacio') && !e.querySelector(PARTES) && e.textContent.trim().length < p.nombre.length + 70;
+    const ya = z.querySelector('.mb-repetido'); if (ya) { if (/^H[1-3]$/.test(ya.tagName) || solo(ya)) return; ya.classList.remove('mb-repetido'); }
+    const n = plano(p.nombre).replace(/[^a-z0-9]/g, '');
     const h = [...z.querySelectorAll('h1, h2, h3')].slice(0, 2).find((x) => visible(x) && !x.closest('.modal') && plano(x.textContent).replace(/[^a-z0-9]/g, '') === n); if (!h) return;
-    let e = h; while (e.parentElement !== z && !e.parentElement.querySelector('button, input, select, table, svg:not(.ti), textarea') && e.parentElement.textContent.trim().length < p.nombre.length + 70) e = e.parentElement; e.classList.add('mb-repetido');
+    let e = h; while (e.parentElement !== z && solo(e.parentElement)) e = e.parentElement; e.classList.add('mb-repetido');
   }
   // Valores cortados con «…»: se muestran completos.
   // Primero se miden todos y al final se marcan: marcar mientras se mide congelaba el teléfono en listas de miles de renglones.
