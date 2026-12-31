@@ -235,7 +235,7 @@
     const pv = window.PROV.usar(ctx, cont, async () => { await leerProv(); if (f.tab !== 'boletas') { f.tab = 'boletas'; filtros(); } await elegir(visibles().some((x) => x.id === sel) ? sel : visibles()[0]?.id ?? null); });
     const { sb } = ctx, aviso = (t) => window.FIN.aviso(t);
     const f = { tab: 'boletas', pal: 'pagos', con: 'lista', anio: Number(fmt.hoy().slice(0, 4)), mes: 0, sit: '', buscar: '' };
-    let cuentas = [], contables = [], provs = [], aprendidas = new Map(), lista = [], sel = null, det = null, asiento = null, reglas = null, rev = [], act = -1, avance = '', ocupado = false, editando = false, pend = null, turno = 0, avisosLiq = [], cx = null, revs = [], repes = [], rep = null, abrir = Number(extra) || null;
+    let cuentas = [], contables = [], provs = [], aprendidas = new Map(), lista = [], sel = null, det = null, asiento = null, reglas = null, rev = [], act = -1, avance = '', ocupado = false, editando = false, pend = null, turno = 0, avisosLiq = [], cx = null, revs = [], repes = [], resumen = null, rep = null, abrir = Number(extra) || null;
     const MESES = ['Todos', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     const etqP = (p) => `${p.nombre_comercial || p.nombre_fiscal || ''} — ${p.codigo}`, provDe = (id) => provs.find((p) => p.id === id);
     const cb = (id) => cuentas.find((c) => c.id === Number(id)), simDe = (id) => ctx.moneda(cb(id)?.moneda_id)?.simbolo || 'Q';
@@ -250,7 +250,7 @@
       await empresa();
     }
     async function empresa() {
-      rev = []; act = -1; rep = null; avisosLiq = []; det = null; sel = null; asiento = null; editando = false; pend = null; cx = null; revs = []; repes = []; f.sit = '';
+      rev = []; act = -1; rep = null; avisosLiq = []; det = null; sel = null; asiento = null; editando = false; pend = null; cx = null; revs = []; repes = []; resumen = null; f.sit = '';
       filtros(); ctx.pDet.innerHTML = '<p class="vacio">Cargando…</p>'; if (!ctx.sel.loc) return;
       const loc = ctx.sel.loc;
       const [cs, ct, pv, ap] = await Promise.all([ctx.cuentasBancarias(), ctx.cuentasContables(), window.UI.todo(sb.from('proveedores').select('id, codigo, nombre_comercial, nombre_fiscal, titular_cuenta, cuenta_bancaria, nit').eq('localidad_id', loc).order('nombre_comercial').order('id')),
@@ -387,12 +387,12 @@
     // ---------- Arrastrar y leer ----------
     async function leer(files) {
       if (ocupado || !ctx.admin) return; const xs = [...files]; ocupado = true; editando = false; pend = null; if (!enRev()) { det = null; sel = null; }
-      let n = 0; const antes = rev.length; repes = [];
+      let n = 0; const antes = rev.length, mal = []; repes = []; resumen = null;
       for (const file of xs) {
         n += 1; const paso = (t) => { avance = `${xs.length > 1 ? `Boleta ${n} de ${xs.length} · ` : ''}${t}`; const e = cont.querySelector('.bbp-av'); if (e) e.textContent = avance; }; paso(`Leyendo ${file.name}…`); if (n === 1) pintar();
         const tipo = file.type || (/\.pdf$/i.test(file.name) ? 'application/pdf' : '');
-        if (!TIPOS_OK.includes(tipo)) { aviso(`${file.name}: arrastra un PDF o una fotografía (JPG, PNG o WebP).`); continue; }
-        if (file.size > 10485760) { aviso(`${file.name}: el archivo pasa de 10 MB.`); continue; }
+        if (!TIPOS_OK.includes(tipo)) { mal.push({ archivo: file.name, motivo: 'No es un PDF ni una fotografía (JPG, PNG o WebP)' }); continue; }
+        if (file.size > 10485760) { mal.push({ archivo: file.name, motivo: 'El archivo pasa de 10 MB' }); continue; }
         // Un archivo puede traer varias boletas (varios comprobantes o procesos).
         const base = { archivo: file, lineas: [], lote: '', fecha: '', monto_total: null, cuenta_bancaria_id: null, localidad_id: ctx.sel.loc, sel: true }, huella = await huellaDe(file); let leidas = [], fallo = '';
         try { leidas = await window.BOLETA_LECTOR.leer(file, paso); } catch (e) { fallo = `No se pudo leer: ${e?.message || e}. Completa los datos a mano.`; }
@@ -418,7 +418,9 @@
         }
       }
       ocupado = false; avance = '';
-      if (repes.length) aviso(`${repes.length === 1 ? 'El documento ya estaba ingresado: no se procesó' : `${repes.length} documentos ya estaban ingresados: no se procesaron`} de nuevo.`);
+      const nuevas = rev.slice(antes).map((r) => ({ archivo: r.archivo.name, lote: r.lote, valor: r.monto_total, motivo: motivoRev(r) }));
+      resumen = { fase: 'carga', ok: nuevas.filter((x) => !x.motivo).map((x) => ({ ...x, motivo: 'Lista para registrar' })), am: nuevas.filter((x) => x.motivo), mal: [...repes.map((x, i) => ({ archivo: x.archivo, lote: x.lote, valor: x.valor, motivo: dupTxt(x), rep: i })), ...mal] };
+      if (resumen.mal.length || xs.length > 1) { aviso(`${cuenta(resumen)}${cuentaMal(resumen)}.`); verResumen(); }
       // Si nada es nuevo, se muestra la boleta que ya estaba.
       if (rev.length === antes) { const y = repes.find((x) => x.boleta), k = repes.find((x) => x.carga); if (y) return abrirIngresada(y.boleta); const i = k ? rev.findIndex((r) => r.carga_id === k.carga.id) : -1; if (i >= 0) return elegirRev(i); if (!enRev()) return elegir(visibles()[0]?.id ?? null); } else { const k = rev.findIndex((r, i) => i >= antes && !r.ya && estadoRev(r)[0] !== 'ok'); act = k >= 0 ? k : antes; sel = null; det = null; }
       await verAsiento(); pintar();
@@ -438,10 +440,32 @@
     async function yaIngresada(r) {
       const x = await consultar(r), igual = rev.find((y) => y.lote && y.lote === r.lote && y.cuenta_bancaria_id === r.cuenta_bancaria_id && (r.cuenta_bancaria_id || y.huella === r.huella));
       if (!x.boleta && !x.carga && !igual) return false;
-      repes.push({ archivo: r.archivo.name, lote: r.lote, boleta: x.boleta, carga: x.boleta ? null : x.carga || { id: igual.carga_id, lote: igual.lote, archivo: igual.archivo.name, usuario: igual.cargada_por, en: igual.cargada_en } }); return true;
+      // Boleta registrada con una lectura incompleta y sin contabilizar: se ofrece completarla, sin crear otra.
+      let corregir = false; if (x.boleta && ctx.admin && esNota(r)) { const { data: b } = await sb.from('banco_boletas_vista').select('id, datos, nota_folio, estado').eq('id', x.boleta.id).limit(1); corregir = !!b?.[0] && !b[0].datos && !b[0].nota_folio && b[0].estado === 'REGISTRADA'; }
+      repes.push({ corregir, valor: r.monto_total, archivo: r.archivo.name, lote: r.lote, boleta: x.boleta, carga: x.boleta ? null : x.carga || { id: igual.carga_id, lote: igual.lote, archivo: igual.archivo.name, usuario: igual.cargada_por, en: igual.cargada_en } }); return true;
     }
     async function abrirIngresada(b) { f.tab = 'boletas'; f.mes = 0; f.sit = ''; f.buscar = ''; const a = Number(String(b.fecha).slice(0, 4)); if (a !== f.anio || !lista.some((x) => x.id === b.id)) { f.anio = a; act = -1; return cargar(b.id); } filtros(); return elegir(b.id); }
-    const repesHtml = () => (!repes.length ? '' : `<div class="bbp-repes" role="status"><b>${ico('ti-copy-off')} ${repes.length === 1 ? `El documento ${esc(repes[0].archivo)} ya fue ingresado` : `${repes.length} documentos ya fueron ingresados`}: no se ${repes.length === 1 ? 'procesó' : 'procesaron'} de nuevo</b><ul>${repes.map((x, i) => `<li>${repes.length > 1 ? `<span>${esc(x.archivo)}</span> ` : ''}<small>${x.boleta ? `Boleta ${x.boleta.numero} · lote ${esc(x.boleta.lote)} · ${esc(simDe(x.boleta.cuenta_bancaria_id))} ${m2(x.boleta.valor)} · registrada el ${fmt.fechaHora(x.boleta.en)} por ${esc(x.boleta.usuario || '')}` : `Lote ${esc(x.carga.lote || '—')} · cargado${x.carga.en ? ` el ${fmt.fechaHora(x.carga.en)} por ${esc(x.carga.usuario || '')}` : ''}, pendiente de registrar`}</small> <button type="button" class="rp-enlace" data-repe="${i}">${ico('ti-eye')} Ver ${x.boleta ? 'la boleta' : 'la revisión'}</button></li>`).join('')}</ul><button type="button" class="icono-boton" data-a="repes-x" aria-label="Cerrar el aviso">${ico('ti-x')}</button></div>`);
+    // Resumen de la carga o del registro: cuántos documentos pasaron, cuáles no y por qué. Los duplicados dicen de qué documento son copia.
+    const plu = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+    const dupTxt = (x) => { const o = x.boleta || x.carga; return x.boleta ? `Duplicado: ya registrado en la boleta ${x.boleta.numero}, lote ${o.lote}, ${simDe(o.cuenta_bancaria_id)} ${m2(o.valor)}, el ${fmt.fechaHora(o.en)}${o.usuario ? ` por ${o.usuario}` : ''}` : `Duplicado: ya cargado con ${o.archivo || 'otro archivo'}, lote ${o.lote || '—'}`; };
+    // Lo que le falta a una boleta cargada; vacío si está lista.
+    function motivoRev(r) {
+      const im = impide(r); if (im) return im; const xs = [], n = r.lineas.filter((l) => falla(l) === 'prov').length; if (r.manual && !r.lineas.length) xs.push('No se reconoció el contenido del documento');
+      const f = faltan(r).map((k) => PROVISIONAL[k]); if (f.length) xs.push(`Falta ${f.join(', ')}`); if (n) xs.push(n === 1 ? 'Falta el proveedor o la cuenta contable' : `Falta el proveedor o la cuenta contable de ${n} pagos`);
+      if (r.lineas.some((l) => falla(l) === 'suma')) xs.push('Las facturas no suman lo pagado'); if (r.notas?.length && !r.nota_enlazar_id && !r.nota_nueva) xs.push('Confirma si es la nota que ya está en bancos'); if (!xs.length && estadoRev(r)[0] !== 'ok') xs.push(faltaTxt(r) || estadoRev(r)[1]); return xs.join(' · ');
+    }
+    const FASE = { carga: { t: 'Resumen de la carga', si: ['documento cargado', 'documentos cargados'], no: ['no se cargó', 'no se cargaron'], ok: 'Listos para registrar', mal: 'No se cargaron', am: 'Cargados con datos pendientes de aplicar' }, registro: { t: 'Resumen del registro', si: ['boleta registrada', 'boletas registradas'], no: ['no se registró', 'no se registraron'], ok: 'Registradas y completas', mal: 'No se registraron', am: 'Registradas y pendientes de aplicar' } };
+    const cuenta = (z) => { const n = z.ok.length + z.am.length; return `${n} de ${n + z.mal.length} ${FASE[z.fase].si[1]}`; };
+    const cuentaMal = (z) => (z.mal.length ? ` · ${plu(z.mal.length, ...FASE[z.fase].no)}` : '') + (z.am.length ? ` · ${plu(z.am.length, 'pendiente de aplicar', 'pendientes de aplicar')}` : '');
+    function verResumen() {
+      const z = resumen, F = FASE[z.fase]; if (!z) return;
+      window.DETALLE.abrir(async () => { const col = window.DETALLE.col, cs = (t) => [col('Documento'), col('Lote'), col(t), col('Valor', 'monto')], fs = (xs) => xs.map((x) => ({ valores: [x.archivo, x.lote || '—', x.motivo, x.valor == null ? '' : q2(x.valor)] }));
+        return { titulo: F.t, sub: `${cuenta(z)}${cuentaMal(z)}`, columnas: [col('Resultado'), col('Documentos', 'entero')], filas: [{ valores: [F.ok, z.ok.length] }, { valores: [F.am, z.am.length] }, { valores: [F.mal, z.mal.length] }, { valores: ['Total', z.ok.length + z.am.length + z.mal.length], tipo: 'total' }],
+          secciones: [[F.mal, z.mal, 'Por qué no'], [F.am, z.am, 'Qué falta'], [F.ok, z.ok, 'Resultado']].filter((x) => x[1].length).map(([titulo, xs, t]) => ({ titulo, columnas: cs(t), filas: fs(xs) })),
+          nota: z.am.length ? 'Lo pendiente de aplicar no afecta bancos ni contabilidad hasta que se completa.' : '' }; });
+      [...document.querySelectorAll('.dt-velo')].at(-1)?.classList.add('bbp-resumen');
+    }
+    const repesHtml = () => (!resumen || !(resumen.mal.length || resumen.am.length) ? '' : `<div class="bbp-repes" role="status"><b>${ico('ti-list-check')} ${cuenta(resumen)}${cuentaMal(resumen)}</b> <button type="button" class="rp-enlace" data-a="resumen">${ico('ti-report')} Ver resumen</button>${resumen.mal.length && resumen.mal.length <= 3 ? `<ul>${resumen.mal.map((x) => `<li><span class="notranslate">${esc(x.archivo)}</span> <small>${esc(x.motivo)}</small>${x.rep != null ? ` <button type="button" class="rp-enlace" data-repe="${x.rep}">${ico('ti-eye')} Ver ${repes[x.rep].boleta ? 'la boleta' : 'el original'}</button>${repes[x.rep].corregir ? ` <button type="button" class="rp-enlace" data-a="completar-ya" data-corrige="${x.rep}" title="Lee de nuevo el documento de esa boleta para que la completes y la guardes">${ico('ti-refresh')} Completar la boleta ${repes[x.rep].boleta.numero}</button>` : ''}` : ''}</li>`).join('')}</ul>` : ''}<button type="button" class="icono-boton" data-a="repes-x" aria-label="Cerrar el aviso">${ico('ti-x')}</button></div>`);
     // Paso 1: el documento y lo que se leyó de él quedan guardados aunque se cierre la pantalla.
     const datosDe = (r) => ({ datos: r.datos, lector: r.lector, banco: r.banco, huella: r.huella, banco_documento: r.banco_documento, tipo_cambio: r.tipo_cambio, tcDe: r.tcDe, tcFijo: r.tcFijo, nota_enlazar_id: r.nota_enlazar_id, nota_nueva: r.nota_nueva, notaKey: r.notaKey, empresa: r.empresa, convenio: r.convenio, tipo_convenio: r.tipo_convenio, usuario_creador: r.usuario_creador, cuenta_debitar: r.cuenta_debitar, cuenta_bancaria_id: r.cuenta_bancaria_id, lote: r.lote, fecha: r.fecha || null, fecha_creacion: r.fecha_creacion, fecha_aplicacion: r.fecha_aplicacion, operaciones: r.operaciones, moneda: r.moneda,
       monto_total: r.monto_total, observaciones: r.observaciones, manual: r.manual, ocr: r.ocr, avisos: r.avisos, lineas: r.lineas.map((l) => ({ ...l, facturas: l.facturas.map((x) => ({ numero: x.numero, compra_id: x.compra_id, abono: q2(x.abono) })) })) });
@@ -478,14 +502,14 @@
     const faltan = (r) => [!r.cuenta_bancaria_id && 'cuenta', !r.lote && 'lote', !r.fecha && 'fecha', r.monto_total > 0 && r.lineas.length && !cuadraTotal(r) && 'monto'].filter(Boolean);
     const faltaTxt = (r) => { const xs = faltan(r).map((k) => PROVISIONAL[k]); return xs.length ? `Falta ${xs.join(', ')}: puedes completarlo ahora o registrarla y dejarla pendiente de aplicar.` : ctx.moneda(cb(r.cuenta_bancaria_id)?.moneda_id)?.iso !== 'GTQ' && !(Number(r.tipo_cambio) > 0) ? 'Falta el tipo de cambio de la boleta.' : ''; };
     function impide(r) {
-      if (r.ya) return `El lote ya está registrado (boleta ${r.ya}).`; if (r.otra) return 'La boleta pertenece a otra empresa.';
-      if (rev.some((x) => x !== r && rev.indexOf(x) < rev.indexOf(r) && x.lote && x.lote === r.lote && x.cuenta_bancaria_id === r.cuenta_bancaria_id)) return 'El mismo lote está repetido en la revisión.';
+      if (r.ya) return `No se registra: está duplicado, ya es la boleta ${r.ya}.`; if (r.otra) return 'La boleta pertenece a otra empresa.';
+      if (rev.some((x) => x !== r && rev.indexOf(x) < rev.indexOf(r) && x.lote && x.lote === r.lote && x.cuenta_bancaria_id === r.cuenta_bancaria_id)) return 'No se registra: está duplicado en esta lista.';
       if (!(Number(r.monto_total) > 0) && !(suma(r) > 0)) return 'Escribe el valor de la boleta.'; if (!cuentas.length) return 'La empresa no tiene cuentas bancarias.';
       // Al corregir una boleta guardada, lo que falta sí se completa.
       if (r.id && faltan(r).length) return faltan(r)[0] === 'monto' ? `El detalle suma ${m2(suma(r))} y la boleta ${m2(r.monto_total)}.` : `Falta ${PROVISIONAL[faltan(r)[0]]}.`; return null;
     }
     function estadoRev(r) {
-      if (r.ya) return ['gr', 'Ya ingresada']; if (impide(r)) return ['rj', 'Por completar']; const xs = r.lineas.map(falla); if (faltaTxt(r) || !r.lineas.length || (r.notas?.length && !r.nota_enlazar_id && !r.nota_nueva)) return ['amb', 'Pendiente de aplicar']; if (r.nota_enlazar_id) return ['ok', 'Se enlaza con su nota'];
+      if (r.ya) return ['gr', 'Duplicada']; if (impide(r)) return ['rj', 'Por completar']; const xs = r.lineas.map(falla); if (faltaTxt(r) || !r.lineas.length || (r.notas?.length && !r.nota_enlazar_id && !r.nota_nueva)) return ['amb', 'Pendiente de aplicar']; if (r.nota_enlazar_id) return ['ok', 'Se enlaza con su nota'];
       return xs.some((x) => x === 'prov' || x === 'suma') ? ['amb', 'Pendiente de aplicar'] : xs.includes('reg') ? ['amb', 'Facturas por registrar'] : ['ok', 'Lista para registrar'];
     }
     async function verAsiento() { const r = r0(), t = ++turno; const a = r ? await asientoDe(sb, r) : null; if (t === turno || r === r0()) asiento = a; }
@@ -509,17 +533,19 @@
     }
     async function registrar() {
       const xs = rev.filter((r) => r.sel && !impide(r)); if (!xs.length) return aviso('Marca al menos una boleta completa.');
-      ocupado = true; pintar(); const errores = [], avisos = []; let ok = 0, conta = 0, ult = null;
+      ocupado = true; repes = []; resumen = null; pintar(); const errores = [], z = { fase: 'registro', ok: [], am: [], mal: [] }; let ok = 0, conta = 0, ult = null;
       for (const r of xs) {
         let ruta = null;
         try {
           await r.cola; const tipo = r.archivo.type || 'application/pdf'; if (!r.ruta) ruta = await subirArchivo(r);
           const { data, error } = await guardarBoleta({ ...carga(r), ruta: r.ruta || ruta, archivo: r.archivo.name, tipo, tamano: r.archivo.size }); if (error) throw error;
-          ok += 1; ult = data.id; r.hecha = true; if (data.contable) conta += 1; else if (data.aviso) avisos.push(`Lote ${r.lote}: ${data.aviso}`);
-        } catch (e) { if (ruta) await sb.storage.from(BUCKET).remove([ruta]); errores.push(`Lote ${r.lote}: ${errorDe(e)}`); }
+          ok += 1; ult = data.id; r.hecha = true; if (data.contable) conta += 1;
+          (data.aviso && !data.contable ? z.am : z.ok).push({ archivo: r.archivo.name, lote: r.lote, valor: r.monto_total, motivo: data.contable ? `Boleta ${data.numero} · nota ${data.contable.folio} · partida ${data.contable.partida}` : data.aviso ? `Boleta ${data.numero} · ${data.aviso}` : `Boleta ${data.numero} · por contabilizar` });
+        } catch (e) { if (ruta) await sb.storage.from(BUCKET).remove([ruta]); errores.push(errorDe(e)); z.mal.push({ archivo: r.archivo.name, lote: r.lote, valor: r.monto_total, motivo: errorDe(e) }); }
       }
       rev = rev.filter((r) => !r.hecha); act = rev.length ? 0 : -1; ocupado = false; marcas.t = 0; rep = null;
-      aviso(`Se registraron ${ok} boleta(s)${conta ? `, ${conta} contabilizada(s)` : ''}.${errores.length ? ` No se pudo: ${errores.join(' · ')}` : ''}${avisos.length ? ` Pendientes de aplicar · ${avisos.join(' · ')}` : ''}`);
+      rev.filter((r) => impide(r)).forEach((r) => z.mal.push({ archivo: r.archivo.name, lote: r.lote, valor: r.monto_total, motivo: impide(r) })); resumen = z; aviso(`${cuenta(z)}${conta ? ` · ${plu(conta, 'contabilizada', 'contabilizadas')}` : ''}${cuentaMal(z)}.`);
+      if (xs.length > 1 || z.mal.length || z.am.length) verResumen();
       const { data: ap } = await window.UI.todo(sb.from('banco_boleta_cuentas').select('cuenta, proveedor_id, cuenta_id').eq('localidad_id', ctx.sel.loc).order('cuenta')); aprender(ap);
       if (errores.length) { await cargar(ult || undefined); return elegirRev(0); }
       if (ult) { const d = xs.find((x) => x.hecha)?.fecha; if (d) f.anio = Number(d.slice(0, 4)); f.mes = 0; f.sit = ''; f.buscar = ''; } await cargar(ult);
@@ -546,7 +572,7 @@
           ${enRev() && !V.esIgss(r) && (r.manual || /igss/i.test(`${r.convenio || ''} ${r.archivo?.name || ''} ${r.lineas.map((l) => `${l.nombre} ${l.descripcion}`).join(' ')}`)) ? `<button type="button" class="boton secundario-sm" data-a="a-igss" title="Usar el formato de las planillas del IGSS">${ico('ti-id')} Es planilla del IGSS</button>` : ''}${r.ruta || r.archivo instanceof File ? `<button type="button" class="boton secundario-sm" data-a="ver">${ico('ti-file-search')} Ver documento</button>` : ''}${acc.join('')}
           ${(enRev() && !r.ya) || editando ? `<button type="button" class="boton secundario-sm" data-a="releer" title="Volver a reconocer el banco, la cuenta y los pagos del documento" ${ocupado ? 'disabled' : ''}>${ico('ti-refresh')} Volver a leer</button>` : ''}${editando ? `<button type="button" class="boton secundario-sm" data-a="cancelar">Cancelar</button><button type="button" class="boton primario-sm" data-a="guardar" ${imp || ocupado ? 'disabled' : ''}>${ico('ti-device-floppy')} Guardar</button>`
           : puede && !contada ? `<button type="button" class="boton secundario-sm" data-a="editar">${ico('ti-pencil')} Modificar</button><button type="button" class="boton secundario-sm rp-peligro" data-a="anular">${ico('ti-ban')} Anular</button>` : ''}${ctx.admin && !enRev() && !editando ? `<button type="button" class="boton secundario-sm rp-peligro" data-a="eliminar" title="Eliminar definitivamente, con justificación">${ico('ti-trash')} Eliminar</button>` : ''}</header>
-        ${repesHtml()}${r.otra && enRev() ? `<p class="cg-aviso">${ico('ti-building')} Esta boleta se debitó de una cuenta de ${esc(ctx.localidad(r.otra)?.nombre_comercial || 'otra empresa')}. <button type="button" class="boton primario-sm" data-a="otra-empresa">Cambiar a esa empresa</button></p>` : ''}${r.ya && enRev() ? `<p class="cg-aviso">${ico('ti-copy-off')} <span>Este documento ya fue ingresado en la boleta ${r.ya}: no se registra otra vez.</span> <button type="button" class="boton secundario-sm" data-a="ver-ya">Ver la boleta</button></p>` : ''}${enRev() || editando ? notaHtml(r) : ''}${[...(r.avisos || []), r.ya ? '' : imp ? imp : enRev() ? faltaTxt(r) : '', enRev() ? dif : '', editando && r.datos?.pendiente?.length ? `Al guardar confirmas lo que se registró de forma provisional: ${r.datos.pendiente.map((k) => PROVISIONAL[k] || k).join(', ')}.` : '', !enRev() && !editando && !contada && r.estado === 'REGISTRADA' && incompletas.has(r.id) ? 'Pendiente de aplicar: falta identificar el proveedor, la cuenta u otro dato. Presiona Modificar para completarla.' : ''].filter(Boolean).map((t) => `<p class="cg-aviso">${ico('ti-alert-triangle')} ${esc(t)}</p>`).join('')}${r.ocr ? `<p class="cg-aviso cg-info">${ico('ti-scan')} Leída de una imagen: compara los datos con el documento.</p>` : ''}
+        ${repesHtml()}${r.otra && enRev() ? `<p class="cg-aviso">${ico('ti-building')} Esta boleta se debitó de una cuenta de ${esc(ctx.localidad(r.otra)?.nombre_comercial || 'otra empresa')}. <button type="button" class="boton primario-sm" data-a="otra-empresa">Cambiar a esa empresa</button></p>` : ''}${r.ya && enRev() ? `<p class="cg-aviso">${ico('ti-copy-off')} <span>No se registra: este documento está duplicado, ya es la boleta ${r.ya}.</span> <button type="button" class="boton secundario-sm" data-a="ver-ya">Ver la boleta</button></p>` : ''}${enRev() || editando ? notaHtml(r) : ''}${[...(r.avisos || []), r.ya ? '' : imp ? imp : enRev() ? faltaTxt(r) : '', enRev() ? dif : '', editando && r.datos?.pendiente?.length ? `Al guardar confirmas lo que se registró de forma provisional: ${r.datos.pendiente.map((k) => PROVISIONAL[k] || k).join(', ')}.` : '', !enRev() && !editando && !contada && r.estado === 'REGISTRADA' && incompletas.has(r.id) ? 'Pendiente de aplicar: falta identificar el proveedor, la cuenta u otro dato. Presiona Modificar para completarla.' : ''].filter(Boolean).map((t) => `<p class="cg-aviso">${ico('ti-alert-triangle')} ${esc(t)}</p>`).join('')}${r.ocr ? `<p class="cg-aviso cg-info">${ico('ti-scan')} Leída de una imagen: compara los datos con el documento.</p>` : ''}
         ${r.estado === 'ANULADA' ? `<p class="cg-aviso">Anulada: ${esc(r.motivo_anulacion)}</p>` : ''}
         ${encabezado(r, opc)}${pasosHtml(enRev() ? { cargada_en: r.cargada_en, cargada_por: r.cargada_por, lineas: r.lineas, datos: r.datos } : r)}${V.barra(r, palDe(r, f.pal), revs.length)}
         <div class="bbp-pc">${paletaHtml(r, f.pal, { a: asiento, cx, revs, ed, extra: pendientes })}${ed && r.manual && !V.esIgss(r) && f.pal === 'pagos' ? `<button type="button" class="boton secundario-sm bbp-mas" data-a="lin-mas">${ico('ti-plus')} Agregar pago</button>` : ''}</div>`;
@@ -620,8 +646,9 @@
       async 'cerrar-b'() { const { error } = await sb.rpc('banco_boleta_paso', { p_boleta: sel, p_paso: 'CERRAR' }); if (error) return aviso(errorDe(error)); rep = null; aviso('Boleta cerrada.'); await cargar(sel); },
       async reabrir() { const m = motivo(`Motivo para reabrir la boleta del lote ${det.lote}:`); if (!m) return; const { error } = await sb.rpc('banco_boleta_paso', { p_boleta: sel, p_paso: 'REABRIR', p_motivo: m }); if (error) return aviso(errorDe(error)); rep = null; aviso('Boleta reabierta.'); await cargar(sel); },
       registrar, async editar() { editando = true; pend = null; det.tcFijo = Number(det.tipo_cambio) > 0; f.pal = f.pal === 'datos' ? 'datos' : 'pagos'; topes(det); await ponerCambio(det); await revisar(det); pintar(); }, cancelar() { elegir(sel); },
-      'ver-ya'() { return abrirIngresada(r0().yaB); }, 'repes-x'() { repes = []; pintar(); },
+      'ver-ya'() { return abrirIngresada(r0().yaB); }, 'repes-x'() { repes = []; resumen = null; pintar(); }, resumen() { verResumen(); },
       'nota-si'() { const r = r0(); r.nota_enlazar_id = r.notas[0].id; r.nota_nueva = false; repintar(true); }, 'nota-no'() { const r = r0(); r.nota_enlazar_id = null; r.nota_nueva = true; repintar(true); },
+      async 'completar-ya'(_l, _i, _j, a) { if (ocupado) return; if (editando) return aviso('Guarda o cancela la modificación.'); const x = repes[Number(a.dataset.corrige)]; repes = []; resumen = null; await abrirIngresada(x.boleta); if (det?.id !== x.boleta.id) return; await A.editar(); return A.releer(); },
       async releer() { const r = r0(); ocupado = true; avance = 'Leyendo el documento…'; pintar(); try { await releer(r); aviso('Documento leído de nuevo.'); } catch (e) { aviso(`No se pudo volver a leer: ${errorDe(e)}`); } ocupado = false; avance = ''; await repintar(true); },
       async pista(l, i, j, a) { const p = l.pistas, v = a.dataset.v, n = Number(v.slice(1)), r = r0(); if (v[0] === 'c') { const { data } = await sb.from('compras_saldo').select(COLS_SALDO).eq('id', p.compras[n].id).maybeSingle(); if (!data) return aviso('La factura ya no está disponible.'); const q = provDeCompra(data); if (!q) return aviso('El proveedor de la factura no está en el catálogo.'); Object.assign(l, { prov: q.id, provTxt: etqP(q), via: 'Factura por pagar del mismo valor', pistas: null, facturas: [tope({ numero: data.documento, compra_id: data.id, c: data, abono: q2(l.monto) }, r)] }); } else { const q = porNombre(p.antes[n].nombre); if (!q) return aviso(`«${p.antes[n].nombre}» no está en los proveedores de la empresa: elige la cuenta contable.`); Object.assign(l, { prov: q.id, provTxt: etqP(q), via: 'Como un pago anterior del mismo valor' }); } await revisar(r); await repintar(true); },
       'cta-mas'(l) { l.verCta = true; pintar(); },

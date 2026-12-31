@@ -11486,7 +11486,9 @@
    "Antes deben existir la cuenta bancaria con su cuenta contable, los proveedores, las compras por pagar y las reglas de contabilización de {empresa}. Solo los usuarios con permiso de edición registran, contabilizan o eliminan; los demás consultan.",
    "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas.",
    "También lee las notas de crédito y de débito que emite el banco. La nota de crédito es dinero recibido (de un cliente o de otra cuenta propia) y entra al banco; la de débito puede ser un pago, un impuesto, una compra de dólares o un traspaso.",
-   "Ningún dato que falte detiene la carga: si no se identifica el proveedor, la cuenta u otro dato, la boleta se registra como «Pendiente de aplicar», sin afectar bancos ni contabilidad, y se completa después."
+   "Ningún dato que falte detiene la carga: si no se identifica el proveedor, la cuenta u otro dato, la boleta se registra como «Pendiente de aplicar», sin afectar bancos ni contabilidad, y se completa después.",
+   "Al terminar cada carga y cada registro se abre un resumen: cuántos documentos pasaron, cuáles quedaron pendientes de aplicar y qué les falta, y cuáles no se cargaron y por qué. «Ver resumen» lo muestra otra vez.",
+   "Un documento duplicado no se registra: el resumen dice de qué boleta o archivo es copia. Si esa boleta quedó con una lectura incompleta, «Completar la boleta» la abre con la lectura nueva para que la guardes."
   ],
   "pasos": [
    "Entra a Caja y Bancos › Procesos › Boletas de Pago a Proveedores y elige {empresa}. La pantalla abre en la pestaña «Boletas»: a la izquierda la lista y a la derecha la boleta elegida.",
