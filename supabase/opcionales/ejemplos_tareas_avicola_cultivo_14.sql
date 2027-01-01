@@ -1,14 +1,14 @@
--- Ejemplos de Tareas y Actividades en la empresa 1-01, para los empleados de Cultivo (201 a 210) y de Avícola (211 a 220):
+-- Ejemplos de Tareas y Actividades para los empleados de Cultivo (201 a 210) en 14-01 y de Avícola (211 a 220) en 14-02:
 --   5 tareas por cada fase (8 del cultivo y 7 de la avícola) durante 3 días, del 29 al 31/12/2026, en el lote que está en esa fase.
 --   Quedan planificadas y con su resultado: unas realizadas, otras no realizadas con su justificación y otras sin marcar.
---   Requiere los scripts 774 y 775. No genera nómina, costos ni pólizas. Si ya están, no hace nada. Se retiran con quitar_ejemplos_tareas_1_01.sql.
+--   Requiere los scripts 774 y 775. No genera nómina, costos ni pólizas. Si ya están, no hace nada. Se retiran con quitar_ejemplos_tareas_14.sql.
 do $$
-declare lc constant bigint := 1; d0 constant date := '2026-12-29'; d1 constant date := '2026-12-31'; org bigint; x record; r record; t bigint; em bigint; lt bigint; iv bigint; gp bigint; lg text; n integer := 0; k integer; ini timestamptz; fin timestamptz; es text; mt bigint; ob text;
+declare lc bigint; d0 constant date := '2026-12-29'; d1 constant date := '2026-12-31'; org bigint; x record; r record; t bigint; em bigint; lt bigint; iv bigint; gp bigint; lg text; n integer := 0; k integer; ini timestamptz; fin timestamptz; es text; mt bigint; ob text;
   u constant text := 'DATOS DE EJEMPLO';
 begin
-  if exists (select 1 from public.nom_tareas where localidad_id = lc and descripcion like 'EJEMPLO · %') then raise notice 'Las tareas de ejemplo ya están cargadas.'; return; end if;
-  select organizacion_id into org from public.localidades where id = lc and codigo = '1-01'; if org is null then raise exception 'La empresa 1-01 no existe.'; end if;
-  perform public.nom_tarea_motivos_int(lc);
+  if exists (select 1 from public.nom_tareas where localidad_id in (882, 883) and descripcion like 'EJEMPLO · %') then raise notice 'Las tareas de ejemplo ya están cargadas.'; return; end if;
+  select min(organizacion_id) into org from public.localidades where (id, codigo) in ((882, '14-01'), (883, '14-02')) having count(*) = 2; if org is null then raise exception 'No están las empresas 14-01 y 14-02.'; end if;
+  perform public.nom_tarea_motivos_int(882), public.nom_tarea_motivos_int(883);
   for x in select * from (values
     ('CUL', 1, 'BANDEJA', 1, '06:30', 60, 204, 'Preparar sustrato y llenar bandejas'),
     ('CUL', 1, 'BANDEJA', 2, '07:30', 45, 205, 'Revisar germinación y anotar fallas'),
@@ -86,6 +86,7 @@ begin
     ('AVI', 7, 'POSTURA 3', 4, '11:00', 40, 219, 'Separar huevo sucio o quebrado'),
     ('AVI', 7, 'POSTURA 3', 5, '14:00', 40, 211, 'Planificar el descarte del lote')
   ) v(sis, fase, fase_n, num, hora, minutos, cod, nombre) loop
+    lc := case x.sis when 'CUL' then 882 else 883 end;
     select id into em from public.nom_empleados where localidad_id = lc and codigo = x.cod and estado <> 'BAJA'; if em is null then raise exception 'No está el empleado de ejemplo %.', x.cod; end if;
     lt := null; iv := null; gp := null;
     if x.sis = 'CUL' then
@@ -95,7 +96,7 @@ begin
     else
       select l.id into lt from public.avi_lotes l join public.avi_fases f on f.localidad_id = lc and f.numero = x.fase and (d0 - l.fecha_nacimiento) / 7 + 1 between f.semana_desde and f.semana_hasta where l.localidad_id = lc and l.estado = 'ACTIVO' and l.es_ejemplo order by l.codigo limit 1;
       select a.galpon_id into gp from public.avi_aves a where a.lote_id = lt and a.galpon_id is not null group by 1 having sum(a.cantidad) > 0 order by sum(a.cantidad) desc limit 1;
-      lg := concat_ws(' · ', (select 'Nave ' || codigo || ' · ' || nombre from public.avi_galpones where id = gp), (select 'Lote ' || codigo from public.avi_lotes where id = lt));
+      lg := concat_ws(' · ', (select 'Galpón ' || codigo || ' · ' || nombre from public.avi_galpones where id = gp), (select 'Lote ' || codigo from public.avi_lotes where id = lt));
     end if;
     -- Planificación
     insert into public.nom_tareas (organizacion_id, localidad_id, codigo, nombre, descripcion, modulo_id, prioridad, frecuencia, cada, hora_inicio, desde, hasta, dias_registro, duracion_min, generada_hasta, invernadero_id, cul_lote_id, galpon_id, avi_lote_id, lugar)
@@ -194,7 +195,7 @@ update public.nom_tareas t set tipo_actividad_id = y.id from (values
     ('EJEMPLO · FASE 7 · POSTURA 3', 'Separar aves de baja postura', 'AVÍCOLA', 'Postura en piso'),
     ('EJEMPLO · FASE 7 · POSTURA 3', 'Separar huevo sucio o quebrado', 'AVÍCOLA', 'Clasificación y empaque de huevo'),
     ('EJEMPLO · FASE 7 · POSTURA 3', 'Planificar el descarte del lote', 'AVÍCOLA', 'Postura en piso')
-) v(d, n, neg, tipo) join public.nom_tarea_tipos y on y.localidad_id = 1 and y.negocio = v.neg and y.nombre = v.tipo
-where t.localidad_id = 1 and t.descripcion = v.d and t.nombre = v.n and t.tipo_actividad_id is null;
+) v(d, n, neg, tipo) join public.nom_tarea_tipos y on y.localidad_id in (882, 883) and y.negocio = v.neg and y.nombre = v.tipo
+where t.localidad_id = y.localidad_id and t.descripcion = v.d and t.nombre = v.n and t.tipo_actividad_id is null;
 select count(distinct t.id) tareas, count(*) actividades, count(*) filter (where r.estado = 'REALIZADA') realizadas, count(*) filter (where r.estado = 'NO REALIZADA') no_realizadas, count(*) filter (where r.estado = 'PENDIENTE') sin_marcar
-from public.nom_tareas t join public.nom_tarea_registros r on r.tarea_id = t.id where t.localidad_id = 1 and t.descripcion like 'EJEMPLO · %';
+from public.nom_tareas t join public.nom_tarea_registros r on r.tarea_id = t.id where t.localidad_id in (882, 883) and t.descripcion like 'EJEMPLO · %';

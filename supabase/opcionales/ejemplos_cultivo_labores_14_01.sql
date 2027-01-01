@@ -1,7 +1,7 @@
--- Diez labores de campo de EJEMPLO para la empresa 1-01, en los lotes «PRUEBA» del Cultivo de Tomate:
+-- Diez labores de campo de EJEMPLO para la empresa 14-01, en los lotes «PRUEBA» del Administración de Cultivos:
 -- 5 hechas (con horas, costo e insumos que salen de bodega), 1 omitida y 4 por hacer (atrasada, de hoy y próximas).
 -- Las fechas se calculan con el día en que se ejecuta. Si ya están cargadas, no hace nada.
--- Se retiran con quitar_ejemplos_cultivo_tomate_1_01.sql (junto con los demás ejemplos).
+-- Se retiran con quitar_ejemplos_cultivo_tomate_14_01.sql (junto con los demás ejemplos).
 begin;
 select set_config('request.jwt.claims', json_build_object('sub', coalesce(auth.uid(), (select id from public.perfiles where activo and es_global and rol_id = 'superadministrador' order by creado_en limit 1)), 'role', 'authenticated')::text, true);
 do $$
@@ -20,12 +20,12 @@ declare
     {"l":"PRUEBA-08","t":"NUTRICIÓN","n":"FERTILIZACIÓN FOLIAR DE LAS BANDEJAS","d":4,"e":"PENDIENTE"}]';
   x jsonb; y jsonb; lt public.cul_lotes; v bigint; ins jsonb; p bigint; b bigint; n integer := 0;
 begin
-  if (select count(*) from public.cul_lotes where localidad_id = 1 and codigo in ('PRUEBA-02','PRUEBA-03','PRUEBA-04','PRUEBA-05','PRUEBA-06','PRUEBA-08') and estado = 'ACTIVO') < 6 then
-    raise exception 'Faltan los lotes de ejemplo activos: ejecuta antes ejemplos_cultivo_tomate_1_01.sql.'; end if;
-  if exists (select 1 from public.cul_labores b join public.cul_lotes l on l.id = b.lote_id where l.localidad_id = 1 and l.codigo like 'PRUEBA-%' and b.nombre in (select z->>'n' from jsonb_array_elements(datos) z)) then
+  if (select count(*) from public.cul_lotes where localidad_id = 882 and codigo in ('PRUEBA-02','PRUEBA-03','PRUEBA-04','PRUEBA-05','PRUEBA-06','PRUEBA-08') and estado = 'ACTIVO') < 6 then
+    raise exception 'Faltan los lotes de ejemplo activos: ejecuta antes ejemplos_cultivo_tomate_14_01.sql.'; end if;
+  if exists (select 1 from public.cul_labores b join public.cul_lotes l on l.id = b.lote_id where l.localidad_id = 882 and l.codigo like 'PRUEBA-%' and b.nombre in (select z->>'n' from jsonb_array_elements(datos) z)) then
     raise notice 'Las labores de ejemplo ya están cargadas.'; return; end if;
   for x in select * from jsonb_array_elements(datos) loop
-    select * into lt from public.cul_lotes where localidad_id = 1 and codigo = x->>'l';
+    select * into lt from public.cul_lotes where localidad_id = 882 and codigo = x->>'l';
     perform public.cul_labor_agregar(lt.id, jsonb_build_object('nombre', x->>'n', 'tipo', x->>'t', 'etapa', public.cul_etapa_de(lt.id, h), 'fecha', h + (x->>'d')::int, 'responsable', 'CUADRILLA DE PRUEBA'));
     select max(id) into v from public.cul_labores where lote_id = lt.id and nombre = x->>'n';
     if x->>'e' = 'HECHA' then
@@ -33,7 +33,7 @@ begin
       for y in select * from jsonb_array_elements(x->'i') loop
         -- La bodega con más existencia de ese producto.
         select i.id, m.bodega_id into p, b from public.cul_insumos i join public.cul_inventario_mov m on m.insumo_id = i.id and m.estado = 'VIGENTE'
-          where i.localidad_id = 1 and i.nombre = y->>0 group by 1, 2 order by sum(m.cantidad) desc limit 1;
+          where i.localidad_id = 882 and i.nombre = y->>0 group by 1, 2 order by sum(m.cantidad) desc limit 1;
         if p is null then raise exception 'No hay existencia de %.', y->>0; end if;
         ins := ins || jsonb_build_object('producto_id', p, 'bodega_id', b, 'cantidad', y->1);
       end loop;

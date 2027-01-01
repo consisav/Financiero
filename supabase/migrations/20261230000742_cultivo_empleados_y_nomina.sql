@@ -136,7 +136,7 @@ create or replace function public.nom_planilla_provisionar(p_id bigint) returns 
 declare p public.nom_planillas; v_l jsonb; v_t numeric;
 begin
   if not public.puede_editar_catalogos() then raise exception 'No tienes permiso para contabilizar planillas.'; end if;
-  select * into p from public.nom_planillas where id = p_id and organizacion_id = any (public.mis_organizaciones()) for update;
+  select * into p from public.nom_planillas where id = p_id and (public.es_superadmin_global() or organizacion_id = any (public.mis_organizaciones())) for update;
   if p.id is null then raise exception 'La planilla no existe.'; end if;
   if p.estado not in ('APROBADA', 'PAGADA') then raise exception 'Aprueba la nómina antes de provisionar sus prestaciones.'; end if;
   if public.salud_partida_vigente(p.localidad_id, 'PROVISIÓN DE NÓMINA', p.id) is not null then raise exception 'Las prestaciones de esta nómina ya están provisionadas.'; end if;
@@ -152,7 +152,7 @@ create or replace function public.nom_planilla_desembolsar(p_id bigint, p jsonb)
 declare n public.nom_planillas; b public.cuentas_bancarias; f date := public.cul_fecha((p->>'fecha')::date); v_m bigint; v_pa bigint; v_cta text; v_ban text; v_med text := coalesce(p->>'medio', 'TRANSFERENCIA'); v_d text;
 begin
   if not public.puede_editar_catalogos() then raise exception 'No tienes permiso para pagar planillas.'; end if;
-  select * into n from public.nom_planillas where id = p_id and organizacion_id = any (public.mis_organizaciones()) for update;
+  select * into n from public.nom_planillas where id = p_id and (public.es_superadmin_global() or organizacion_id = any (public.mis_organizaciones())) for update;
   if n.id is null then raise exception 'La planilla no existe.'; end if;
   if n.estado <> 'PAGADA' then raise exception 'Registra primero el pago de la nómina en Procesar Nómina.'; end if;
   if n.pago_movimiento_id is not null then raise exception 'El pago de esta nómina ya está en Bancos.'; end if;
@@ -176,7 +176,7 @@ create or replace function public.nom_planilla_desembolso_anular(p_id bigint, p_
 declare n public.nom_planillas; v_x text := upper(trim(coalesce(p_motivo, '')));
 begin
   if not public.puede_editar_catalogos() then raise exception 'No tienes permiso para anular pagos.'; end if; if v_x = '' then raise exception 'Escribe el motivo.'; end if;
-  select * into n from public.nom_planillas where id = p_id and organizacion_id = any (public.mis_organizaciones()) for update;
+  select * into n from public.nom_planillas where id = p_id and (public.es_superadmin_global() or organizacion_id = any (public.mis_organizaciones())) for update;
   if n.pago_movimiento_id is null then raise exception 'La nómina no tiene pago en Bancos.'; end if;
   perform public.lot_movimiento_anular_int(n.pago_movimiento_id, v_x);
   if public.salud_partida_vigente(n.localidad_id, 'PAGO DE NÓMINA', n.id) is not null then perform public.salud_descontabilizar_int(n.localidad_id, 'PAGO DE NÓMINA', n.id, v_x); end if;
