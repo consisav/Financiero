@@ -4045,6 +4045,47 @@ td.tk-vacio > .ti { display: block; margin: 0 auto 6px; }
 }
 @media (max-width: 640px) { .md3-g { --c: 2 !important; } .md3-x2, .md3-x3, .md3-x4 { grid-column: 1 / -1; } .md3-edicion .campo[class*="col-"] { grid-column: span 6; } }
 
+/* Ficha de organización y localidad: todos los bloques a la vista, sin desplazamiento */
+.fo-velo { align-items: center; padding: 14px; }
+.modal.ancho.fo { max-width: 1180px; margin: auto; display: flex; flex-direction: column; overflow: hidden; }
+.fo .modal-cab { padding: 12px 20px; gap: 12px; }
+.fo-marca { flex: none; width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; overflow: hidden; background: var(--acento-fondo); color: var(--acento); font-size: 16px; font-weight: 700; letter-spacing: .02em; }
+.fo-marca .ti { font-size: 22px; } .fo-marca img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.fo .modal-cuerpo { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 12px; padding: 14px 20px; background: var(--fondo); }
+.fo-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.fo section { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 12px; align-content: start; padding: 12px 16px 14px; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; }
+.fo-col > section:last-child { flex: 1; }
+.fo .modal-seccion { margin: 0; padding: 0; border: 0; min-height: 24px; }
+.fo .campo { grid-column: span 3; gap: 4px; }
+.fo .campo.col-2 { grid-column: span 2; } .fo .campo.col-4 { grid-column: span 4; } .fo .campo.col-6, .fo-col:last-child .campo:not(.imagen) { grid-column: 1 / -1; }
+.fo .campo :is(input, select, textarea) { font-size: 14px; padding: 8px 11px; } .fo .campo textarea { resize: none; height: 56px; }
+.fo .campo em { font-style: normal; font-size: 11.5px; font-weight: 600; } .fo em.bien { color: var(--ok); } .fo em.mal { color: var(--error); }
+.fo-mapa { margin-left: auto; display: inline-flex; gap: 4px; }
+.fo-mapa > :is(a, button) { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 0; border-radius: 7px; background: none; color: var(--acento); font: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.fo-mapa > [hidden] { display: none; } .fo-mapa > :is(a, button):is(:hover, :focus-visible) { background: var(--acento-fondo); } .fo-mapa .ti { font-size: 15px; }
+.fo section.fo-imagen { grid-template-rows: auto minmax(0, 1fr) auto; align-content: stretch; }
+.fo .imagen-caja { flex: 1; flex-direction: column; align-items: stretch; gap: 8px; }
+.fo .imagen-vista { flex: 1; width: 100%; height: auto; min-height: 92px; position: relative; cursor: pointer; transition: border-color .15s, background .15s; }
+.fo .imagen-vista:is(:hover, :focus-visible, .encima) { border-color: var(--acento); background: var(--acento-fondo); outline: none; }
+.fo .imagen-vista img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
+.fo .imagen-vista img.fo-heredada { opacity: .45; } .fo .fo-heredada + small { position: absolute; bottom: 3px; padding: 0 6px; border-radius: 5px; background: #fff; color: #5a6678; }
+.fo .imagen-botones { flex-flow: row wrap; } .fo .imagen-botones .boton { font-size: 12px; padding: 5px 10px; } .fo .imagen-botones small { display: none; }
+.fo-pie-imagen { grid-column: 1 / -1; font-size: 11.5px; color: var(--tenue); }
+.fo .modal-pie { align-items: center; padding: 12px 20px; }
+.fo-nota { font-size: 12px; color: var(--tenue); } .fo .modal-error { margin: 0 auto 0 12px; font-size: 13px; font-weight: 600; } .fo .modal-error:empty { display: block; }
+@media (min-width: 901px) {
+  .fo-ubicacion { grid-template-rows: auto auto minmax(0, 1fr); align-content: stretch !important; } .fo-ubicacion .campo textarea { flex: 1; min-height: 56px; }
+}
+@media (max-width: 900px) {
+  .fo-velo { align-items: flex-start; } .modal.ancho.fo { overflow: visible; } .fo .modal-cuerpo { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+}
+@media (max-width: 640px) {
+  .modal.ancho.fo { overflow-y: auto; display: block; } .fo .modal-cab { padding: 10px 14px; gap: 9px; } .fo section { padding: 10px 12px 12px; }
+  .fo .campo.col-2 { grid-column: span 3; } .fo .campo.col-4 { grid-column: 1 / -1; }
+  .fo-mapa { gap: 0; } .fo-mapa > :is(a, button) { padding: 3px 5px; } .fo .modal-seccion { flex-wrap: nowrap; gap: 6px; }
+  .fo .modal-pie { position: sticky; bottom: 0; z-index: 3; padding: 10px 14px; background: var(--panel); } .fo .modal-seccion small { display: inline; }
+}
+
 /* Consultar Compras con el encabezado de la Consulta de Cheques: fila 1 Empresa, Proveedor (doble) y
    Clasificación; fila 2 Fecha inicial, Fecha final, Tipo de compra, Orden y Estado. Las tablas conservan su propio formato. */
 .bk-consulta-cheques.cqc-compras .bk-filtros > :nth-child(2) { grid-column: 2; grid-row: 1; }

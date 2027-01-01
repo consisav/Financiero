@@ -48,7 +48,7 @@
   const partes = (texto) => { const p = String(texto || '').trim().toUpperCase().split(/\s+/).filter(Boolean); return [p[0] || '', p.slice(1).join(' ')]; };
 
   window.PERSONAS = {
-    etiqueta,
+    etiqueta, validarNit,
     abrir: (id) => { location.hash = `#/administracion/datos-personas/${id || ''}`; },
     async buscar(texto, organizacionId) {
       const sb = window.FIN.sb;

@@ -1,0 +1,11 @@
+{
+ "* Obligatorio": "* Required",
+ "Haz clic o arrastra aquí una imagen": "Click or drop an image here",
+ "Subir imagen: {*}": "Upload image: {*}",
+ "De la organización": "From the organization",
+ "Válido": "Valid",
+ "Revisa el número": "Check the number",
+ "Usar mi ubicación": "Use my location",
+ "Este navegador no puede dar la ubicación.": "This browser cannot provide the location.",
+ "No se pudo obtener la ubicación. Revisa el permiso del navegador.": "Could not get the location. Check the browser permission."
+}

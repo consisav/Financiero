@@ -1,0 +1,11 @@
+{
+ "* Obligatorio": "* Pflichtfeld",
+ "Haz clic o arrastra aquí una imagen": "Klicken oder Bild hierher ziehen",
+ "Subir imagen: {*}": "Bild hochladen: {*}",
+ "De la organización": "Von der Organisation",
+ "Válido": "Gültig",
+ "Revisa el número": "Nummer prüfen",
+ "Usar mi ubicación": "Meinen Standort verwenden",
+ "Este navegador no puede dar la ubicación.": "Dieser Browser kann den Standort nicht ermitteln.",
+ "No se pudo obtener la ubicación. Revisa el permiso del navegador.": "Der Standort konnte nicht ermittelt werden. Prüfe die Browserberechtigung."
+}

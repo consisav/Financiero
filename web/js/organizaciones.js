@@ -49,6 +49,119 @@
     { nombre: 'municipio_id', etiqueta: 'Ciudad / municipio', tipo: 'select-numero' }
   ];
 
+  // ---------- Ficha en ventana ----------
+  // Organización y localidad se capturan en dos columnas de bloques que caben completos en la pantalla:
+  // identificación y ubicación a la izquierda; contacto e imagen a la derecha.
+  const iniciales = (t) => (String(t || '').toUpperCase().match(/[\p{L}\d]+/gu) || []).filter((p, i, a) => a.length < 3 || p.length > 2).slice(0, 2).map((p) => p[0]).join('');
+  function enFicha(form, { nombre, icono, hereda }) {
+    const velo = form.parentElement, cuerpo = form.querySelector('.modal-cuerpo'), pie = form.querySelector('.modal-pie'), error = form.querySelector('.modal-error');
+    velo.classList.add('fo-velo');
+    form.classList.add('fo');
+    const columnas = [0, 1].map(() => { const c = document.createElement('div'); c.className = 'fo-col'; return c; });
+    let bloque = null, n = 0;
+    [...cuerpo.children].forEach((x) => {
+      if (x.classList.contains('modal-seccion')) { bloque = document.createElement('section'); columnas[n++ % 2].append(bloque); }
+      bloque.append(x);
+    });
+    cuerpo.append(...columnas);
+    form.elements.direccion.closest('section').classList.add('fo-ubicacion');
+    form.querySelectorAll('.modal-seccion, .campo.col-4, .campo.col-6').forEach((x) => x.classList.add('mv-ancho'));   // en teléfono, a todo lo ancho
+    pie.prepend(error);
+    pie.insertAdjacentHTML('afterbegin', '<small class="fo-nota">* Obligatorio</small>');
+
+    // Distintivo de la cabecera: el logo o las iniciales, al momento.
+    const marca = document.createElement('span');
+    marca.className = 'fo-marca';
+    marca.setAttribute('aria-hidden', 'true');
+    form.querySelector('.modal-cab').prepend(marca);
+    const campoNombre = form.elements[nombre];
+    const pintarMarca = () => {
+      const img = form.querySelector('[data-imagen="logo"] .imagen-vista img');
+      const t = iniciales(campoNombre.value);
+      marca.innerHTML = img ? `<img src="${esc(img.src)}" alt="">` : t ? esc(t) : `<i class="ti ${icono}"></i>`;
+    };
+    campoNombre.addEventListener('input', pintarMarca);
+
+    // Imágenes: clic o arrastrar sobre el recuadro; si no hay propia, se ve la heredada.
+    const cajas = [...form.querySelectorAll('[data-imagen]')];
+    cajas.forEach((caja) => {
+      const im = IMAGENES.find((x) => x.campo === caja.dataset.imagen), input = caja.querySelector('input[type=file]'), vista = caja.querySelector('.imagen-vista');
+      const ruta = hereda && hereda[im.columna];
+      const heredar = () => {
+        if (ruta && !vista.querySelector('img')) vista.innerHTML = `<img class="fo-heredada" src="${esc(urlImagen(ruta))}" alt=""><small>De la organización</small>`;
+        pintarMarca();
+      };
+      Object.assign(vista, { tabIndex: 0, title: 'Haz clic o arrastra aquí una imagen' });
+      vista.setAttribute('role', 'button');
+      vista.setAttribute('aria-label', `Subir imagen: ${im.etiqueta}`);
+      vista.addEventListener('click', () => input.click());
+      vista.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+      ['dragover', 'dragleave', 'drop'].forEach((t) => vista.addEventListener(t, (e) => {
+        e.preventDefault();
+        vista.classList.toggle('encima', t === 'dragover');
+        if (t === 'drop' && e.dataTransfer.files.length) { input.files = e.dataTransfer.files; input.dispatchEvent(new Event('change', { bubbles: true })); }
+      }));
+      input.addEventListener('change', heredar);
+      caja.querySelector('[data-quitar]').addEventListener('click', () => { velo.dataset.tocado = '1'; heredar(); });
+      heredar();
+    });
+    const seccionImagen = cajas[0].parentElement, nota = seccionImagen.querySelector('.modal-seccion small');
+    if (nota) { nota.className = 'fo-pie-imagen'; seccionImagen.append(nota); }
+    seccionImagen.querySelector('.modal-seccion').insertAdjacentHTML('beforeend', '<small>PNG, JPG o WebP · máximo 2 MB</small>');
+    seccionImagen.classList.add('fo-imagen');
+
+    // NIT: se revisa el dígito verificador mientras se escribe; solo avisa.
+    const nit = form.elements.nit;
+    if (nit && window.PERSONAS?.validarNit) {
+      const aviso = document.createElement('em');
+      nit.previousElementSibling.append(' ', aviso);
+      const revisar = () => {
+        const pais = form.elements.pais_id.selectedOptions[0]?.textContent, t = nit.value.trim(), ok = window.PERSONAS.validarNit(t);
+        const ver = t.length > 3 && pais === 'Guatemala';
+        aviso.className = ok ? 'bien' : 'mal';
+        aviso.textContent = !ver ? '' : ok ? 'Válido' : 'Revisa el número';
+      };
+      nit.addEventListener('input', revisar);
+      form.addEventListener('change', revisar);
+      form.revisarNit = revisar;
+    }
+
+    // Coordenadas: pegar «14.63, -90.50» o un enlace de mapa llena las dos; también la ubicación del equipo.
+    const lat = form.elements.latitud, lon = form.elements.longitud;
+    if (lat && lon) {
+      const poner = (a, b) => { lat.value = a; lon.value = b; lat.dispatchEvent(new Event('input', { bubbles: true })); };
+      const cab = lat.closest('section').querySelector('.modal-seccion');
+      cab.insertAdjacentHTML('beforeend', `<span class="fo-mapa"><a target="_blank" rel="noopener noreferrer" hidden><i class="ti ti-map-2" aria-hidden="true"></i> <span>Ver mapa</span></a>
+        <button type="button"><i class="ti ti-current-location" aria-hidden="true"></i> <span>Usar mi ubicación</span></button></span>`);
+      const ver = cab.querySelector('a'), aqui = cab.querySelector('button');
+      const enlazar = () => { ver.hidden = lat.value === '' || lon.value === ''; if (!ver.hidden) ver.href = `https://www.google.com/maps?q=${encodeURIComponent(`${lat.value},${lon.value}`)}`; };
+      [lat, lon].forEach((x) => {
+        x.addEventListener('input', enlazar);
+        x.addEventListener('paste', (e) => {
+          const m = e.clipboardData.getData('text').match(/(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/);
+          if (m) { e.preventDefault(); poner(m[1], m[2]); }
+        });
+      });
+      aqui.addEventListener('click', () => {
+        error.textContent = '';
+        if (!navigator.geolocation) { error.textContent = 'Este navegador no puede dar la ubicación.'; return; }
+        aqui.disabled = true;
+        navigator.geolocation.getCurrentPosition((p) => { aqui.disabled = false; poner(p.coords.latitude.toFixed(6), p.coords.longitude.toFixed(6)); },
+          () => { aqui.disabled = false; error.textContent = 'No se pudo obtener la ubicación. Revisa el permiso del navegador.'; }, { enableHighAccuracy: true, timeout: 12000 });
+      });
+      enlazar();
+    }
+
+    // Cerrar con cambios sin guardar pide confirmación.
+    form.addEventListener('input', () => { velo.dataset.tocado = '1'; });
+    const salir = (e) => {
+      if (e.type === 'keydown' ? e.key !== 'Escape' : !e.target.closest('[data-cerrar]')) return;
+      if (velo.dataset.tocado && !window.confirm('Hay cambios sin guardar. ¿Descartarlos?')) { e.stopPropagation(); e.preventDefault(); }
+    };
+    velo.addEventListener('click', salir, true);
+    velo.addEventListener('keydown', salir, true);
+  }
+
   window.PANTALLAS = window.PANTALLAS || {};
   window.PANTALLAS.organizaciones = function (cont) {
     const sb = window.FIN.sb;
@@ -208,7 +321,7 @@
           { nombre: 'logo', etiqueta: 'Logo', tipo: 'imagen', ancho: 3 },
           { nombre: 'eslogan', etiqueta: 'Eslogan', tipo: 'imagen', ancho: 3 }
         ],
-        alPreparar: (form) => cascadaUbicacion(form, valores),
+        alPreparar: (form) => { enFicha(form, { nombre: 'nombre', icono: 'ti-building' }); return cascadaUbicacion(form, valores).then(() => form.revisarNit?.()); },
         alGuardar: async (d) => {
           const imagenes = { logo: d.logo, eslogan: d.eslogan };
           delete d.logo;
@@ -300,7 +413,7 @@
           { nombre: 'logo', etiqueta: 'Logo', tipo: 'imagen', ancho: 3 },
           { nombre: 'eslogan', etiqueta: 'Eslogan', tipo: 'imagen', ancho: 3 }
         ],
-        alPreparar: (form) => cascadaUbicacion(form, valores),
+        alPreparar: (form) => { enFicha(form, { nombre: 'nombre_comercial', icono: 'ti-building-store', hereda: o }); return cascadaUbicacion(form, valores).then(() => form.revisarNit?.()); },
         alGuardar: async (d) => {
           const imagenes = { logo: d.logo, eslogan: d.eslogan };
           delete d.logo;
