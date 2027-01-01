@@ -100,7 +100,7 @@
   const asegurar = async (ctx) => { const r = await ctx.sb.from('nom_jornadas').select('id').eq('localidad_id', ctx.sel.loc).limit(1); if (r.error) throw r.error; if (!r.data.length) await ctx.sb.rpc('nom_asegurar_catalogos_2', { p_localidad: ctx.sel.loc }); };
 
   // ===================== Catálogos =====================
-  window.PANTALLAS['nom-jornadas'] = (cont) => grilla(cont, { titulo: 'Jornadas y horarios', icono: 'ti-clock', tabla: 'nom_jornadas', grupo: 'Nóminas · Catálogos', leer: deLoc('nom_jornadas'), antes: asegurar,
+  window.PANTALLAS['nom-jornadas'] = (cont) => grilla(cont, { titulo: 'Jornadas y horarios', icono: 'ti-clock', tabla: 'nom_jornadas', grupo: 'Nóminas, Planillas y RRHH · Catálogos', leer: deLoc('nom_jornadas'), antes: asegurar,
     ayuda: 'Jornadas de trabajo con sus horas por día y por semana. Las horas por día dan el valor de la hora extra: salario ÷ 30 ÷ horas del día × 1.5 (Código de Trabajo arts. 116, 117 y 121). Asigna la jornada en la ficha de cada empleado.',
     kpis: (f) => [['Jornadas', f.length], ['Activas', f.filter((x) => x.activo).length, 'ec-fin']],
     campos: [{ k: 'codigo', titulo: 'Código', fijoSi: (x) => ['DIURNA', 'MIXTA', 'NOCTURNA'].includes(x.codigo), ancho: 10 }, { k: 'nombre', titulo: 'Nombre', ancho: 22 }, { k: 'horas_dia', titulo: 'Horas por día', tipo: 'numero' }, { k: 'horas_semana', titulo: 'Horas por semana', tipo: 'numero' },
@@ -118,22 +118,22 @@
   const falta402 = (e) => { if (/nom_(tipos_empleado|turnos)/.test(e?.message || '')) throw new Error('Falta ejecutar en Supabase el script 402_nominas_empleado_ficha.sql (ficha del empleado).'); throw e; };
   const deLoc402 = (tabla) => async (ctx) => { const r = await ctx.sb.from(tabla).select('*').eq('localidad_id', ctx.sel.loc).order('codigo'); if (r.error) falta402(r.error); return r.data || []; };
   const asegurar402 = async (ctx) => { const r = await ctx.sb.from('nom_tipos_empleado').select('id').eq('localidad_id', ctx.sel.loc).limit(1); if (r.error) falta402(r.error); if (!r.data.length) await ctx.sb.rpc('nom_asegurar_catalogos_3', { p_localidad: ctx.sel.loc }); };
-  window.PANTALLAS['nom-tipos-empleado'] = (cont) => grilla(cont, { titulo: 'Tipos de empleado', icono: 'ti-user-cog', tabla: 'nom_tipos_empleado', grupo: 'Nóminas · Catálogos', leer: deLoc402('nom_tipos_empleado'), antes: asegurar402,
+  window.PANTALLAS['nom-tipos-empleado'] = (cont) => grilla(cont, { titulo: 'Tipos de empleado', icono: 'ti-user-cog', tabla: 'nom_tipos_empleado', grupo: 'Nóminas, Planillas y RRHH · Catálogos', leer: deLoc402('nom_tipos_empleado'), antes: asegurar402,
     ayuda: 'Clasificación del personal (gerencia, administrativo, operativo, ventas, temporal…). Se asigna en la ficha del empleado, junto a la persona.',
     campos: [{ k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'nombre', titulo: 'Nombre', ancho: 32 }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
     nuevo: (f) => ({ codigo: sigCod(f), nombre: 'NUEVO TIPO' }) });
-  window.PANTALLAS['nom-turnos'] = (cont) => grilla(cont, { titulo: 'Turnos', icono: 'ti-clock-hour-4', tabla: 'nom_turnos', grupo: 'Nóminas · Catálogos', leer: deLoc402('nom_turnos'), antes: asegurar402,
+  window.PANTALLAS['nom-turnos'] = (cont) => grilla(cont, { titulo: 'Turnos', icono: 'ti-clock-hour-4', tabla: 'nom_turnos', grupo: 'Nóminas, Planillas y RRHH · Catálogos', leer: deLoc402('nom_turnos'), antes: asegurar402,
     ayuda: 'Turnos de trabajo con su hora de inicio y de fin. Se asignan en la ficha del empleado junto a la jornada (la jornada da las horas por día para la hora extra). El marcaje de ingresos y salidas se compara con estas horas; la tolerancia son los minutos que no cuentan como tarde.',
     campos: [{ k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'nombre', titulo: 'Nombre', ancho: 26 }, { k: 'hora_inicio', titulo: 'Inicio', tipo: 'hora' }, { k: 'hora_fin', titulo: 'Fin', tipo: 'hora' }, { k: 'almuerzo_inicio', titulo: 'Sale a almuerzo', tipo: 'hora' }, { k: 'almuerzo_fin', titulo: 'Vuelve de almuerzo', tipo: 'hora' }, { k: 'dias_laborales', titulo: 'Días laborales', opciones: ['LUNES A VIERNES', 'LUNES A SÁBADO', 'TODOS LOS DÍAS'] }, { k: 'tolerancia_min', titulo: 'Tolerancia (min)', tipo: 'numero', ancho: 6 }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
     nuevo: (f) => ({ codigo: sigCod(f), nombre: 'NUEVO TURNO', hora_inicio: '08:00', hora_fin: '17:00' }) });
 
-  window.PANTALLAS['nom-bancos-pago'] = (cont) => grilla(cont, { titulo: 'Bancos para el pago', icono: 'ti-building-bank', tabla: 'nom_bancos_pago', grupo: 'Nóminas · Catálogos', leer: deLoc('nom_bancos_pago'),
+  window.PANTALLAS['nom-bancos-pago'] = (cont) => grilla(cont, { titulo: 'Bancos para el pago', icono: 'ti-building-bank', tabla: 'nom_bancos_pago', grupo: 'Nóminas, Planillas y RRHH · Catálogos', leer: deLoc('nom_bancos_pago'),
     ayuda: 'Bancos con los que la empresa acredita la planilla: la cuenta de la empresa y el formato del archivo (Excel, CSV o texto). El nombre del banco debe ser igual al que tiene cada empleado en su ficha.',
     campos: [{ k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'banco', titulo: 'Banco', ancho: 24 }, { k: 'cuenta_empresa', titulo: 'Cuenta de la empresa', ancho: 16 }, { k: 'tipo_cuenta', titulo: 'Tipo', opciones: ['MONETARIA', 'AHORRO'] },
       { k: 'formato', titulo: 'Formato', opciones: ['EXCEL', 'CSV', 'TXT'] }, { k: 'separador', titulo: 'Separador', ancho: 3, mayus: false }, { k: 'encabezado', titulo: 'Encabezado', tipo: 'check' }, { k: 'observaciones', titulo: 'Observaciones', ancho: 26, mayus: false }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
     nuevo: (f) => ({ codigo: sigCod(f), banco: 'NUEVO BANCO' }) });
 
-  window.PANTALLAS['nom-motivos'] = (cont) => grilla(cont, { titulo: 'Motivos de baja y ausencia', icono: 'ti-tags', tabla: 'nom_motivos', grupo: 'Nóminas · Catálogos', leer: async (ctx) => { const r = await ctx.sb.from('nom_motivos').select('*').eq('localidad_id', ctx.sel.loc).order('tipo').order('codigo'); if (r.error) throw r.error; return r.data || []; }, antes: asegurar,
+  window.PANTALLAS['nom-motivos'] = (cont) => grilla(cont, { titulo: 'Motivos de baja y ausencia', icono: 'ti-tags', tabla: 'nom_motivos', grupo: 'Nóminas, Planillas y RRHH · Catálogos', leer: async (ctx) => { const r = await ctx.sb.from('nom_motivos').select('*').eq('localidad_id', ctx.sel.loc).order('tipo').order('codigo'); if (r.error) throw r.error; return r.data || []; }, antes: asegurar,
     ayuda: 'Motivos de baja (renuncia, despido, fin de contrato…) y de ausencia (permisos con o sin goce). «Indemniza» marca los motivos que pagan indemnización (despido injustificado, Código de Trabajo art. 82).',
     kpis: (f) => [['Motivos de baja', f.filter((x) => x.tipo === 'BAJA').length], ['Motivos de ausencia', f.filter((x) => x.tipo === 'AUSENCIA').length]],
     campos: [{ k: 'tipo', titulo: 'Tipo', opciones: ['BAJA', 'AUSENCIA'] }, { k: 'codigo', titulo: 'Código', ancho: 6 }, { k: 'nombre', titulo: 'Nombre', ancho: 30 }, { k: 'indemniza', titulo: 'Indemniza', tipo: 'check' }, { k: 'con_goce', titulo: 'Con goce', tipo: 'check' }, { k: 'base_legal', titulo: 'Base legal', ancho: 26, mayus: false }, { k: 'activo', titulo: 'Activo', tipo: 'check' }],
@@ -211,7 +211,7 @@
       if (k === 'valor') t.value = v ? v.toFixed(2) : '';
     }
   };
-  window.PANTALLAS['nom-tipos-planilla'] = (cont) => grilla(cont, { titulo: 'Tipos de planillas', icono: 'ti-file-spreadsheet', tabla: 'nom_tipos_planilla', grupo: 'Nóminas · Parámetros', leer: async (ctx) => { const r = await deLoc404('nom_tipos_planilla')(ctx); OPN.ok = !r.length || 'factor' in r[0]; return r; }, antes: asegurar404('nom_tipos_planilla'),
+  window.PANTALLAS['nom-tipos-planilla'] = (cont) => grilla(cont, { titulo: 'Tipos de planillas', icono: 'ti-file-spreadsheet', tabla: 'nom_tipos_planilla', grupo: 'Nóminas, Planillas y RRHH · Parámetros', leer: async (ctx) => { const r = await deLoc404('nom_tipos_planilla')(ctx); OPN.ok = !r.length || 'factor' in r[0]; return r; }, antes: asegurar404('nom_tipos_planilla'),
     ayuda: 'Planillas que maneja la empresa: ordinaria mensual o quincenal, Bono 14, aguinaldo, liquidación, extraordinarias y comisiones. Cada tipo indica si calcula IGSS e ISR, si incluye la bonificación incentivo y los descuentos, y si genera la partida contable. Elige un tipo para ver sus «Operaciones por nómina»: la planilla ordinaria toma el tipo ORDINARIA activo de su frecuencia (mensual o quincenal, el de menor código) y aplica sus operaciones a todos los empleados; si la ficha de un empleado ya tiene ese descuento o bonificación, manda la ficha.',
     kpis: (f) => [['Tipos', f.length], ['Ordinarias', f.filter((x) => x.clase === 'ORDINARIA').length, 'ec-fin'], ['Generan partida', f.filter((x) => x.genera_partida).length]],
     get campos() { return [{ k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'nombre', titulo: 'Nombre', ancho: 28 }, { k: 'clase', titulo: 'Clase', opciones: ['ORDINARIA', 'BONO 14', 'AGUINALDO', 'LIQUIDACIÓN', 'EXTRAORDINARIA', 'COMISIONES'] }, { k: 'frecuencia', titulo: 'Frecuencia', opciones: ['MENSUAL', 'QUINCENAL', 'SEMANAL', 'ÚNICA'] },
@@ -229,16 +229,16 @@
     { k: 'basico', titulo: 'Básico', tipo: 'check' }, { k: 'afecto_igss', titulo: 'Afecto IGSS', tipo: 'check' }, { k: 'afecto_isr', titulo: 'Afecto ISR', tipo: 'check' }, { k: 'afecto_prestaciones', titulo: 'Afecto prestaciones', tipo: 'check' }, cuenta, activo];
   const valConcepto = (x) => (num(x.valor) < 0 ? 'El valor no puede ser negativo' : x.calculo === 'PORCENTAJE' && num(x.valor) > 100 ? 'El porcentaje va de 0 a 100' : null);
   const kpiConcepto = (f) => [['Tipos', f.length], ['Básicos', f.filter((x) => x.basico).length, 'ec-fin'], ['Por porcentaje', f.filter((x) => x.calculo === 'PORCENTAJE').length]];
-  window.PANTALLAS['nom-tipos-descuento'] = (cont) => grilla(cont, { titulo: 'Tipos de descuentos', icono: 'ti-receipt-2', tabla: 'nom_conceptos', grupo: 'Nóminas · Parámetros', leer: conceptos('DESCUENTO'),
+  window.PANTALLAS['nom-tipos-descuento'] = (cont) => grilla(cont, { titulo: 'Tipos de descuentos', icono: 'ti-receipt-2', tabla: 'nom_conceptos', grupo: 'Nóminas, Planillas y RRHH · Parámetros', leer: conceptos('DESCUENTO'),
     ayuda: 'Descuentos que se asignan a los empleados (seguro médico, embargos judiciales, cuota sindical, otros). «Cálculo» indica si el valor sugerido es un monto mensual o un porcentaje del salario; se propone al asignarlo en la ficha del empleado. «Básico» lo marca como descuento habitual. El IGSS y el ISR se calculan solos y no van aquí.',
     kpis: kpiConcepto, campos: camposConcepto(), validar: valConcepto,
     nuevo: (f) => ({ codigo: libre('D', [...codConceptos, ...f.map((x) => x.codigo)]), nombre: 'NUEVO DESCUENTO', tipo: 'DESCUENTO', calculo: 'MONTO', afecto_igss: false, afecto_isr: false, afecto_prestaciones: false }) });
-  window.PANTALLAS['nom-tipos-bonificacion'] = (cont) => grilla(cont, { titulo: 'Tipos de bonificaciones', icono: 'ti-gift', tabla: 'nom_conceptos', grupo: 'Nóminas · Parámetros', leer: conceptos('INGRESO'),
+  window.PANTALLAS['nom-tipos-bonificacion'] = (cont) => grilla(cont, { titulo: 'Tipos de bonificaciones', icono: 'ti-gift', tabla: 'nom_conceptos', grupo: 'Nóminas, Planillas y RRHH · Parámetros', leer: conceptos('INGRESO'),
     ayuda: 'Bonificaciones e ingresos adicionales (comisiones, bonos por productividad, viáticos, horas extra pactadas). Marca si son afectos a IGSS, ISR y prestaciones; la bonificación incentivo del Decreto 37-2001 no es afecta y se toma de la ficha del empleado.',
     kpis: kpiConcepto, campos: camposConcepto(), validar: valConcepto,
     nuevo: (f) => ({ codigo: libre('B', [...codConceptos, ...f.map((x) => x.codigo)]), nombre: 'NUEVA BONIFICACIÓN', tipo: 'INGRESO', calculo: 'MONTO', afecto_igss: true, afecto_isr: true, afecto_prestaciones: true }) });
 
-  window.PANTALLAS['nom-tipos-prestamo'] = (cont) => grilla(cont, { titulo: 'Tipos de préstamos', icono: 'ti-cash-banknote', tabla: 'nom_tipos_prestamo', grupo: 'Nóminas · Parámetros', leer: deLoc404('nom_tipos_prestamo'), antes: asegurar404('nom_tipos_prestamo'),
+  window.PANTALLAS['nom-tipos-prestamo'] = (cont) => grilla(cont, { titulo: 'Tipos de préstamos', icono: 'ti-cash-banknote', tabla: 'nom_tipos_prestamo', grupo: 'Nóminas, Planillas y RRHH · Parámetros', leer: deLoc404('nom_tipos_prestamo'), antes: asegurar404('nom_tipos_prestamo'),
     ayuda: 'Préstamos y anticipos que la empresa concede al personal. Define la tasa de interés anual, el número máximo de cuotas y el monto máximo como porcentaje del salario. Las cuotas se descuentan en la planilla ordinaria hasta saldar el préstamo.',
     kpis: (f) => [['Tipos', f.length], ['Préstamos', f.filter((x) => x.clase === 'PRÉSTAMO').length, 'ec-fin'], ['Anticipos', f.filter((x) => x.clase === 'ANTICIPO').length]],
     campos: [{ k: 'codigo', titulo: 'Código', tipo: 'numero' }, { k: 'nombre', titulo: 'Nombre', ancho: 26 }, { k: 'clase', titulo: 'Clase', opciones: ['PRÉSTAMO', 'ANTICIPO'] }, { k: 'tasa_interes', titulo: 'Interés anual %', tipo: 'numero' }, { k: 'cuotas_maximas', titulo: 'Cuotas máx.', tipo: 'numero' },
@@ -251,7 +251,7 @@
     },
     nuevo: (f) => ({ codigo: sigCod(f), nombre: 'NUEVO PRÉSTAMO', clase: 'PRÉSTAMO' }) });
 
-  window.PANTALLAS['nom-operaciones-liquidacion'] = (cont) => grilla(cont, { titulo: 'Operaciones para liquidaciones', icono: 'ti-file-certificate', tabla: 'nom_operaciones_liquidacion', grupo: 'Nóminas · Parámetros', leer: deLoc404('nom_operaciones_liquidacion', 'orden'), antes: asegurar404('nom_operaciones_liquidacion'),
+  window.PANTALLAS['nom-operaciones-liquidacion'] = (cont) => grilla(cont, { titulo: 'Operaciones para liquidaciones', icono: 'ti-file-certificate', tabla: 'nom_operaciones_liquidacion', grupo: 'Nóminas, Planillas y RRHH · Parámetros', leer: deLoc404('nom_operaciones_liquidacion', 'orden'), antes: asegurar404('nom_operaciones_liquidacion'),
     ayuda: 'Rubros que integran la liquidación laboral, en el orden en que se presentan. Marca en qué casos aplica cada uno: la indemnización solo procede por despido injustificado (Código de Trabajo art. 82); aguinaldo, Bono 14 y vacaciones proporcionales se pagan en todos los casos.',
     kpis: (f) => [['Ingresos', f.filter((x) => x.clase === 'INGRESO').length, 'ec-fin'], ['Descuentos', f.filter((x) => x.clase === 'DESCUENTO').length]],
     clase: (x) => (x.clase === 'DESCUENTO' ? 'nom-desc' : ''),
@@ -265,7 +265,7 @@
   // ===================== Mantenimientos (comunes a todas las empresas) =====================
   const global = async (tabla, orden, asc = false) => { const r = await window.FIN.sb.from(tabla).select('*').order(orden, { ascending: asc }); if (r.error) throw r.error; return r.data || []; };
 
-  window.PANTALLAS['nom-isr-tabla'] = (cont) => grilla(cont, { titulo: 'Tabla de ISR de asalariados', icono: 'ti-receipt-tax', tabla: 'nom_isr_tablas', grupo: 'Nóminas · Mantenimientos', global: true, leer: () => global('nom_isr_tablas', 'anio'),
+  window.PANTALLAS['nom-isr-tabla'] = (cont) => grilla(cont, { titulo: 'Tabla de ISR de asalariados', icono: 'ti-receipt-tax', tabla: 'nom_isr_tablas', grupo: 'Nóminas, Planillas y RRHH · Mantenimientos', global: true, leer: () => global('nom_isr_tablas', 'anio'),
     subtitulo: 'Decreto 10-2012, arts. 72 y 73 · común a todas las empresas', quitar: false,
     ayuda: 'Renta imponible = ingresos afectos del año − deducción personal − cuotas IGSS. Impuesto: tasa 1 hasta el límite del tramo y tasa 2 sobre el excedente (más el impuesto fijo del primer tramo). La planilla usa la fila del año; si no existe, usa los parámetros de la empresa.',
     kpis: (f) => { const a = f[0]; if (!a) return [['Años', 0]]; const ej = Math.max(0, 12000 * 12 - num(a.deduccion_personal) - 12000 * 12 * 0.0483); return [['Años', f.length], [`Impuesto fijo del 2.º tramo ${a.anio}`, `Q ${fmt.monto(num(a.limite_tramo) * num(a.tasa_1) / 100)}`], ['Ejemplo: salario Q 12,000', `Q ${fmt.monto(r2(ej * num(a.tasa_1) / 100 / 12))} al mes`, 'ec-fin']]; },
@@ -320,7 +320,7 @@
     window.FIN.aviso(`Salarios mínimos ${linea.anio} actualizados`);
     f.anio = linea.anio; linea = null;
   }
-  window.PANTALLAS['nom-salarios-minimos'] = (cont) => grilla(cont, { titulo: 'Salarios mínimos', icono: 'ti-coin', tabla: 'nom_salarios_minimos', grupo: 'Nóminas · Mantenimientos', global: true, porAnio: true,
+  window.PANTALLAS['nom-salarios-minimos'] = (cont) => grilla(cont, { titulo: 'Salarios mínimos', icono: 'ti-coin', tabla: 'nom_salarios_minimos', grupo: 'Nóminas, Planillas y RRHH · Mantenimientos', global: true, porAnio: true,
     leer: async (ctx, f) => { const r = await ctx.sb.from('nom_salarios_minimos').select('*').eq('anio', f.anio).order('actividad').order('circunscripcion'); if (r.error) throw r.error; return r.data || []; },
     subtitulo: 'Acuerdo Gubernativo de salarios mínimos · común a todas las empresas',
     ayuda: 'Escribe los salarios mínimos del Acuerdo Gubernativo vigente de cada año, por actividad y circunscripción económica. El mensual se calcula como diario × 365 ÷ 12 si lo dejas en cero. La ficha del empleado avisa si su salario queda abajo del mínimo (Parámetros › salario mínimo).',
@@ -355,7 +355,7 @@
       [`${y}-12-24`, 'NOCHEBUENA (MEDIO DÍA)', true], [`${y}-12-25`, 'NAVIDAD', false], [`${y}-12-31`, 'FIN DE AÑO (MEDIO DÍA)', true]];
   }
   const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'].map((d) => window.IDIOMA?.dia?.(d, d) ?? d);
-  window.PANTALLAS['nom-asuetos'] = (cont) => grilla(cont, { titulo: 'Días de asueto', icono: 'ti-calendar-event', tabla: 'nom_asuetos', grupo: 'Nóminas · Mantenimientos', global: true, porAnio: true,
+  window.PANTALLAS['nom-asuetos'] = (cont) => grilla(cont, { titulo: 'Días de asueto', icono: 'ti-calendar-event', tabla: 'nom_asuetos', grupo: 'Nóminas, Planillas y RRHH · Mantenimientos', global: true, porAnio: true,
     leer: async (ctx, f) => { const r = await ctx.sb.from('nom_asuetos').select('*').gte('fecha', `${f.anio}-01-01`).lte('fecha', `${f.anio}-12-31`).order('fecha'); if (r.error) throw r.error; return (r.data || []).filter((x) => !x.localidad_id || x.localidad_id === ctx.sel.loc); },
     subtitulo: 'Código de Trabajo art. 127',
     extra: '<button type="button" class="boton secundario-sm" data-accion="generar"><i class="ti ti-calendar-plus" aria-hidden="true"></i> Generar asuetos nacionales</button>',
@@ -375,7 +375,7 @@
     validar: (x, k) => (k === 'tipo' && x.tipo !== 'NACIONAL' ? { localidad_id: window.BANCOS.seleccion?.loc || null } : k === 'tipo' ? { localidad_id: null } : null), repintar: true,
     nuevo: (f, x) => ({ fecha: `${x.anio}-08-15`, nombre: 'FIESTA LOCAL', tipo: 'LOCAL', localidad_id: window.BANCOS.seleccion?.loc || null }) });
 
-  window.PANTALLAS['nom-cuotas-igss'] = (cont) => grilla(cont, { titulo: 'Cuotas IGSS, INTECAP e IRTRA', icono: 'ti-percentage', tabla: 'nom_cuotas_igss', grupo: 'Nóminas · Mantenimientos', global: true, leer: () => global('nom_cuotas_igss', 'vigente_desde'),
+  window.PANTALLAS['nom-cuotas-igss'] = (cont) => grilla(cont, { titulo: 'Cuotas IGSS, INTECAP e IRTRA', icono: 'ti-percentage', tabla: 'nom_cuotas_igss', grupo: 'Nóminas, Planillas y RRHH · Mantenimientos', global: true, leer: () => global('nom_cuotas_igss', 'vigente_desde'),
     subtitulo: 'Común a todas las empresas', quitar: false,
     ayuda: 'Cuotas sobre el salario afecto: laboral (la paga el trabajador) y patronal (IGSS + INTECAP + IRTRA, las paga la empresa). La planilla usa la fila vigente más reciente para el período; si no hay, usa los parámetros de la empresa. Agrega una fila nueva con su fecha si cambian las cuotas.',
     kpis: (f) => { const a = f[0]; return a ? [['Laboral vigente', `${num(a.laboral)} %`], ['Patronal total vigente', `${r2(num(a.igss_patronal) + num(a.intecap) + num(a.irtra))} %`, 'ec-fin'], ['Vigente desde', fmt.fechaDia(a.vigente_desde)]] : [['Registros', 0]]; },

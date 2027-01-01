@@ -1,4 +1,4 @@
-// Nóminas › Procesos (como el menú 400 del sistema anterior):
+// Nóminas, Planillas y RRHH › Procesos (como el menú 400 del sistema anterior):
 //   412 Liquidación Bono 14 y 414 Liquidación Aguinaldo: una planilla del tipo (nom_planillas) con los 12 meses del
 //     período legal de cada empleado (año, mes, días laborados, bonificación y salario tomados de las planillas
 //     ordinarias; si un mes no tiene planilla se estima con el salario base). Promedio = suma de salarios / 12.
@@ -28,7 +28,7 @@
   // ===================== 412 / 414 Liquidación de Bono 14 y Aguinaldo =====================
   function liquidacionPrestacion(cont, TIPO) {
     const corto = TIPO === 'BONO 14' ? 'Bono 14' : 'Aguinaldo';
-    const ctx = montar(cont, { titulo: `Liquidación ${corto}`, icono: TIPO === 'BONO 14' ? 'ti-gift' : 'ti-confetti', clase: 'bk-movimientos bm-solo cx-rep af-pant lp-pant', grupo: 'Nóminas · Procesos' });
+    const ctx = montar(cont, { titulo: `Liquidación ${corto}`, icono: TIPO === 'BONO 14' ? 'ti-gift' : 'ti-confetti', clase: 'bk-movimientos bm-solo cx-rep af-pant lp-pant', grupo: 'Nóminas, Planillas y RRHH · Procesos' });
     const { sb } = ctx;
     const h = new Date();
     const f = { anio: h.getFullYear(), incluir: 'TODOS', clase: '' };
@@ -284,7 +284,7 @@
 
   // ===================== 430 Cambio de estado a empleados =====================
   window.PANTALLAS['nom-cambio-estado'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Cambio de estado a empleados', icono: 'ti-user-check', clase: 'bk-movimientos bm-solo cx-rep ce-pant', grupo: 'Nóminas · Procesos' });
+    const ctx = montar(cont, { titulo: 'Cambio de estado a empleados', icono: 'ti-user-check', clase: 'bk-movimientos bm-solo cx-rep ce-pant', grupo: 'Nóminas, Planillas y RRHH · Procesos' });
     const { sb } = ctx;
     const ESTADOS = ['ACTIVO', 'SUSPENDIDO', 'BAJA'];
     const f = { ver: 'TODOS', buscar: '' };

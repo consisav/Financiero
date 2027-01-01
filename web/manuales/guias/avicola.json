@@ -1,11 +1,11 @@
 {
  "avi-galpones": {
   "puntos": [
-   "Guarda cada nave con su área, sistema, medidas y capacidad de aves.",
+   "Guarda cada galpón con su área, sistema, medidas y capacidad de aves.",
    "La capacidad sirve para avisar cuando hay exceso de aves."
   ],
   "pasos": [
-   "Entra a Administración Avícola › Catálogos › Granja › Datos de las naves y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Granja › Datos de los galpones y elige la «Empresa».",
    "Pulsa «Nuevo» y escribe el código, el nombre y la capacidad.",
    "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
   ],
@@ -34,16 +34,16 @@
     ]
    }
   ],
-  "nota": "La ficha completa de la nave, con fotografías y límites de ambiente, está en Naves avícolas."
+  "nota": "La ficha completa del galpón, con fotografías y límites de ambiente, está en Galpones avícolas."
  },
  "avi-granjas": {
   "puntos": [
-   "Guarda las granjas donde están las naves, con su dirección, registro sanitario y responsable."
+   "Guarda las granjas donde están los galpones, con su dirección, registro sanitario y responsable."
   ],
   "pasos": [
    "Entra a Administración Avícola › Catálogos › Granja › Granjas y elige la «Empresa».",
    "Pulsa «Nuevo» y escribe el nombre de la granja.",
-   "Abre cada nave y elige su granja."
+   "Abre cada galpón y elige su granja."
   ],
   "elementos": [
    {
@@ -73,7 +73,7 @@
  },
  "avi-procesos": {
   "puntos": [
-   "Lista de lo que se hace en las naves, cada cuántos días y qué se revisa.",
+   "Lista de lo que se hace en los galpones, cada cuántos días y qué se revisa.",
    "Las frecuencias que trae son una referencia: ajústalas con tu veterinario."
   ],
   "pasos": [
@@ -179,11 +179,11 @@
  },
  "avi-equipos": {
   "puntos": [
-   "Sensores, ventiladores, comederos y alarmas de cada nave, con su próximo servicio."
+   "Sensores, ventiladores, comederos y alarmas de cada galpón, con su próximo servicio."
   ],
   "pasos": [
    "Entra a Administración Avícola › Catálogos › Granja › Equipos y sensores y elige la «Empresa».",
-   "Registra el equipo, su nave y la fecha de su próximo servicio."
+   "Registra el equipo, su galpón y la fecha de su próximo servicio."
   ],
   "elementos": [
    {
@@ -389,7 +389,7 @@
  "avi-parametros": {
   "puntos": [
    "Reglas de la granja y límites que generan los avisos.",
-   "«Días de descanso de la nave» es el tiempo sin aves después de sacar una parvada; cada nave puede tener el suyo."
+   "«Días de descanso del galpón» es el tiempo sin aves después de sacar una parvada; cada galpón puede tener el suyo."
   ],
   "pasos": [
    "Entra a Administración Avícola › Catálogos › Venta y contabilidad › Parámetros generales y elige la «Empresa».",
@@ -459,7 +459,7 @@
  },
  "avi-tablero": {
   "puntos": [
-   "Cada nave de un vistazo, con sus avisos y lo que falta hacer hoy.",
+   "Cada galpón de un vistazo, con sus avisos y lo que falta hacer hoy.",
    "Avisa si cae la postura, sube la mortalidad, cambia el consumo, el ambiente sale de rango o hay procesos atrasados."
   ],
   "pasos": [
@@ -495,12 +495,12 @@
  },
  "avi-diario": {
   "puntos": [
-   "Huevos, rotos, mortalidad, alimento y agua de cada nave en un día.",
+   "Huevos, rotos, mortalidad, alimento y agua de cada galpón en un día.",
    "Con este registro se calculan la postura, el consumo y el costo por ave."
   ],
   "pasos": [
    "Entra a Administración Avícola › Granja y aves › Granja › Registro diario y elige la «Empresa».",
-   "Elige la fecha y escribe lo de cada nave en su fila.",
+   "Elige la fecha y escribe lo de cada galpón en su fila.",
    "Pulsa «Guardar el día»: las aves muertas y el alimento se descuentan solos."
   ],
   "elementos": [
@@ -536,7 +536,7 @@
   ],
   "pasos": [
    "Entra a Administración Avícola › Granja y aves › Granja › Clasificación de huevo y elige la «Empresa».",
-   "Pulsa «Clasificar», elige la nave y escribe los huevos de cada tamaño.",
+   "Pulsa «Clasificar», elige el galpón y escribe los huevos de cada tamaño.",
    "Usa «Merma o ajuste» para sacar el huevo dañado de la bodega."
   ],
   "elementos": [
@@ -567,13 +567,13 @@
  },
  "avi-lotes": {
   "puntos": [
-   "Cada parvada con sus aves, su edad, su nave y su costo por amortizar.",
-   "Si la nave está en descanso sanitario, el sistema lo avisa al ingresar aves."
+   "Cada parvada con sus aves, su edad, su galpón y su costo por amortizar.",
+   "Si el galpón está en descanso sanitario, el sistema lo avisa al ingresar aves."
   ],
   "pasos": [
    "Entra a Administración Avícola › Granja y aves › Granja › Parvadas y aves y elige la «Empresa».",
    "Pulsa «Nueva parvada» y anota la línea, la fecha de nacimiento, las aves y el valor de la compra.",
-   "Usa «Mover o descartar» para trasladarlas a otra nave."
+   "Usa «Mover o descartar» para trasladarlas a otro galpón."
   ],
   "elementos": [
    {
@@ -603,14 +603,14 @@
  },
  "avi-naves": {
   "puntos": [
-   "Reúne en un solo lugar todo lo que pasa en cada nave.",
-   "La nave elegida se recuerda al pasar a las otras pantallas.",
+   "Reúne en un solo lugar todo lo que pasa en cada galpón.",
+   "El galpón elegido se recuerda al pasar a las otras pantallas.",
    "El color del borde indica si hay avisos: rojo es urgente y ámbar es por atender."
   ],
   "pasos": [
-   "Entra a Administración Avícola › Granja y aves › Naves avícolas y elige la «Empresa».",
-   "Pulsa «Nueva nave» y anota su granja, sistema, medidas y capacidad.",
-   "Toca una nave para abrir su ficha.",
+   "Entra a Administración Avícola › Granja y aves › Galpones avícolas y elige la «Empresa».",
+   "Pulsa «Nuevo galpón» y anota su granja, sistema, medidas y capacidad.",
+   "Toca un galpón para abrir su ficha.",
    "Pulsa «Registrar proceso» para anotar lo que se hizo."
   ],
   "elementos": [
@@ -650,7 +650,7 @@
       "Procesos",
       "Botón",
       "",
-      "Lo que toca en la nave y lo último que se registró."
+      "Lo que toca en el galpón y lo último que se registró."
      ],
      [
       "Costos y venta",
@@ -662,7 +662,7 @@
       "Ocupación y descanso",
       "Botón",
       "",
-      "Cuántos días descansó la nave antes de cada parvada."
+      "Cuántos días descansó el galpón antes de cada parvada."
      ]
     ]
    }
@@ -670,15 +670,15 @@
  },
  "avi-bitacora": {
   "puntos": [
-   "Dice qué proceso toca en cada nave y guarda cada uno con sus puntos de control.",
+   "Dice qué proceso toca en cada galpón y guarda cada uno con sus puntos de control.",
    "Si un punto no se cumple, pide la acción correctiva y queda pendiente hasta corregirlo."
   ],
   "pasos": [
-   "Entra a Administración Avícola › Granja y aves › Naves avícolas › Bitácora de procesos y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Galpones avícolas › Bitácora de procesos y elige la «Empresa».",
    "En «Qué toca» pulsa el botón de la fila para registrar el proceso.",
    "Marca «Todo se cumplió» o elige el resultado de cada punto.",
    "Anota quién lo hizo y quién lo supervisó, y guarda.",
-   "Con «Hoja para llenar» imprimes el formato para anotar a mano en la nave."
+   "Con «Hoja para llenar» imprimes el formato para anotar a mano en el galpón."
   ],
   "elementos": [
    {
@@ -729,8 +729,8 @@
    "Usa los registros de la bitácora y las muestras de laboratorio: no se anotan dos veces."
   ],
   "pasos": [
-   "Entra a Administración Avícola › Granja y aves › Naves avícolas › Bioseguridad y calidad y elige la «Empresa».",
-   "Elige el periodo y, si quieres, una nave.",
+   "Entra a Administración Avícola › Granja y aves › Galpones avícolas › Bioseguridad y calidad y elige la «Empresa».",
+   "Elige el periodo y, si quieres, un galpón.",
    "Abre «No conformidades» y anota la corrección de las pendientes."
   ],
   "elementos": [
@@ -778,14 +778,14 @@
  },
  "avi-personal": {
   "puntos": [
-   "Horas que trabajó cada persona en cada nave.",
-   "Con esas horas se reparte la nómina, y su costo entra a la mano de obra de la nave.",
+   "Horas que trabajó cada persona en cada galpón.",
+   "Con esas horas se reparte la nómina, y su costo entra a la mano de obra del galpón.",
    "El personal de oficina también puede dedicar parte de su tiempo a ventas o a administración de la granja: ese costo se resta en Ganancia neta."
   ],
   "pasos": [
-   "Entra a Administración Avícola › Granja y aves › Naves avícolas › Personal de las naves y elige la «Empresa».",
-   "En Nóminas › Empleados elige el área «Producción avícola» para cada persona.",
-   "Pulsa «Anotar horas» y elige la persona, la nave y el proceso.",
+   "Entra a Administración Avícola › Granja y aves › Galpones avícolas › Personal de los galpones y elige la «Empresa».",
+   "En Nóminas, Planillas y RRHH › Empleados elige el área «Producción avícola» para cada persona.",
+   "Pulsa «Anotar horas» y elige la persona, el galpón y el proceso.",
    "En «Nóminas», un administrador pulsa «Cargar» cuando la nómina ya está aprobada.",
    "En «Ventas y administración» asigna el porcentaje de cada persona. Luego, en «Nóminas», pulsa «A ventas»."
   ],
@@ -818,12 +818,12 @@
  },
  "avi-fotografias": {
   "puntos": [
-   "Galería de naves, aves, huevo, equipos, limpieza y sanidad."
+   "Galería de galpones, aves, huevo, equipos, limpieza y sanidad."
   ],
   "pasos": [
-   "Entra a Administración Avícola › Granja y aves › Naves avícolas › Fotografías de las naves y elige la «Empresa».",
-   "Abre una nave y pulsa «Fotografías» para agregarlas desde el teléfono o la computadora.",
-   "Usa los filtros para ver las de una nave o de una clase."
+   "Entra a Administración Avícola › Granja y aves › Galpones avícolas › Fotografías de los galpones y elige la «Empresa».",
+   "Abre un galpón y pulsa «Fotografías» para agregarlas desde el teléfono o la computadora.",
+   "Usa los filtros para ver las de un galpón o de una clase."
   ],
   "elementos": [
    {
@@ -853,12 +853,12 @@
  },
  "avi-enfermedades": {
   "puntos": [
-   "Casos de cada nave, muestras de laboratorio y guía para reconocer enfermedades.",
+   "Casos de cada galpón, muestras de laboratorio y guía para reconocer enfermedades.",
    "Compara la postura de 7 días antes y después de cada caso."
   ],
   "pasos": [
    "Entra a Administración Avícola › Granja y aves › Cuidado de las aves › Enfermedades y muestras y elige la «Empresa».",
-   "Pulsa «Nuevo caso», elige la nave y escribe los signos: el sistema sugiere a qué se parece.",
+   "Pulsa «Nuevo caso», elige el galpón y escribe los signos: el sistema sugiere a qué se parece.",
    "Pulsa «Tomar muestra» y anota el resultado cuando llegue.",
    "Cierra el caso y escribe cómo terminó."
   ],
@@ -926,8 +926,8 @@
  },
  "avi-ambiente": {
   "puntos": [
-   "Temperatura, humedad, amoníaco y CO₂ de cada nave, a mano o con sensores.",
-   "Cada nave puede tener sus propios límites; si no, usa los de la granja."
+   "Temperatura, humedad, amoníaco y CO₂ de cada galpón, a mano o con sensores.",
+   "Cada galpón puede tener sus propios límites; si no, usa los de la granja."
   ],
   "pasos": [
    "Entra a Administración Avícola › Granja y aves › Cuidado de las aves › Ambiente y equipos y elige la «Empresa».",
@@ -967,7 +967,7 @@
   "pasos": [
    "Entra a Administración Avícola › Alimento y ventas › Alimento › Compras y gastos y elige la «Empresa».",
    "Pulsa «Comprar productos» para lo que entra a bodega o «Gasto» para energía, agua y servicios.",
-   "Elige la nave si el gasto es de una sola; sin nave se reparte entre todas las aves."
+   "Elige el galpón si el gasto es de uno solo; sin galpón se reparte entre todas las aves."
   ],
   "elementos": [
    {
@@ -1139,7 +1139,7 @@
  },
  "avi-costos": {
   "puntos": [
-   "Costo por nave, concepto, tamaño de huevo y mes.",
+   "Costo por galpón, concepto, tamaño de huevo y mes.",
    "Incluye alimento, mano de obra, sanidad, energía, desgaste de las aves y depreciación."
   ],
   "pasos": [
@@ -1175,7 +1175,7 @@
  "avi-ganancia": {
   "puntos": [
    "De la venta sin IVA a la ganancia neta, con escenarios de precio y punto de equilibrio.",
-   "Resta por separado la nómina de ventas y la de administración; la nómina de las naves ya está en la mano de obra."
+   "Resta por separado la nómina de ventas y la de administración; la nómina de los galpones ya está en la mano de obra."
   ],
   "pasos": [
    "Entra a Administración Avícola › Procesos › Costos y ganancia › Ganancia neta avícola y elige la «Empresa».",
@@ -1211,7 +1211,7 @@
  },
  "avi-calculo-ventas": {
   "puntos": [
-   "Ventas por tamaño, producto, nave, cliente, cobro y mes, con lo que falta por vender.",
+   "Ventas por tamaño, producto, galpón, cliente, cobro y mes, con lo que falta por vender.",
    "La venta se muestra sin IVA; el IVA va en su propia columna."
   ],
   "pasos": [
@@ -1253,7 +1253,7 @@
   "pasos": [
    "Entra a Administración Avícola › Procesos › Costos y ganancia › Compras contra ventas avícolas y elige la «Empresa».",
    "Elige el rango de fechas y, si quieres, un proveedor.",
-   "Abre «Rentabilidad por nave» para ver cuál deja más."
+   "Abre «Rentabilidad por galpón» para ver cuál deja más."
   ],
   "elementos": [
    {
@@ -1318,11 +1318,11 @@
  },
  "avi-rendimiento": {
   "puntos": [
-   "Compara naves y aves contra su curva y por lo que dejan."
+   "Compara galpones y aves contra su curva y por lo que dejan."
   ],
   "pasos": [
-   "Entra a Administración Avícola › Consultas › Análisis › Rendimiento por nave y elige la «Empresa».",
-   "Elige el periodo y toca una nave para ver el detalle."
+   "Entra a Administración Avícola › Consultas › Análisis › Rendimiento por galpón y elige la «Empresa».",
+   "Elige el periodo y toca un galpón para ver el detalle."
   ],
   "elementos": [
    {
@@ -1387,13 +1387,13 @@
  },
  "avi-trazabilidad": {
   "puntos": [
-   "Dice de qué nave, parvada, alimento y proveedor salió cada venta de huevo.",
+   "Dice de qué galpón, parvada, alimento y proveedor salió cada venta de huevo.",
    "Supone que sale primero el huevo más antiguo de cada tamaño y color."
   ],
   "pasos": [
    "Entra a Administración Avícola › Consultas › Análisis › Trazabilidad del huevo y elige la «Empresa».",
    "Toca una venta para ver toda su historia.",
-   "Pulsa «Simular un retiro», elige la nave y las fechas, y tendrás los clientes por avisar."
+   "Pulsa «Simular un retiro», elige el galpón y las fechas, y tendrás los clientes por avisar."
   ],
   "elementos": [
    {
@@ -1427,7 +1427,7 @@
   ],
   "pasos": [
    "Entra a Administración Avícola › Reportes y gráficas › Reportes › Reportes avícolas y elige la «Empresa».",
-   "Elige el reporte, las fechas y la nave.",
+   "Elige el reporte, las fechas y el galpón.",
    "Pulsa «PDF» o «Excel»."
   ],
   "elementos": [
@@ -1458,12 +1458,12 @@
  },
  "avi-calidad": {
   "puntos": [
-   "Muestra, etapa por etapa, qué documento de calidad toca llenar en cada parvada, nave o despacho.",
+   "Muestra, etapa por etapa, qué documento de calidad toca llenar en cada parvada, galpón o despacho.",
    "Al llenar un documento ya vienen los datos registrados: ambiente, mortalidad, vacunas, agua, huevo roto y días en bodega.",
    "Compara cada respuesta con su límite y decide si cumple. Si falla, pide la acción correctiva."
   ],
   "pasos": [
-   "Entra a Administración Avícola › Granja y aves › Naves avícolas › Documentos de calidad avícola y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Galpones avícolas › Documentos de calidad avícola y elige la «Empresa».",
    "Toca una etapa para ver solo sus documentos.",
    "Pulsa «Llenar» en el renglón, revisa lo que ya viene y completa lo que falta.",
    "Imprime el documento, fírmalo y adjunta la copia desde «Ver».",
@@ -1571,7 +1571,7 @@
  "avi-despachos": {
   "puntos": [
    "Prepara la guía de cada venta de huevo con cajas, cartones, peso neto y bruto, transporte y papeles.",
-   "La guía se imprime en español e inglés e indica de qué nave y parvada salió el huevo.",
+   "La guía se imprime en español e inglés e indica de qué galpón y parvada salió el huevo.",
    "No mueve existencias: el huevo sale de la bodega con la venta."
   ],
   "pasos": [
@@ -1608,13 +1608,13 @@
  },
  "avi-ubicaciones": {
   "puntos": [
-   "Muestra dónde está cada parvada, cuántas aves tiene y qué tan llena está la nave.",
-   "Guarda los movimientos y el historial de cada nave, con sus días de descanso."
+   "Muestra dónde está cada parvada, cuántas aves tiene y qué tan llena está el galpón.",
+   "Guarda los movimientos y el historial de cada galpón, con sus días de descanso."
   ],
   "pasos": [
-   "Entra a Administración Avícola › Granja y aves › Naves avícolas › Ubicación y traslado de aves y elige la «Empresa».",
-   "Pulsa «Trasladar o descartar», elige la nave y escribe cuántas aves se mueven.",
-   "Revisa «Historial por nave» antes de recibir otra parvada."
+   "Entra a Administración Avícola › Granja y aves › Galpones avícolas › Ubicación y traslado de aves y elige la «Empresa».",
+   "Pulsa «Trasladar o descartar», elige el galpón y escribe cuántas aves se mueven.",
+   "Revisa «Historial por galpón» antes de recibir otra parvada."
   ],
   "elementos": [
    {
@@ -1644,14 +1644,14 @@
  },
  "avi-calculo": {
   "puntos": [
-   "Explica en qué se gastó cada quetzal: por parvada, nave o etapa, y por alimento, medicinas, insumos, nóminas y otros gastos.",
+   "Explica en qué se gastó cada quetzal: por parvada, galpón o etapa, y por alimento, medicinas, insumos, nóminas y otros gastos.",
    "Las cifras son las mismas de Costos de producción y de la póliza del mes."
   ],
   "pasos": [
    "Entra a Administración Avícola › Procesos › Costos y ganancia › Cálculo de costos avícolas y elige la «Empresa».",
    "Elige las fechas y toca una tarjeta de arriba.",
    "Cambia entre «Resumido», «Detallado» y «Gráficas».",
-   "Elige una nave o parvada para ver solo su costo, con su parte de lo general."
+   "Elige un galpón o parvada para ver solo su costo, con su parte de lo general."
   ],
   "elementos": [
    {
@@ -1682,7 +1682,7 @@
  },
  "avi-finanzas": {
   "puntos": [
-   "Compara costo, ingreso y resultado de cada etapa, nave y parvada.",
+   "Compara costo, ingreso y resultado de cada etapa, galpón y parvada.",
    "El flujo por mes muestra lo cobrado y lo pagado de verdad, con IVA."
   ],
   "pasos": [
@@ -1718,7 +1718,7 @@
  },
  "avi-inversiones": {
   "puntos": [
-   "Lleva naves, jaulas, silos y equipo, con su depreciación y valor en libros.",
+   "Lleva galpones, jaulas, silos y equipo, con su depreciación y valor en libros.",
    "La depreciación y el desgaste de las parvadas entran solos al costo."
   ],
   "pasos": [
@@ -1754,7 +1754,7 @@
  },
  "avi-rep-costos": {
   "puntos": [
-   "Reúne los reportes de dinero: costo por nave, resumen por mes, compras y cuentas."
+   "Reúne los reportes de dinero: costo por galpón, resumen por mes, compras y cuentas."
   ],
   "pasos": [
    "Entra a Administración Avícola › Reportes y gráficas › Reportes por tema › Reportes de costos avícolas y elige la «Empresa».",
@@ -1856,10 +1856,10 @@
  },
  "avi-rep-naves": {
   "puntos": [
-   "Reúne ocupación, descanso, producción por nave y salida de aves."
+   "Reúne ocupación, descanso, producción por galpón y salida de aves."
   ],
   "pasos": [
-   "Entra a Administración Avícola › Reportes y gráficas › Reportes por tema › Reportes de naves y aves y elige la «Empresa».",
+   "Entra a Administración Avícola › Reportes y gráficas › Reportes por tema › Reportes de galpones y aves y elige la «Empresa».",
    "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
   ],
   "elementos": [
@@ -1992,7 +1992,7 @@
  },
  "avi-planificacion": {
   "puntos": [
-   "Registra cuánto se espera producir y vender en un periodo: cada línea lleva su producto, nave, cantidad, y su propia fecha inicial y final.",
+   "Registra cuánto se espera producir y vender en un periodo: cada línea lleva su producto, galpón, cantidad, y su propia fecha inicial y final.",
    "Aquí solo se anota lo planificado. Lo ejecutado sale solo de los registros del módulo."
   ],
   "pasos": [
@@ -2053,7 +2053,7 @@
   "pasos": [
    "Entra a Administración Avícola › Procesos › Planificado contra ejecutado y elige el «Plan».",
    "Si quieres ver solo una parte, cambia la fecha inicial y la final: lo planificado se toma en proporción a los días de cada línea.",
-   "Recorre Resumen, Producción, Ventas, Por nave, Avance por fecha y Todos los planes, en resumido, detallado o gráficas."
+   "Recorre Resumen, Producción, Ventas, Por galpón, Avance por fecha y Todos los planes, en resumido, detallado o gráficas."
   ],
   "elementos": [
    {
@@ -2171,12 +2171,12 @@
  },
  "avi-cierre": {
   "puntos": [
-   "Reúne la producción, los gastos, las ventas, los cobros por forma y la rentabilidad por nave entre dos fechas, y protege los días cerrados.",
+   "Reúne la producción, los gastos, las ventas, los cobros por forma y la rentabilidad por galpón entre dos fechas, y protege los días cerrados.",
    "El costo del alimento, la sanidad y el desgaste de las aves va en una sola póliza al terminar el mes, no en cada cierre de día."
   ],
   "pasos": [
    "Entra a Administración Avícola › Procesos › Cierre del día o periodo y elige la fecha inicial y la fecha final.",
-   "Revisa el resumen: producción, gastos por nave y tipo, ventas, cobros, y la comparación entre ventas y gastos.",
+   "Revisa el resumen: producción, gastos por galpón y tipo, ventas, cobros, y la comparación entre ventas y gastos.",
    "Escribe el efectivo contado. La diferencia queda anotada en el cierre; no genera póliza.",
    "Pulsa «Cerrar el periodo». Para corregir un día cerrado, un administrador reabre el cierre con su motivo."
   ],
@@ -2292,7 +2292,7 @@
  },
  "avi-con-productos": {
   "puntos": [
-   "El huevo en bodega por tamaño y color, y las aves vivas de cada nave.",
+   "El huevo en bodega por tamaño y color, y las aves vivas de cada galpón.",
    "Son las mismas existencias del módulo Inventarios: lo que se registra allí o aquí se ve en los dos lugares."
   ],
   "pasos": [
@@ -2534,7 +2534,7 @@
  "avi-con-nominas": {
   "puntos": [
    "Cada nómina que tiene personal de esta producción, con sus ingresos, descuentos, líquido, póliza y pago.",
-   "Muestra cuánto se cargó a las naves, a ventas y a administración."
+   "Muestra cuánto se cargó a los galpones, a ventas y a administración."
   ],
   "pasos": [
    "Entra a Administración Avícola › Consultas › Finanzas y nómina › Nóminas aplicadas y elige la «Empresa».",
@@ -2580,36 +2580,36 @@
  },
  "avi-kardex-actividades": {
   "puntos": [
-   "La pestaña «Asignar personal» tiene tres partes: los tipos de actividad, el Maestro con las naves o invernaderos y sus lotes, y el Detalle con el personal de producción.",
+   "La pestaña «Asignar personal» tiene tres partes: los tipos de actividad, el Maestro con los galpones o invernaderos y sus lotes, y el Detalle con el personal de producción.",
    "Asignación de personal por actividad (Alimento y ventas › Planificación) lleva cada tipo de actividad como si fuera un producto: a la izquierda están los tipos y a la derecha, por fecha, los empleados asignados con su hora de inicio, su hora de salida, las horas y su acumulado.",
-   "En Administración Avícola se asigna a una nave y su lote; en Cultivo, a un invernadero y su lote. En los dos se indica el área de trabajo."
+   "En Administración Avícola se asigna a un galpón y su lote; en Cultivo, a un invernadero y su lote. En los dos se indica el área de trabajo."
   ],
   "pasos": [
-   "Elige el tipo de actividad. En el Maestro presiona «Cargar» y marca las naves o invernaderos con uno o varios lotes.",
+   "Elige el tipo de actividad. En el Maestro presiona «Cargar» y marca los galpones o invernaderos con uno o varios lotes.",
    "Presiona un renglón para ver debajo sus áreas de trabajo y marca una o varias, o todo el lugar. «Igual en los marcados» copia esas áreas a los demás.",
    "En el Detalle presiona «Cargar personal», marca a las personas y escribe la cantidad y el valor de cada una, y sus horas si ya trabajó. Luego presiona «Asignar al personal». Cada persona queda en todas las áreas marcadas del lugar.",
-   "Con varias naves o invernaderos marcados, las horas, la cantidad y el valor se escriben después, en la ficha de cada asignación.",
-   "Pago: en Nóminas › Empleados › Cuentas/Confidencial, «Modalidad de pago» indica si la persona es «Fijo en planilla» o «A destajo». Al que trabaja a destajo la nómina le paga el valor de sus actividades terminadas; al fijo, su salario, y el valor solo informa.",
+   "Con varios galpones o invernaderos marcados, las horas, la cantidad y el valor se escriben después, en la ficha de cada asignación.",
+   "Pago: en Nóminas, Planillas y RRHH › Empleados › Cuentas/Confidencial, «Modalidad de pago» indica si la persona es «Fijo en planilla» o «A destajo». Al que trabaja a destajo la nómina le paga el valor de sus actividades terminadas; al fijo, su salario, y el valor solo informa.",
    "Presiona «Personal asignado» para ver quién está asignado en la fecha, con su área, su horario y su estado.",
    "En la ficha escribe la hora de inicio y la de salida, o deja que cada persona las marque desde «Mis actividades».",
    "En «Recursos asignados» agrega los productos, equipos y herramientas. Al descontar un producto sale de las existencias de ese sistema.",
    "Revisa «Costos» (materiales y nómina de producción) y «Contabilización» (las pólizas de los dos)."
   ],
-  "nota": "Las horas terminadas pasan solas a las horas del personal de la nave o del lote y con ellas se reparte la nómina. Si la nómina de esa fecha ya estaba cargada, la ficha lo avisa."
+  "nota": "Las horas terminadas pasan solas a las horas del personal del galpón o del lote y con ellas se reparte la nómina. Si la nómina de esa fecha ya estaba cargada, la ficha lo avisa."
  },
  "avi-asignacion-nave": {
   "puntos": [
-   "La pestaña «Asignar personal» tiene tres partes en este orden: el Maestro con las naves o invernaderos, sus lotes y sus áreas de trabajo; la actividad; y el Detalle con el personal de producción.",
+   "La pestaña «Asignar personal» tiene tres partes en este orden: el Maestro con los galpones o invernaderos, sus lotes y sus áreas de trabajo; la actividad; y el Detalle con el personal de producción.",
    "Hace lo mismo que «Asignación de personal por actividad», pero empieza por el lugar. Lo que se asigna en una pantalla se ve también en la otra."
   ],
   "pasos": [
    "En el Maestro presiona «Cargar», marca los lugares con su lote y elige debajo sus áreas de trabajo. Cada renglón muestra cuántas personas tiene asignadas en la fecha.",
    "Elige la actividad que se va a hacer.",
    "En el Detalle presiona «Cargar personal», marca a las personas y escribe la cantidad y el valor de cada una, y sus horas si ya trabajó. Luego presiona «Asignar al personal». Cada persona queda en todas las áreas marcadas del lugar.",
-   "Con varias naves o invernaderos marcados, las horas, la cantidad y el valor se escriben después, en la ficha de cada asignación.",
-   "Pago: en Nóminas › Empleados › Cuentas/Confidencial, «Modalidad de pago» indica si la persona es «Fijo en planilla» o «A destajo». Al que trabaja a destajo la nómina le paga el valor de sus actividades terminadas; al fijo, su salario, y el valor solo informa.",
+   "Con varios galpones o invernaderos marcados, las horas, la cantidad y el valor se escriben después, en la ficha de cada asignación.",
+   "Pago: en Nóminas, Planillas y RRHH › Empleados › Cuentas/Confidencial, «Modalidad de pago» indica si la persona es «Fijo en planilla» o «A destajo». Al que trabaja a destajo la nómina le paga el valor de sus actividades terminadas; al fijo, su salario, y el valor solo informa.",
    "Presiona «Personal asignado» para ver quién está asignado en la fecha, con su área, su horario y su estado."
   ],
-  "nota": "Las horas terminadas pasan solas a las horas del personal de la nave o del lote y con ellas se reparte la nómina. Si la nómina de esa fecha ya estaba cargada, la ficha lo avisa."
+  "nota": "Las horas terminadas pasan solas a las horas del personal del galpón o del lote y con ellas se reparte la nómina. Si la nómina de esa fecha ya estaba cargada, la ficha lo avisa."
  }
 }

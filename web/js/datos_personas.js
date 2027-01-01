@@ -62,7 +62,7 @@
   };
 
   window.PANTALLAS['datos-personas'] = function (cont, m, extra) {
-    // Incrustada desde otra pantalla (p. ej. Nóminas › Empleados): extra = { id, tipo, grupo, textoVolver, volver(persona) }.
+    // Incrustada desde otra pantalla (p. ej. Nóminas, Planillas y RRHH › Empleados): extra = { id, tipo, grupo, textoVolver, volver(persona) }.
     // Al guardar o al presionar «Volver» regresa a esa pantalla con la persona; no cambia la dirección del navegador.
     const inc = extra && typeof extra === 'object' ? extra : null;
     const ruta = (id) => { if (!inc) history.replaceState(null, '', `#/administracion/datos-personas/${id || ''}`); };

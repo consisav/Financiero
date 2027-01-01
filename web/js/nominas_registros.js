@@ -16,7 +16,7 @@
 
   // Estructura común: filtros de fecha, lista y ficha.
   function registro(cont, op) {
-    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep af-pant', grupo: 'Nóminas · Registros' });
+    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep af-pant', grupo: 'Nóminas, Planillas y RRHH · Registros' });
     const { sb } = ctx;
     const h = new Date();
     const f = { desde: `${h.getFullYear()}-01-01`, hasta: `${h.getFullYear()}-12-31`, estado: 'TODOS', buscar: '' };

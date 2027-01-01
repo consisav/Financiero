@@ -505,7 +505,7 @@
     }
     function panelNomina() {
       if (NOM?.falta) return '<p class="vacio">No se pudieron leer las nóminas. Revisa que el script 702 esté aplicado en Supabase.</p>';
-      if (!NOM?.permitido) return '<p class="vacio">Para ver las nóminas del período tu usuario necesita permiso del módulo de Nóminas.</p>';
+      if (!NOM?.permitido) return '<p class="vacio">Para ver las nóminas del período tu usuario necesita permiso del módulo de Nóminas, Planillas y RRHH.</p>';
       if (!NOM.nominas.length) return `<p class="vacio">No hay nóminas con fecha de pago del ${dia(f.desde)} al ${dia(f.fecha)}.</p>`;
       const s = NOM.nominas.filter(cuenta), faltan = mesesSin(), hn = hNominas(), pend = NOM.nominas.length - s.length;
       const lado = `<section class="gn-nl"><h3>Resumen de nóminas</h3><div class="gn-nl-t">${tabla({ ...hn, filas: hn.filas.filter((r) => r.tipo !== 'total') }, '', false)}</div><div class="kc-pie" data-gn-pie="N"></div>

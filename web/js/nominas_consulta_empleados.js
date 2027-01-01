@@ -1,4 +1,4 @@
-// Nóminas › Catálogos › Personal › Consulta de Empleados: con el diseño de la Consulta de Cheques.
+// Nóminas, Planillas y RRHH › Catálogos › Personal › Consulta de Empleados: con el diseño de la Consulta de Cheques.
 //   Arriba el maestro con todos los empleados de la empresa, sus totales (activos, planilla mensual, promedio,
 //   sin IGSS, sin persona) y búsqueda; abajo el detalle del empleado elegido: datos laborales, de pago y
 //   personales, descuentos y bonificaciones fijas, préstamos y anticipos, acciones de personal y sus últimas
@@ -26,7 +26,7 @@
   }
 
   window.PANTALLAS['nom-consulta-empleados'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Consulta de Empleados', icono: 'ti-file-search', clase: 'bk-movimientos bk-consultar cb-apilado bk-consulta-cheques nce', grupo: 'Nóminas · Catálogos' });
+    const ctx = montar(cont, { titulo: 'Consulta de Empleados', icono: 'ti-file-search', clase: 'bk-movimientos bk-consultar cb-apilado bk-consulta-cheques nce', grupo: 'Nóminas, Planillas y RRHH · Catálogos' });
     const { sb } = ctx;
     const f = { estado: 'ACTIVO', depto: '', tipo: '', clase: '', buscar: '', orden: 'codigo', dir: 'asc' };
     let B = null, tipos = [], sel = null, consulta = 0, det = null;

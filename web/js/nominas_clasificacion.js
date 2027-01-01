@@ -1,4 +1,4 @@
-// Nóminas › Catálogos › Personal › Clasificación de empleados (script 774).
+// Nóminas, Planillas y RRHH › Catálogos › Personal › Clasificación de empleados (script 774).
 //   Una fila por empleado y una columna por clasificación (administrativos, ventas, técnicos, mantenimiento, cultivo, avícola y
 //   las propias): se marca a cuál pertenece. Arriba, cada clasificación con su personal, su costo mensual y su última nómina;
 //   desde ahí se abre su planilla. No cambia el área de la nómina, que define la cuenta del gasto.
@@ -11,7 +11,7 @@
   const opc = (xs, v) => xs.map(([k, t]) => `<option value="${esc(String(k))}" ${String(v) === String(k) ? 'selected' : ''}>${esc(t)}</option>`).join('');
 
   window.PANTALLAS['nom-clasificaciones'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Clasificación de empleados', icono: 'ti-tags', clase: 'bk-movimientos bm-solo cx-rep nm-marcaje ncl', grupo: 'Nóminas · Catálogos' }), { sb } = ctx;
+    const ctx = montar(cont, { titulo: 'Clasificación de empleados', icono: 'ti-tags', clase: 'bk-movimientos bm-solo cx-rep nm-marcaje ncl', grupo: 'Nóminas, Planillas y RRHH · Catálogos' }), { sb } = ctx;
     const f = { estado: 'ACTIVO', depto: '', clase: '', q: '' }; let B = null, plas = [], turno = 0; const cambios = new Map();
     const clase = (e) => (cambios.has(e.id) ? cambios.get(e.id) : e.clasificacion_id) || 0;
     const puesto = (e) => B.puestos.find((p) => p.id === e.puesto_id)?.nombre || '';

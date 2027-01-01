@@ -70,7 +70,7 @@
  "El cálculo usa ahora el prorrateo": "Die Berechnung verwendet jetzt die Umlage",
  "Sin nóminas aprobadas en: {*}. El reparto usa solo las que hay.": "Keine genehmigten Löhne in: {*}. Die Umlage verwendet nur die vorhandenen.",
  "{*} nómina(s) por aprobar: se muestran, pero no suman.": "{*} Lohnlauf/-läufe ohne Genehmigung: angezeigt, aber nicht gezählt.",
- "Para ver las nóminas del período tu usuario necesita permiso del módulo de Nóminas.": "Um die Löhne des Zeitraums zu sehen, braucht dein Benutzer die Berechtigung für das Lohnmodul.",
+ "Para ver las nóminas del período tu usuario necesita permiso del módulo de Nóminas, Planillas y RRHH.": "Um die Löhne des Zeitraums zu sehen, braucht dein Benutzer die Berechtigung für das Lohnmodul.",
  "No hay nóminas con fecha de pago del {*} al {*}.": "Keine Löhne mit Zahlungsdatum vom {*} bis {*}.",
  "Todavía no hay nóminas aprobadas o pagadas para repartir.": "Es gibt noch keine genehmigten oder bezahlten Löhne zum Umlegen."
 }

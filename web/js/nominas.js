@@ -326,7 +326,7 @@
 
   // ===================== Listas simples =====================
   function lista(cont, op) {
-    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep pf-cat', grupo: 'Nóminas · Catálogos' });
+    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep pf-cat', grupo: 'Nóminas, Planillas y RRHH · Catálogos' });
     const { sb } = ctx;
     let filas = [], B = null;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
@@ -367,7 +367,7 @@
 
   // ===================== Parámetros =====================
   window.PANTALLAS['nom-parametros'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Parámetros de nómina', icono: 'ti-adjustments', clase: 'bk-movimientos bm-solo cx-rep', grupo: 'Nóminas · Catálogos' });
+    const ctx = montar(cont, { titulo: 'Parámetros de nómina', icono: 'ti-adjustments', clase: 'bk-movimientos bm-solo cx-rep', grupo: 'Nóminas, Planillas y RRHH · Catálogos' });
     const { sb } = ctx;
     let B = null;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
@@ -447,7 +447,7 @@
   // ===================== Novedades, préstamos y vacaciones =====================
   const periodoFiltros = (f, quincenal) => `<label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2000" max="2999"></label><label class="campo"><span>Mes</span><select name="mes">${MES.map((m, i) => `<option value="${i + 1}" ${f.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>${quincenal ? `<label class="campo"><span>Quincena</span><select name="quincena">${[[0, 'Mes completo'], [1, '1.ª quincena'], [2, '2.ª quincena']].map(([v, t]) => `<option value="${v}" ${f.quincena === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}`;
   window.PANTALLAS['nom-novedades'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Novedades del período', icono: 'ti-clock-plus', clase: 'bk-movimientos bm-solo cx-rep', grupo: 'Nóminas · Registros' });
+    const ctx = montar(cont, { titulo: 'Novedades del período', icono: 'ti-clock-plus', clase: 'bk-movimientos bm-solo cx-rep', grupo: 'Nóminas, Planillas y RRHH · Registros' });
     const { sb } = ctx;
     const h = new Date(); const f = { anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 0 };
     let B = null, novs = [];
@@ -496,7 +496,7 @@
     iniciar();
   };
   window.PANTALLAS['nom-prestamos'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Anticipos y préstamos', icono: 'ti-cash-banknote', clase: 'bk-movimientos bm-solo cx-rep', grupo: 'Nóminas · Registros' });
+    const ctx = montar(cont, { titulo: 'Anticipos y préstamos', icono: 'ti-cash-banknote', clase: 'bk-movimientos bm-solo cx-rep', grupo: 'Nóminas, Planillas y RRHH · Registros' });
     const { sb } = ctx;
     let B = null, ps = [], ver = 'ACTIVO';
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
@@ -536,7 +536,7 @@
     iniciar();
   };
   window.PANTALLAS['nom-vacaciones'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Vacaciones', icono: 'ti-beach', clase: 'bk-movimientos bm-solo cx-rep', grupo: 'Nóminas · Registros' });
+    const ctx = montar(cont, { titulo: 'Vacaciones', icono: 'ti-beach', clase: 'bk-movimientos bm-solo cx-rep', grupo: 'Nóminas, Planillas y RRHH · Registros' });
     const { sb } = ctx;
     let B = null, vs = [];
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
@@ -591,7 +591,7 @@
     return filas;
   }
   window.PANTALLAS['nom-planilla'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Procesar Nómina (Planilla)', icono: 'ti-file-dollar', clase: 'bk-movimientos bm-solo cx-rep pr-rep pn-pant', grupo: 'Nóminas · Procesos' });
+    const ctx = montar(cont, { titulo: 'Procesar Nómina (Planilla)', icono: 'ti-file-dollar', clase: 'bk-movimientos bm-solo cx-rep pr-rep pn-pant', grupo: 'Nóminas, Planillas y RRHH · Procesos' });
     const { sb } = ctx;
     const h = new Date(); const f = { tipo: 'ORDINARIA', anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 0, clase: '' }; if (window.NOM.abrirClase) { f.clase = String(window.NOM.abrirClase); window.NOM.abrirClase = null; }
     let B = null, plas = [], actual = null, lineas = [], pol = null, paleta = 'REGISTROS';
@@ -720,7 +720,7 @@
 
   // ===================== Liquidación laboral =====================
   window.PANTALLAS['nom-liquidacion'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Liquidación laboral', icono: 'ti-user-minus', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Nóminas · Procesos' });
+    const ctx = montar(cont, { titulo: 'Liquidación laboral', icono: 'ti-user-minus', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Nóminas, Planillas y RRHH · Procesos' });
     const { sb } = ctx;
     const f = { empleado: '', baja: fmt.hoy(), motivo: 'RENUNCIA' };
     let B = null, vac = [], prest = [], R = null, pag, turno = 0;
@@ -777,7 +777,7 @@
     'nom-libro-salarios': 'Libro de salarios', 'nom-costo-personal': 'Costo de personal', 'nom-provision-prestaciones': 'Provisión de prestaciones'
   };
   function reporte(cont, id) {
-    const ctx = montar(cont, { titulo: DEF[id], icono: 'ti-report', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Nóminas · Reportes' });
+    const ctx = montar(cont, { titulo: DEF[id], icono: 'ti-report', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Nóminas, Planillas y RRHH · Reportes' });
     const { sb } = ctx;
     const h = new Date(); const f = { anio: h.getFullYear(), mes: h.getMonth() + 1, pla: '', empleado: '', graficas: true };
     let B = null, plas = [], lineas = [], cfg = null;

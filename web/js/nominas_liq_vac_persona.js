@@ -1,4 +1,4 @@
-// Nóminas › Procesos (menú 400 del sistema anterior), fase 2:
+// Nóminas, Planillas y RRHH › Procesos (menú 400 del sistema anterior), fase 2:
 //   416 Liquidación de vacaciones (script 412): por empleado, la salida, los días hábiles, el retorno (sin fines de
 //     semana ni asuetos), el período laboral y el pago con el promedio de salarios ordinario, extraordinario y
 //     bonificación de los últimos 3 meses o del último año (art. 134), IGSS, anticipo, préstamos y otras deducciones.
@@ -55,7 +55,7 @@
 
   // ===================== 416 Liquidación de vacaciones =====================
   window.PANTALLAS['nom-liq-vacaciones'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Liquidación de vacaciones', icono: 'ti-beach', clase: 'bk-movimientos bm-solo cx-rep af-pant lv-pant', grupo: 'Nóminas · Procesos' });
+    const ctx = montar(cont, { titulo: 'Liquidación de vacaciones', icono: 'ti-beach', clase: 'bk-movimientos bm-solo cx-rep af-pant lv-pant', grupo: 'Nóminas, Planillas y RRHH · Procesos' });
     const { sb } = ctx;
     const f = { empleado: '', reg: 'NUEVA' };
     let B = null, tipos = [], asuetos = new Set(), regs = [], prest = [], R = null, form = null, P = null;
@@ -290,7 +290,7 @@
   // ===================== 418 Liquidación por persona =====================
   const DESCRIPCION_FINIQUITO = 'MANIFIESTO ENFÁTICAMENTE QUE HE RECIBIDO TODOS LOS VALORES CORRESPONDIENTES A MI RELACIÓN LABORAL, POR LO QUE OTORGO EL MÁS AMPLIO Y TOTAL FINIQUITO A LA EMPRESA, SIN RESERVA DE NINGUNA CLASE.';
   window.PANTALLAS['nom-liq-persona'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Liquidación por persona', icono: 'ti-user-minus', clase: 'bk-movimientos bm-solo cx-rep af-pant lq-pant', grupo: 'Nóminas · Procesos' });
+    const ctx = montar(cont, { titulo: 'Liquidación por persona', icono: 'ti-user-minus', clase: 'bk-movimientos bm-solo cx-rep af-pant lq-pant', grupo: 'Nóminas, Planillas y RRHH · Procesos' });
     const { sb } = ctx;
     const f = { liq: 'NUEVA', tab: 'indemnizacion' };
     let B = null, tipos = [], plas = [], actual = null, linea = null, vacs = [], prest = [], form = null, R = null, pol = null;

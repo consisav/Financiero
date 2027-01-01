@@ -11807,7 +11807,7 @@
  },
  "inventario-avicola": {
   "puntos": [
-   "Muestra lo que hay en la bodega de la granja, el huevo por tamaño y las aves de cada nave.",
+   "Muestra lo que hay en la bodega de la granja, el huevo por tamaño y las aves de cada galpón.",
    "Avisa qué está por debajo del mínimo y para cuántos días alcanza."
   ],
   "pasos": [

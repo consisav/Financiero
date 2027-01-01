@@ -1,4 +1,4 @@
-// Nóminas › Procesos (menú 400 del sistema anterior), fase 3 (script 413):
+// Nóminas, Planillas y RRHH › Procesos (menú 400 del sistema anterior), fase 3 (script 413):
 //   410 Detalle de salarios: por tipo de planilla ordinaria (quincenal, mensual…), sus nóminas (número, fechas, forma
 //     de pago, emisor y estado) y el detalle de sueldos de cada empleado (sueldo del mes, días, sueldo diario, valor de
 //     la hora extra, cantidad de horas extra —editable: se guarda como novedad y recalcula al empleado—, ordinarios,
@@ -28,7 +28,7 @@
 
   // ===================== 410 Detalle de salarios =====================
   window.PANTALLAS['nom-detalle-salarios'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Detalle de salarios', icono: 'ti-cash-register', clase: 'bk-movimientos bm-solo cx-rep af-pant ds-pant', grupo: 'Nóminas · Procesos' });
+    const ctx = montar(cont, { titulo: 'Detalle de salarios', icono: 'ti-cash-register', clase: 'bk-movimientos bm-solo cx-rep af-pant ds-pant', grupo: 'Nóminas, Planillas y RRHH · Procesos' });
     const { sb } = ctx;
     const h = new Date();
     const nueva = { anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 1, fecha_pago: iso(h), forma_pago: 'TRANSFERENCIA', clase: '' };
@@ -296,7 +296,7 @@
 
   // ===================== 411 Nóminas especiales (temporales) =====================
   window.PANTALLAS['nom-nominas-especiales'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Nóminas especiales', icono: 'ti-calendar-dollar', clase: 'bk-movimientos bm-solo cx-rep af-pant ne2-pant', grupo: 'Nóminas · Procesos' });
+    const ctx = montar(cont, { titulo: 'Nóminas especiales', icono: 'ti-calendar-dollar', clase: 'bk-movimientos bm-solo cx-rep af-pant ne2-pant', grupo: 'Nóminas, Planillas y RRHH · Procesos' });
     const { sb } = ctx;
     const h = new Date();
     let B = null, tipos = [], tiposEmp = [], noms = [], actual = null, lineas = [], pol = null;

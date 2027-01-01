@@ -4,7 +4,7 @@
   const C = window.CRE, U = window.CUL, A = window.AVI, Z = window.GRAFICAS, { esc, num, r2, Q, icono, hoy } = C, { cap, dia, ent, chip, segs, kpis } = U, COL = Z.COLORES;
   const suma = (xs, f) => xs.reduce((t, x) => t + num(f(x)), 0), grupo = (xs, k) => xs.reduce((m, x) => { const q = k(x); if (!m.has(q)) m.set(q, []); m.get(q).push(x); return m; }, new Map());
   const sinE = (s) => cap(String(s || '').replace(/^(EJEMPLO|PRUEBA) · /i, '')), falta = (e) => (['PGRST202', '42883'].includes(e?.code) ? new Error('Falta instalar el script 767 (enlace financiero) en Supabase.') : e), rpc = (ctx, f, p) => C.rpc(ctx, f, p).catch((e) => { throw falta(e); });
-  const MOD = { AVI: { pre: 'avi', id: 'avicola', pantalla: (c, op) => A.pantalla(c, op), dest: 'Nave o área' }, CUL: { pre: 'cul', id: 'cultivo', pantalla: (c, op) => U.pantalla(c, { ...op, sinInv: true }), dest: 'Lote y etapa' } };
+  const MOD = { AVI: { pre: 'avi', id: 'avicola', pantalla: (c, op) => A.pantalla(c, op), dest: 'Galpón o área' }, CUL: { pre: 'cul', id: 'cultivo', pantalla: (c, op) => U.pantalla(c, { ...op, sinInv: true }), dest: 'Lote y etapa' } };
   const N = (t, v, d = 0) => [t, 'numero', (x) => { const n = v(x); return n === '' || n == null ? '' : Number(num(n).toFixed(d)); }], bar = (t, m, c) => { const xs = [...m].map(([k, v]) => ({ etiqueta: k, valor: r2(v), texto: Q(v) })).filter((x) => x.valor > 0).sort((a, b) => b.valor - a.valor).slice(0, 12); return xs.length ? Z.barras(t, xs, c) : ''; };
 
   // Saldos al crédito de la granja para las antigüedades de clientes y proveedores. Sin el script 767, no agrega nada.
@@ -14,7 +14,7 @@
   // ================= Inventarios y Kardex =================
   const G = { AVI: A.G, CUL: U.G }, abre = (id, q) => (cont, m, x) => window.PANTALLAS[id](cont, m, x, q), op = (k, titulo, icono_) => ({ grupo: G[k], titulo, ...(icono_ ? { icono: icono_ } : {}) });
   Object.assign(window.PANTALLAS, {
-    'avi-con-productos': abre('inventario-avicola', { op: op('AVI', 'Inventario de productos'), tabs: [['hue', 'Huevo'], ['ave', 'Aves por nave']] }),
+    'avi-con-productos': abre('inventario-avicola', { op: op('AVI', 'Inventario de productos'), tabs: [['hue', 'Huevo'], ['ave', 'Aves por galpón']] }),
     'avi-con-suministros': abre('inventario-avicola', { op: op('AVI', 'Inventario de suministros', 'ti-building-warehouse'), tabs: [['bod', 'Bodega']], kardex: '#/avicola/avi-con-kardex-costos' }),
     'avi-con-kardex': abre('kardex-avicola-sin-costos', { op: op('AVI', 'Kardex de producción', 'ti-list-details'), clases: ['HUEVO', 'AVES'] }),
     'avi-con-kardex-costos': abre('kardex-avicola-con-costos', { op: op('AVI', 'Kardex con costos') }),

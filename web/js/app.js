@@ -109,7 +109,7 @@
       cxc: cxc && [qtz(suma(cxc, 'saldo')), `${pl(cxc.length,"factura","facturas")} con saldo`],
       vencido: vencidas && [qtz(suma(vencidas, 'saldo')), vencidas.length ? `${pl(vencidas.length,"factura vencida","facturas vencidas")}` : 'Sin facturas vencidas'],
       dte: dtes && [entero(dtes.length - pend), pend ? `${pl(pend,"pendiente","pendientes")} de certificar` : 'Todos certificados'],
-      empleados: !emp.error && [entero(emp.count), 'Nóminas y planillas']
+      empleados: !emp.error && [entero(emp.count), 'Nóminas, Planillas y RRHH']
     };
     INDICADORES.forEach((x) => {
       const el = caja.querySelector(`[data-ind="${x.id}"]`); if (!el) return;

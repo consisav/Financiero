@@ -1,4 +1,4 @@
-// Nóminas › Catálogos › Empleados (script 402): ficha del empleado con el diseño del sistema anterior.
+// Nóminas, Planillas y RRHH › Catálogos › Empleados (script 402): ficha del empleado con el diseño del sistema anterior.
 //   Arriba la definición de la persona: el empleado se liga a la ficha general de Datos Personas (persona_id).
 //   «Nueva Persona» abre Datos Personas dentro de esta pantalla y al guardar regresa con la persona elegida;
 //   «Ver Datos Exist.» abre la ficha de la persona ligada. Nombres, DPI, NIT, nacimiento, sexo, correo, teléfono,
@@ -15,7 +15,7 @@
   const N = window.NOM;
   const { num, r2, q, sum, col, kpi, empresaDe, faltaScript, nombre, marca, botonesExp, exportar, baseNomina, deptoTxt, MES, dias } = N;
   window.PANTALLAS = window.PANTALLAS || {};
-  // Nóminas › Catálogos › Personal: el catálogo y la consulta de personas (las mismas pantallas de Administración).
+  // Nóminas, Planillas y RRHH › Catálogos › Personal: el catálogo y la consulta de personas (las mismas pantallas de Administración).
   window.PANTALLAS['nom-personas'] = (c, m) => window.PANTALLAS['datos-personas'](c, m);
   window.PANTALLAS['nom-consulta-personas'] = (c, m) => window.PANTALLAS['consulta-personas'](c, m);
   const AVISO402 = 'Falta ejecutar en Supabase el script 402_nominas_empleado_ficha.sql (ficha del empleado).';
@@ -51,13 +51,13 @@
     const vista = () => { const c = document.createElement('div'); c.className = 'ne-vista'; raiz.replaceChildren(c); empleados(c); };
     const verPersona = (id) => {
       const c = document.createElement('div'); c.className = 'ne-vista'; raiz.replaceChildren(c);
-      window.PANTALLAS['datos-personas'](c, null, { id, tipo: 'EMPLEADO', grupo: 'Nóminas · Empleados', textoVolver: 'Volver a Empleados',
+      window.PANTALLAS['datos-personas'](c, null, { id, tipo: 'EMPLEADO', grupo: 'Nóminas, Planillas y RRHH · Empleados', textoVolver: 'Volver a Empleados',
         volver: (p) => { if (p && st.borrador) st.borrador.persona_id = p.id; vista(); } });
     };
     vista();
 
     function empleados(cont) {
-      const ctx = montar(cont, { titulo: 'Empleados', icono: 'ti-users', clase: 'bk-movimientos bm-solo cx-rep nom-emp ne', grupo: 'Nóminas · Catálogos' });
+      const ctx = montar(cont, { titulo: 'Empleados', icono: 'ti-users', clase: 'bk-movimientos bm-solo cx-rep nom-emp ne', grupo: 'Nóminas, Planillas y RRHH · Catálogos' });
       const { sb } = ctx;
       let B = null;
       const X = { tipos: [], turnos: [], bancos: [], personas: [], cat: [], ok402: true, ok400: false };
@@ -326,7 +326,7 @@
               <label><span>Desde</span><input type="date" name="su_desde" value="${fmt.hoy()}"></label><label><span>Hasta</span><input type="date" name="su_hasta" value="${fmt.hoy()}"></label>
               <label><span>Días que paga la empresa</span><input type="number" name="su_emp" min="0" value="0" class="num"></label><label><span>Certificado IGSS</span><input name="su_cert" maxlength="40"></label>
               <div class="rd-fila">${N.respaldo.elegir('Adjuntar documento', 'data-doc-nuevo')}<button type="button" class="boton primario-sm" data-accion="agregar-susp">Agregar</button></div></div>` : ''}
-            <p class="ne-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> También se ven en Nóminas › Registros › Suspensiones IGSS y licencias. Los días que no paga la empresa se rebajan del salario en la planilla.</p>`;
+            <p class="ne-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> También se ven en Nóminas, Planillas y RRHH › Registros › Suspensiones IGSS y licencias. Los días que no paga la empresa se rebajan del salario en la planilla.</p>`;
         },
         async inasistencias(e) {
           const r = await sb.from('nom_novedades').select('*').eq('empleado_id', e.id).eq('clase', 'AUSENCIA').order('anio', { ascending: false }).order('mes', { ascending: false }); if (r.error) throw r.error;

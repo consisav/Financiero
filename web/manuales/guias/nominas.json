@@ -7,7 +7,7 @@
    "«Modalidad de pago», en Cuentas/Confidencial: «Fijo en planilla» recibe su salario mensual; «A destajo» recibe el valor de sus actividades terminadas desde la fecha indicada."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Personal › Empleados y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Personal › Empleados y elige la «Empresa» ({empresa}).",
    "Filtra con «Mostrar» (ACTIVO, SUSPENDIDO, BAJA o TODOS) y abre un empleado escribiendo su código, nombre o DPI en «Empleado (n)» o con las flechas anterior / siguiente.",
    "Para uno nuevo presiona «Nuevo empleado»: se propone el siguiente código, fecha de ingreso de hoy, jornada diurna, salario igual al salario mínimo de los parámetros, bonificación incentivo Q 250.00, 15 días de vacaciones y unidad organizacional ADMINISTRACIÓN.",
    "En «Persona» elige la persona (la lista muestra por omisión las de tipo EMPLEADO; cámbialo con la lista de tipos) o búscala por nombre, código, DPI o NIT; si no existe presiona «Nueva Persona», créala y al guardar regresas con ella elegida.",
@@ -706,7 +706,7 @@
    "Agrupan a los empleados, la planilla y el costo de personal; cada empleado y cada puesto se asigna a una unidad."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Personal › Unidades organizacionales y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Personal › Unidades organizacionales y elige la «Empresa» ({empresa}).",
    "Presiona «Nuevo»: se agrega la fila NUEVA UNIDAD con el siguiente número de «Unidad».",
    "Cambia el «Nombre» (por ejemplo CONTABILIDAD) y escribe la «Descripción» de sus funciones; el texto se guarda en mayúsculas al salir del campo.",
    "Corrige el número de «Unidad» si llevas otra numeración.",
@@ -867,7 +867,7 @@
    "Cada puesto lleva su «Ocupación IGSS»: el código de ocupación de 4 dígitos que pide la planilla electrónica del IGSS para cada afiliado."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Personal › Puestos y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Personal › Puestos y elige la «Empresa» ({empresa}).",
    "Presiona «Nuevo»: se agrega la fila NUEVO PUESTO con el siguiente «Código».",
    "Escribe el «Nombre» del puesto (por ejemplo AUXILIAR CONTABLE); se guarda en mayúsculas al salir del campo.",
    "Elige la «Unidad organizacional» a la que pertenece.",
@@ -1056,7 +1056,7 @@
    "Cada concepto indica si es afecto a IGSS, a ISR y a prestaciones, y su cuenta contable."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Configuración › Conceptos de ingreso y descuento y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Configuración › Conceptos de ingreso y descuento y elige la «Empresa» ({empresa}).",
    "Presiona «Nuevo»: se agrega NUEVO CONCEPTO de tipo INGRESO con el siguiente código libre C1, C2…",
    "Cambia el «Código» si lo necesitas y escribe el «Nombre» (por ejemplo COMISIÓN POR VENTAS).",
    "Elige el «Tipo»: INGRESO o DESCUENTO.",
@@ -1270,7 +1270,7 @@
    "Los datos están en pestañas: «Valores legales», «Cuentas contables», «Planilla del IGSS» y «Provisión de prestaciones». «Guardar» guarda todas a la vez."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Configuración › Parámetros de nómina y elige la «Empresa» ({empresa}); si no tiene parámetros se crean con los valores legales.",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Configuración › Parámetros de nómina y elige la «Empresa» ({empresa}); si no tiene parámetros se crean con los valores legales.",
    "Revisa «IGSS laboral %» (4.83) e «IGSS patronal % (IGSS + INTECAP + IRTRA)» (10.67 + 1 + 1 = 12.67).",
    "Revisa la «Bonificación incentivo Q» (250.00, Decreto 37-2001): se propone a cada empleado nuevo.",
    "Actualiza el «Salario mínimo mensual Q» con el Acuerdo Gubernativo del año: es el salario propuesto al empleado nuevo y la ficha avisa si un salario es menor.",
@@ -1626,7 +1626,7 @@
    "Se usa cada mes (o quincena) antes de calcular la planilla; las novedades pendientes entran solas al cálculo y quedan «Aplicadas» cuando la planilla se paga."
   ],
   "pasos": [
-   "Entra a Nóminas › Registros › Novedades › Novedades del período y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Registros › Novedades › Novedades del período y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y el «Mes» del período; si la frecuencia de pago de Parámetros es QUINCENAL aparece también «Quincena» (Mes completo, 1.ª quincena o 2.ª quincena).",
    "Revisa los indicadores de arriba: Novedades, Horas extra, Días de ausencia, Otros ingresos y Descuentos del mes.",
    "En el formulario elige el «Empleado» (solo salen los empleados ACTIVOS).",
@@ -1636,7 +1636,7 @@
    "Si la clase es de horas o días y dejas la cantidad en cero, sale «Escribe las horas o los días.».",
    "Escribe una «Descripción» (opcional, hasta 200 caracteres) y presiona «Agregar»: la novedad aparece en la tabla como Pendiente, con el usuario que la registró.",
    "Para quitar una novedad pendiente tócala en la tabla y confirma «¿Quitar la novedad?»; si ya se aplicó en una planilla pagada sale «La novedad ya se aplicó en una planilla pagada» y no se quita.",
-   "Las ausencias también se registran desde la ficha del empleado (Nóminas › Catálogos › Personal › Empleados, pestaña Inasistencias): quedan aquí como clase AUSENCIA.",
+   "Las ausencias también se registran desde la ficha del empleado (Nóminas, Planillas y RRHH › Catálogos › Personal › Empleados, pestaña Inasistencias): quedan aquí como clase AUSENCIA.",
    "Calcula la planilla ordinaria del mismo período en Procesos: horas extra al 150 %, horas de asueto al doble, ausencias y suspensiones rebajan días y los ingresos y descuentos se suman según su concepto.",
    "Presiona «PDF» o «Excel» para sacar el listado de novedades del mes con el encabezado de la empresa."
   ],
@@ -1973,7 +1973,7 @@
    "Muestra el saldo por cobrar y lo que se descontará en la próxima planilla."
   ],
   "pasos": [
-   "Entra a Nóminas › Registros › Novedades › Anticipos y préstamos y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Registros › Novedades › Anticipos y préstamos y elige la «Empresa» ({empresa}).",
    "Usa el filtro «Estado» para ver ACTIVO (por omisión), PAGADO, ANULADO o TODOS.",
    "Revisa los indicadores: Préstamos activos, Saldo por cobrar y Descuento por planilla (la cuota de cada préstamo activo, sin pasar de su saldo).",
    "En el formulario elige el «Empleado» (solo ACTIVOS) y el «Tipo»: PRÉSTAMO o ANTICIPO.",
@@ -2287,14 +2287,14 @@
    "Resalta a quien acumula más de 30 días pendientes y valoriza lo pendiente al salario diario."
   ],
   "pasos": [
-   "Entra a Nóminas › Registros › Novedades › Vacaciones y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Registros › Novedades › Vacaciones y elige la «Empresa» ({empresa}).",
    "Revisa la tabla de saldos: por cada empleado activo, años de servicio, días ganados, gozados, pendientes y su valor; las filas con más de 30 días pendientes salen resaltadas.",
    "Para registrar un goce elige el «Empleado» (solo ACTIVOS).",
    "Escribe «Desde» y «Hasta» (hoy por omisión).",
    "Deja «Días hábiles» en blanco para que se cuenten solos los días de lunes a viernes del rango, o escribe los días (acepta medios).",
    "Escribe el «Período» al que corresponde el goce (por ejemplo 2025-2026) y, si quieres, «Observaciones».",
    "Presiona «Registrar goce»: el goce aparece en «Goces registrados» y los días se suman a gozados.",
-   "También puedes registrar o quitar goces desde la ficha del empleado (Nóminas › Catálogos › Personal › Empleados, pestaña Vacaciones), que usa los días por año de la ficha.",
+   "También puedes registrar o quitar goces desde la ficha del empleado (Nóminas, Planillas y RRHH › Catálogos › Personal › Empleados, pestaña Vacaciones), que usa los días por año de la ficha.",
    "Para pagar las vacaciones usa Procesos › Liquidación de vacaciones; en la liquidación laboral se pagan los días pendientes.",
    "Presiona «PDF» o «Excel» para imprimir el saldo de vacaciones a la fecha de hoy."
   ],
@@ -2598,7 +2598,7 @@
    "Bono 14, aguinaldo y provisiones a destajo: se calculan con el promedio de lo ganado en las planillas, no con el salario de la ficha. Un mes sin planilla se estima con lo ganado por día."
   ],
   "pasos": [
-   "Entra a Nóminas › Procesos › Planillas › Procesar Nómina (Planilla) y elige la «Empresa» ({empresa}). Si la empresa no tiene parámetros de nómina, el sistema los crea con los valores legales.",
+   "Entra a Nóminas, Planillas y RRHH › Procesos › Planillas › Procesar Nómina (Planilla) y elige la «Empresa» ({empresa}). Si la empresa no tiene parámetros de nómina, el sistema los crea con los valores legales.",
    "Elige el «Tipo»: ORDINARIA, BONO 14, AGUINALDO o LIQUIDACIÓN. Al elegir BONO 14 el mes pasa a Julio y con AGUINALDO a Diciembre.",
    "Elige el «Año», el «Mes» y, si la frecuencia de pago de los Parámetros es QUINCENAL y el tipo es ORDINARIA, la «Quincena» (Mes completo, 1.ª quincena o 2.ª quincena).",
    "Antes de calcular la ORDINARIA revisa en Registros las novedades del mes (horas extra, horas de asueto, ausencias, ingresos, descuentos, ajuste de ISR), los préstamos activos, las suspensiones IGSS, los embargos y los descuentos fijos de cada ficha.",
@@ -3025,7 +3025,7 @@
    "Al guardarla queda como planilla de tipo LIQUIDACIÓN, que se aprueba, se paga y se contabiliza en Procesos › Planillas; al pagarla el empleado queda de BAJA."
   ],
   "pasos": [
-   "Entra a Nóminas › Procesos › Planillas › Liquidación laboral y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Procesos › Planillas › Liquidación laboral y elige la «Empresa» ({empresa}).",
    "En «Empleado» elige al trabajador (solo aparecen los que no están de BAJA).",
    "Escribe la «Fecha de baja» (último día laborado).",
    "Elige el «Motivo»: RENUNCIA, DESPIDO INJUSTIFICADO, DESPIDO JUSTIFICADO, FIN DE CONTRATO o MUTUO ACUERDO. Solo el despido injustificado genera indemnización (Código de Trabajo art. 82).",
@@ -3244,7 +3244,7 @@
    "La tabla está en «Registros» y las gráficas en «Gráficas», donde eliges Barras, Círculo o Pay; así salen también en el PDF y en el Excel."
   ],
   "pasos": [
-   "Entra a Nóminas › Reportes y gráficas › Reportes › Planilla del período.",
+   "Entra a Nóminas, Planillas y RRHH › Reportes y gráficas › Reportes › Planilla del período.",
    "Elige la «Empresa» ({empresa}); si no hay empresa elegida la pantalla muestra «Elige la empresa.».",
    "Escribe el «Año» y elige el «Mes»; al cambiarlos el reporte se recarga y la planilla elegida vuelve a «Todas las del mes».",
    "Si quieres ver solo un tipo, elige el «Tipo de planilla»: Todas, ORDINARIA, BONO 14, AGUINALDO o LIQUIDACIÓN.",
@@ -3785,7 +3785,7 @@
    "Cada boleta detalla ingresos y descuentos, el líquido en letras y la firma de recibido del empleado, como constancia de pago (Código de Trabajo, art. 102 literal c)."
   ],
   "pasos": [
-   "Entra a Nóminas › Reportes y gráficas › Reportes › Boletas de pago.",
+   "Entra a Nóminas, Planillas y RRHH › Reportes y gráficas › Reportes › Boletas de pago.",
    "Elige la «Empresa» ({empresa}).",
    "Escribe el «Año»; la lista «Planilla» se llena con las planillas del año, de la más reciente a la más antigua, y se elige sola la más reciente.",
    "Si quieres, elige el «Tipo de planilla» (Todas, ORDINARIA, BONO 14, AGUINALDO o LIQUIDACIÓN) para acotar la lista.",
@@ -4229,7 +4229,7 @@
   "pasos": [
    "Una sola vez: en Catálogos › Parámetros de nómina llena la banda «Planilla electrónica del IGSS»: número patronal, correo, actividad económica, departamento y municipio, datos del centro de trabajo y del tipo de planilla, con los mismos códigos registrados en el IGSS.",
    "Una sola vez: en Catálogos › Puestos escribe el código de ocupación del IGSS (4 dígitos) de cada puesto, y en la ficha de cada empleado revisa la afiliación IGSS, la condición laboral (permanente o temporal) y el tiempo de contrato (completo o parcial).",
-   "Abre Nóminas › Reportes y gráficas › Reportes › Planilla del IGSS y elige la empresa ({empresa}); se abre el último mes con planillas.",
+   "Abre Nóminas, Planillas y RRHH › Reportes y gráficas › Reportes › Planilla del IGSS y elige la empresa ({empresa}); se abre el último mes con planillas.",
    "Elige el año y el mes, la unidad organizacional (o Todas), el estado de las planillas (Aprobadas y pagadas para la planilla definitiva), cómo agrupar y ordenar.",
    "Revisa los indicadores: afiliados, sueldos devengados, cuota laboral 4.83 %, cuota patronal 12.67 % (IGSS 10.67 % + INTECAP 1 % + IRTRA 1 %), total a pagar y datos incompletos.",
    "Atiende los avisos: si falta el número patronal, la actividad, la afiliación de un empleado o la ocupación de un puesto, el reporte lo indica y resalta la fila; si hay dos planillas ordinarias del mismo período avisa que el salario se sumaría (anula la repetida).",
@@ -4588,7 +4588,7 @@
    "Cada empleado y la empresa pueden tener adjuntos los documentos físicos de las retenciones (constancias, declaraciones o recibos de pago) para respaldar los enteros a la SAT."
   ],
   "pasos": [
-   "Entra a Nóminas › Reportes y gráficas › Reportes › Retenciones de ISR.",
+   "Entra a Nóminas, Planillas y RRHH › Reportes y gráficas › Reportes › Retenciones de ISR.",
    "Elige la «Empresa» ({empresa}).",
    "Escribe el «Año» y elige el rango «Del mes» y «Al mes» (por omisión Enero a Diciembre); si los inviertes, el sistema los ordena solo.",
    "En «Planillas» elige Aprobadas y pagadas, Solo pagadas o Incluye calculadas (preliminar).",
@@ -4844,7 +4844,7 @@
       "Notas",
       "Texto",
       "El ISR retenido se entera a la SAT dentro de los primeros 10 días hábiles del mes siguiente (formulario SAT-1331).",
-      "Plazo de entero y recordatorio de extender constancias en Nóminas › Personal › Constancias."
+      "Plazo de entero y recordatorio de extender constancias en Nóminas, Planillas y RRHH › Personal › Constancias."
      ],
      [
       "ISR retenido por mes (Q)",
@@ -5021,7 +5021,7 @@
    "Es el libro que exige el Código de Trabajo (art. 102) a patronos con 10 o más trabajadores; se imprime para el libro autorizado por la Dirección General de Trabajo."
   ],
   "pasos": [
-   "Entra a Nóminas › Reportes y gráficas › Reportes › Libro de salarios.",
+   "Entra a Nóminas, Planillas y RRHH › Reportes y gráficas › Reportes › Libro de salarios.",
    "Elige la «Empresa» ({empresa}).",
    "Escribe el «Año» y elige «Del mes» y «Al mes» (por omisión Enero a Diciembre).",
    "En «Planillas» elige Aprobadas y pagadas, Solo pagadas o Incluye calculadas (preliminar).",
@@ -5472,7 +5472,7 @@
    "Sirve para presupuestos y análisis de costos: muestra el porcentaje de cada grupo, el costo por empleado al mes y la carga patronal sobre los salarios."
   ],
   "pasos": [
-   "Entra a Nóminas › Reportes y gráficas › Reportes › Costo de personal.",
+   "Entra a Nóminas, Planillas y RRHH › Reportes y gráficas › Reportes › Costo de personal.",
    "Elige la «Empresa» ({empresa}).",
    "Escribe el «Año» y elige «Del mes» y «Al mes» (por omisión de Enero al mes actual).",
    "En «Planillas» elige Aprobadas y pagadas, Solo pagadas o Incluye calculadas (preliminar).",
@@ -5843,10 +5843,10 @@
  "nom-provision-prestaciones": {
   "puntos": [
    "Provisión mensual de prestaciones laborales por empleado: indemnización, aguinaldo, Bono 14 y vacaciones sobre el salario base, con el acumulado del año.",
-   "Sirve para revisar y respaldar la partida de provisión que se genera en Nóminas › Procesos › Provisión de prestaciones."
+   "Sirve para revisar y respaldar la partida de provisión que se genera en Nóminas, Planillas y RRHH › Procesos › Provisión de prestaciones."
   ],
   "pasos": [
-   "Entra a Nóminas › Reportes y gráficas › Reportes › Provisión de prestaciones.",
+   "Entra a Nóminas, Planillas y RRHH › Reportes y gráficas › Reportes › Provisión de prestaciones.",
    "Elige la «Empresa» ({empresa}).",
    "Escribe el «Año» y elige el «Mes» de la provisión.",
    "Filtra por «Unidad organizacional» si lo necesitas.",
@@ -6247,11 +6247,11 @@
  "nom-personas": {
   "puntos": [
    "Ficha general de la persona (generales, DPI, NIT, dirección, teléfonos, contactos, datos laborales y de crédito) que comparten Nóminas, Clientes, Proveedores y demás módulos de la organización.",
-   "Es la base del empleado: en Nóminas › Empleados eliges la persona y sus nombres, DPI, NIT, nacimiento, sexo, correo, teléfono, dirección, estado civil, escolaridad y profesión se copian al empleado.",
+   "Es la base del empleado: en Nóminas, Planillas y RRHH › Empleados eliges la persona y sus nombres, DPI, NIT, nacimiento, sexo, correo, teléfono, dirección, estado civil, escolaridad y profesión se copian al empleado.",
    "Es la misma pantalla que Administración › Registros › Datos Personas."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Personal › Catálogo de personas.",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Personal › Catálogo de personas.",
    "Arriba elige la «Organización» y la «Localidad (cuentas contables)» ({empresa}); la localidad solo define el catálogo de cuentas que se ofrece en «Cuenta contable».",
    "Para abrir una persona existente escribe en «Buscar persona (n)» su nombre, apellido, DPI, NIT o código y elígela de la lista: se abre en modo consulta.",
    "Para crear una, presiona «Nueva persona»: la ficha queda en blanco con nacionalidad GUATEMALTECA y departamento y municipio GUATEMALA ya elegidos (se cambian con sus listas).",
@@ -6292,7 +6292,7 @@
       "Volver a Empleados",
       "Botón",
       "",
-      "Solo cuando la ficha se abrió desde Nóminas › Empleados: regresa al empleado con la persona elegida."
+      "Solo cuando la ficha se abrió desde Nóminas, Planillas y RRHH › Empleados: regresa al empleado con la persona elegida."
      ],
      [
       "Nueva persona",
@@ -6603,7 +6603,7 @@
      "3333-1122"
     ]
    ],
-   "nota": "Después liga cada persona a su empleado en Nóminas › Empleados."
+   "nota": "Después liga cada persona a su empleado en Nóminas, Planillas y RRHH › Empleados."
   },
   "campos": [
    [
@@ -6665,7 +6665,7 @@
    "Sirve para depurar el catálogo antes de crear empleados y para sacar el listado en Excel."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Personal › Consulta de personas y elige la «Empresa» ({empresa}); se listan las personas de su organización.",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Personal › Consulta de personas y elige la «Empresa» ({empresa}); se listan las personas de su organización.",
    "Elige el «Tipo de persona» (por ejemplo EMPLEADO) o deja «Todos».",
    "Elige el «Estado»: ACTIVAS (por omisión), INACTIVAS o TODAS.",
    "En «Documento» filtra Con DPI, Sin DPI, Con NIT, Sin NIT o «Posibles duplicados».",
@@ -6922,7 +6922,7 @@
    "Es solo de consulta: «Ver ficha» o el doble clic en la fila abren el empleado en Catálogos › Empleados para modificarlo."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Personal › Consulta de Empleados y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Personal › Consulta de Empleados y elige la «Empresa» ({empresa}).",
    "Elige el «Estado»: Activos (por omisión), Suspendidos, De baja o Todos.",
    "Filtra por «Unidad organizacional» y «Tipo de empleado» o deja «Todos».",
    "Elige «Ordenar por» (código, nombre, ingreso o salario) o toca los encabezados Código, Empleado, Ingreso o Total mensual para invertir el orden.",
@@ -7221,7 +7221,7 @@
    "Cada puesto lleva su «Ocupación IGSS»: el código de ocupación de 4 dígitos que pide la planilla electrónica del IGSS para cada afiliado."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Parámetros Nóminas › Cargos de empleados y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas › Cargos de empleados y elige la «Empresa» ({empresa}).",
    "Presiona «Nuevo»: se agrega la fila NUEVO PUESTO con el siguiente «Código».",
    "Escribe el «Nombre» del cargo; se guarda en mayúsculas al salir del campo.",
    "Elige la «Unidad organizacional» del cargo.",
@@ -7391,7 +7391,7 @@
    "Los bancos activos se eligen en la ficha del empleado y en Procesos › Pago bancario, que genera el archivo con este formato."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Configuración › Bancos para el pago y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Configuración › Bancos para el pago y elige la «Empresa» ({empresa}).",
    "Presiona «Nuevo»: se agrega NUEVO BANCO con el siguiente código.",
    "Escribe el nombre del «Banco» tal como lo tendrá cada empleado en su ficha (por ejemplo BANCO INDUSTRIAL).",
    "Escribe la «Cuenta de la empresa» desde la que se debita la planilla y elige el «Tipo»: MONETARIA o AHORRO.",
@@ -7587,7 +7587,7 @@
    "Los motivos de baja se eligen en la ficha del empleado al darle de baja; «Indemniza» marca los que pagan indemnización (despido injustificado, Código de Trabajo art. 82)."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Configuración › Motivos de baja y ausencia y elige la «Empresa» ({empresa}); si está vacío, se crean los motivos legales básicos.",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Configuración › Motivos de baja y ausencia y elige la «Empresa» ({empresa}); si está vacío, se crean los motivos legales básicos.",
    "Revisa los indicadores: motivos de baja y motivos de ausencia.",
    "Presiona «Nuevo»: se agrega NUEVO MOTIVO de tipo BAJA con el siguiente código M1, M2…",
    "Elige el «Tipo»: BAJA o AUSENCIA.",
@@ -7778,7 +7778,7 @@
    "La planilla ordinaria usa el tipo ORDINARIA activo de su frecuencia (el de menor código); si la ficha del empleado ya tiene ese descuento o bonificación, manda la ficha."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Parámetros Nóminas › Tipos de planillas y elige la «Empresa» ({empresa}); si está vacío, se crean los seis tipos básicos.",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas › Tipos de planillas y elige la «Empresa» ({empresa}); si está vacío, se crean los seis tipos básicos.",
    "Revisa los indicadores: tipos, ordinarias y cuántos generan partida.",
    "Presiona «Nuevo»: se agrega NUEVA PLANILLA de clase EXTRAORDINARIA y frecuencia ÚNICA.",
    "Escribe el «Nombre» y elige la «Clase» (ORDINARIA, BONO 14, AGUINALDO, LIQUIDACIÓN, EXTRAORDINARIA o COMISIONES) y la «Frecuencia» (MENSUAL, QUINCENAL, SEMANAL, ÚNICA); una ordinaria no puede ser ÚNICA.",
@@ -8075,7 +8075,7 @@
    "Se asigna en «Tipo de empleado» de la ficha del empleado y sirve de filtro en la Consulta de Empleados y en el listado de empleados."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Parámetros Nóminas › Tipos de empleados y elige la «Empresa» ({empresa}); si está vacío se crean GERENTE GENERAL, ADMINISTRATIVO, OPERATIVO, VENTAS y TEMPORAL.",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas › Tipos de empleados y elige la «Empresa» ({empresa}); si está vacío se crean GERENTE GENERAL, ADMINISTRATIVO, OPERATIVO, VENTAS y TEMPORAL.",
    "Presiona «Nuevo»: se agrega NUEVO TIPO con el siguiente código.",
    "Escribe el «Nombre» del tipo; se guarda en mayúsculas al salir del campo.",
    "Corrige el «Código» si lo necesitas (no se puede repetir).",
@@ -8202,7 +8202,7 @@
    "Las horas por día dan el valor de la hora extra: salario ÷ 30 ÷ horas del día × 1.5 (Código de Trabajo arts. 116, 117 y 121). Se asignan en la ficha del empleado."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Parámetros Nóminas › Jornadas laborales y elige la «Empresa» ({empresa}); si está vacío se crean DIURNA, MIXTA y NOCTURNA.",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas › Jornadas laborales y elige la «Empresa» ({empresa}); si está vacío se crean DIURNA, MIXTA y NOCTURNA.",
    "Revisa los indicadores: jornadas y activas.",
    "Presiona «Nuevo»: se agrega NUEVA JORNADA con código J1, J2…, 8 horas por día y 44 por semana.",
    "Escribe el «Nombre» y las «Horas por día» (1 a 12) y «Horas por semana».",
@@ -8386,7 +8386,7 @@
    "Se asignan en «Turno» de la ficha del empleado junto a la jornada (la jornada da las horas por día para la hora extra)."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Parámetros Nóminas › Turnos de trabajo y elige la «Empresa» ({empresa}); si está vacío se crean MATUTINO, VESPERTINO, NOCTURNO y ADMINISTRATIVO.",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas › Turnos de trabajo y elige la «Empresa» ({empresa}); si está vacío se crean MATUTINO, VESPERTINO, NOCTURNO y ADMINISTRATIVO.",
    "Presiona «Nuevo»: se agrega NUEVO TURNO de 08:00 a 17:00 con el siguiente código.",
    "Escribe el «Nombre» del turno.",
    "Escribe la hora de «Inicio» y de «Fin».",
@@ -8529,7 +8529,7 @@
    "El valor sugerido se propone al asignarlo en la ficha del empleado o en las operaciones por nómina; el IGSS y el ISR se calculan solos y no van aquí."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Parámetros Nóminas › Tipos de descuentos y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas › Tipos de descuentos y elige la «Empresa» ({empresa}).",
    "Revisa los indicadores: tipos, básicos y por porcentaje.",
    "Presiona «Nuevo»: se agrega NUEVO DESCUENTO con el siguiente código libre D1, D2… (no repite códigos de bonificaciones).",
    "Escribe el «Nombre» (por ejemplo SEGURO MÉDICO).",
@@ -8712,7 +8712,7 @@
    "La bonificación incentivo del Decreto 37-2001 no va aquí: se toma de la ficha del empleado y no es afecta."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Parámetros Nóminas › Tipos de bonificaciones y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas › Tipos de bonificaciones y elige la «Empresa» ({empresa}).",
    "Revisa los indicadores: tipos, básicos y por porcentaje.",
    "Presiona «Nuevo»: se agrega NUEVA BONIFICACIÓN con el siguiente código B1, B2… afecta a IGSS, ISR y prestaciones.",
    "Escribe el «Nombre» (por ejemplo COMISIÓN POR VENTAS).",
@@ -8912,7 +8912,7 @@
    "Las cuotas de los préstamos se descuentan en la planilla ordinaria hasta saldar el préstamo."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Parámetros Nóminas › Tipos de préstamos y elige la «Empresa» ({empresa}); si está vacío se crean ANTICIPO DE SALARIO, PRÉSTAMO PERSONAL y PRÉSTAMO DE EMERGENCIA.",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas › Tipos de préstamos y elige la «Empresa» ({empresa}); si está vacío se crean ANTICIPO DE SALARIO, PRÉSTAMO PERSONAL y PRÉSTAMO DE EMERGENCIA.",
    "Revisa los indicadores: tipos, préstamos y anticipos.",
    "Presiona «Nuevo»: se agrega NUEVO PRÉSTAMO de clase PRÉSTAMO con el siguiente código.",
    "Escribe el «Nombre» y elige la «Clase»: PRÉSTAMO o ANTICIPO (un anticipo queda siempre en 1 cuota).",
@@ -9102,7 +9102,7 @@
    "La indemnización solo procede por despido injustificado (Código de Trabajo art. 82); aguinaldo, Bono 14 y vacaciones proporcionales se pagan en todos los casos."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Parámetros Nóminas › Operaciones para liquidaciones y elige la «Empresa» ({empresa}); si está vacío se crean los ocho rubros legales.",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas › Operaciones para liquidaciones y elige la «Empresa» ({empresa}); si está vacío se crean los ocho rubros legales.",
    "Revisa los indicadores: ingresos y descuentos; las filas de descuento se distinguen en la tabla.",
    "Presiona «Nuevo»: se agrega NUEVA OPERACIÓN de clase INGRESO y cálculo OTRO, al final del orden.",
    "Escribe el «Orden» de presentación, el «Código» y el «Nombre».",
@@ -9297,7 +9297,7 @@
    "La Semana Santa se calcula sola cada año y el 30 de junio se traslada a lunes según el Decreto 19-2018. Es la misma pantalla que Mantenimientos › Días de asueto."
   ],
   "pasos": [
-   "Entra a Nóminas › Catálogos › Parámetros Nóminas › Días feriados y no hábiles (es la misma pantalla que Mantenimientos › Tablas legales › Días de asueto) y elige la «Empresa» ({empresa}); los asuetos nacionales son comunes a todas las empresas y los locales son de la empresa elegida ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas › Días feriados y no hábiles (es la misma pantalla que Mantenimientos › Tablas legales › Días de asueto) y elige la «Empresa» ({empresa}); los asuetos nacionales son comunes a todas las empresas y los locales son de la empresa elegida ({empresa}).",
    "Escribe el «Año» que quieres trabajar.",
    "Presiona «Generar asuetos nacionales»: agrega los que falten del año; si ya estaban todos sale «Los asuetos nacionales de {anio} ya están registrados» (Año Nuevo, Jueves, Viernes y Sábado Santo, 1 de mayo, Día del Ejército (30 de junio, que se goza en lunes según el Decreto 19-2018: si cae martes o miércoles, el lunes anterior; de jueves a domingo, el lunes siguiente), 15 de septiembre, 20 de octubre, 1 de noviembre, 24 y 31 de diciembre medio día y 25 de diciembre).",
    "Revisa los indicadores: año, asuetos, días completos (los medios días cuentan 0.5) y cuántos caen en día hábil.",
@@ -9483,7 +9483,7 @@
    "La acción se registra PENDIENTE y, al «Aprobar y aplicar», cambia la ficha del empleado guardando el antes y el después para el historial."
   ],
   "pasos": [
-   "Entra a Nóminas › Registros › Movimientos de personal › Acciones de personal y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Registros › Movimientos de personal › Acciones de personal y elige la «Empresa» ({empresa}).",
    "Filtra con «Desde», «Hasta» (año en curso por omisión), «Estado» (TODOS, PENDIENTE, APLICADA, ANULADA) y el buscador «Empleado o número…».",
    "Presiona «Nueva acción»; elige el «Empleado *», el «Tipo de acción *» y la fecha «Vigente desde *».",
    "En «Datos que cambian · actual → nuevo» aparecen solo los datos del tipo elegido, con su valor actual al lado: escribe o elige el valor nuevo.",
@@ -9812,7 +9812,7 @@
    "Cada suspensión puede llevar adjunto su documento de respaldo (certificado del IGSS o constancia, en PDF o imagen) para tenerlo a mano en la ficha."
   ],
   "pasos": [
-   "Entra a Nóminas › Registros › Movimientos de personal › Suspensiones IGSS y licencias y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Registros › Movimientos de personal › Suspensiones IGSS y licencias y elige la «Empresa» ({empresa}).",
    "Filtra con «Desde», «Hasta» (por fecha de inicio), «Estado» (TODOS, VIGENTE, ANULADA) y el buscador «Empleado o número…» (también busca por tipo y certificado).",
    "Presiona «Nueva suspensión» y elige el «Empleado *» y el «Tipo *»: ENFERMEDAD, MATERNIDAD, ACCIDENTE, LICENCIA CON GOCE o LICENCIA SIN GOCE.",
    "Escribe el «Certificado o boleta IGSS» si lo tienes y, en «Documento de respaldo», presiona «Adjuntar PDF o imagen» para elegir el archivo (PDF, JPG, PNG o WEBP, hasta 10 MB); es opcional y también se puede agregar después.",
@@ -9823,7 +9823,7 @@
    "Toca la suspensión en la lista para ver su ficha: días que paga la empresa, días y monto que se rebajan (salario ÷ 30 × días), certificado y «Documento de respaldo».",
    "En «Documento de respaldo» de la ficha, si no hay archivo presiona «Adjuntar»; si ya hay uno, haz clic en su nombre para verlo, usa «Cambiar» para reemplazarlo o la X para quitarlo (confirma «¿Quitar el documento de la suspensión? El archivo se borra y no se puede deshacer.»). Si el archivo no es PDF o imagen, o pesa más de 10 MB, el sistema lo rechaza.",
    "Para «Anular» escribe el motivo; una suspensión anulada ya no rebaja la planilla.",
-   "También puedes agregar o anular suspensiones desde la ficha del empleado (Nóminas › Catálogos › Personal › Empleados, pestaña Suspensiones); se ven en las dos pantallas.",
+   "También puedes agregar o anular suspensiones desde la ficha del empleado (Nóminas, Planillas y RRHH › Catálogos › Personal › Empleados, pestaña Suspensiones); se ven en las dos pantallas.",
    "Usa «PDF» o «Excel» para el listado con tipo, fechas, días, días que paga la empresa, certificado y «Documento» (dice ADJUNTO si tiene archivo)."
   ],
   "nota": "No registres la misma suspensión también como novedad SUSPENSIÓN IGSS, porque se rebajaría dos veces.",
@@ -10165,7 +10165,7 @@
    "El descuento se calcula solo en cada planilla ordinaria, sin pasar del tope, del saldo ni de lo disponible del empleado."
   ],
   "pasos": [
-   "Entra a Nóminas › Registros › Movimientos de personal › Embargos judiciales y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Registros › Movimientos de personal › Embargos judiciales y elige la «Empresa» ({empresa}).",
    "Filtra con «Desde», «Hasta», «Estado» (TODOS, ACTIVO, FINALIZADO, ANULADO) y el buscador (empleado, número, juzgado, expediente o beneficiario).",
    "Presiona «Nuevo embargo»; elige el «Empleado *» y el «Tipo *»: PENSIÓN ALIMENTICIA (tope 50 %) u OTRO EMBARGO (tope sugerido 10 %).",
    "Escribe «Vigente desde *» y, si la resolución lo indica, «Hasta (opcional)».",
@@ -10500,7 +10500,7 @@
    "Las órdenes con su factura son la base de Comisiones por órdenes de trabajo."
   ],
   "pasos": [
-   "Entra a Nóminas › Registros › Departamento técnico › Órdenes de trabajo y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Registros › Departamento técnico › Órdenes de trabajo y elige la «Empresa» ({empresa}).",
    "La primera vez presiona «Configuración»: escribe el título del departamento, teléfono, correo, sitio web, redes, el «Número inicial» (para seguir el talonario en papel) y los textos de tarifas, condiciones y copias; presiona «Guardar».",
    "Filtra la lista con «Desde», «Hasta» (por fecha de ingreso), «Estado» y el buscador (No., cliente, equipo, técnico).",
    "Presiona «Nueva orden» y escribe la fecha de «Ingreso *» y la «Entrega» si ya se conoce.",
@@ -11028,8 +11028,8 @@
    "Con el corte aprobado se genera la nómina de comisiones (tipo de planilla de clase COMISIONES): una línea por técnico con la comisión, IGSS laboral, ISR si se marca, y las bonificaciones y descuentos del tipo; después sigue el flujo de cualquier nómina: aprobar, registrar pago, recibos y Excel, con su póliza generada sola."
   ],
   "pasos": [
-   "Entra a Nóminas › Registros › Departamento técnico › Comisiones por órdenes de trabajo y elige la «Empresa» ({empresa}).",
-   "Una sola vez: en Nóminas › Catálogos › Parámetros Nóminas › Tipos de planillas crea un tipo de «Clase» COMISIONES (por ejemplo «COMISIONES TÉCNICOS», frecuencia MENSUAL) con «IGSS» y «Partida» marcados.",
+   "Entra a Nóminas, Planillas y RRHH › Registros › Departamento técnico › Comisiones por órdenes de trabajo y elige la «Empresa» ({empresa}).",
+   "Una sola vez: en Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas › Tipos de planillas crea un tipo de «Clase» COMISIONES (por ejemplo «COMISIONES TÉCNICOS», frecuencia MENSUAL) con «IGSS» y «Partida» marcados.",
    "Deja el «Corte» en «Borrador (sin corte)» y escribe «Desde» y «Hasta»: se toman las órdenes por su fecha de ingreso (por omisión del 1 del mes a hoy).",
    "En «Mostrar» elige «Facturadas» (por omisión), «Todas» o «Sin facturar»; las órdenes ANULADAS y las que ya están en otro corte no aparecen.",
    "Revisa cada técnico: su encabezado trae el número de órdenes, lo marcado para pagar, el total de sus órdenes y su comisión.",
@@ -11504,7 +11504,7 @@
    "La planilla usa la fila vigente del año; si no existe, usa los parámetros de ISR de la empresa."
   ],
   "pasos": [
-   "Entra a Nóminas › Mantenimientos › Tablas legales › Tabla de ISR de asalariados.",
+   "Entra a Nóminas, Planillas y RRHH › Mantenimientos › Tablas legales › Tabla de ISR de asalariados.",
    "Revisa los indicadores: Años registrados, Impuesto fijo del 2.º tramo del año más reciente y el ejemplo de retención para un salario de Q 12,000.",
    "Presiona «Nuevo» para agregar el año siguiente: copia la deducción, el límite, las tasas y la base legal del último año (o 48,000, 300,000, 5 % y 7 %).",
    "Corrige en la tabla la «Deducción personal Q», el «Límite 1.er tramo Q», la «Tasa 1 %» y la «Tasa 2 %»: cada cambio se guarda al salir del campo.",
@@ -11714,7 +11714,7 @@
    "Se pueden escribir a mano o traer en línea desde la tabla publicada por el Ministerio de Trabajo."
   ],
   "pasos": [
-   "Entra a Nóminas › Mantenimientos › Tablas legales › Salarios mínimos y elige el «Año».",
+   "Entra a Nóminas, Planillas y RRHH › Mantenimientos › Tablas legales › Salarios mínimos y elige el «Año».",
    "Revisa los indicadores: Año, Registros y Mayor mínimo mensual.",
    "Para traerlos en línea presiona «Actualizar en línea»: se consulta el sitio del Ministerio de Trabajo y aparece un panel con actividad, circunscripción, incremento, diario, mensual, bonificación, total y estado (Nuevo, Sin cambio o Cambia, con el valor anterior tachado).",
    "En el panel escribe el «Acuerdo Gubernativo» (número y vigencia, revisado en el Diario de Centro América) y presiona «Aplicar {anio}»; confirma: los montos quedan vigentes y los de años anteriores se marcan no vigentes. «Cancelar» cierra el panel.",
@@ -11978,7 +11978,7 @@
    "Los asuetos nacionales son comunes; las fiestas locales o de la empresa se guardan para la empresa elegida."
   ],
   "pasos": [
-   "Entra a Nóminas › Mantenimientos › Tablas legales › Días de asueto (también en Catálogos como Días feriados y no hábiles), elige la «Empresa» ({empresa}) y el «Año».",
+   "Entra a Nóminas, Planillas y RRHH › Mantenimientos › Tablas legales › Días de asueto (también en Catálogos como Días feriados y no hábiles), elige la «Empresa» ({empresa}) y el «Año».",
    "Si el año está vacío presiona «Generar asuetos nacionales»: agrega Año Nuevo, Jueves, Viernes y Sábado Santo, 1 de mayo, Día del Ejército, 15 de septiembre, 20 de octubre, 1 de noviembre, 24 de diciembre (medio día), 25 de diciembre y 31 de diciembre (medio día).",
    "Si ya estaban todos sale «Los asuetos nacionales de {anio} ya están registrados»; solo agrega los que falten.",
    "El 30 de junio (Decreto 19-2018) se goza en lunes: si cae martes o miércoles, el lunes anterior; de jueves a domingo, el lunes siguiente.",
@@ -12250,7 +12250,7 @@
    "La planilla usa la fila vigente más reciente (tipo de patrono GENERAL) hasta el fin del período; si no hay, usa los parámetros de la empresa."
   ],
   "pasos": [
-   "Entra a Nóminas › Mantenimientos › Tablas legales › Cuotas IGSS, INTECAP e IRTRA.",
+   "Entra a Nóminas, Planillas y RRHH › Mantenimientos › Tablas legales › Cuotas IGSS, INTECAP e IRTRA.",
    "Revisa los indicadores: Laboral vigente, Patronal total vigente y Vigente desde (de la fila más reciente).",
    "Si cambian las cuotas presiona «Nuevo»: agrega una fila con vigencia hoy, tipo de patrono GENERAL y las cuotas de la última fila (o 4.83, 10.67, 1 y 1).",
    "Corrige «Vigente desde», «Tipo de patrono», «Laboral %», «IGSS patronal %», «INTECAP %» e «IRTRA %»; cada cambio se guarda al salir del campo.",
@@ -12453,7 +12453,7 @@
    "Con «Pagos», junto a «Retenciones de ISR», se ve lo pagado a cada empleado: fecha, documento que lo respalda y su imagen, forma de pago, cuenta de salida y de acreditación, nota del banco y póliza. Los pagos hechos con boletas del banco aparecen solos; los demás se registran a mano con su documento, sin crear póliza."
   ],
   "pasos": [
-   "Entra a Nóminas › Procesos › Planillas › Detalle de salarios y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Procesos › Planillas › Detalle de salarios y elige la «Empresa» ({empresa}).",
    "Elige el «Tipo de nómina» y, en «Nómina», el período. La lista muestra el número, las fechas, el pago y el estado.",
    "Para una nueva presiona «Nueva nómina», escribe «Año», «Mes», «Quincena» (si el tipo es quincenal), «Fecha de pago» y «Forma de pago», y presiona «Generar». No se crean dos nóminas del mismo período y tipo.",
    "Revisa la tabla «Sueldos»: base de cálculo, ingresos, descuentos y líquido de cada empleado, con sus totales. Toca un renglón para ver de dónde sale cada valor.",
@@ -12895,7 +12895,7 @@
    "Carga empleados, calcula sueldo ordinario, bonificación, horas extra, IGSS y líquido, y emite cheques individuales o general, nómina, recibos y archivo para el banco."
   ],
   "pasos": [
-   "Entra a Nóminas › Procesos › Planillas › Nóminas especiales y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Procesos › Planillas › Nóminas especiales y elige la «Empresa» ({empresa}).",
    "En «Nueva» elige el «Tipo de nómina» (si no hay, crea un tipo de clase EXTRAORDINARIA en Catálogos › Tipos de planilla), escribe la «Descripción» y las fechas «Fecha inicio», «Fecha final» y «Fecha pago»; presiona «Crear». La nómina nace ABIERTA.",
    "El sistema valida que la fecha final no sea anterior a la de inicio.",
    "En «Cargar» elige Todos los empleados activos, un «Tipo:» de empleado o una «Unidad:» y presiona «Cargar empleados»: entran los activos que aún no están en la nómina con su base salarial, bono decreto y días laborados del período (máximo 30).",
@@ -13188,7 +13188,7 @@
    "Toca un total o un promedio para ver los empleados o los doce meses que lo forman."
   ],
   "pasos": [
-   "Entra a Nóminas › Procesos › Planillas › Liquidación Bono 14 y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Procesos › Planillas › Liquidación Bono 14 y elige la «Empresa» ({empresa}).",
    "Elige el «Año» del pago: el período de cálculo (Fecha inicio y Fecha final en rojo) es del 01/07 del año anterior al 30/06 del año elegido.",
    "Si ya existe, elige la «Planilla» del año; si no, en «Incluir» deja Todos los empleados o elige uno solo.",
    "Presiona «Cálculo de promedios»: por cada empleado con días en el período se arman los 12 meses con días laborados, bonificación y salario; el mes con planilla ordinaria no anulada sale como «Planilla» y el que no la tiene se «Estimado» con el salario base proporcional a los días.",
@@ -13432,7 +13432,7 @@
    "Toca un total o un promedio para ver los empleados o los doce meses que lo forman."
   ],
   "pasos": [
-   "Entra a Nóminas › Procesos › Planillas › Liquidación Aguinaldo y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Procesos › Planillas › Liquidación Aguinaldo y elige la «Empresa» ({empresa}).",
    "Elige el «Año»: el período es del 01/12 del año anterior al 30/11 del año elegido.",
    "Elige la «Planilla» si ya existe o, en «Incluir», Todos los empleados o uno solo.",
    "Presiona «Cálculo de promedios»: se arman los 12 meses de cada empleado (días laborados, bonificación y salario) desde las planillas ordinarias no anuladas; los meses sin planilla salen «Estimado» con el salario base proporcional.",
@@ -13620,7 +13620,7 @@
    "Cada liquidación pasa por CALCULADA › PAGADA (o ANULADA) e imprime la hoja de pago y el detalle de salarios."
   ],
   "pasos": [
-   "Entra a Nóminas › Procesos › Planillas › Liquidación de vacaciones y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Procesos › Planillas › Liquidación de vacaciones y elige la «Empresa» ({empresa}).",
    "Elige el «Empleado»; la cabecera muestra persona, salario base, días de vacaciones, ingreso, tipo de empleado, unidad, el «Período laboral» (inicial y final), las vacaciones registradas y el «Saldo» de días.",
    "En «Vacaciones registradas» deja «Nueva liquidación» o elige una ya registrada para verla o pagarla.",
    "Escribe la «Fecha de salida» y los «Días hábiles» (1 a 60): el sistema calcula el «Último día», la «Fecha de retorno», el «Período vacacional» y la «Descripción de días» saltando fines de semana y asuetos de Mantenimientos › Días de asueto.",
@@ -13884,7 +13884,7 @@
    "Se guarda como planilla LIQUIDACIÓN con el flujo CALCULADA › APROBADA › PAGADA; al pagar el empleado queda de BAJA y sus préstamos cancelados. Imprime finiquito, detalle de salarios y constancia de ex-empleado."
   ],
   "pasos": [
-   "Entra a Nóminas › Procesos › Planillas › Liquidación por persona y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Procesos › Planillas › Liquidación por persona y elige la «Empresa» ({empresa}).",
    "En «Liquidación» deja «Nueva liquidación» o elige una existente (número, empleado y estado).",
    "Elige el «Empleado»; se muestran persona, salario base, días de vacaciones, tipo de empleado, fecha de ingreso e inicio de puesto.",
    "Escribe la «Fecha de liquidación» (baja), la fecha «Incluir en nómina (pago)» y el «Motivo de liquidación» (catálogo de motivos de baja; solo los que indemnizan calculan indemnización).",
@@ -14187,7 +14187,7 @@
    "Sirve para depurar el catálogo; el pago de la liquidación se hace en Liquidación laboral o Liquidación por persona."
   ],
   "pasos": [
-   "Entra a Nóminas › Procesos › Planillas › Cambio de estado a empleados y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Procesos › Planillas › Cambio de estado a empleados y elige la «Empresa» ({empresa}).",
    "Revisa los indicadores: Empleados, Activos, Suspendidos, De baja (ex-empleados) y Cambios por guardar.",
    "Filtra con «Mostrar» (TODOS, ACTIVO, SUSPENDIDO o BAJA) y «Buscar» por código o nombre.",
    "Para un empleado elige el «Nuevo estado» en su fila; si es BAJA escribe la «Fecha egreso» (por omisión hoy) y el «Motivo de baja». La fila cambiada se resalta con una flecha.",
@@ -14354,7 +14354,7 @@
    "Toca un concepto o un empleado para ver la base, el porcentaje y la provisión de cada uno."
   ],
   "pasos": [
-   "Entra a Nóminas › Procesos › Cierre y pagos › Provisión de prestaciones y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Procesos › Cierre y pagos › Provisión de prestaciones y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y el «Mes».",
    "Revisa los indicadores Indemnización, Aguinaldo, Bono 14, Vacaciones, Total del mes (previo o aplicada) y Acumulado del año, y la barra de meses (en verde los meses ya provisionados).",
    "Revisa la tabla: entran los empleados que ingresaron hasta el fin del mes y no están de baja (o cuya baja cae en el mes); cada concepto = salario base × porcentaje de Parámetros.",
@@ -14554,7 +14554,7 @@
    "Toca el total de un banco para ver a quiénes incluye. Para un listado impreso por banco usa «Acreditación bancaria» en «Detalle de salarios»."
   ],
   "pasos": [
-   "Entra a Nóminas › Procesos › Cierre y pagos › Pago bancario y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Procesos › Cierre y pagos › Pago bancario y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y la «Planilla aprobada o pagada» (número, tipo, mes, quincena y estado), por ejemplo la planilla 11.",
    "Revisa los indicadores: un total por banco con el número de empleados, «SIN CUENTA» en alerta y «Total a acreditar».",
    "En «Banco» elige Todos, un banco (de Catálogos › Bancos para el pago o de las fichas) o «Sin cuenta (cheque o efectivo)».",
@@ -14720,7 +14720,7 @@
    "Toca un empleado para ver paso a paso su renta imponible, el impuesto por tramo y lo que ya se le retuvo."
   ],
   "pasos": [
-   "Entra a Nóminas › Procesos › Cierre y pagos › Ajuste anual de ISR y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Procesos › Cierre y pagos › Ajuste anual de ISR y elige la «Empresa» ({empresa}).",
    "Elige el «Año»; se usan la tabla de ISR del año (Mantenimientos › Tabla de ISR) o, si no existe, los Parámetros de nómina.",
    "El sistema suma por empleado la renta afecta a ISR, el IGSS laboral y el ISR retenido (menos devoluciones) de todas las planillas APROBADAS o PAGADAS del año.",
    "Si diciembre aún no tiene planilla ordinaria, proyecta diciembre con la última planilla ordinaria de cada empleado activo (lo indica el aviso en negrita).",
@@ -14925,7 +14925,7 @@
    "Toca «Empleados», «Devengado» u otro total del mes para ver las planillas que lo forman."
   ],
   "pasos": [
-   "Entra a Nóminas › Procesos › Cierre y pagos › Cierre de nómina y elige la «Empresa» ({empresa}).",
+   "Entra a Nóminas, Planillas y RRHH › Procesos › Cierre y pagos › Cierre de nómina y elige la «Empresa» ({empresa}).",
    "Elige el «Año» y el «Mes».",
    "Revisa los indicadores: Estado del mes (ABIERTO, CERRADO o REABIERTO), Empleados, Devengado, Líquido pagado y Cuota patronal, y la barra de meses con candado en los cerrados.",
    "Revisa la lista «Revisión antes de cerrar»: Planilla ordinaria del mes calculada, Todas las planillas del mes pagadas, Planillas contabilizadas (partida generada), Novedades del mes aplicadas a una planilla y Provisión de prestaciones aplicada (opcional).",
@@ -15078,7 +15078,7 @@
    "Toca un indicador, una unidad o el total para ver los empleados que lo forman."
   ],
   "pasos": [
-   "Entra a Nóminas › Reportes y gráficas › Personal › Tablero de personal.",
+   "Entra a Nóminas, Planillas y RRHH › Reportes y gráficas › Personal › Tablero de personal.",
    "Elige la «Empresa» ({empresa}).",
    "Escribe el «Año»; al cambiarlo se recargan las planillas del año (solo aprobadas y pagadas).",
    "Filtra por «Unidad organizacional» si quieres el tablero de un solo departamento.",
@@ -15429,7 +15429,7 @@
    "Toca «Fichas incompletas» para ver qué dato le falta a cada trabajador, o un renglón para ver las planillas que forman su total."
   ],
   "pasos": [
-   "Entra a Nóminas › Reportes y gráficas › Personal › Informe del Empleador.",
+   "Entra a Nóminas, Planillas y RRHH › Reportes y gráficas › Personal › Informe del Empleador.",
    "Elige la «Empresa» ({empresa}).",
    "Revisa el «Año»: por omisión es el año anterior; al cambiarlo se recargan sus planillas aprobadas y pagadas.",
    "Filtra por «Unidad organizacional» si lo necesitas y elige «Ordenar por» (Código, Nombre —por omisión— o Total devengado de mayor a menor).",
@@ -15938,7 +15938,7 @@
    "Úsala cuando el empleado solicita una constancia para un banco o trámite, o al cierre del año para la constancia de retención del ISR."
   ],
   "pasos": [
-   "Entra a Nóminas › Reportes y gráficas › Personal › Constancias.",
+   "Entra a Nóminas, Planillas y RRHH › Reportes y gráficas › Personal › Constancias.",
    "Elige la «Empresa» ({empresa}).",
    "Elige la «Constancia»: Constancia de trabajo, Constancia de ingresos o Constancia de retención de ISR.",
    "Si lo necesitas, filtra por «Unidad organizacional» para acortar la lista de empleados.",
@@ -16258,7 +16258,7 @@
    "Toca un indicador para ver los empleados, o un renglón para ver los días ganados y cada goce."
   ],
   "pasos": [
-   "Entra a Nóminas › Reportes y gráficas › Personal › Vacaciones y préstamos pendientes.",
+   "Entra a Nóminas, Planillas y RRHH › Reportes y gráficas › Personal › Vacaciones y préstamos pendientes.",
    "Elige la «Empresa» ({empresa}).",
    "En «Ver» elige «Vacaciones pendientes» o «Préstamos y anticipos activos».",
    "Filtra por «Unidad organizacional» si lo necesitas.",
@@ -16754,7 +16754,7 @@
    "Antes define la ubicación de cada empresa, el turno del empleado, su celular de marcaje y dónde trabaja. Las correcciones requieren permiso de administración y siempre piden un motivo."
   ],
   "pasos": [
-   "Entra a Nóminas y planillas › Marcaje Ingresos y Salidas y elige {empresa}.",
+   "Entra a Nóminas, Planillas y RRHH › Marcaje Ingresos y Salidas y elige {empresa}.",
    "Abre «Ubicaciones», busca la dirección o pulsa «Usar mi ubicación actual», ajusta el punto en el mapa y el «Radio permitido (m)», y pulsa «Guardar ubicación».",
    "Abre «Empleados y celulares», escribe el celular de marcaje (8 dígitos) y elige si trabaja dentro o fuera de la empresa.",
    "Pulsa «Crear enlace» y envíalo con «Copiar» o «Enviar por WhatsApp». Se muestra una sola vez; si se pierde, usa «Cambiar enlace».",
@@ -17063,7 +17063,7 @@
    "Es de consulta; las correcciones se hacen en Marcaje Ingresos y Salidas."
   ],
   "pasos": [
-   "Entra a Nóminas y planillas › Reporte de marcaje y elige {empresa}.",
+   "Entra a Nóminas, Planillas y RRHH › Reporte de marcaje y elige {empresa}.",
    "Escribe «Desde» y «Hasta»; el período no puede pasar de un año.",
    "Elige un empleado o deja todos, y limita por «Unidad organizacional» si lo necesitas.",
    "En «Ver» elige «Detalle por día», «Resumen por empleado» o «Lugares visitados».",
@@ -17269,11 +17269,11 @@
    "Modificar una actividad aplica desde hoy: lo que ya se registró no cambia."
   ],
   "pasos": [
-   "Entra a Nóminas y planillas › Tareas y Actividades y elige {empresa}.",
+   "Entra a Nóminas, Planillas y RRHH › Tareas y Actividades y elige {empresa}.",
    "Pulsa «Nueva actividad», escribe su nombre, el sistema al que pertenece y cómo se realiza.",
    "Elige el tipo de actividad de su negocio, la periodicidad y completa la frecuencia: cada cuánto, qué días, a qué hora y desde qué fecha.",
    "En «Días para registrarla» indica cuántos días después todavía se puede marcar; con 0, solo el mismo día.",
-   "Si es del cultivo o la avícola, elige el invernadero, la nave o el lote donde se realiza.",
+   "Si es del cultivo o la avícola, elige el invernadero, el galpón o el lote donde se realiza.",
    "En «¿A quién le toca?» elige tipo de empleado, sucursal, área, puesto o un empleado; abajo se ve a cuántos alcanza.",
    "Guarda y revisa el mes en la pestaña «Planificación»: toca un día para ver sus actividades y empleados.",
    "En «Empleados y usuarios» marca quién ejecuta el plan, con qué frecuencias, su sucursal y su usuario del sistema."
@@ -17309,7 +17309,7 @@
     ]
    }
   ],
-  "nota": "Para repetir la misma actividad en otro invernadero o nave, usa «Copiar como nueva» y cambia solo el lugar."
+  "nota": "Para repetir la misma actividad en otro invernadero o galpón, usa «Copiar como nueva» y cambia solo el lugar."
  },
  "nom-tareas-registro": {
   "puntos": [
@@ -17318,7 +17318,7 @@
    "Lo no realizado siempre lleva una justificación, y cada renglón admite observaciones."
   ],
   "pasos": [
-   "Entra a Nóminas y planillas › Registro de tareas y actividades, elige {empresa} y la fecha.",
+   "Entra a Nóminas, Planillas y RRHH › Registro de tareas y actividades, elige {empresa} y la fecha.",
    "Filtra por empleado, área de trabajo, sistema, periodicidad o estado si lo necesitas.",
    "Pulsa «Realizada» en el renglón, o «No realizada» y elige la justificación.",
    "Escribe la observación del renglón; se guarda al salir de la casilla.",
@@ -17331,11 +17331,11 @@
   "puntos": [
    "Muestra en este momento qué tiene cada empleado: lo atrasado, lo que le toca ahora, lo pendiente, lo realizado y lo que no se realizó.",
    "Se separa por área: administrativas, cultivo y avícola. Cada una se agrupa por unidad, puesto, tipo de empleado, empresa, sucursal u organización.",
-   "El cultivo también se agrupa por invernadero y lote; la avícola, por nave y lote; y todas, por actividad, tipo de actividad y periodicidad.",
+   "El cultivo también se agrupa por invernadero y lote; la avícola, por galpón y lote; y todas, por actividad, tipo de actividad y periodicidad.",
    "Se actualiza solo cada minuto."
   ],
   "pasos": [
-   "Entra a Nóminas y planillas › Consultas › Tablero de actividades y elige la organización y la empresa, o todas.",
+   "Entra a Nóminas, Planillas y RRHH › Consultas › Tablero de actividades y elige la organización y la empresa, o todas.",
    "Toca el área que quieres ver y elige «Agrupar por».",
    "Limita por estado, por ejemplo «Atrasada», o busca un empleado o una actividad.",
    "Toca a un empleado para ver todas sus actividades con su hora, lugar, justificación y observaciones.",
@@ -17350,7 +17350,7 @@
    "Lo pendiente que todavía está en plazo no baja el porcentaje; lo vencido sin marcar sí."
   ],
   "pasos": [
-   "Entra a Nóminas y planillas › Reporte de tareas y actividades y elige organización, empresa, sucursal y empleado, o todos.",
+   "Entra a Nóminas, Planillas y RRHH › Reporte de tareas y actividades y elige organización, empresa, sucursal y empleado, o todos.",
    "Elige el período, la periodicidad y el sistema; en «Por actividad» agrupa por tipo de negocio, grupo o tipo de actividad.",
    "En «Resumen» cambia «Comparar por» para ver el cumplimiento y la eficiencia por organización, empresa, sucursal, área o empleado.",
    "En «Consolidado» comprueba que asignado menos ejecutado cuadre con lo no realizado, lo vencido y lo pendiente.",
@@ -17368,7 +17368,7 @@
    "Cambiar la clasificación no cambia el área de la nómina, que define la cuenta del gasto, ni las nóminas ya generadas."
   ],
   "pasos": [
-   "Entra a Nóminas y planillas › Catálogos › Personal › Clasificación de empleados y elige {empresa}.",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Personal › Clasificación de empleados y elige {empresa}.",
    "En la fila de cada empleado marca la columna de su clasificación. Los cambios quedan señalados hasta que guardas.",
    "Pulsa «Guardar»; con «Deshacer» vuelves a lo que estaba.",
    "Con «Nueva clasificación» agregas un grupo propio; con el lápiz le cambias el nombre o lo inactivas.",
@@ -17382,7 +17382,7 @@
    "Cada sistema (Cultivo, Avícola, Rutas, Créditos, Lotificaciones, Hospital y Clínicas) tiene en sus Catálogos solo los suyos."
   ],
   "pasos": [
-   "Entra a Nóminas y planillas › Catálogos › Tareas y actividades › Tipos de actividades por negocio y elige {empresa}.",
+   "Entra a Nóminas, Planillas y RRHH › Catálogos › Tareas y actividades › Tipos de actividades por negocio y elige {empresa}.",
    "Elige la pestaña del negocio y toca una paleta: verás sus tipos con las actividades que los usan.",
    "En «Agregar negocio» cargas el catálogo sugerido de otro sistema; con «Nuevo tipo» agregas uno propio.",
    "El lápiz modifica un tipo o lo inactiva: deja de ofrecerse, pero las actividades que ya lo tienen lo conservan."
@@ -17392,7 +17392,7 @@
  "nom-kardex-actividades": {
   "puntos": [
    "El Kardex de actividades lleva cada tipo de actividad como si fuera un producto: a la izquierda están los tipos y a la derecha, por fecha, los empleados asignados con su hora de inicio, su hora de salida, las horas y su acumulado.",
-   "En Administración Avícola se asigna a una nave y su lote; en Cultivo, a un invernadero y su lote. En los dos se indica el área de trabajo."
+   "En Administración Avícola se asigna a un galpón y su lote; en Cultivo, a un invernadero y su lote. En los dos se indica el área de trabajo."
   ],
   "pasos": [
    "Presiona «Asignar actividad»: elige el tipo, la fecha, el lugar, el lote, el área y los empleados.",
@@ -17400,6 +17400,6 @@
    "En «Recursos asignados» agrega los productos, equipos y herramientas. Al descontar un producto sale de las existencias de ese sistema.",
    "Revisa «Costos» (materiales y nómina de producción) y «Contabilización» (las pólizas de los dos)."
   ],
-  "nota": "Las horas terminadas pasan solas a las horas del personal de la nave o del lote y con ellas se reparte la nómina. Si la nómina de esa fecha ya estaba cargada, la ficha lo avisa."
+  "nota": "Las horas terminadas pasan solas a las horas del personal del galpón o del lote y con ellas se reparte la nómina. Si la nómina de esa fecha ya estaba cargada, la ficha lo avisa."
  }
 }

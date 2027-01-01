@@ -149,7 +149,7 @@
     }
     function nueva() {
       const deps = D.deps.filter((d) => d.activo !== false);
-      if (!deps.length) return `<p class="vacio">Primero registra las unidades organizacionales en Nóminas › Catálogos.</p>`;
+      if (!deps.length) return `<p class="vacio">Primero registra las unidades organizacionales en Nóminas, Planillas y RRHH › Catálogos.</p>`;
       return `<form class="af-form" novalidate><div class="cl-banda">Nueva asignación de activos</div>
         <div class="sat-g af-asg-g"><label class="campo"><span>Unidad organizacional *</span><select name="dep">${opt(deps, N.dep, 'id', (d) => d.nombre, 'Elige la unidad')}</select></label>
           <label class="campo"><span>Empleado responsable</span><select name="emp">${opcionesEmp()}</select></label>

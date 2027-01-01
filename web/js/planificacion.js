@@ -9,17 +9,17 @@
 
   // ================= Lo propio de cada módulo =================
   const AVI = {
-    pre: 'avi', lugar: 'Nave', lugares: 'naves', k: 'galpon_id', grande: 'cartones de huevo', esGrande: (x) => x.clase === 'HUEVO', clase0: { [PR]: 'HUEVO', [VE]: 'HUEVO' }, bases: [], sinLugar: 'Toda la granja',
+    pre: 'avi', lugar: 'Galpón', lugares: 'galpones', k: 'galpon_id', grande: 'cartones de huevo', esGrande: (x) => x.clase === 'HUEVO', clase0: { [PR]: 'HUEVO', [VE]: 'HUEVO' }, bases: [], sinLugar: 'Toda la granja',
     pantalla: (cont, op) => A.pantalla(cont, op),
     cargar: async (ctx) => { const B = await A.base(ctx, ['diario', 'huevos', 'movs', 'ventas', 'venta_lineas']); B.cv = num(B.par.huevos_carton) || 30; return B; }, vacio: (ctx, B) => A.inicio(ctx, B),
     clases: { [PR]: ['HUEVO', 'CONCENTRADO'], [VE]: ['HUEVO', 'GALLINA', 'CONCENTRADO', 'MATERIA PRIMA', 'GALLINAZA'] }, nomC: (c) => A.CL[c] || cap(c), un: (c) => ({ HUEVO: 'cartones', GALLINA: 'gallinas' })[c] || 'quintales', unT: (c) => ({ HUEVO: 'Cartones', GALLINA: 'Gallinas' })[c] || 'Quintales',
     campos: [
-      { k: 'galpon_id', t: 'Nave', op: (B) => A.opG(B).sort((a, b) => txt(a[1], b[1])), n: (B, id) => A.nomG(B.G.get(id)), si: (l) => (l.tipo === PR ? l.clase === 'HUEVO' : ['GALLINA', 'GALLINAZA'].includes(l.clase)), vacio: 'Toda la granja' },
+      { k: 'galpon_id', t: 'Galpón', op: (B) => A.opG(B).sort((a, b) => txt(a[1], b[1])), n: (B, id) => A.nomG(B.G.get(id)), si: (l) => (l.tipo === PR ? l.clase === 'HUEVO' : ['GALLINA', 'GALLINAZA'].includes(l.clase)), vacio: 'Toda la granja' },
       { k: 'tamano_id', t: 'Tamaño', op: (B) => B.tamanos.filter((x) => x.activo).map((x) => [x.id, cap(x.nombre)]), n: (B, id) => cap(B.T.get(id)?.nombre || ''), si: (l) => l.clase === 'HUEVO', vacio: 'Todos' },
       { k: 'insumo_id', t: 'Producto', op: (B, l) => A.opI(B, l.clase === 'CONCENTRADO' ? 'ALIMENTO' : 'MATERIA PRIMA'), n: (B, id) => A.nomI(B, id), si: (l) => ['CONCENTRADO', 'MATERIA PRIMA'].includes(l.clase), vacio: 'Todos' }],
     nom: (B, x) => [AVI.nomC(x.clase), x.tamano_id ? cap(B.T.get(x.tamano_id)?.nombre || '') : '', x.insumo_id ? A.nomI(B, x.insumo_id) : ''].filter(Boolean).join(' · ').replace(/^(Concentrado|Materia prima) · /, ''),
     deLugar: (B, x) => A.nomG(B.G.get(x.galpon_id)),
-    // El huevo producido sale del registro diario por nave; si el plan lo pide por tamaño, sale de la clasificación.
+    // El huevo producido sale del registro diario por galpón; si el plan lo pide por tamaño, sale de la clasificación.
     ejecutado: (B, ls) => {
       const e = (B._ej ||= {}), porT = ls.some((l) => l.tipo === PR && l.clase === 'HUEVO' && l.tamano_id), cv = B.cv;
       e.con ||= B.movs.filter((m) => m.tipo === 'MEZCLA' && num(m.cantidad) > 0 && B.I.get(m.insumo_id)?.tipo === 'ALIMENTO').map((m) => ({ id: `m${m.id}`, tipo: PR, clase: 'CONCENTRADO', fecha: m.fecha, insumo_id: m.insumo_id, q: num(m.cantidad) / 100, v: 0, doc: 'Mezcla' }));
@@ -28,7 +28,7 @@
       return [...hu, ...e.con, ...e.ven].filter((x) => x.q > 0);
     },
     llave: (x) => ({ tipo: x.tipo, clase: x.clase, galpon_id: x.tipo === PR ? x.galpon_id : null, tamano_id: x.tamano_id, insumo_id: x.insumo_id }),
-    filtroLugar: (B) => C.fSel('lug', 'Nave', A.opG(B, true).sort((a, b) => txt(a[1], b[1])), { todos: 'Todas' })
+    filtroLugar: (B) => C.fSel('lug', 'Galpón', A.opG(B, true).sort((a, b) => txt(a[1], b[1])), { todos: 'Todas' })
   };
   const CAL = [['GRANDE', 'Grande'], ['MEDIANO', 'Mediano'], ['LOCAL', 'Mercado local']], MER = [['LOCAL', 'Mercado local'], ['EXPORTACIÓN', 'Exportación']], de = (op, k) => op.find(([x]) => x === k)?.[1] || '';
   const CUL = {

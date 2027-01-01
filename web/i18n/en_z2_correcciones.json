@@ -623,7 +623,7 @@
  "Falta instalar el script 628 (Aplica Ruta) en Supabase.": "Script 628 (Applies to route) still has to be installed in Supabase.",
  "Falta instalar los scripts 655 y 656 (Créditos Cooperativa) en Supabase.": "Scripts 655 and 656 (Cooperative Loans) still need to be installed in Supabase.",
  "Falta «{*}»": "«{*}» is missing",
- "Faltan cuentas: elígelas en la transacción de nómina (Contabilidad › Catálogos) o en Nóminas › Parámetros.": "Accounts are missing: choose them in the payroll transaction (Accounting › Catalogs) or in Payroll › Parameters.",
+ "Faltan cuentas: elígelas en la transacción de nómina (Contabilidad › Catálogos) o en Nóminas, Planillas y RRHH › Parámetros.": "Accounts are missing: choose them in the payroll transaction (Accounting › Catalogs) or in Payroll and HR › Parameters.",
  "Fecha del crédito": "Loan date",
  "Fecha: {*}{*}{*}": "Date: {*}{*}{*}",
  "Ficha completa del asociado: datos, trabajo, referencias, patrimonio, beneficiarios, documentos y cuentas.": "Complete member record: data, work, references, net worth, beneficiaries, documents and accounts.",

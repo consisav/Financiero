@@ -1,6 +1,6 @@
 {
  "version": "2026.12f",
- "titulo": "Manual del módulo Nóminas",
+ "titulo": "Manual del módulo Nóminas, Planillas y RRHH",
  "resumen": "Personal, novedades, movimientos de personal, órdenes de trabajo y comisiones del departamento técnico, planillas, prestaciones, tablas legales, cierre y reportes laborales de Guatemala.",
  "nombresTablas": {
   "nom_departamentos": "Unidades organizacionales",
@@ -15,7 +15,7 @@
  "diapositivas": [
   {
    "tipo": "portada",
-   "titulo": "Módulo de Nóminas",
+   "titulo": "Módulo de Nóminas, Planillas y RRHH",
    "subtitulo": "Planillas, prestaciones e IGSS según la ley de Guatemala"
   },
   {
@@ -59,7 +59,7 @@
   {
    "tipo": "pasos",
    "titulo": "Preparar el módulo",
-   "subtitulo": "Nóminas › Catálogos y Mantenimientos",
+   "subtitulo": "Nóminas, Planillas y RRHH › Catálogos y Mantenimientos",
    "pasos": [
     "Revisa los Parámetros de nómina: cuotas, bonificación, salario mínimo, las cuentas contables de la planilla y de la provisión, y los datos de la planilla electrónica del IGSS (número patronal, actividad y centro de trabajo).",
     "En Jornadas laborales ajusta las horas por día (de ellas sale el valor de la hora extra) y agrega las jornadas propias de la empresa.",
@@ -71,7 +71,7 @@
   {
    "tipo": "pasos",
    "titulo": "Movimientos de personal",
-   "subtitulo": "Nóminas › Registros",
+   "subtitulo": "Nóminas, Planillas y RRHH › Registros",
    "pasos": [
     "Acciones de personal: registra el aumento, cambio de puesto, traslado, baja o reingreso; al «Aprobar y aplicar» cambia la ficha y queda el antes y el después.",
     "Suspensiones IGSS y licencias: anota el certificado, las fechas y los días que paga la empresa; los demás se rebajan solos de la planilla.",
@@ -82,7 +82,7 @@
   {
    "tipo": "pasos",
    "titulo": "Departamento técnico y comisiones",
-   "subtitulo": "Nóminas › Registros › Departamento técnico",
+   "subtitulo": "Nóminas, Planillas y RRHH › Registros › Departamento técnico",
    "pasos": [
     "Órdenes de trabajo: elige el cliente del catálogo, el técnico (empleados de unidad o puesto «Técnico»), los trabajos y los materiales; imprime la orden para firma.",
     "Liga la factura FEL de la orden y adjunta la factura y la orden firmada; la orden queda FACTURADA.",
@@ -94,7 +94,7 @@
   {
    "tipo": "pasos",
    "titulo": "Cerrar el mes",
-   "subtitulo": "Nóminas › Procesos",
+   "subtitulo": "Nóminas, Planillas y RRHH › Procesos",
    "pasos": [
     "Calcula, aprueba, paga y contabiliza la planilla del mes.",
     "Pago bancario: descarga el archivo de acreditamiento de cada banco.",
@@ -106,7 +106,7 @@
   {
    "tipo": "pasos",
    "titulo": "Reportes para la ley y la gerencia",
-   "subtitulo": "Nóminas › Reportes y gráficas",
+   "subtitulo": "Nóminas, Planillas y RRHH › Reportes y gráficas",
    "pasos": [
     "Planilla del IGSS con el archivo TXT de la planilla electrónica (formato 2.2.0) y Retenciones de ISR para las declaraciones mensuales y anuales.",
     "Libro de salarios (art. 102) e Informe del Empleador (art. 61 literal a) en Excel.",
@@ -132,7 +132,7 @@
   {
    "tipo": "cierre",
    "titulo": "¡Listo para pagar la planilla!",
-   "subtitulo": "Consulta este manual en Nóminas › Ayuda › Manual del módulo"
+   "subtitulo": "Consulta este manual en Nóminas, Planillas y RRHH › Ayuda › Manual del módulo"
   }
  ],
  "preguntas": [
@@ -486,8 +486,8 @@
   },
   {
    "tema": "Tareas y actividades",
-   "p": "En el tablero una actividad aparece en «Sin invernadero» o «Sin nave», ¿por qué?",
-   "r": "Porque la actividad no tiene lugar. Modifícala en Tareas y Actividades y elige el invernadero, la nave o el lote en «¿Dónde se realiza?».",
+   "p": "En el tablero una actividad aparece en «Sin invernadero» o «Sin galpón», ¿por qué?",
+   "r": "Porque la actividad no tiene lugar. Modifícala en Tareas y Actividades y elige el invernadero, el galpón o el lote en «¿Dónde se realiza?».",
    "pantalla": "nom-tareas-tablero"
   },
   {
@@ -505,7 +505,7 @@
   {
    "tema": "Kardex de actividades",
    "p": "¿Por qué el costo dice «Estimado»?",
-   "r": "Porque la nómina de esa fecha todavía no se carga a la nave o al lote. Al cargarla, el costo real reemplaza al estimado.",
+   "r": "Porque la nómina de esa fecha todavía no se carga al galpón o al lote. Al cargarla, el costo real reemplaza al estimado.",
    "pantalla": "nom-kardex-actividades"
   },
   {

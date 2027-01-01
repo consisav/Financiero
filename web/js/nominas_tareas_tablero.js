@@ -1,6 +1,6 @@
-// Nóminas › Consultas › Tablero de actividades (script 771): qué tiene cada empleado en este momento.
+// Nóminas, Planillas y RRHH › Consultas › Tablero de actividades (script 771): qué tiene cada empleado en este momento.
 //   Áreas: todas, administrativas, cultivo y avícola. Cada una se agrupa como se trabaja: por unidad, puesto, tipo de empleado, empresa u
-//   organización; en cultivo, por invernadero y lote; en avícola, por nave y lote; y siempre por actividad y tipo de actividad.
+//   organización; en cultivo, por invernadero y lote; en avícola, por galpón y lote; y siempre por actividad y tipo de actividad.
 //   Se actualiza solo cada minuto mientras la pantalla está a la vista.
 (function () {
   const { esc } = window.UI, { montar, fmt } = window.BANCOS, N = window.NOM, { TIPOS, de, op, campo, lista, ico, falta, cuando } = window.NOM_TAREAS;
@@ -11,11 +11,11 @@
   const min = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
   // [rótulo, valor del grupo (vacío = sin dato), texto sin dato, es del empleado]
   const POR = { unidad: ['Unidad o departamento', (e) => e.unidad, 'Sin unidad', 1], puesto: ['Puesto', (e) => e.puesto, 'Sin puesto', 1], tipoEmp: ['Tipo de empleado', (e) => e.tipo, 'Sin tipo de empleado', 1], empresa: ['Empresa', (e) => `${e.loc_codigo} · ${e.empresa}`, '', 1], sucursal: ['Sucursal', (e) => e.sucursal, 'Sin sucursal', 1], org: ['Organización', (e) => `${e.org_codigo} · ${e.organizacion}`, '', 1],
-    invernadero: ['Invernadero', (e, t) => t.invernadero, 'Sin invernadero'], nave: ['Nave', (e, t) => t.nave, 'Sin nave'], lote: ['Lote', (e, t) => t.lote, 'Sin lote'], actividad: ['Actividad', (e, t) => t.actividad, ''], claseAct: ['Tipo de actividad', (e, t) => t.tipo_act, 'Sin tipo'], tipoAct: ['Periodicidad', (e, t) => de(TIPOS, t.tipo), ''], sistema: ['Sistema', (e, t) => t.sistema, ''] };
+    invernadero: ['Invernadero', (e, t) => t.invernadero, 'Sin invernadero'], nave: ['Galpón', (e, t) => t.nave, 'Sin galpón'], lote: ['Lote', (e, t) => t.lote, 'Sin lote'], actividad: ['Actividad', (e, t) => t.actividad, ''], claseAct: ['Tipo de actividad', (e, t) => t.tipo_act, 'Sin tipo'], tipoAct: ['Periodicidad', (e, t) => de(TIPOS, t.tipo), ''], sistema: ['Sistema', (e, t) => t.sistema, ''] };
   const COMUN = ['unidad', 'puesto', 'tipoEmp', 'empresa', 'sucursal', 'org', 'actividad', 'claseAct', 'tipoAct', 'sistema'], OPC = { '': [...COMUN, 'invernadero', 'nave', 'lote'], ADMINISTRATIVA: COMUN, 'PRODUCCIÓN EN FINCAS': ['invernadero', 'lote', ...COMUN], 'PRODUCCIÓN AVÍCOLA': ['nave', 'lote', ...COMUN] };
 
   window.PANTALLAS['nom-tareas-tablero'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Tablero de actividades', icono: 'ti-layout-kanban', clase: 'bk-movimientos bm-solo cx-rep nm-marcaje nt-pant nt-tab', grupo: 'Nóminas · Consultas' }), { sb } = ctx;
+    const ctx = montar(cont, { titulo: 'Tablero de actividades', icono: 'ti-layout-kanban', clase: 'bk-movimientos bm-solo cx-rep nm-marcaje nt-pant nt-tab', grupo: 'Nóminas, Planillas y RRHH · Consultas' }), { sb } = ctx;
     const f = { org: '', loc: '', q: '', estado: '', por: {} }; let area = '', D = null, turno = 0, alDia = false, cfg = null;
     const por = () => f.por[area] || OPC[area][0];
     async function iniciar() { if (!(await ctx.cargarBase())) return; f.org = String(ctx.sel.org || ''); f.loc = String(ctx.sel.loc || ''); await cargar(); }

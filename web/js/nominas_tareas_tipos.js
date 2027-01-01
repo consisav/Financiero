@@ -1,5 +1,5 @@
 // Tipos de actividades (scripts 775 y 778). Cada actividad del catálogo puede llevar su tipo, y el tablero y el reporte la agrupan por él.
-//   · Nóminas › Catálogos: una pestaña por negocio. · Catálogos de cada sistema (Cultivo, Avícola, Rutas…): solo los de ese sistema.
+//   · Nóminas, Planillas y RRHH › Catálogos: una pestaña por negocio. · Catálogos de cada sistema (Cultivo, Avícola, Rutas…): solo los de ese sistema.
 //   Dentro de cada negocio hay una paleta por grupo; al elegir una se ven sus tipos con las actividades que los usan.
 (function () {
   const { esc } = window.UI, { montar, fmt } = window.BANCOS, N = window.NOM, { col, kpi, botonesExp, exportar, empresaDe } = N, { op, campo, lista, ico, dato } = window.NOM_TAREAS;
@@ -72,7 +72,7 @@
     });
     iniciar();
   };
-  window.PANTALLAS['nom-tareas-tipos'] = pantalla('Tipos de actividades por negocio', 'Nóminas · Catálogos');
+  window.PANTALLAS['nom-tareas-tipos'] = pantalla('Tipos de actividades por negocio', 'Nóminas, Planillas y RRHH · Catálogos');
   [['cul', 'del cultivo', 'Administración de Cultivos', 'CULTIVO'], ['avi', 'avícolas', 'Administración Avícola', 'AVÍCOLA'], ['dr', 'de rutas', 'Distribución y Rutas', 'DISTRIBUCIÓN'], ['cre', 'de créditos', 'Créditos Cooperativa', 'CRÉDITOS'], ['lot', 'de lotificaciones', 'Lotificaciones', 'LOTIFICACIONES'], ['hos', 'del hospital', 'Hospital', 'HOSPITAL'], ['cli', 'de clínicas', 'Clínicas Médicas', 'CLÍNICAS']]
     .forEach(([s, t, m, n]) => { window.PANTALLAS[`${s}-tipos-actividades`] = pantalla(`Tipos de actividades ${t}`, `${m} · Catálogos`, n); });
 })();

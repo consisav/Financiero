@@ -25,7 +25,7 @@
   // ===================== Provisión de prestaciones =====================
   const CONC = [['indemnizacion', 'Indemnización'], ['aguinaldo', 'Aguinaldo'], ['bono14', 'Bono 14'], ['vacaciones', 'Vacaciones']];
   window.PANTALLAS['nom-provision'] = (cont) => {
-    const ctx = montar(cont, { titulo: 'Provisión de prestaciones', icono: 'ti-pig-money', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Nóminas · Procesos' });
+    const ctx = montar(cont, { titulo: 'Provisión de prestaciones', icono: 'ti-pig-money', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Nóminas, Planillas y RRHH · Procesos' });
     const { sb } = ctx;
     const f = { anio: hoy.getFullYear(), mes: hoy.getMonth() + 1 };
     let B = null, provs = [], calc = [], aplicada = null, lineasAp = [];
@@ -111,7 +111,7 @@
 
   // ===================== Pago bancario =====================
   window.PANTALLAS['nom-pago-banco'] = (cont) => {
-    const ctx = montar(cont, { titulo: 'Pago bancario', icono: 'ti-building-bank', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Nóminas · Procesos' });
+    const ctx = montar(cont, { titulo: 'Pago bancario', icono: 'ti-building-bank', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Nóminas, Planillas y RRHH · Procesos' });
     const { sb } = ctx;
     const f = { anio: hoy.getFullYear(), pla: '', banco: '' };
     let B = null, plas = [], lineas = [], bancos = [];
@@ -167,7 +167,7 @@
 
   // ===================== Ajuste anual de ISR =====================
   window.PANTALLAS['nom-ajuste-isr'] = (cont) => {
-    const ctx = montar(cont, { titulo: 'Ajuste anual de ISR', icono: 'ti-receipt-tax', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Nóminas · Procesos' });
+    const ctx = montar(cont, { titulo: 'Ajuste anual de ISR', icono: 'ti-receipt-tax', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Nóminas, Planillas y RRHH · Procesos' });
     const { sb } = ctx;
     const f = { anio: hoy.getFullYear() };
     let B = null, R = [], novsYa = [], tablaIsr = null; const S = {};
@@ -226,7 +226,7 @@
 
   // ===================== Cierre de nómina =====================
   window.PANTALLAS['nom-cierre'] = (cont) => {
-    const ctx = montar(cont, { titulo: 'Cierre de nómina', icono: 'ti-lock', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Nóminas · Procesos' });
+    const ctx = montar(cont, { titulo: 'Cierre de nómina', icono: 'ti-lock', clase: 'bk-movimientos bm-solo cx-rep pr-rep', grupo: 'Nóminas, Planillas y RRHH · Procesos' });
     const { sb } = ctx;
     const f = { anio: hoy.getFullYear(), mes: hoy.getMonth() + 1 };
     let cierres = [], chk = [], resumen = {}, plasMes = [];

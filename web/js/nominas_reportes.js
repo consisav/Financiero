@@ -1,4 +1,4 @@
-// Nóminas › Reportes › Personal: Tablero de personal, Informe del Empleador, Constancias y Vacaciones y préstamos pendientes.
+// Nóminas, Planillas y RRHH › Reportes › Personal: Tablero de personal, Informe del Empleador, Constancias y Vacaciones y préstamos pendientes.
 // Mismo formato que los reportes de planilla (nominas_reportes_planilla.js): parámetros, encabezado con empresa, parámetros
 // y base legal, indicadores, detalle agrupado por unidad organizacional con subtotales y total, notas, firmas, gráficas,
 // PDF y Excel.
@@ -46,7 +46,7 @@
 
   // ---------- Estructura común ----------
   function reporte(cont, op) {
-    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep pr-rep nr-rep', grupo: 'Nóminas · Reportes' });
+    const ctx = montar(cont, { titulo: op.titulo, icono: op.icono, clase: 'bk-movimientos bm-solo cx-rep pr-rep nr-rep', grupo: 'Nóminas, Planillas y RRHH · Reportes' });
     const f = { anio: hoy.getFullYear(), unidad: '', agrupar: 'UNIDAD', orden: 'CODIGO', graficas: true, ...(op.f || {}) };
     const S = { B: null, cfg: null };
     S.enUnidad = (e) => !f.unidad || String(e?.departamento_id) === String(f.unidad);

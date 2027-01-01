@@ -12,7 +12,7 @@
     const f = Object.assign(p.f, { desde: p.hoy, hasta: p.hoy, lugar: '', lote: '', emp: '', ver: '', sel: '', tab: 'registrar' });
     let K = { asignaciones: [], empleados: [], campos: {}, val: {}, val_emp: {}, mios: [] }, porAsig = new Map(), D = new Map();
     const loc = () => p.ctx.sel.loc, gente = (a) => porAsig.get(a.id) || [], campos = (a, per) => (K.campos[a.tipo_id] || []).filter((c) => !!c.p === !!per);
-    const lugarDe = (a) => a.invernadero_id || a.galpon_id || '', sitio = (a) => String(a.lugar || '').replace(/^(Nave|Invernadero) /, ''), mia = (e) => K.mios.includes(e.id), editable = (a) => a.fecha <= p.hoy && (a.puede || gente(a).some(mia));
+    const lugarDe = (a) => a.invernadero_id || a.galpon_id || '', sitio = (a) => String(a.lugar || '').replace(/^(Galpón|Nave|Invernadero) /, ''), mia = (e) => K.mios.includes(e.id), editable = (a) => a.fecha <= p.hoy && (a.puede || gente(a).some(mia));
     const T = (s) => window.IDIOMA?.t(s) ?? s, asignado = (e) => (e.cantidad == null && e.valor == null ? '' : `<small>Asignado: <span class="notranslate">${[e.cantidad != null && cant(e.cantidad), e.valor != null && `Q ${Number(e.valor).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`].filter(Boolean).join(' · ')}</span></small>`), lleno = (v) => Object.keys(v || {}).length > 0;
     function estado(a) {
       const es = gente(a); if (es.length && es.every((e) => e.estado === 'NO REALIZADA')) return 'N'; if (es.some((e) => e.estado === 'EN PROCESO') || (es.some((e) => e.estado === 'ASIGNADA') && es.some((e) => e.estado !== 'ASIGNADA'))) return 'E'; if (!es.length || es.some((e) => e.estado === 'ASIGNADA')) return 'P';
@@ -91,7 +91,7 @@
         const xs = K.asignaciones.filter((a) => a.estado === 'VIGENTE'), ls = new Map(xs.filter(lugarDe).map((a) => [String(lugarDe(a)), sitio(a)])), es = new Map(xs.flatMap(gente).map((e) => [String(e.empleado_id), e.nombre])), lt = [...new Set(xs.map((a) => a.lote).filter(Boolean))].sort(), ord = (m) => [...m].sort((a, b) => a[1].localeCompare(b[1], 'es', { numeric: true })).map(([k, t]) => [k, t, 1]);
         if (f.lugar && !ls.has(f.lugar)) f.lugar = ''; if (f.lote && !lt.includes(f.lote)) f.lote = ''; if (f.emp && !es.has(f.emp)) f.emp = '';
         const s = (n, t, o, todos) => `<label class="campo"><span>${t}</span><select name="${n}">${op(o, f[n], todos)}</select></label>`;
-        return p.fecha('desde', 'Fecha inicial') + p.fecha('hasta', 'Fecha final') + s('lugar', negocio === 'CULTIVO' ? 'Invernadero' : 'Nave', ord(ls), negocio === 'CULTIVO' ? 'Todos' : 'Todas') + s('lote', 'Lote', lt.map((x) => [x, x, 1]), 'Todos') + s('emp', 'Empleado', ord(es), 'Todos') + s('ver', 'Estado', [['P', 'Por registrar'], ['R', 'Registradas']], 'Todas');
+        return p.fecha('desde', 'Fecha inicial') + p.fecha('hasta', 'Fecha final') + s('lugar', negocio === 'CULTIVO' ? 'Invernadero' : 'Galpón', ord(ls), negocio === 'CULTIVO' ? 'Todos' : 'Todas') + s('lote', 'Lote', lt.map((x) => [x, x, 1]), 'Todos') + s('emp', 'Empleado', ord(es), 'Todos') + s('ver', 'Estado', [['P', 'Por registrar'], ['R', 'Registradas']], 'Todas');
       },
       tabs: () => [tab('registrar', 'Registrar', 'ti-clipboard-check'), tab('consulta', 'Lo registrado', 'ti-list-details')],
       nota: () => (f.tab === 'registrar' ? 'Elige una actividad, escribe sus valores y presiona «Guardar registro»' : ''),

@@ -1,4 +1,4 @@
-// Nóminas › Reportes: Planilla del período, Boletas de pago, Planilla del IGSS, Retenciones de ISR, Libro de salarios,
+// Nóminas, Planillas y RRHH › Reportes: Planilla del período, Boletas de pago, Planilla del IGSS, Retenciones de ISR, Libro de salarios,
 // Costo de personal y Provisión de prestaciones. Todos con la misma estructura: parámetros del reporte, encabezado con la
 // empresa y los parámetros elegidos, indicadores, detalle agrupado por unidad organizacional con subtotales y total
 // general, base legal, notas, firmas, gráficas y salida a PDF y Excel. Reemplaza los reportes simples de nominas.js.
@@ -74,7 +74,7 @@
   const conNotas = (c) => ({ ...c, filas: [...c.filas, ...((c.notas || []).length && c.filas.length ? [{ valores: [''], tipo: 'nota', combinar: true }, ...c.notas.map((n) => ({ valores: [n], tipo: 'nota', combinar: true }))] : [])] });
   // ---------- Estructura común de los reportes ----------
   function reporte(cont, D) {
-    const ctx = montar(cont, { titulo: D.titulo, icono: D.icono, clase: 'bk-movimientos bm-solo cx-rep pr-rep nr-rep', grupo: 'Nóminas · Reportes' });
+    const ctx = montar(cont, { titulo: D.titulo, icono: D.icono, clase: 'bk-movimientos bm-solo cx-rep pr-rep nr-rep', grupo: 'Nóminas, Planillas y RRHH · Reportes' });
     const { sb } = ctx;
     const f = { anio: hoy.getFullYear(), mes: hoy.getMonth() + 1, desde: 1, hasta: hoy.getMonth() + 1, tipo: '', pla: '', unidad: '', area: '', clase: '', empleado: '', estado: 'AP', agrupar: 'UNIDAD', orden: 'CODIGO', graficas: true, ...(D.f || {}) };
     const S = { B: null, plas: [], cand: [], sel: [], lineas: [], cfg: null, cuota: null };
@@ -494,7 +494,7 @@
         kpis: [['Asalariados', items.length, '', dIsr('Asalariados', items)], ['Con retención', conRet, '', dIsr('Con retención', items.filter((x) => x.isr))], ['Renta afecta', q(sum(items.map((x) => x.afecto_isr))), '', dIsr('Renta afecta', items)], ['ISR retenido', q(tot), 'ec-fin', dIsr('ISR retenido', items)], ['Promedio mensual', q(tot / meses.length), '', dMeses]],
         columnas: [col('NIT', 'texto', 12), col('Empleado', 'texto', 30), col('DPI', 'texto', 15), col('Renta afecta', 'monto', 13), col('IGSS laboral', 'monto', 11), ...meses.map((m) => col(M3[m - 1], 'monto', 9)), col('Total retenido', 'monto', 13), col('Doc.', 'texto', 6)],
         filas, vacio: 'No hay retenciones de ISR en el período.', firmas: ['Elaboró', 'Contador', 'Representante legal'],
-        notas: items.length ? ['El ISR retenido se entera a la SAT dentro de los primeros 10 días hábiles del mes siguiente (formulario SAT-1331).', 'Al finalizar el año o al retirarse el empleado, extiende la constancia de retención (Nóminas › Reportes y gráficas › Personal › Constancias).'] : [],
+        notas: items.length ? ['El ISR retenido se entera a la SAT dentro de los primeros 10 días hábiles del mes siguiente (formulario SAT-1331).', 'Al finalizar el año o al retirarse el empleado, extiende la constancia de retención (Nóminas, Planillas y RRHH › Reportes y gráficas › Personal › Constancias).'] : [],
         graficas: items.length ? [G().columnas('ISR retenido por mes (Q)', meses.map((m) => M3[m - 1]), [{ nombre: 'ISR', color: G().COLORES.AZUL, valores: meses.map((m) => sum(items.map((x) => porMes(x, m)))) }])] : []
       };
     }

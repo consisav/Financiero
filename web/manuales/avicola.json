@@ -1,7 +1,7 @@
 {
  "version": "2026.12f",
  "titulo": "Manual del módulo Administración Avícola",
- "resumen": "Naves, parvadas, alimento propio, clasificación del huevo, procesos, sanidad, personal, ventas, costos, ganancia y trazabilidad de la granja.",
+ "resumen": "Galpones, parvadas, alimento propio, clasificación del huevo, procesos, sanidad, personal, ventas, costos, ganancia y trazabilidad de la granja.",
  "nombresTablas": {
   "avi_razas": "Líneas de aves",
   "avi_fases": "Etapas de alimentación",
@@ -14,19 +14,19 @@
   {
    "tipo": "portada",
    "titulo": "Módulo de Administración Avícola",
-   "subtitulo": "De la materia prima al huevo vendido, con el costo de cada nave",
+   "subtitulo": "De la materia prima al huevo vendido, con el costo de cada galpón",
    "nota": "CONSISAV Financiero · manual de operación"
   },
   {
    "tipo": "concepto",
    "titulo": "El camino del huevo",
-   "subtitulo": "Materia prima › Alimento › Nave › Clasificación › Venta",
+   "subtitulo": "Materia prima › Alimento › Galpón › Clasificación › Venta",
    "pasos": [
     "Materia prima: se compra a un proveedor y entra a la bodega de la granja.",
     "Alimento: se mezcla con la fórmula de cada etapa y toma el costo de lo que usó.",
-    "Nave: cada día se anotan huevos, mortalidad, alimento y agua.",
+    "Galpón: cada día se anotan huevos, mortalidad, alimento y agua.",
     "Clasificación: el huevo pasa a bodega por tamaño y color.",
-    "Venta: sale primero el huevo más antiguo, y queda ligado a su nave."
+    "Venta: sale primero el huevo más antiguo, y queda ligado a su galpón."
    ]
   },
   {
@@ -35,7 +35,7 @@
    "subtitulo": "Lo que se hace una sola vez",
    "pasos": [
     "En «Procesos y puntos de control» pulsa «Cargar catálogos base»: trae líneas, curva, etapas, tamaños, plan sanitario, procesos y enfermedades.",
-    "Registra tu granja y cada nave con su capacidad.",
+    "Registra tu granja y cada galpón con su capacidad.",
     "Revisa los parámetros y los tamaños de huevo.",
     "Pide a tu contador que asigne las cuentas contables.",
     "Ingresa tus parvadas con sus aves y su edad."
@@ -69,7 +69,7 @@
    "titulo": "Cerrar el día o el periodo",
    "subtitulo": "Producción, gastos, ventas y cobros entre dos fechas",
    "pasos": [
-    "Elige la fecha inicial y la final, y revisa la rentabilidad por nave.",
+    "Elige la fecha inicial y la final, y revisa la rentabilidad por galpón.",
     "Cuenta el efectivo: la diferencia queda anotada en el cierre.",
     "Al cerrar, esos días quedan protegidos hasta que un administrador los reabra."
    ]
@@ -79,22 +79,22 @@
   {
    "tema": "Producción",
    "p": "¿Por qué no me deja guardar más huevos que aves?",
-   "r": "Porque cada gallina pone como máximo un huevo al día. Revisa el conteo o las aves de la nave."
+   "r": "Porque cada gallina pone como máximo un huevo al día. Revisa el conteo o las aves del galpón."
   },
   {
-   "tema": "Naves",
+   "tema": "Galpones",
    "p": "¿Qué es el descanso sanitario?",
    "r": "Son los días sin aves después de sacar una parvada, para lavar y desinfectar. El sistema avisa si ingresas aves antes de que termine."
   },
   {
    "tema": "Costos",
-   "p": "¿Cómo se reparte un gasto sin nave?",
-   "r": "Según las aves y los días de cada nave en el mes."
+   "p": "¿Cómo se reparte un gasto sin galpón?",
+   "r": "Según las aves y los días de cada galpón en el mes."
   },
   {
    "tema": "Personal",
-   "p": "¿Por qué no veo empleados en Personal de las naves?",
-   "r": "Porque falta elegir el área «Producción avícola» en Nóminas › Empleados."
+   "p": "¿Por qué no veo empleados en Personal de los galpones?",
+   "r": "Porque falta elegir el área «Producción avícola» en Nóminas, Planillas y RRHH › Empleados."
   },
   {
    "tema": "Contabilidad",
@@ -104,7 +104,7 @@
   {
    "tema": "Asignación de personal por actividad",
    "p": "¿Por qué el costo dice «Estimado»?",
-   "r": "Porque la nómina de esa fecha todavía no se carga a la nave o al lote. Al cargarla, el costo real reemplaza al estimado.",
+   "r": "Porque la nómina de esa fecha todavía no se carga al galpón o al lote. Al cargarla, el costo real reemplaza al estimado.",
    "pantalla": "avi-kardex-actividades"
   },
   {

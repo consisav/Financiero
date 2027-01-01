@@ -70,7 +70,7 @@
  "El cálculo usa ahora el prorrateo": "The calculation now uses the allocation",
  "Sin nóminas aprobadas en: {*}. El reparto usa solo las que hay.": "No approved payrolls in: {*}. The allocation uses only the available ones.",
  "{*} nómina(s) por aprobar: se muestran, pero no suman.": "{*} payroll(s) pending approval: shown but not counted.",
- "Para ver las nóminas del período tu usuario necesita permiso del módulo de Nóminas.": "To see the payrolls of the period your user needs permission for the Payroll module.",
+ "Para ver las nóminas del período tu usuario necesita permiso del módulo de Nóminas, Planillas y RRHH.": "To see the payrolls of the period your user needs permission for the Payroll and HR module.",
  "No hay nóminas con fecha de pago del {*} al {*}.": "There are no payrolls with a payment date from {*} to {*}.",
  "Todavía no hay nóminas aprobadas o pagadas para repartir.": "There are no approved or paid payrolls to allocate yet."
 }

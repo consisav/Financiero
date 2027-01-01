@@ -1019,7 +1019,7 @@
  "% comisión": "Commission %",
  "Sin órdenes con esos parámetros": "No orders with those parameters",
  "{*} órdenes": "{*} orders",
- "No hay tipo de planilla de clase COMISIONES: créalo en Nóminas › Parámetros › Tipos de planillas.": "There is no payroll type of class COMMISSIONS: create it in Payroll › Parameters › Payroll types.",
+ "No hay tipo de planilla de clase COMISIONES: créalo en Nóminas, Planillas y RRHH › Parámetros › Tipos de planillas.": "There is no payroll type of class COMMISSIONS: create it in Payroll and HR › Parameters › Payroll types.",
  "Corte de comisiones": "Commission cutoff",
  "Guarda el período como corte para aprobarlo": "Save the period as a cutoff to approve it",
  "Nómina de comisiones": "Commission payroll",

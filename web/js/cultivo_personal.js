@@ -42,7 +42,7 @@
     const hrs = (v) => `${dec(v, 1)} h`;
 
     function ventanaTarea(ctx, t) {
-      const act = D.gente.filter((e) => e.area === FINCA && e.estado !== 'BAJA'); if (!act.length) return aviso('Primero pon a los empleados en el área Producción en fincas (Nóminas › Empleados)');
+      const act = D.gente.filter((e) => e.area === FINCA && e.estado !== 'BAJA'); if (!act.length) return aviso('Primero pon a los empleados en el área Producción en fincas (Nóminas, Planillas y RRHH › Empleados)');
       const lotes = B.lotes.filter((l) => l.estado === 'ACTIVO' || l.id === t?.lote_id), labs = (v) => B.labores.filter((x) => x.lote_id === v.lote_id && x.tipo !== 'TRASPLANTE').sort((a, b) => Math.abs(new Date(a.fecha_hecha || a.fecha_plan) - new Date(v.fecha)) - Math.abs(new Date(b.fecha_hecha || b.fecha_plan) - new Date(v.fecha))).slice(0, 40).map((x) => [x.id, `${dia(x.fecha_hecha || x.fecha_plan)} · ${cap(x.nombre)}`]);
       return C.ventana({ titulo: t ? 'Cambiar la tarea' : 'Registrar tarea', sub: 'Las horas deciden cuánto de la nómina se carga a cada lote', textoBoton: t ? 'Guardar' : 'Registrar', valor: t ? { id: t.id, empleado_id: t.empleado_id, fecha: t.fecha, lote_id: t.lote_id, labor_id: t.labor_id, actividad: cap(t.actividad), horas: num(t.horas), observaciones: t.observaciones } : { fecha: B.h, horas: 8, empleado_id: act.length === 1 ? act[0].id : null, lote_id: lotes.length === 1 ? lotes[0].id : null },
         campos: (v) => [{ k: 'empleado_id', t: 'Empleado', tipo: 'sel', op: act.map((e) => [e.id, `${e.codigo} · ${e.nombre}${e.puesto ? ` · ${e.puesto}` : ''}`]), req: true, ancho: 2 }, { k: 'fecha', t: 'Fecha', tipo: 'fecha', req: true, max: B.h }, { k: 'horas', t: 'Horas', tipo: 'num', req: 'mayor' },
@@ -72,7 +72,7 @@
           const ls = ns.flatMap((p) => p.ls), gs = [barras('Costo de nómina por área', N.AREAS.map(([a, t]) => [t, suma(ls.filter((l) => l.area === a), (l) => num(l.total_ingresos) + num(l.igss_patronal))]).filter((x) => x[1]), Q), barras('Nómina cargada por lote', grupo(cs, (c) => B.lotes.find((l) => l.id === c.lote_id)?.codigo || '', (c) => num(c.valor)), Q, window.GRAFICAS.COLORES.VERDE), barras('Horas por actividad', grupo(ts, (t) => cap(t.actividad), (t) => num(t.horas)), hrs, window.GRAFICAS.COLORES.NARANJA), barras('Horas por empleado', grupo(ts, (t) => t.e?.nombre || '', (t) => num(t.horas)), hrs)].filter(Boolean);
           z.className = 'cul-graficas'; z.innerHTML = gs.length ? gs.map((g) => `<div>${g}</div>`).join('') : '<p class="tk-vacio">Sin datos para graficar.</p>'; return;
         }
-        C.tabla(z, cols(ctx), filas, { total: f.tab !== 'personal', vacio: { personal: 'No hay empleados de la finca. Se registran en Nóminas › Empleados, con el área Producción en fincas.', tareas: 'Sin tareas en el periodo.', noms: 'Sin nóminas de la finca en el periodo. Se calculan en Nóminas › Procesar Nómina.' }[f.tab] });
+        C.tabla(z, cols(ctx), filas, { total: f.tab !== 'personal', vacio: { personal: 'No hay empleados de la finca. Se registran en Nóminas, Planillas y RRHH › Empleados, con el área Producción en fincas.', tareas: 'Sin tareas en el periodo.', noms: 'Sin nóminas de la finca en el periodo. Se calculan en Nóminas, Planillas y RRHH › Procesar Nómina.' }[f.tab] });
       },
       accion: async (a, el, ctx, f) => {
         if (await U.comunes(a, ctx, B)) return null; const id = Number(el.dataset.i), p = D.noms.find((x) => x.id === id), t = D.tareas.find((x) => x.id === id), v = () => ctx.recargar();

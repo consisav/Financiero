@@ -1,4 +1,4 @@
-// Nóminas › Registros › Órdenes de trabajo (script 408): la orden del departamento técnico como el talonario en papel.
+// Nóminas, Planillas y RRHH › Registros › Órdenes de trabajo (script 408): la orden del departamento técnico como el talonario en papel.
 //   Lista de órdenes a la izquierda (filtros de fecha, estado y búsqueda) y la orden a la derecha, por bloques:
 //   encabezado (número, ingreso, entrega, técnicos y estado), datos del cliente, datos del equipo y motivo,
 //   descripción del trabajo (problema, horas, tarifa, falla), trabajos realizados, materiales utilizados con su
@@ -35,7 +35,7 @@
   };
 
   window.PANTALLAS['nom-ordenes-trabajo'] = function (cont, m, extra) {
-    const ctx = montar(cont, { titulo: 'Órdenes de trabajo', icono: 'ti-tool', clase: 'bk-movimientos bm-solo cx-rep af-pant ot-pant', grupo: 'Nóminas · Registros' });
+    const ctx = montar(cont, { titulo: 'Órdenes de trabajo', icono: 'ti-tool', clase: 'bk-movimientos bm-solo cx-rep af-pant ot-pant', grupo: 'Nóminas, Planillas y RRHH · Registros' });
     const { sb } = ctx;
     const h = new Date();
     const f = { desde: `${h.getFullYear()}-01-01`, hasta: fmt.hoy(), estado: 'TODOS', buscar: '' };

@@ -1,4 +1,4 @@
-// Nóminas › Procesos › Detalle de salarios › «Pagos»: el detalle de lo pagado a cada empleado (script 769).
+// Nóminas, Planillas y RRHH › Procesos › Detalle de salarios › «Pagos»: el detalle de lo pagado a cada empleado (script 769).
 //   Lo que se paga con una boleta del banco aparece solo, con su imagen, nota y póliza; se consulta aquí y se corrige en Boletas de pago.
 //   Los demás pagos (cheque, efectivo u otra transferencia) se registran a mano con su fecha, documento e imagen.
 (function () {

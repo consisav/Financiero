@@ -1853,7 +1853,7 @@
    "Pestañas de descuentos y bonificaciones fijas (se aplican en cada planilla), responsabilidades, suspensiones, inasistencias, vacaciones, records, historia y salario (Cuentas/Confidencial)."
   ],
   "pasos": [
-   "Abre Nóminas › Catálogos › Personal › Empleados y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Catálogos › Personal › Empleados y elige {empresa}.",
    "Presiona «Nuevo empleado». En «Persona» busca a la persona por nombre, DPI o NIT; si no existe, presiona «Nueva Persona», llena su ficha y guárdala: regresas al empleado con la persona elegida.",
    "Elige el tipo de empleado y, en la banda azul, el departamento, el cargo, la jornada, el turno y el estado.",
    "Marca si usa reloj y si paga horas extra; escribe la clave, el locker, la fecha de ingreso, el inicio del puesto y los días de vacaciones por año.",
@@ -1869,7 +1869,7 @@
    "Departamentos que agrupan la planilla."
   ],
   "pasos": [
-   "Abre Nóminas › Catálogos › Personal › Departamentos y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Catálogos › Personal › Departamentos y elige {empresa}.",
    "Presiona «Nuevo» y escribe el nombre; edita en la tabla."
   ]
  },
@@ -1878,7 +1878,7 @@
    "Puestos con su departamento y salario base."
   ],
   "pasos": [
-   "Abre Nóminas › Catálogos › Personal › Puestos y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Catálogos › Personal › Puestos y elige {empresa}.",
    "Presiona «Nuevo», escribe el nombre, elige el departamento y el salario de referencia."
   ]
  },
@@ -1887,7 +1887,7 @@
    "Conceptos de ingreso y descuento con su afectación a IGSS, ISR y prestaciones."
   ],
   "pasos": [
-   "Abre Nóminas › Catálogos › Configuración › Conceptos de ingreso y descuento y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Catálogos › Configuración › Conceptos de ingreso y descuento y elige {empresa}.",
    "Revisa los conceptos creados por omisión: comisiones, otros bonos, viáticos, descuentos judiciales y seguro médico.",
    "Marca si cada ingreso afecta IGSS, ISR y prestaciones (los viáticos no afectan).",
    "Agrega conceptos con «Nuevo» e indica su cuenta contable."
@@ -1898,7 +1898,7 @@
    "Porcentajes legales, salario mínimo, ISR de asalariados y cuentas contables de la partida de planilla."
   ],
   "pasos": [
-   "Abre Nóminas › Catálogos › Configuración › Parámetros de nómina y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Catálogos › Configuración › Parámetros de nómina y elige {empresa}.",
    "Verifica IGSS laboral 4.83 %, patronal 12.67 %, bonificación Q 250 y escribe el salario mínimo vigente del año.",
    "Revisa el ISR: deducción personal Q 48,000, 5 % hasta Q 300,000 y 7 % el excedente.",
    "Elige la frecuencia de pago (mensual o quincenal).",
@@ -1911,7 +1911,7 @@
    "Horas extra, ausencias, suspensiones IGSS, otros ingresos y descuentos del mes."
   ],
   "pasos": [
-   "Abre Nóminas › Registros › Novedades › Novedades del período y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Registros › Novedades › Novedades del período y elige {empresa}.",
    "Elige el año y el mes (y la quincena si se paga quincenal).",
    "Elige el empleado y la clase: horas extra (en horas), ausencia o suspensión IGSS (en días), ingreso o descuento (con concepto y monto).",
    "Presiona «Agregar»; toca una novedad pendiente para quitarla.",
@@ -1923,7 +1923,7 @@
    "Anticipos y préstamos a empleados con cuota por planilla."
   ],
   "pasos": [
-   "Abre Nóminas › Registros › Novedades › Anticipos y préstamos y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Registros › Novedades › Anticipos y préstamos y elige {empresa}.",
    "Elige el empleado, el tipo, la fecha, el monto y el número de cuotas: la cuota se calcula sola.",
    "Presiona «Registrar»: la cuota se descuenta en cada planilla ordinaria hasta saldar.",
    "Toca un préstamo activo para anularlo."
@@ -1934,7 +1934,7 @@
    "Saldo de vacaciones por empleado (15 días hábiles por año) y goces registrados."
   ],
   "pasos": [
-   "Abre Nóminas › Registros › Novedades › Vacaciones y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Registros › Novedades › Vacaciones y elige {empresa}.",
    "Revisa el saldo: días ganados, gozados y pendientes con su valor (en rojo más de 30 días acumulados).",
    "Para registrar un goce elige el empleado, desde y hasta: los días hábiles se calculan solos.",
    "Imprime el saldo en PDF o Excel."
@@ -1945,7 +1945,7 @@
    "Planilla ordinaria, Bono 14 y aguinaldo: Calcular › Contabilizar › Aprobar › Pagar."
   ],
   "pasos": [
-   "Abre Nóminas › Procesos › Planillas › Procesar Nómina (Planilla) y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Procesos › Planillas › Procesar Nómina (Planilla) y elige {empresa}.",
    "Elige el tipo (Ordinaria, Bono 14 en julio, Aguinaldo en diciembre), el año y el mes.",
    "Presiona «Calcular planilla»: toma los empleados activos, las novedades y las cuotas de préstamos; calcula salario proporcional, horas extra, bonificación, IGSS, ISR y líquido.",
    "Revisa la planilla por departamento; si corriges novedades, vuelve a calcular.",
@@ -1960,7 +1960,7 @@
    "Liquidación al terminar la relación laboral."
   ],
   "pasos": [
-   "Abre Nóminas › Procesos › Planillas › Liquidación laboral y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Procesos › Planillas › Liquidación laboral y elige {empresa}.",
    "Elige el empleado, la fecha de baja y el motivo.",
    "Revisa el cálculo: salario pendiente, indemnización (solo despido injustificado), aguinaldo, Bono 14 y vacaciones proporcionales, menos IGSS y saldo de préstamos.",
    "Imprime el finiquito en PDF con las firmas.",
@@ -1972,7 +1972,7 @@
    "La planilla completa por departamento."
   ],
   "pasos": [
-   "Abre Nóminas › Reportes y gráficas › Planilla del período y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Reportes y gráficas › Planilla del período y elige {empresa}.",
    "Elige el año y la planilla aprobada o pagada.",
    "Imprime en PDF (con firmas) o Excel con la gráfica de costo por departamento."
   ]
@@ -1982,7 +1982,7 @@
    "Boleta de pago de cada empleado."
   ],
   "pasos": [
-   "Abre Nóminas › Reportes y gráficas › Boletas de pago y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Reportes y gráficas › Boletas de pago y elige {empresa}.",
    "Elige la planilla.",
    "«PDF» imprime una boleta por empleado con ingresos, descuentos, líquido y firma de recibido; «Excel» descarga la planilla."
   ]
@@ -1992,7 +1992,7 @@
    "Salario afecto y cuotas laboral y patronal por afiliado del mes."
   ],
   "pasos": [
-   "Abre Nóminas › Reportes y gráficas › Planilla del IGSS y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Reportes y gráficas › Planilla del IGSS y elige {empresa}.",
    "Elige el año y el mes.",
    "Revisa los empleados sin número de afiliación (en rojo) y el total a pagar.",
    "Usa el reporte para la planilla electrónica del IGSS; imprime en PDF o Excel."
@@ -2003,7 +2003,7 @@
    "ISR retenido a cada asalariado por mes y en el año."
   ],
   "pasos": [
-   "Abre Nóminas › Reportes y gráficas › Retenciones de ISR y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Reportes y gráficas › Retenciones de ISR y elige {empresa}.",
    "Elige el año.",
    "Usa el total por empleado para la constancia anual de retenciones; imprime en PDF o Excel."
   ]
@@ -2013,7 +2013,7 @@
    "Libro de salarios por empleado (Código de Trabajo art. 102)."
   ],
   "pasos": [
-   "Abre Nóminas › Reportes y gráficas › Libro de salarios y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Reportes y gráficas › Libro de salarios y elige {empresa}.",
    "Elige el año y un empleado o todos.",
    "Imprime el libro en PDF para su autorización o en Excel."
   ]
@@ -2023,7 +2023,7 @@
    "Costo de personal por departamento y por mes."
   ],
   "pasos": [
-   "Abre Nóminas › Reportes y gráficas › Costo de personal y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Reportes y gráficas › Costo de personal y elige {empresa}.",
    "Elige el año.",
    "Revisa sueldos, bonificación, prestaciones y cuota patronal por departamento con su participación; imprime con las gráficas."
   ]
@@ -2033,7 +2033,7 @@
    "Provisión mensual de prestaciones laborales por empleado."
   ],
   "pasos": [
-   "Abre Nóminas › Reportes y gráficas › Provisión de prestaciones y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Reportes y gráficas › Provisión de prestaciones y elige {empresa}.",
    "Elige el año y el mes.",
    "Revisa la provisión: indemnización 9.72 %, aguinaldo 8.33 %, Bono 14 8.33 % y vacaciones 4.17 % del salario.",
    "Usa el total para la partida de provisión del mes; imprime en PDF o Excel."
@@ -3384,7 +3384,7 @@
    "Al entrar por primera vez se crean la ordinaria mensual y quincenal, Bono 14, aguinaldo, liquidación y extraordinaria."
   ],
   "pasos": [
-   "Abre Nóminas › Catálogos › Parámetros Nóminas y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas y elige {empresa}.",
    "Cambia cualquier dato en la tabla: se guarda al salir del campo.",
    "Presiona «Nuevo» para agregar una planilla propia (por ejemplo, una extraordinaria de comisiones)."
   ]
@@ -3395,7 +3395,7 @@
    "El valor sugerido (monto o porcentaje del salario) se propone al asignarlo; «Básico» marca los habituales."
   ],
   "pasos": [
-   "Abre Nóminas › Catálogos › Parámetros Nóminas y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas y elige {empresa}.",
    "Presiona «Nuevo» y escribe el nombre del descuento.",
    "Elige «Cálculo» (monto o porcentaje) y el valor sugerido.",
    "Marca si es afecto a IGSS, ISR o prestaciones y anota la cuenta contable."
@@ -3407,7 +3407,7 @@
    "La bonificación incentivo del Decreto 37-2001 no va aquí: se toma de la ficha."
   ],
   "pasos": [
-   "Abre Nóminas › Catálogos › Parámetros Nóminas y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas y elige {empresa}.",
    "Presiona «Nuevo» y escribe el nombre de la bonificación.",
    "Elige «Cálculo» y el valor sugerido, y marca su afectación a IGSS, ISR y prestaciones."
   ]
@@ -3418,7 +3418,7 @@
    "Un anticipo se descuenta en una sola cuota."
   ],
   "pasos": [
-   "Abre Nóminas › Catálogos › Parámetros Nóminas y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas y elige {empresa}.",
    "Presiona «Nuevo» y escribe el nombre del préstamo.",
    "Define el interés, las cuotas máximas y el máximo del salario; marca si requiere autorización."
   ]
@@ -3429,7 +3429,7 @@
    "La indemnización solo procede por despido injustificado (Código de Trabajo art. 82)."
   ],
   "pasos": [
-   "Abre Nóminas › Catálogos › Parámetros Nóminas y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Catálogos › Parámetros Nóminas y elige {empresa}.",
    "Revisa los rubros que se crean al entrar: salario y bonificación pendientes, indemnización, aguinaldo, Bono 14, vacaciones, IGSS y préstamos.",
    "Marca o desmarca los casos (renuncia, despido justificado, despido injustificado, fin de contrato) y ajusta el orden."
   ]
@@ -3439,7 +3439,7 @@
    "Puestos con su departamento y salario base."
   ],
   "pasos": [
-   "Abre Nóminas › Catálogos › Personal › Puestos y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Catálogos › Personal › Puestos y elige {empresa}.",
    "Presiona «Nuevo», escribe el nombre, elige el departamento y el salario de referencia."
   ]
  },
@@ -3449,7 +3449,7 @@
    "Al elegir un empleado se abre su paleta «Detalle»: puesto y horario, pago e IGSS, datos personales, descuentos y bonificaciones fijas, préstamos y anticipos, últimas planillas y acciones de personal."
   ],
   "pasos": [
-   "Abre Nóminas › Catálogos › Personal › Consulta de Empleados y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Catálogos › Personal › Consulta de Empleados y elige {empresa}.",
    "Filtra por estado, departamento o tipo de empleado; ordena con «Ordenar por» o con clic en el encabezado.",
    "Busca por código, nombre, DPI, NIT, afiliación IGSS o puesto.",
    "Haz clic en un empleado para ver su detalle; «Consultar» o «Ver ficha» abre su ficha en Catálogos › Empleados.",
@@ -3464,7 +3464,7 @@
    "«Imprimir PDF» arma la orden en hoja carta con el logo y los datos de la empresa, las tarifas, las condiciones, la distribución de copias y las líneas de firma del técnico y del encargado."
   ],
   "pasos": [
-   "Abre Nóminas › Registros › Departamento técnico › Órdenes de trabajo y elige {empresa}.",
+   "Abre Nóminas, Planillas y RRHH › Registros › Departamento técnico › Órdenes de trabajo y elige {empresa}.",
    "La primera vez presiona «Configuración»: escribe teléfono, correo, sitio web, el número inicial (para seguir el talonario en papel) y revisa tarifas y condiciones.",
    "Presiona «Nueva orden», llena los datos del cliente, del equipo y del trabajo; agrega materiales con «Agregar línea» y la mano de obra con «Mano de obra»; guarda.",
    "Al terminar el trabajo presiona «Terminar» y luego «Imprimir PDF» para que el cliente firme; al entregarlo presiona «Entregar al cliente».",

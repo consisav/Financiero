@@ -61,7 +61,7 @@
     return { titulo: 'Así quedará la póliza', sub: `${quien(S)}${usada(S) ? ` · Transacción ${nombreTrx(usada(S))}` : ''}`, total: true,
       columnas: [col('Cuenta'), col('Nombre de la cuenta'), col('Concepto'), col('Debe', 'monto'), col('Haber', 'monto')],
       filas: ls.map((l) => ({ valores: [l.codigo || 'Falta la cuenta', l.nombre || '', l.concepto, r2(l.debe), r2(l.haber)] })),
-      nota: faltan ? 'Faltan cuentas: elígelas en la transacción de nómina (Contabilidad › Catálogos) o en Nóminas › Parámetros.' : '' };
+      nota: faltan ? 'Faltan cuentas: elígelas en la transacción de nómina (Contabilidad › Catálogos) o en Nóminas, Planillas y RRHH › Parámetros.' : '' };
   }
   const generar = (ctx, S) => ctx.sb.rpc(S.especial === 'VAC' ? 'nom_vac_generar_partida' : S.especial ? 'nom_generar_partida_especial' : 'nom_generar_partida', { p_id: S.p.id });
   const irA = (id) => { location.hash = `#/contabilidad/partidas-contables/${id}`; };

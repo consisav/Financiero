@@ -8382,7 +8382,7 @@
    "tipo": "pasos",
    "tema": "Empleados y nómina de la finca",
    "titulo": "Ingresar un empleado",
-   "subtitulo": "Nóminas › Catálogos › Personal › Empleados",
+   "subtitulo": "Nóminas, Planillas y RRHH › Catálogos › Personal › Empleados",
    "pasos": [
     "Pulsa «Nuevo empleado» y elige la persona o créala con «Nueva Persona».",
     "Elige la unidad organizacional, el cargo, la jornada y la fecha de ingreso.",
@@ -8608,7 +8608,7 @@
    "tipo": "pasos",
    "tema": "Empleados y nómina de la finca",
    "titulo": "Calcular la nómina de la quincena",
-   "subtitulo": "Nóminas › Procesos › Planillas › Procesar Nómina (Planilla)",
+   "subtitulo": "Nóminas, Planillas y RRHH › Procesos › Planillas › Procesar Nómina (Planilla)",
    "pasos": [
     "Antes registra las novedades: horas extra, asuetos, ausencias, bonos y descuentos.",
     "Elige el mes, la quincena y el área. «Todas las áreas» calcula las dos juntas y separadas por totales.",
@@ -9028,7 +9028,7 @@
     "Registra los últimos cortes, gastos, ventas y facturas.",
     "Comprueba en «Contabilización» que no haya pendientes del lote.",
     "Llena el cierre sanitario del lote.",
-    "Pulsa «Cerrar lote». Las plantas salen del invernadero y la nave queda libre.",
+    "Pulsa «Cerrar lote». Las plantas salen del invernadero y el galpón queda libre.",
     "Revisa la ganancia en «Costos y ganancia por lote»."
    ],
    "nota": "Si te equivocaste, «Reabrir» anula la póliza de cierre.",
@@ -9269,7 +9269,7 @@
   {
    "tema": "Asignación de personal por actividad",
    "p": "¿Por qué el costo dice «Estimado»?",
-   "r": "Porque la nómina de esa fecha todavía no se carga a la nave o al lote. Al cargarla, el costo real reemplaza al estimado.",
+   "r": "Porque la nómina de esa fecha todavía no se carga al galpón o al lote. Al cargarla, el costo real reemplaza al estimado.",
    "pantalla": "cul-kardex-actividades"
   },
   {

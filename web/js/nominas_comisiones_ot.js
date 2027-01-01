@@ -1,4 +1,4 @@
-// Nóminas › Registros › Departamento técnico › Comisiones por órdenes de trabajo (scripts 418 y 419).
+// Nóminas, Planillas y RRHH › Registros › Departamento técnico › Comisiones por órdenes de trabajo (scripts 418 y 419).
 //   Con la fecha inicial y final (fecha de ingreso de la orden) muestra las órdenes agrupadas por técnico (el
 //   técnico 1), con su factura, botones para ver la orden y la factura, el % de comisión, el valor (el % sobre el
 //   total de la orden; se puede corregir) y la casilla «Pagar». Arriba y al pie, los totales.
@@ -57,7 +57,7 @@
   }
 
   window.PANTALLAS['nom-comisiones-ot'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Comisiones por órdenes de trabajo', icono: 'ti-percentage', clase: 'bk-movimientos bm-solo cx-rep af-pant co-pant', grupo: 'Nóminas · Registros' });
+    const ctx = montar(cont, { titulo: 'Comisiones por órdenes de trabajo', icono: 'ti-percentage', clase: 'bk-movimientos bm-solo cx-rep af-pant co-pant', grupo: 'Nóminas, Planillas y RRHH · Registros' });
     const { sb } = ctx;
     const h = new Date();
     const f = { desde: `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-01`, hasta: fmt.hoy(), mostrar: 'FACTURADAS', pct: Number(localStorage.getItem('fin-com-ot-pct') || 0) || 0,
@@ -235,7 +235,7 @@
 
     function seccionParametros() {
       const tp = tipoSel();
-      if (!tp) return '<section class="co-par"><p class="co-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> No hay tipo de planilla de clase COMISIONES: créalo en Nóminas › Parámetros › Tipos de planillas.</p></section>';
+      if (!tp) return '<section class="co-par"><p class="co-nota"><i class="ti ti-info-circle" aria-hidden="true"></i> No hay tipo de planilla de clase COMISIONES: créalo en Nóminas, Planillas y RRHH › Parámetros › Tipos de planillas.</p></section>';
       const ed = ctx.admin ? '' : 'disabled';
       const chk = (k, t) => `<label class="co-chip ${tp[k] ? 'on' : ''}"><input type="checkbox" data-tp="${k}" ${tp[k] ? 'checked' : ''} ${ed}> ${t}</label>`;
       const cDe = (id) => S.B.conceptos.find((c) => c.id === id);
@@ -246,7 +246,7 @@
       return `<section class="co-par"><div class="co-par-a"><h4><i class="ti ti-adjustments" aria-hidden="true"></i> Parámetros · tipo de planilla ${tp.codigo} ${x(tp.nombre)} <span>(clase COMISIONES, frecuencia ${x(tp.frecuencia)})</span></h4>
           <div class="co-chips">${chk('calcula_igss', 'IGSS')}${chk('calcula_isr', 'ISR')}${chk('incluye_bonificacion', 'Bonif. incentivo')}${chk('incluye_descuentos', 'Descuentos')}${chk('genera_partida', 'Partida')}
             <label class="co-cta"><span>Cuenta contable</span><input type="text" data-tp="cuenta_codigo" value="${x(tp.cuenta_codigo || '')}" placeholder="6101-05" ${ed}></label></div>
-          <p class="co-nota">ISR: la comisión se suma al ingreso del año para el cálculo anual; márcalo solo si se debe retener en esta nómina. La bonificación incentivo ya se paga en la planilla ordinaria. Se editan aquí o en Nóminas › Parámetros › Tipos de planillas.</p></div>
+          <p class="co-nota">ISR: la comisión se suma al ingreso del año para el cálculo anual; márcalo solo si se debe retener en esta nómina. La bonificación incentivo ya se paga en la planilla ordinaria. Se editan aquí o en Nóminas, Planillas y RRHH › Parámetros › Tipos de planillas.</p></div>
         <div class="co-par-b"><div class="co-tabs"><button type="button" data-tab="DESCUENTO" class="${f.tab === 'DESCUENTO' ? 'on' : ''}"><i class="ti ti-receipt" aria-hidden="true"></i> Descuentos <em>${de('DESCUENTO').length}</em></button><button type="button" data-tab="INGRESO" class="${f.tab === 'INGRESO' ? 'on' : ''}"><i class="ti ti-gift" aria-hidden="true"></i> Bonificaciones <em>${de('INGRESO').length}</em></button></div>
           <div class="pc-lineas co-ops"><table><thead><tr><th>Tipo</th><th>Descripción</th><th class="num">Porcentaje %</th><th class="num">Valor Q</th><th class="co-c">Activo</th><th></th></tr></thead><tbody>
           ${lista.map((o) => { const c = cDe(o.concepto_id); return `<tr data-op="${o.id}"><td>${c?.codigo ?? ''}</td><td>${x(c?.nombre || '')}</td><td class="num"><input type="number" step="0.001" min="0" max="100" class="num" data-opc="porcentaje" value="${num(o.porcentaje).toFixed(3)}" ${ed}></td><td class="num"><input type="number" step="0.01" min="0" class="num" data-opc="valor" value="${num(o.valor).toFixed(2)}" ${ed}></td><td class="co-c"><input type="checkbox" data-opc="activo" ${o.activo !== false ? 'checked' : ''} ${ed}></td><td>${ctx.admin ? '<button type="button" class="icono-boton peligro" data-accion="quitar-op" aria-label="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>' : ''}</td></tr>`; }).join('')
@@ -350,7 +350,7 @@
     // ---------- Nómina de comisiones ----------
     async function generarNomina() {
       const tp = tipoSel();
-      if (!tp) return window.FIN.aviso('Crea un tipo de planilla de clase COMISIONES en Nóminas › Parámetros › Tipos de planillas');
+      if (!tp) return window.FIN.aviso('Crea un tipo de planilla de clase COMISIONES en Nóminas, Planillas y RRHH › Parámetros › Tipos de planillas');
       if (!f.fechaPago) return window.FIN.aviso('Escribe la fecha de pago');
       const os = S.ordenes.filter((o) => o.comision_corte_id === S.corte.id && o.comision_pagar);
       const sinTec = os.filter((o) => !o.tecnico_id || !emp(o.tecnico_id));

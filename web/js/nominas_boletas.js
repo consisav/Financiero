@@ -1,4 +1,4 @@
-// Nóminas › Procesos › Detalle de salarios: boletas de pago firmadas por cada empleado (script 677).
+// Nóminas, Planillas y RRHH › Procesos › Detalle de salarios: boletas de pago firmadas por cada empleado (script 677).
 //   Una boleta (PDF o foto, hasta 10 MB) por empleado y nómina, en el bucket privado «nominas-documentos».
 //   Se adjuntan de una en una o varias a la vez: el empleado se propone por el nombre, el DPI o el código que
 //   lleve el nombre del archivo, y siempre se revisa antes de guardar.

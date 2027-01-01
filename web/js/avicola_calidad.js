@@ -2,14 +2,14 @@
 //   Las piezas de un documento (límites, respuestas, impresión) son las mismas del cultivo: window.CUL.CAL.
 (function () {
   const C = window.CRE, U = window.CUL, A = window.AVI, Z = window.GRAFICAS, { esc, num, r2, icono, boton, aviso, hoy, sumaDias, diasEntre } = C, { cap, dia, ent, dec, chip, ibtn, pedir } = U, { suma, grupo, pct, corto, rpc, nomG, unidades, FE, ACC, N, bar } = A, COL = Z.COLORES, K = U.CAL;
-  const BUCKET = 'avicola-calidad', ETAPAS = ['Generales', 'Alimento', 'Cría y levante', 'Postura', 'Clasificación y empaque', 'Despacho', 'Descarte y limpieza'], AMB = [['PARVADA', 'Parvada'], ['NAVE', 'Nave'], ['EMPRESA', 'Granja completa'], ['DESPACHO', 'Despacho']];
+  const BUCKET = 'avicola-calidad', ETAPAS = ['Generales', 'Alimento', 'Cría y levante', 'Postura', 'Clasificación y empaque', 'Despacho', 'Descarte y limpieza'], AMB = [['PARVADA', 'Parvada'], ['NAVE', 'Galpón'], ['EMPRESA', 'Granja completa'], ['DESPACHO', 'Despacho']];
   const EST = { nc: ['r', '▲ No cumple'], pen: ['a', 'Pendiente'], ven: ['a', 'Toca repetirlo'], bor: ['z', 'Borrador'], cor: ['v', '✓ Corregido'], ok: ['v', '✓ Cumple'], op: ['', 'Cuando aplique'] };
   const DC = ['calidad_formatos', 'calidad_documentos', 'calidad_archivos', 'despachos', 'despacho_lineas'], etN = (n) => ETAPAS[n] || '';
   const sobre = (B, d) => (d.lote_id ? `Parvada ${B.L.get(d.lote_id)?.codigo || ''}` : d.galpon_id ? nomG(B.G.get(d.galpon_id)) : d.despacho_id ? `Despacho ${B.despachos.find((x) => x.id === d.despacho_id)?.numero || ''}` : 'Toda la granja');
   const copias = (B, id) => B.calidad_archivos.filter((a) => a.control_id === id), rs = (d) => (d.estado === 'BORRADOR' ? ['z', 'Borrador'] : d.resultado === 'CUMPLE' ? ['v', '✓ Cumple'] : d.accion_cerrada ? ['v', '✓ Corregido'] : ['r', '▲ No cumple']);
 
   // ================= Motor =================
-  // Situación de cada formato en cada parvada, nave o despacho.
+  // Situación de cada formato en cada parvada, galpón o despacho.
   function filasDe(B) {
     const us = unidades(B), o = [], ds = grupo(B.calidad_documentos, (d) => d.formato_id);
     const DE = { PARVADA: B.lotes.filter((l) => l.estado === 'ACTIVO').map((l) => ({ lote_id: l.id })), NAVE: [...new Set(us.map((u) => u.g.id))].map((id) => ({ galpon_id: id })), EMPRESA: [{}], DESPACHO: B.despachos.filter((d) => d.estado === 'PREPARACIÓN' || d.fecha > sumaDias(B.h, -30)).map((d) => ({ despacho_id: d.id })) };
@@ -110,7 +110,7 @@
         C.lista(ctx.pMae, xs, (y) => ({ a: `${y.codigo} · ${cap(y.nombre)}`, b: etN(y.etapa), c: AMB.find(([k]) => k === y.ambito)[1], d: y.activo ? (y.obligatorio ? 'Obligatorio' : 'Opcional') : 'Inactivo' }), x?.id, 'Sin formatos.');
         if (!x) { ctx.pDet.innerHTML = `<p class="tk-vacio">${B.listo ? 'Carga los formatos de partida o crea uno nuevo.' : 'Primero carga los catálogos base en el tablero de la granja.'}</p>`; return; }
         ctx.pDet.innerHTML = `<div class="cul avi"><div class="cul-acc">${chip(etN(x.etapa), 'z')}${chip(AMB.find(([k]) => k === x.ambito)[1])}${chip(K.frec(x.frecuencia_dias))}${chip(x.obligatorio ? 'Obligatorio' : 'Opcional', x.obligatorio ? 'a' : '')}${x.activo ? '' : chip('Inactivo', 'r')}<span class="cul-der cul-acc"><button type="button" class="boton secundario-sm" data-a="cal_blanco" data-i="${x.id}">${icono('ti-printer')} Formato en blanco</button>${ctx.ed ? `${boton('editar', 'Editar datos', 'ti-pencil')}${boton('punto', 'Agregar punto', 'ti-plus')}` : ''}</span></div><div class="cul-av">${icono('ti-info-circle')} ${esc(x.instruccion || '')} ${x.referencia ? `Referencia: ${esc(x.referencia)}. ` : ''}Los límites los confirma tu veterinario o tu responsable de calidad.</div><section class="cul-caja cul-llena"><h3>${esc(cap(x.nombre))}</h3><div class="cul-t"></div></section></div>`;
-        C.tabla(ctx.pDet.querySelector('.cul-t'), [['No.', 'texto', (q) => String(q.i)], ['Punto de control', 'texto', (q) => q.t], ['Respuesta', 'texto', (q) => K.TP.find(([k]) => k === q.tp)[1]], ['Unidad', 'texto', (q) => (q.u ? K.unidad(q.u) : '')], ['Límite', 'texto', (q) => (q.mn === '@' || q.mx === '@' ? 'Según la nave o Parámetros' : K.lim(q))], ['Opciones', 'texto', (q) => (q.op || []).map(cap).join(', ')], ['Obligatorio', 'texto', (q) => (q.o ? 'Sí' : 'No')], ['Se llena solo', 'texto', (q) => (q.au ? 'Sí' : 'No')], ...(ctx.ed ? [ACC((q) => `<span class="cul-bts">${ibtn('punto', q.c, 'Editar el punto', 'ti-pencil')}${q.i > 1 ? ibtn('sube', q.c, 'Subir', 'ti-arrow-up') : ''}${ibtn('quita', q.c, 'Quitar el punto', 'ti-trash')}</span>`)] : [])], K.numera(x.puntos).map((q) => ({ ...q, id: q.c })), { total: false, vacio: 'Agrega los puntos que se revisan.' });
+        C.tabla(ctx.pDet.querySelector('.cul-t'), [['No.', 'texto', (q) => String(q.i)], ['Punto de control', 'texto', (q) => q.t], ['Respuesta', 'texto', (q) => K.TP.find(([k]) => k === q.tp)[1]], ['Unidad', 'texto', (q) => (q.u ? K.unidad(q.u) : '')], ['Límite', 'texto', (q) => (q.mn === '@' || q.mx === '@' ? 'Según el galpón o Parámetros' : K.lim(q))], ['Opciones', 'texto', (q) => (q.op || []).map(cap).join(', ')], ['Obligatorio', 'texto', (q) => (q.o ? 'Sí' : 'No')], ['Se llena solo', 'texto', (q) => (q.au ? 'Sí' : 'No')], ...(ctx.ed ? [ACC((q) => `<span class="cul-bts">${ibtn('punto', q.c, 'Editar el punto', 'ti-pencil')}${q.i > 1 ? ibtn('sube', q.c, 'Subir', 'ti-arrow-up') : ''}${ibtn('quita', q.c, 'Quitar el punto', 'ti-trash')}</span>`)] : [])], K.numera(x.puntos).map((q) => ({ ...q, id: q.c })), { total: false, vacio: 'Agrega los puntos que se revisan.' });
       },
       accion: async (a, el, ctx, f) => {
         const v = () => ctx.recargar(); if (await A.comunes(a, ctx, B, el) || await acciones(a, el, ctx, B)) return null;
@@ -120,7 +120,7 @@
         const ps = x?.puntos || [], i = ps.findIndex((q) => q.c === el.dataset.i), pon = async (n) => { await guarda(ctx, { puntos: n }, x.id); await v(); };
         if (a === 'sube') { const n = [...ps]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; return pon(n); }
         if (a === 'quita') { if (ps.length < 2) return aviso('El formato necesita al menos un punto'); return C.ventana({ titulo: 'Quitar el punto', sub: ps[i].t, textoBoton: 'Quitar', html: () => '<p>Los documentos ya emitidos lo conservan.</p>', guardar: () => pon(ps.filter((q) => q !== ps[i])) }); }
-        if (a === 'punto') return K.ventanaPunto(x.nombre, ps, ps[i], pon, 'la nave o de Parámetros'); return null;
+        if (a === 'punto') return K.ventanaPunto(x.nombre, ps, ps[i], pon, 'el galpón o de Parámetros'); return null;
       } });
   };
 
@@ -133,7 +133,7 @@
   const nomT = (B, x) => `${cap(B.T.get(x.tamano_id)?.nombre || '')} ${cap(x.color).toLowerCase()}`;
   // Huevo de cada venta que todavía no va en ninguna guía.
   const porDespachar = (B) => B.ventas.map((v) => { const n = suma(B.venta_lineas.filter((x) => x.venta_id === v.id && x.clase === 'HUEVO'), (x) => x.unidades), y = suma(B.despachos.filter((d) => d.venta_id === v.id).flatMap((d) => lineasD(B, d.id)), (x) => x.huevos); return { ...v, n, y, q: n - y }; }).filter((v) => v.q > 0);
-  // De qué nave salió el huevo de la venta: sale primero el más antiguo.
+  // De qué galpón salió el huevo de la venta: sale primero el más antiguo.
   const origen = (B, d) => { if (!d.venta_id) return ''; const xs = (B._tz ||= A.traza(B)).pz.filter((x) => x.venta_id === d.venta_id && x.lote_id); return [...grupo(xs, (x) => `${x.galpon_id}|${x.lote_id}`).values()].map((ys) => ({ n: suma(ys, (y) => y.n), t: `${nomG(B.G.get(ys[0].galpon_id))} (${B.L.get(ys[0].lote_id)?.codigo})` })).sort((a, b) => b.n - a.n).map((y) => y.t).join(', '); };
   // Guía en español e inglés: sirve igual para el mercado local y para exportar.
   const COLOR = { 'MARRÓN': 'Marrón / Brown', BLANCO: 'Blanco / White' };

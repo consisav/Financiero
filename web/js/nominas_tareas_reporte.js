@@ -1,4 +1,4 @@
-// Nóminas › Reportes › Reporte de tareas y actividades (script 771): lo asignado contra lo ejecutado, con su porcentaje de
+// Nóminas, Planillas y RRHH › Reportes › Reporte de tareas y actividades (script 771): lo asignado contra lo ejecutado, con su porcentaje de
 // cumplimiento y de eficiencia, de una o de todas las organizaciones, empresas, sucursales y empleados.
 //   Resumen (consulta y gráficas) · Consolidado y conciliado · Por actividad · Comparación de empleados · Justificaciones · Detalle.
 //   Exigible     = realizadas + no realizadas + vencidas sin marcar (lo pendiente que sigue en plazo todavía no cuenta).
@@ -23,7 +23,7 @@
   const periodo = (k) => { const h = fmt.hoy(), m = `${h.slice(0, 7)}-01`, a = sumar(m, -1); return { HOY: [h, h], SEMANA: [sumar(h, -((new Date(`${h}T12:00:00Z`).getUTCDay() + 6) % 7)), h], MES: [m, h], ANTERIOR: [`${a.slice(0, 7)}-01`, a], ANIO: [`${h.slice(0, 4)}-01-01`, h] }[k]; };
 
   window.PANTALLAS['nom-rep-tareas'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Reporte de tareas y actividades', icono: 'ti-report-analytics', clase: 'bk-movimientos bm-solo cx-rep nm-marcaje nt-pant nt-rep', grupo: 'Nóminas · Reportes' }), { sb } = ctx;
+    const ctx = montar(cont, { titulo: 'Reporte de tareas y actividades', icono: 'ti-report-analytics', clase: 'bk-movimientos bm-solo cx-rep nm-marcaje nt-pant nt-rep', grupo: 'Nóminas, Planillas y RRHH · Reportes' }), { sb } = ctx;
     const f = { per: 'MES', desde: '', hasta: '', org: '', loc: '', suc: '', emp: '', tipo: '', sistema: '', nivel: 'EMPRESA', clase: 'ACTIVIDAD', estado: '' }; [f.desde, f.hasta] = periodo('MES');
     let tab = 'resumen', D = null, det = null, sucs = [], cfg = null, turno = 0, alDia = false;
     async function iniciar() {

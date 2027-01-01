@@ -1,4 +1,4 @@
-// Nóminas › Registros › Asistencia › Marcaje Ingresos y Salidas, y Reportes › Asistencia › Reporte de marcaje (script 673).
+// Nóminas, Planillas y RRHH › Registros › Asistencia › Marcaje Ingresos y Salidas, y Reportes › Asistencia › Reporte de marcaje (script 673).
 // El empleado marca con su propio celular desde su enlace personal (marcaje_empleado.html); aquí se ve el día, se corrige con motivo,
 // se define el celular y si trabaja dentro o fuera, y la ubicación de la empresa y sus sucursales con el radio en que se acepta marcar.
 (function () {
@@ -32,7 +32,7 @@
   }
 
   window.PANTALLAS['nom-marcaje'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Marcaje Ingresos y Salidas', icono: 'ti-fingerprint', clase: 'bk-movimientos bm-solo cx-rep nm-marcaje', grupo: 'Nóminas · Registros' }), { sb } = ctx;
+    const ctx = montar(cont, { titulo: 'Marcaje Ingresos y Salidas', icono: 'ti-fingerprint', clase: 'bk-movimientos bm-solo cx-rep nm-marcaje', grupo: 'Nóminas, Planillas y RRHH · Registros' }), { sb } = ctx;
     const f = { fecha: fmt.hoy(), q: '' }; let tab = 'dia', B = null, turnos = [], filas = [], visitas = [], rechazos = [], cels = [], lugares = [], enlace = null, lugar = null, punto = null, mapa = null, reloj = null, turno = 0;
     const emp = (id) => B.empleados.find((e) => e.id === id), puesto = (e) => B.puestos.find((p) => p.id === e.puesto_id)?.nombre || '';
     const activos = () => { const t = f.q.trim().toUpperCase(); return B.empleados.filter((e) => e.estado !== 'BAJA' && (!t || `${e.codigo} ${nombre(e)}`.toUpperCase().includes(t))); };

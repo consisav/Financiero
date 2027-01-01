@@ -1,4 +1,4 @@
-// Nóminas › Tareas y Actividades (script 771).
+// Nóminas, Planillas y RRHH › Tareas y Actividades (script 771).
 //   Catálogos: definición de cada actividad (sistema, frecuencia, a quién le toca), planificación del mes y justificaciones.
 //   Registros: las actividades de cada empleado, todas pendientes hasta que se marcan realizadas o no realizadas con su justificación.
 //   Reportes: nominas_tareas_reporte.js.
@@ -42,11 +42,11 @@
   const esTipo = (t, v) => !v || (v.startsWith('N:') ? t.negocio === v.slice(2) : String(t.tipo_actividad_id) === v);
   const vigencia = (t) => (t.frecuencia === 'UNA VEZ' ? fmt.fechaDia(t.desde) : `Desde ${fmt.fechaDia(t.desde)}${t.hasta ? ` hasta ${fmt.fechaDia(t.hasta)}` : ''}`);
 
-  const LUG = [['invernadero_id', 'Invernadero'], ['cul_lote_id', 'Lote del cultivo'], ['galpon_id', 'Nave avícola'], ['avi_lote_id', 'Lote de aves']];
+  const LUG = [['invernadero_id', 'Invernadero'], ['cul_lote_id', 'Lote del cultivo'], ['galpon_id', 'Galpón avícola'], ['avi_lote_id', 'Lote de aves']];
 
   // ===================== Catálogo: Tareas y Actividades =====================
   window.PANTALLAS['nom-tareas'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Tareas y Actividades', icono: 'ti-checklist', clase: 'bk-movimientos bm-solo cx-rep nm-marcaje nt-pant', grupo: 'Nóminas · Catálogos' }), { sb } = ctx;
+    const ctx = montar(cont, { titulo: 'Tareas y Actividades', icono: 'ti-checklist', clase: 'bk-movimientos bm-solo cx-rep nm-marcaje nt-pant', grupo: 'Nóminas, Planillas y RRHH · Catálogos' }), { sb } = ctx;
     const f = { q: '', sistema: '', tipo: '', estado: 'ACTIVAS', empleado: '', area: '', tact: '', mes: fmt.hoy().slice(0, 7), dia: fmt.hoy() }; if (N.abrirTipo) { f.tact = String(N.abrirTipo); f.estado = ''; N.abrirTipo = null; } let tab = 'lista', B = null, plan = null, turno = 0;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
@@ -183,7 +183,7 @@
 
   // ===================== Registro de tareas y actividades =====================
   window.PANTALLAS['nom-tareas-registro'] = function (cont) {
-    const ctx = montar(cont, { titulo: 'Registro de tareas y actividades', icono: 'ti-list-check', clase: 'bk-movimientos bm-solo cx-rep nm-marcaje nt-pant', grupo: 'Nóminas · Registros' }), { sb } = ctx;
+    const ctx = montar(cont, { titulo: 'Registro de tareas y actividades', icono: 'ti-list-check', clase: 'bk-movimientos bm-solo cx-rep nm-marcaje nt-pant', grupo: 'Nóminas, Planillas y RRHH · Registros' }), { sb } = ctx;
     const f = { fecha: fmt.hoy(), empleado: '', area: '', sistema: '', tipo: '', estado: '' }; let tab = 'dia', B = null, filas = [], atrasadas = [], eleg = new Set(), abre = null, reloj = null, turno = 0, ocupado = false, espera = 0;
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); vigilar(); }
     async function cargar() {
