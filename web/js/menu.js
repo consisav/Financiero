@@ -1542,7 +1542,9 @@ window.MODULOS = [
         { subgrupo: 'Carga y fletes', icono: 'ti-ship', pantallas: [
           { id: 'alm-fl-tarifas', nombre: 'Tarifas de flete', icono: 'ti-route-2', descripcion: 'Costo y venta por ruta, transportista, contenedor o peso, con su vigencia.' },
           { id: 'alm-fl-itinerarios', nombre: 'Itinerarios de viaje', icono: 'ti-calendar-time', descripcion: 'Salidas, cortes, llegadas y espacio disponible de cada viaje.' },
-          { id: 'alm-fl-catalogos', nombre: 'Catálogos de carga', icono: 'ti-world-pin', descripcion: 'Puertos, transportistas, agentes, contenedores, conceptos, eventos y personas restringidas.' }
+          { id: 'alm-fl-catalogos', nombre: 'Catálogos de carga', icono: 'ti-world-pin', descripcion: 'Puertos, transportistas, agentes, contenedores, conceptos, eventos y personas restringidas.' },
+          { id: 'alm-dl-reglas', nombre: 'Documentos exigidos por ley', icono: 'ti-gavel', descripcion: 'Qué documento pide cada embarque en Guatemala, en qué etapa, su plazo y su base legal.' },
+          { id: 'alm-dl-licencias', nombre: 'Licencias y registros', icono: 'ti-license', descripcion: 'Registros, seguros y licencias de la empresa, clientes, transportistas, pilotos y vehículos, con su vencimiento.' }
         ] }
       ],
       mantenimientos: [
@@ -1556,7 +1558,8 @@ window.MODULOS = [
           { id: 'alm-vehiculos', nombre: 'Vehículos por VIN', icono: 'ti-car', descripcion: 'Ingreso, ubicación y documentos de vehículos por su VIN.' }
         ] },
         { subgrupo: 'Carga y fletes', icono: 'ti-ship', pantallas: [
-          { id: 'alm-fl-tablero', nombre: 'Tablero de embarques', icono: 'ti-world', descripcion: 'Cotizaciones, reservas, llegadas, contenedores y tareas del día.' }
+          { id: 'alm-fl-tablero', nombre: 'Tablero de embarques', icono: 'ti-world', descripcion: 'Cotizaciones, reservas, llegadas, contenedores y tareas del día.' },
+          { id: 'alm-dl-control', nombre: 'Control de documentos legales', icono: 'ti-gavel', destacado: true, descripcion: 'Qué falta, qué está atrasado y qué hay que revisar en cada embarque.' }
         ] }
       ],
       servicios: [
@@ -1599,7 +1602,8 @@ window.MODULOS = [
       reportes: [
         { subgrupo: 'Reportes', icono: 'ti-chart-bar', pantallas: [
           { id: 'alm-reportes', nombre: 'Reportes del almacén', icono: 'ti-chart-bar', descripcion: 'Cumplimiento, entrantes, antigüedad, rotación y productividad.' },
-          { id: 'alm-fl-utilidad', nombre: 'Utilidad por embarque', icono: 'ti-trending-up', descripcion: 'Venta, costo y margen por embarque, cliente, ruta, transportista y vendedor.' }
+          { id: 'alm-fl-utilidad', nombre: 'Utilidad por embarque', icono: 'ti-trending-up', descripcion: 'Venta, costo y margen por embarque, cliente, ruta, transportista y vendedor.' },
+          { id: 'alm-dl-cumplimiento', nombre: 'Cumplimiento documental', icono: 'ti-report-analytics', descripcion: 'Cumplimiento por documento, cliente y entidad, declaraciones, tributos, autorizaciones y archivo.' }
         ] }
       ]
     },

@@ -1,12 +1,12 @@
--- Ejemplos de carga y fletes en la empresa 1-01, marcados como prueba: catálogos, tarifas, viajes, cotizaciones, reservas,
+-- Ejemplos de carga y fletes en la empresa 15-01, marcados como prueba: catálogos, tarifas, viajes, cotizaciones, reservas,
 --   embarques (directos, un máster con sus casas), contenedores, costos, eventos y tareas. Necesita los scripts 799 a 801.
 --   No repite nada si ya existen. Se quitan con quitar_ejemplo_almacenes.sql.
 do $$
-declare v_loc bigint := (select l.id from public.localidades l join public.organizaciones o on o.id = l.organizacion_id where l.codigo = '1-01' limit 1); v_org bigint; v_cli bigint[]; v_pro bigint[]; v_hoy date := public.alm_hoy(); v_usd bigint; v_q bigint; 
+declare v_loc bigint := (select l.id from public.localidades l join public.organizaciones o on o.id = l.organizacion_id where l.codigo = '15-01' limit 1); v_org bigint; v_cli bigint[]; v_pro bigint[]; v_hoy date := public.alm_hoy(); v_usd bigint; v_q bigint; 
   i integer; v_id bigint; v_r bigint; v_o bigint; v_m bigint; r record; v_doc bigint[] := '{}'; j jsonb; v_mod text;
   v_ori bigint; v_des bigint; v_tra bigint; v_con bigint; v_age bigint; v_sal bigint; v_ven bigint;
 begin
-  select organizacion_id into v_org from public.localidades where id = v_loc; if v_loc is null then raise notice 'No existe la empresa 1-01.'; return; end if;
+  select organizacion_id into v_org from public.localidades where id = v_loc; if v_loc is null then raise notice 'No existe la empresa 15-01.'; return; end if;
   if exists (select 1 from public.alm_fl_documentos where localidad_id = v_loc and ejemplo) then raise notice 'Los ejemplos ya existen.'; return; end if;
   perform set_config('request.jwt.claims', json_build_object('sub', (select id from public.perfiles where activo and es_global and rol_id = 'superadministrador' order by creado_en limit 1), 'role', 'authenticated')::text, true);
   select array_agg(cliente_id order by cliente_id) into v_cli from (select distinct cliente_id from public.alm_documentos where localidad_id = v_loc and ejemplo and cliente_id is not null) x;

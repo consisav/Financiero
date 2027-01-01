@@ -10,7 +10,12 @@
   "alm_documentos": "Documentos del almacén",
   "alm_tareas": "Tareas del almacén",
   "alm_fl_documentos": "Cotizaciones, reservas y embarques",
-  "alm_fl_tarifas": "Tarifas de flete"
+  "alm_fl_tarifas": "Tarifas de flete",
+  "alm_dl_reglas": "Documentos exigidos por ley",
+  "alm_dl_tramites": "Trámites de aduana",
+  "alm_dl_papeles": "Documentos del expediente",
+  "alm_dl_habilitaciones": "Licencias y registros",
+  "alm_dl_autorizaciones": "Autorizaciones con documentos pendientes"
  },
  "diapositivas": [
   {
@@ -83,6 +88,16 @@
     "Los cobros pasan a Facturación y los pagos entran a Caja y Bancos; lo pendiente suma en la antigüedad de saldos y en el flujo.",
     "Abre «Integración con el financiero» y atiende lo que está en «Pendientes»."
    ]
+  },
+  {
+   "tipo": "concepto",
+   "pasos": [
+    "En el embarque, abre «Documentos legales» y completa el trámite de aduana con la clase de mercancía: la lista se arma sola.",
+    "Adjunta, anota y aprueba cada documento. El cliente envía los suyos desde su portal.",
+    "Supervisa los plazos en «Control de documentos legales» y el resultado en «Cumplimiento documental»."
+   ],
+   "titulo": "Documentos legales del embarque",
+   "subtitulo": "Del requisito de ley al archivo"
   }
  ],
  "preguntas": [
@@ -155,6 +170,16 @@
    "tema": "Carga y fletes",
    "p": "¿El sistema envía declaraciones a la aduana?",
    "r": "No. Guarda el número de la DUCA y prepara los documentos de apoyo; la declaración la transmite tu agente aduanero."
+  },
+  {
+   "tema": "Documentos legales",
+   "p": "¿Por qué no puedo registrar la salida del embarque?",
+   "r": "Falta un documento obligatorio o venció. El mensaje dice cuál. Complétalo en «Documentos legales» o pide la autorización de un administrador."
+  },
+  {
+   "tema": "Documentos legales",
+   "p": "¿Las reglas sustituyen al agente aduanero?",
+   "r": "No. Son una guía de trabajo con su base legal. Las marcadas «Por revisar» deben validarse con tu agente aduanero o asesor legal."
   }
  ]
 }

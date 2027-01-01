@@ -1062,7 +1062,7 @@
    "Los documentos salen de los mismos datos: conocimiento de embarque, guía aérea, manifiesto, aviso de llegada, orden de entrega, factura comercial, lista de empaque, certificado de origen y mercancías peligrosas."
   ],
   "pasos": [
-   "Completa las cinco pestañas: datos, carga, contenedores, cargos y seguimiento.",
+   "Completa las pestañas: datos, carga, contenedores, cargos, documentos legales y seguimiento.",
    "Registra cada evento: el estado cambia solo y el cliente lo ve en su portal.",
    "Usa «Pasar la venta a cobro» para facturarla desde «Cobros del almacén».",
    "Con «Enviar al almacén» se crea el entrante, y al entregar se cierra el embarque."
@@ -1167,6 +1167,146 @@
   ],
   "pasos": [
    "Elige el periodo y la pestaña, y descarga el resultado en PDF o Excel."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-dl-control": {
+  "puntos": [
+   "Reúne los documentos legales de todos los embarques abiertos: cuántos faltan, cuáles pasaron su plazo y cuáles esperan revisión.",
+   "Un embarque no sale, no se libera ni se cierra mientras falte un documento obligatorio de esa etapa."
+  ],
+  "pasos": [
+   "Filtra por situación o etapa para ver primero lo atrasado.",
+   "Presiona un renglón para abrir el expediente del embarque.",
+   "En el expediente, adjunta el archivo con el clip, anota su número y su vencimiento con el lápiz, y apruébalo.",
+   "Un administrador puede usar «Autorizar sin documentos»; quedan su nombre, el motivo y lo que faltaba."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-dl-reglas": {
+  "puntos": [
+   "Cada regla dice qué documento se pide, a qué embarques, en qué etapa, su plazo y su base legal.",
+   "«Confirmada» quiere decir que el requisito se leyó en la fuente enlazada. «Por revisar» debe validarlo tu agente aduanero."
+  ],
+  "pasos": [
+   "Pulsa «Cargar las reglas» la primera vez.",
+   "Modifica, agrega o inactiva las reglas; los embarques abiertos se ponen al día solos."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-dl-licencias": {
+  "puntos": [
+   "Guarda los registros, seguros y licencias de la empresa, los clientes, los transportistas, los pilotos y los vehículos."
+  ],
+  "pasos": [
+   "Anota cuándo vence y con cuántos días quieres el aviso.",
+   "Usa «Renovar» para guardar la nueva y conservar la anterior."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-dl-cumplimiento": {
+  "puntos": [
+   "Mide el cumplimiento por documento, cliente y entidad, y reúne las declaraciones, los tributos, las autorizaciones y el archivo."
+  ],
+  "pasos": [
+   "Elige el periodo y la pestaña, y descarga el PDF o el Excel.",
+   "En «Archivo de 5 años» revisa hasta cuándo conservar cada expediente."
   ],
   "elementos": [
    {

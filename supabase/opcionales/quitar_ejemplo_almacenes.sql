@@ -4,6 +4,7 @@ do $$
 declare v_confirmar text := 'NO'; r record;
 begin
   if v_confirmar <> 'SI' then raise notice 'No se quitó nada: cambia NO por SI.'; return; end if;
+  if to_regclass('public.alm_dl_habilitaciones') is not null then delete from public.alm_dl_habilitaciones where ejemplo; end if;
   if to_regclass('public.alm_fl_documentos') is not null then
     delete from public.alm_fl_documentos where ejemplo and master_id is not null; update public.alm_fl_documentos set desde_id = null where ejemplo; delete from public.alm_fl_documentos where ejemplo; delete from public.alm_fl_salidas s where ejemplo and not exists (select 1 from public.alm_fl_documentos where salida_id = s.id); delete from public.alm_fl_tarifas where ejemplo;
     for r in select id from public.alm_fl_catalogos where ejemplo loop begin delete from public.alm_fl_catalogos where id = r.id; exception when foreign_key_violation then update public.alm_fl_catalogos set ejemplo = false where id = r.id; end; end loop;

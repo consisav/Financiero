@@ -4,15 +4,21 @@
 --   Se puede ejecutar de nuevo.
 
 -- ---------- 1. Permisos ----------
+create or replace function public.modulo_en_org(p_org bigint, p_modulo text) returns boolean language sql stable security definer set search_path = '' as $f$
+  select not exists (select 1 from public.acceso_sistemas a where a.organizacion_id = p_org and a.localidad_id is null and not (p_modulo = any (a.modulos)))
+      or exists (select 1 from public.acceso_sistemas a where a.organizacion_id = p_org and a.localidad_id is not null and p_modulo = any (a.modulos));
+$f$;
+revoke execute on function public.modulo_en_org(bigint, text) from public, anon;
+grant execute on function public.modulo_en_org(bigint, text) to authenticated;
 create or replace function public.alm_organizaciones() returns bigint[] language sql stable security definer set search_path = '' as $f$
   select coalesce(array_agg(o.id), '{}'::bigint[]) from public.organizaciones o
-  where public.es_superadmin_global() or (o.id = any (public.mis_organizaciones()) and exists (
-    select 1 from public.perfiles p join public.rol_modulos r on r.rol_id = p.rol_id where p.id = (select auth.uid()) and p.activo and r.modulo = 'almacenes' and r.puede_ver));
+  where public.modulo_en_org(o.id, 'almacenes') and (public.es_superadmin_global() or (o.id = any (public.mis_organizaciones()) and exists (
+    select 1 from public.perfiles p join public.rol_modulos r on r.rol_id = p.rol_id where p.id = (select auth.uid()) and p.activo and r.modulo = 'almacenes' and r.puede_ver)));
 $f$;
 create or replace function public.alm_editables() returns bigint[] language sql stable security definer set search_path = '' as $f$
   select coalesce(array_agg(o.id), '{}'::bigint[]) from public.organizaciones o
-  where public.es_superadmin_global() or (o.id = any (public.mis_organizaciones()) and exists (
-    select 1 from public.perfiles p join public.rol_modulos r on r.rol_id = p.rol_id where p.id = (select auth.uid()) and p.activo and r.modulo = 'almacenes' and r.puede_ver and r.puede_editar));
+  where public.modulo_en_org(o.id, 'almacenes') and (public.es_superadmin_global() or (o.id = any (public.mis_organizaciones()) and exists (
+    select 1 from public.perfiles p join public.rol_modulos r on r.rol_id = p.rol_id where p.id = (select auth.uid()) and p.activo and r.modulo = 'almacenes' and r.puede_ver and r.puede_editar)));
 $f$;
 revoke execute on function public.alm_organizaciones(), public.alm_editables() from public, anon;
 grant execute on function public.alm_organizaciones(), public.alm_editables() to authenticated;

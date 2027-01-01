@@ -1,0 +1,34 @@
+-- Ejemplos del control de documentos legales en la empresa 15-01, marcados como prueba: reglas base, trámites de aduana,
+--   documentos en distintos estados, licencias por vencer y una autorización. Necesita los scripts 802 y 803 y los ejemplos de carga.
+--   No repite nada si ya existen. Se quitan con quitar_ejemplo_almacenes.sql (las reglas base se conservan).
+do $$
+declare v_loc bigint := (select l.id from public.localidades l where l.codigo = '15-01' limit 1); v_org bigint; v_hoy date := public.alm_hoy(); r record; k record; i integer := 0; n integer; v_e text; v_cli bigint; v_tra bigint;
+begin
+  select organizacion_id into v_org from public.localidades where id = v_loc; if v_loc is null then raise notice 'No existe la empresa 15-01.'; return; end if;
+  if exists (select 1 from public.alm_dl_habilitaciones where localidad_id = v_loc and ejemplo) then raise notice 'Los ejemplos ya existen.'; return; end if;
+  if not exists (select 1 from public.alm_fl_documentos where localidad_id = v_loc and ejemplo and clase = 'OPERACIÓN') then raise notice 'Primero ejecuta los ejemplos de carga y fletes.'; return; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub', (select id from public.perfiles where activo and es_global and rol_id = 'superadministrador' order by creado_en limit 1), 'role', 'authenticated')::text, true);
+  perform public.alm_dl_base(v_loc);
+  for r in select d.*, (select string_agg(c.descripcion, ' ') from public.alm_fl_carga c where c.documento_id = d.id) car from public.alm_fl_documentos d where d.localidad_id = v_loc and d.ejemplo and d.clase = 'OPERACIÓN' and d.estado not in ('CERRADA', 'ANULADA') order by d.numero loop
+    i := i + 1;
+    if r.nivel <> 'MÁSTER' then perform public.alm_dl_tramite(jsonb_build_object('documento_id', r.id, 'regimen', 'DEFINITIVO', 'aduana', case r.modo when 'AÉREO' then 'Express Aéreo' when 'TERRESTRE' then 'Pedro de Alvarado' when 'MARÍTIMO' then 'Santo Tomás de Castilla' end, 'agente_aduanero', 'Agencia aduanera de ejemplo', 'preferencia', i % 3 = 0, 'categorias', case when r.car ilike '%bebidas%' then '["ALIMENTO"]'::jsonb when r.car ilike '%pintura%' then '["QUÍMICO"]' when r.car ilike '%textiles%' then '["TEXTIL"]' else '[]' end, 'valor_usd', r.valor_declarado, 'notas', 'PRUEBA · registro de ejemplo')); end if;
+    n := 0;
+    for k in select p.*, g.codigo from public.alm_dl_papeles p left join public.alm_dl_reglas g on g.id = p.regla_id where p.documento_id = r.id order by p.id loop
+      n := n + 1;
+      -- Lo que ya se entregó o se liberó tiene sus documentos; lo demás queda en distintos puntos del proceso.
+      v_e := case when r.estado in ('LIBERADA', 'ENTREGADA') and k.etapa <> 'ENTREGA' then 'APROBADO' when r.estado = 'ENTREGADA' then case when n % 2 = 0 then 'APROBADO' else 'RECIBIDO' end when k.etapa in ('SALIDA', 'LLEGADA') and r.estado <> 'ABIERTA' then 'APROBADO' else (array['APROBADO', 'PENDIENTE', 'RECIBIDO', 'SOLICITADO', 'APROBADO', 'RECHAZADO'])[1 + (i + n) % 6] end;
+      if v_e <> 'PENDIENTE' then
+        perform public.alm_dl_papel(jsonb_build_object('id', k.id, 'estado', v_e, 'numero', case when v_e in ('APROBADO', 'RECIBIDO', 'RECHAZADO') then case when k.codigo like 'DUCA%' then 'GTPRUEBA' || lpad(r.numero::text, 6, '0') else 'PRUEBA-' || r.numero || '-' || lpad(n::text, 2, '0') end end, 'emitido', case when v_e in ('APROBADO', 'RECIBIDO') then least(coalesce(r.sale, r.fecha), v_hoy) end, 'vence', case when v_e = 'APROBADO' then v_hoy + 45 + n end, 'motivo', case when v_e = 'RECHAZADO' then 'El nombre del consignatario no coincide con la factura' end));
+      end if;
+    end loop;
+    if r.estado in ('LIBERADA', 'ENTREGADA') and r.nivel <> 'MÁSTER' and r.sentido = 'IMPORTACIÓN' then perform public.alm_dl_tramite(jsonb_build_object('documento_id', r.id, 'transmitida', coalesce(r.arribo, v_hoy), 'selectivo', case when i % 2 = 0 then 'VERDE' else 'ROJO' end, 'revision', case when i % 2 = 1 then v_hoy end, 'levante', v_hoy, 'pagado', v_hoy, 'dai', round(r.valor_declarado * 7.7 * 0.1, 2), 'iva', round(r.valor_declarado * 7.7 * 1.1 * 0.12, 2), 'archivo', 'Archivo A, gaveta ' || i)); end if;
+  end loop;
+  select id into r from public.alm_fl_documentos d where d.localidad_id = v_loc and d.ejemplo and d.clase = 'OPERACIÓN' and public.alm_dl_faltan_int(d.id, 'LIBERACIÓN') is not null and d.estado not in ('CERRADA', 'ANULADA') order by d.numero desc limit 1;
+  if r.id is not null then perform public.alm_dl_autorizar(r.id, 'LIBERACIÓN', 'PRUEBA · El original llega mañana por mensajería'); end if;
+  select cliente_id, transportista_id into v_cli, v_tra from public.alm_fl_documentos where localidad_id = v_loc and ejemplo and clase = 'OPERACIÓN' and cliente_id is not null and transportista_id is not null order by numero limit 1;
+  insert into public.alm_dl_habilitaciones (organizacion_id, localidad_id, titular, cliente_id, catalogo_id, nombre, documento, entidad, numero, emitida, vence, notas, ejemplo) values
+    (v_org, v_loc, 'EMPRESA', null, null, 'Empresa de ejemplo', 'Inscripción en el registro de importadores', 'SAT', 'PRUEBA-IMP', v_hoy - 340, v_hoy + 25, 'PRUEBA', true), (v_org, v_loc, 'EMPRESA', null, null, 'Empresa de ejemplo', 'Código de exportador', 'VUPE', 'PRUEBA-EXP', v_hoy - 200, v_hoy + 165, 'PRUEBA', true), (v_org, v_loc, 'EMPRESA', null, null, 'Empresa de ejemplo', 'Licencia sanitaria de bodega', 'MSPAS', 'PRUEBA-LS', v_hoy - 1000, v_hoy + 800, 'PRUEBA', true),
+    (v_org, v_loc, 'CLIENTE', v_cli, null, (select nombre from public.clientes where id = v_cli), 'Mandato del agente aduanero', 'Cliente', 'PRUEBA-MAN', v_hoy - 300, v_hoy + 10, 'PRUEBA', true), (v_org, v_loc, 'TRANSPORTISTA', null, v_tra, (select nombre from public.alm_fl_catalogos where id = v_tra), 'Seguro de la carga', 'Aseguradora', 'PRUEBA-SEG', v_hoy - 370, v_hoy - 5, 'PRUEBA', true), (v_org, v_loc, 'TRANSPORTISTA', null, v_tra, (select nombre from public.alm_fl_catalogos where id = v_tra), 'Registro de transportista aduanero', 'SAT', 'PRUEBA-TRA', v_hoy - 100, v_hoy + 265, 'PRUEBA', true),
+    (v_org, v_loc, 'AGENTE ADUANERO', null, null, 'Agencia aduanera de ejemplo', 'Autorización de agente aduanero', 'SAT', 'PRUEBA-AG', v_hoy - 500, v_hoy + 230, 'PRUEBA', true), (v_org, v_loc, 'PILOTO', null, null, 'Piloto de ejemplo 1', 'Licencia de conducir tipo A', 'Departamento de Tránsito', 'PRUEBA-L1', v_hoy - 350, v_hoy + 15, 'PRUEBA', true), (v_org, v_loc, 'PILOTO', null, null, 'Piloto de ejemplo 2', 'Licencia de conducir tipo A', 'Departamento de Tránsito', 'PRUEBA-L2', v_hoy - 60, v_hoy + 300, 'PRUEBA', true), (v_org, v_loc, 'VEHÍCULO', null, null, 'Cabezal de ejemplo P-000XXX', 'Tarjeta de circulación', 'SAT', 'PRUEBA-TC', v_hoy - 150, v_hoy + 215, 'PRUEBA', true);
+  raise notice 'Ejemplos creados.';
+end $$;

@@ -48,7 +48,7 @@ declare v_org bigint := (select organizacion_id from public.localidades where id
 begin
   perform public.nom_marcaje_permiso(v_org);
   if not exists (select 1 from public.nom_tarea_tipos_base() where negocio = p_negocio) then raise exception 'No hay catálogo sugerido para ese tipo de negocio.'; end if;
-  if (p_negocio = 'CULTIVO' and not public.modulo_en_org(v_org, 'cultivo')) or (p_negocio = 'AVÍCOLA' and not public.modulo_en_org(v_org, 'avicola')) then raise exception 'Esta empresa no tiene habilitado ese sistema (Acceso Sistemas).'; end if;
+  if (p_negocio = 'CULTIVO' and not public.modulo_en_org(v_org, 'cultivo')) or (p_negocio = 'AVÍCOLA' and not public.modulo_en_org(v_org, 'avicola')) or (p_negocio = 'ALMACENES' and not public.modulo_en_org(v_org, 'almacenes')) then raise exception 'Esta empresa no tiene habilitado ese sistema (Acceso Sistemas).'; end if;
   return public.nom_tarea_tipos_cargar_int(p_localidad, p_negocio);
 end $f$;
 

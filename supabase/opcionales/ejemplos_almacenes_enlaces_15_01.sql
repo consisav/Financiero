@@ -1,8 +1,8 @@
--- Ejemplos de la integración de Logística con los demás módulos, para la empresa 1-01: diez equipos tomados de Activos Fijos y documentos de prueba
+-- Ejemplos de la integración de Logística con los demás módulos, para la empresa 15-01: diez equipos tomados de Activos Fijos y documentos de prueba
 --   creados a partir de facturas, envíos, traslados, despachos e importaciones que ya existen. Solo los leen: no cambian esos documentos, sus saldos ni su inventario.
---   Ejecutar después de 794 y de «ejemplos_almacenes_ampliar_1_01.sql». Se retira con «quitar_ejemplo_almacenes.sql». Si ya existen, no hace nada.
+--   Ejecutar después de 794 y de «ejemplos_almacenes_ampliar_15_01.sql». Se retira con «quitar_ejemplo_almacenes.sql». Si ya existen, no hace nada.
 do $$
-declare v_loc bigint := (select id from public.localidades where codigo = '1-01'); v_org bigint; v_bod bigint; v_u uuid := (select id from public.perfiles where activo and es_global and rol_id = 'superadministrador' order by creado_en limit 1); r record; x bigint; n integer := 0;
+declare v_loc bigint := (select id from public.localidades where codigo = '15-01'); v_org bigint; v_bod bigint; v_u uuid := (select id from public.perfiles where activo and es_global and rol_id = 'superadministrador' order by creado_en limit 1); r record; x bigint; n integer := 0;
 begin
   select organizacion_id into v_org from public.localidades where id = v_loc; select bodega_id into v_bod from public.alm_ubicaciones where localidad_id = v_loc and ejemplo order by id limit 1;
   if v_bod is null then raise exception 'Ejecuta primero los ejemplos de Gestión de Almacenes y Logística.'; end if; if exists (select 1 from public.alm_equipos where localidad_id = v_loc and ejemplo) then raise notice 'Estos ejemplos ya existen.'; return; end if;

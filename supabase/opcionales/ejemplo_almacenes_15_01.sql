@@ -1,8 +1,8 @@
--- Datos de ejemplo de Gestión de Almacenes para la empresa 1-01. Necesita los scripts 788 a 790.
+-- Datos de ejemplo de Gestión de Almacenes para la empresa 15-01. Necesita los scripts 788 a 790.
 --   Usa productos y clientes del catálogo; todo queda marcado como prueba, no genera pólizas y no cambia el inventario general.
 --   Se retira con «quitar_ejemplo_almacenes.sql». Si ya hay ejemplos, no hace nada.
 do $$
-declare v_loc bigint := (select id from public.localidades where codigo = '1-01'); v_org bigint := (select organizacion_id from public.localidades where codigo = '1-01'); v_bod bigint; v_u uuid := (select id from public.perfiles where activo and es_global and rol_id = 'superadministrador' order by creado_en limit 1);
+declare v_loc bigint := (select id from public.localidades where codigo = '15-01'); v_org bigint := (select organizacion_id from public.localidades where codigo = '15-01'); v_bod bigint; v_u uuid := (select id from public.perfiles where activo and es_global and rol_id = 'superadministrador' order by creado_en limit 1);
   pr bigint[]; cl bigint[]; i integer; j integer; v bigint; d1 bigint; d2 bigint; d3 bigint; o bigint[]; em bigint; t record; r record; v_q bigint := (select id from public.monedas where iso = 'GTQ' order by id limit 1); v_usd bigint := (select id from public.monedas where iso = 'USD' order by id limit 1); q public.alm_parametros; h date := public.alm_hoy(); n integer := 0;
 begin
   if exists (select 1 from public.alm_ubicaciones where localidad_id = v_loc and ejemplo) then raise notice 'Los ejemplos ya están cargados.'; return; end if;
