@@ -1,0 +1,103 @@
+{
+ "version": "2027.01a",
+ "titulo": "Manual del módulo Administración de Concentrados",
+ "resumen": "Recepción, silos, pesaje, molienda, mezclado, calor, calidad, empaque, despacho y trazabilidad del alimento para gallinas, caballos, perros y otras especies.",
+ "nombresTablas": {
+  "con_especies": "Especies",
+  "con_etapas": "Especificaciones por etapa",
+  "con_materias": "Fichas de materia prima",
+  "con_lineas": "Líneas de producción",
+  "con_equipos": "Equipos de la planta",
+  "con_silos": "Silos y bodegas",
+  "con_reglas": "Reglas entre especies"
+ },
+ "diapositivas": [
+  {
+   "tipo": "portada",
+   "titulo": "Módulo de Administración de Concentrados",
+   "subtitulo": "Del grano recibido al saco entregado, con su lote y su costo",
+   "nota": "CONSISAV Financiero · manual de operación"
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "El camino del alimento",
+   "subtitulo": "Recepción › Silo › Pesaje › Molienda › Mezclado › Forma › Calidad › Saco › Cliente",
+   "pasos": [
+    "Recepción: se pesa, se muestrea, se limpia y se seca.",
+    "Silo: cada producto se guarda por separado y se revisa.",
+    "Producción: el lote pasa por sus fases con equipo, hora y valores.",
+    "Calidad: se libera o se retiene según los límites de su etapa.",
+    "Saco: lleva especie, etapa, lote y vencimiento, y sale primero lo que vence primero."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Cada especie, su proceso",
+   "subtitulo": "La forma del alimento decide las fases",
+   "pasos": [
+    "Gallinas: harina, migaja o pellet; cuida el calcio y el tamaño de partícula.",
+    "Caballos: pellet, cubo o texturizado; cuida el almidón y que no lleve medicados para aves.",
+    "Perros: croqueta extruida, secada y recubierta con grasa y palatable."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Línea compartida, riesgo controlado",
+   "subtitulo": "Purgas, limpiezas y registros por lote",
+   "pasos": [
+    "El sistema recuerda lo último que pasó por cada línea.",
+    "Si la regla pide purga o limpieza, la orden no empieza hasta registrarla.",
+    "Un cambio prohibido no se puede hacer en esa línea."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Preparar la planta",
+   "subtitulo": "Lo que se hace una sola vez",
+   "pasos": [
+    "Carga los catálogos base: especies, etapas, líneas, equipos, silos y reglas.",
+    "Revisa los límites con tu nutricionista y tu responsable de calidad.",
+    "Crea las fichas de tus materias primas y tus fórmulas.",
+    "Pide a tu contador que revise las cuentas contables."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "El trabajo de cada día",
+   "subtitulo": "Lo que se registra en la planta",
+   "pasos": [
+    "Abre el tablero y atiende los avisos en rojo.",
+    "Recibe la materia prima y llévala a su silo.",
+    "Registra las fases de cada orden.",
+    "Analiza, empaca y despacha."
+   ]
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Producción",
+   "p": "¿Por qué no me deja empezar una orden?",
+   "r": "Porque la línea viene de otra especie y falta la purga o la limpieza que pide la regla. Regístrala en «Purgas y limpiezas»."
+  },
+  {
+   "tema": "Producción",
+   "p": "¿Qué pasa si un valor sale de su límite?",
+   "r": "La fase se guarda como fuera de límite y pide anotar qué se hizo; aparece en el tablero y en Calidad."
+  },
+  {
+   "tema": "Calidad",
+   "p": "¿Por qué no puedo despachar un lote?",
+   "r": "Solo salen lotes liberados. Registra su análisis o libera el lote retenido con su motivo."
+  },
+  {
+   "tema": "Costos",
+   "p": "¿Por qué el costo de proceso sale en cero?",
+   "r": "Falta escribir el costo de proceso por quintal en «Parámetros de la planta»."
+  },
+  {
+   "tema": "Datos de ejemplo",
+   "p": "¿Los ejemplos afectan la contabilidad?",
+   "r": "No. No llegan a Contabilidad ni a Bancos y se retiran con «Quitar ejemplo»."
+  }
+ ]
+}

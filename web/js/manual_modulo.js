@@ -21,6 +21,7 @@
     cultivo: ['cul_etapas', 'cul_variedades', 'cul_plagas', 'cul_requisitos', 'cul_controles_base', 'cul_plan_nutricion'],
     almacenes: ['alm_ubicaciones', 'alm_articulos', 'alm_tarifas', 'alm_reglas', 'alm_documentos', 'alm_tareas'],
     avicola: ['avi_razas', 'avi_fases', 'avi_tamanos', 'avi_insumos', 'avi_procesos', 'avi_enfermedades'],
+    concentrados: ['con_especies', 'con_etapas', 'con_lineas', 'con_equipos', 'con_silos', 'con_materias', 'con_reglas'],
     lotificaciones: ['lot_constructoras', 'lot_tipos_casa', 'lot_tipos_servicio', 'lot_conceptos_desembolso'],
     creditos: ['cre_tipos', 'cre_amortizaciones', 'cre_dimensionales', 'cre_carteras'],
     nominas: ['nom_departamentos', 'nom_puestos', 'nom_tipos_empleado', 'nom_tipos_planilla', 'nom_conceptos', 'nom_jornadas', 'nom_turnos', 'nom_cuotas_igss', 'nom_isr_tablas', 'nom_salarios_minimos', 'nom_asuetos']

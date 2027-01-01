@@ -1,0 +1,1094 @@
+{
+ "con-especies": {
+  "puntos": [
+   "Especies para las que produce la planta, con su presentación usual y su cuidado principal.",
+   "El grupo decide qué limpieza se exige al cambiar de una especie a otra."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Catálogos › Producto › Especies y elige la «Empresa».",
+   "Pulsa «Cargar catálogos base» la primera vez.",
+   "Pulsa «Nuevo» para agregar una especie y elige su grupo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-etapas": {
+  "puntos": [
+   "Lo que debe cumplir el alimento de cada etapa: nutrición, tamaño de partícula, humedad, micotoxinas y días de vida.",
+   "Los límites son sugeridos: confírmalos con tu nutricionista."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Catálogos › Producto › Especificaciones por etapa y elige la «Empresa».",
+   "Toca el lápiz para cambiar los límites; deja vacío lo que no aplica."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-tipos": {
+  "puntos": [
+   "Clases en que se agrupan los concentrados para vender y para los reportes."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Catálogos › Producto › Tipos de concentrado y elige la «Empresa».",
+   "Agrega el tipo y marca si está activo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-insumos": {
+  "puntos": [
+   "Todo lo que entra a la bodega de la planta: granos, harinas, premezclas, grasas, empaque y alimento terminado.",
+   "La proteína, la energía y el calcio se usan para revisar las fórmulas."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Catálogos › Producto › Materias primas e insumos y elige la «Empresa».",
+   "Agrega el producto con su clase y su unidad."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-materias": {
+  "puntos": [
+   "Límites de recibo de cada materia prima: humedad, impureza, proteína y aflatoxina.",
+   "Indica alérgenos, origen animal, medicados y para qué especies no se puede usar."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Catálogos › Producto › Fichas de materia prima y elige la «Empresa».",
+   "Abre «Sin ficha» para ver lo que falta y pulsa «Nueva ficha».",
+   "Marca las especies que no deben recibir ese ingrediente: el sistema bloquea la orden."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-lineas": {
+  "puntos": [
+   "Líneas de la planta, su capacidad y las especies que puede producir cada una.",
+   "Una línea exclusiva no comparte especies y reduce el riesgo de contaminación cruzada."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Catálogos › Planta y reglas › Líneas de producción y elige la «Empresa».",
+   "Pulsa «Nueva línea» y marca sus especies."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-equipos": {
+  "puntos": [
+   "Básculas, molinos, mezcladoras, peletizadoras, extrusoras y ensacadoras, con su servicio y su calibración.",
+   "Una báscula con la calibración vencida deja la fase fuera de límite."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Catálogos › Planta y reglas › Equipos de la planta y elige la «Empresa».",
+   "Toca el lápiz para anotar el último servicio o la última calibración."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-silos": {
+  "puntos": [
+   "Lugares donde se guarda cada cosa por separado, con su capacidad y sus límites de temperatura y humedad.",
+   "Un silo guarda un solo producto a la vez; una bodega puede tener varios."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Catálogos › Planta y reglas › Silos y bodegas y elige la «Empresa».",
+   "Elige qué guarda: el sistema rechaza la materia prima de otro grupo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-reglas": {
+  "puntos": [
+   "Dice qué hacer al cambiar de una especie a otra en la misma línea: libre, purga, limpieza seca, limpieza húmeda o prohibido.",
+   "Lo medicado y lo de origen animal tienen su propia fila."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Catálogos › Planta y reglas › Reglas entre especies y elige la «Empresa».",
+   "Toca una casilla de la tabla para cambiar la regla, las libras de purga y el motivo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-parametros": {
+  "puntos": [
+   "Tolerancias de pesaje, tiempos de mezcla, temperaturas, merma máxima y costo de proceso por quintal."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Catálogos › Planta y reglas › Parámetros de la planta y elige la «Empresa».",
+   "Cambia la casilla: se guarda sola.",
+   "Escribe el costo de proceso por quintal para que el costo por lote incluya energía y mano de obra."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-cuentas": {
+  "puntos": [
+   "Cuenta contable de cada concepto de la planta."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Catálogos › Planta y reglas › Cuentas contables y elige la «Empresa».",
+   "Elige la cuenta de cada renglón con tu contador."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-tablero": {
+  "puntos": [
+   "Muestra la planta completa: cuánto hay en cada paso, los avisos y el nivel de los silos.",
+   "Los avisos en rojo van primero: calibración vencida, lotes retenidos, silos con plagas o productos vencidos."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Planta y producción › Recepción y almacenamiento › Tablero de la planta y elige la «Empresa».",
+   "Toca un paso o un aviso para ir a la pantalla donde se resuelve.",
+   "«Ver con datos de ejemplo» carga registros de práctica y «Quitar ejemplo» los retira sin tocar lo tuyo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-recepcion": {
+  "puntos": [
+   "Cada camión recibe un lote con su peso, humedad, impureza, aflatoxina, olor y plagas.",
+   "El agua y la basura de más se descuentan del peso por pagar.",
+   "Lo que pasa el límite de aflatoxina o trae plagas no entra a los silos."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Planta y producción › Recepción y almacenamiento › Recepción, limpieza y secado y elige la «Empresa».",
+   "Pulsa «Recibir» y anota el peso y la muestra.",
+   "El botón de la fila hace lo que sigue: limpiar, secar o guardar.",
+   "Al guardar elige el silo y escribe el precio: se registra la compra y entra a la bodega."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-almacen": {
+  "puntos": [
+   "Qué hay en cada silo, de qué lote, cuánto espacio queda y cuándo se revisó.",
+   "Las salidas toman primero el lote más antiguo."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Planta y producción › Recepción y almacenamiento › Existencia en silos y bodegas y elige la «Empresa».",
+   "Con «Trasladar o contar» mueves producto, anotas merma o ajustas por conteo.",
+   "Revisa temperatura, humedad, plagas y ventilación de cada silo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-formulas": {
+  "puntos": [
+   "Libras de cada ingrediente para un quintal, con su costo y su aporte."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Planta y producción › Producción › Fórmulas por especie y elige la «Empresa».",
+   "Pulsa «Nueva fórmula» y suma 100 libras.",
+   "Para producirla pulsa «Nueva orden»: la orden elige la especie, la etapa y la línea."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-ordenes": {
+  "puntos": [
+   "Cada orden es un lote que pasa por sus fases según la forma del alimento: harina, migaja, pellet, croqueta, cubo o texturizado.",
+   "Antes de empezar, el sistema revisa qué se produjo en la línea y exige la purga o limpieza de la regla.",
+   "No deja usar un ingrediente prohibido para la especie."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Planta y producción › Producción › Órdenes de producción y elige la «Empresa».",
+   "Pulsa «Nueva orden», elige la fórmula, la etapa y la línea.",
+   "El botón de la fila abre la fase que sigue: pesaje, molienda, mezclado, calor, secado, recubrimiento o enfriado.",
+   "Si un valor sale de su límite, anota qué se hizo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-fases": {
+  "puntos": [
+   "Registro de cada fase con su equipo, su hora, sus valores y su resultado.",
+   "«Pesajes» compara lo pesado con la fórmula."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Planta y producción › Producción › Bitácora de fases y elige la «Empresa».",
+   "Elige el periodo y la especie, y toca una fila para abrir el expediente del lote."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-limpiezas": {
+  "puntos": [
+   "Lo que se hizo en cada línea entre un producto y otro para evitar la contaminación cruzada.",
+   "Una limpieza solo cuenta si quedó validada."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Planta y producción › Producción › Purgas y limpiezas y elige la «Empresa».",
+   "Pulsa «Registrar» y elige la línea y el tipo.",
+   "Anota las libras de purga, qué se hizo con ese material y quién validó."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-calidad": {
+  "puntos": [
+   "Compara el análisis de cada lote con los límites de su etapa: nutrición, humedad, partícula, micotoxinas y Salmonella.",
+   "Si cumple, el lote queda liberado; si no, queda retenido y no se puede despachar."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Calidad, salida y venta › Calidad y salida › Calidad e inocuidad y elige la «Empresa».",
+   "Pulsa el botón del lote pendiente y escribe los resultados del laboratorio.",
+   "Para liberar un lote retenido escribe el motivo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-empaque": {
+  "puntos": [
+   "Sacos de cada lote con su vencimiento, el sello y la etiqueta revisados."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Calidad, salida y venta › Calidad y salida › Empaque y etiquetado y elige la «Empresa».",
+   "Pulsa «Empacar», elige el lote y escribe las libras por saco y los sacos.",
+   "Con «Etiquetas» imprimes la especie, la etapa, el lote y el vencimiento."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-despacho": {
+  "puntos": [
+   "Sale primero lo que vence primero; si se cambia el orden, se pide el motivo.",
+   "Solo se despachan lotes liberados y en un vehículo limpio."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Calidad, salida y venta › Calidad y salida › Despacho y rotación y elige la «Empresa».",
+   "Pulsa «Despachar», elige el cliente y los lotes, y confirma que el vehículo está limpio.",
+   "Al guardar se registra también la venta."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-compras": {
+  "puntos": [
+   "Compras de materia prima, gastos de la planta e inversión en equipo.",
+   "El filtro «Proveedor» muestra solo lo de uno; si no eliges, salen todos."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Calidad, salida y venta › Compras y ventas › Compras y gastos y elige la «Empresa».",
+   "Pulsa «Comprar productos», «Gasto» o «Inversión» según el caso."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-venta": {
+  "puntos": [
+   "Existencia, costo, precio, margen y Kardex de cada concentrado."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Calidad, salida y venta › Compras y ventas › Concentrados: venta y Kardex y elige la «Empresa».",
+   "Pulsa «Vender» para una venta directa por saco, quintal o libra.",
+   "Para entregar sacos con su lote usa «Despacho y rotación»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-ventas": {
+  "puntos": [
+   "Todas las ventas de la planta, por documento, por producto y por cliente."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Calidad, salida y venta › Compras y ventas › Ventas y elige la «Empresa».",
+   "Toca una venta para ver su detalle o anúlala con su motivo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-saldos": {
+  "puntos": [
+   "Lo que deben los clientes y lo que se debe a los proveedores."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Calidad, salida y venta › Compras y ventas › Cobros y pagos y elige la «Empresa».",
+   "Elige la cuenta y registra el abono con su forma de pago."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-costos": {
+  "puntos": [
+   "Materia prima, proceso, merma y purga de cada lote, con su costo por quintal y su margen.",
+   "También por producto, especie, ingrediente y mes."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Procesos › Costos y contabilidad › Costos por lote y elige la «Empresa».",
+   "Elige el periodo y la especie."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-contabilizar": {
+  "puntos": [
+   "Pasa a Contabilidad las compras, las ventas, el consumo y la depreciación de la planta.",
+   "Los ejemplos nunca se contabilizan."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Procesos › Costos y contabilidad › Contabilización de concentrados y elige la «Empresa».",
+   "Elige el mes, revisa la vista previa y contabiliza."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-trazabilidad": {
+  "puntos": [
+   "Dice de qué camión y proveedor salió lo que recibió cada cliente, y al revés."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Consultas › Consultas › Trazabilidad de lotes y elige la «Empresa».",
+   "Escribe un lote, un producto o un cliente en «Buscar».",
+   "En «A quién avisar en un retiro» sale la lista de clientes de ese lote."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-inventario": {
+  "puntos": [
+   "Existencia, costo promedio y movimientos de cada producto."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Consultas › Consultas › Existencias y Kardex y elige la «Empresa».",
+   "En «Kardex por producto» elige el producto y el periodo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-operaciones": {
+  "puntos": [
+   "Pólizas, bancos, caja e impuestos que salieron de la planta."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Consultas › Consultas › Operaciones financieras y elige la «Empresa».",
+   "Elige el mes y la clase de operación."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-reportes": {
+  "puntos": [
+   "Reúne los reportes de recepción, almacén, producción, calidad, empaque, despacho, costos y trazabilidad."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Reportes y gráficas › Reportes › Reportes de la planta y elige la «Empresa».",
+   "Elige el reporte, el periodo y la especie.",
+   "Imprime en PDF o descarga en Excel."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ }
+}

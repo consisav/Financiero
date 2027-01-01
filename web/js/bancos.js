@@ -94,6 +94,13 @@
         ctx.localidades = ctx.localidades.filter((x) => ids.has(x.id));
         ctx.organizaciones = ctx.organizaciones.filter((x) => ctx.localidades.some((y) => y.organizacion_id === x.id));
       }
+      // Las pantallas de Cultivos, Avícola y Concentrados solo ofrecen las empresas que tienen habilitado ese módulo (Acceso Sistemas).
+      const granja = /^#\/(cultivo|avicola|concentrados)(\/|$)/.exec(location.hash)?.[1];
+      if (granja && window.FIN.conModulo) {
+        ctx.localidades = ctx.localidades.filter((x) => window.FIN.conModulo(x, granja));
+        ctx.organizaciones = ctx.organizaciones.filter((x) => ctx.localidades.some((y) => y.organizacion_id === x.id));
+        if (!ctx.localidades.some((x) => x.id === seleccion.loc)) { const l = ctx.localidades.find((x) => x.organizacion_id === seleccion.org) || ctx.localidades[0]; seleccion.loc = l?.id || null; seleccion.org = l?.organizacion_id || null; }
+      }
       ctx.monedas = (m.data || []).map((x) => ({ ...x, cambio: x.iso === 'GTQ' ? 1 : Number((tc.data || []).find((c) => c.moneda_id === x.id)?.valor_venta || 1) }));
       ctx.bancos = b.data || [];
       ctx.bancosListos = ctx.bancosDespues ? leerBancos(sb, yo).then((r) => { ctx.bancos = r.data || []; }, () => {}) : Promise.resolve();

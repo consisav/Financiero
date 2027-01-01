@@ -1427,6 +1427,91 @@ window.MODULOS = [
     }
   },
   {
+    id: 'concentrados',
+    corto: 'Administración de Concentrados',
+    color: 'oliva',
+    nombre: 'Administración de Concentrados',
+    icono: 'ti-building-factory-2',
+    descripcion: 'Planta de alimento para gallinas, caballos, perros y otras especies: recepción, silos, fórmulas, producción por fases, calidad, purgas, empaque, despacho y costos.',
+    grupos: [
+      window.GRUPOS[0],
+      { id: 'mantenimientos', nombre: 'Planta y producción', icono: 'ti-blender' },
+      { id: 'servicios', nombre: 'Calidad, salida y venta', icono: 'ti-truck-delivery' },
+      window.GRUPOS.find((g) => g.id === 'procesos'),
+      { id: 'consultas', nombre: 'Consultas', icono: 'ti-file-search' },
+      window.GRUPOS.find((g) => g.id === 'reportes'),
+      window.GRUPOS.find((g) => g.id === 'ayuda')
+    ],
+    subgrupos: {
+      catalogos: [
+        { subgrupo: 'Producto', icono: 'ti-paw', pantallas: [
+          { id: 'con-especies', nombre: 'Especies', icono: 'ti-paw', descripcion: 'Gallinas, caballos, perros y otras, con su presentación y su cuidado principal.' },
+          { id: 'con-etapas', nombre: 'Especificaciones por etapa', icono: 'ti-ruler-measure', descripcion: 'Proteína, humedad, partícula y micotoxinas que debe cumplir cada alimento.' },
+          { id: 'con-tipos', nombre: 'Tipos de concentrado', icono: 'ti-category', descripcion: 'Inicio, crecimiento, postura, mantenimiento, medicado y otros.' },
+          { id: 'con-insumos', nombre: 'Materias primas y productos', icono: 'ti-grain', descripcion: 'Granos, harinas, aditivos, líquidos, empaque y producto terminado.' },
+          { id: 'con-materias', nombre: 'Fichas de materia prima', icono: 'ti-id', descripcion: 'Humedad, impureza y micotoxinas máximas, alérgenos y especies prohibidas.' }
+        ] },
+        { subgrupo: 'Planta y reglas', icono: 'ti-building-factory-2', pantallas: [
+          { id: 'con-lineas', nombre: 'Líneas de producción', icono: 'ti-route-2', descripcion: 'Qué especies produce cada línea y si es exclusiva o compartida.' },
+          { id: 'con-equipos', nombre: 'Equipos de la planta', icono: 'ti-settings', descripcion: 'Tolvas, cribas, imanes, molinos, mezcladoras y más, con su servicio y calibración.' },
+          { id: 'con-silos', nombre: 'Silos y bodegas', icono: 'ti-cylinder', descripcion: 'Dónde se guardan granos, harinas, aditivos, líquidos y sacos.' },
+          { id: 'con-reglas', nombre: 'Reglas entre especies', icono: 'ti-arrows-shuffle', descripcion: 'Purga o limpieza que se exige al cambiar de una especie a otra.' }
+        ] },
+        { subgrupo: 'Parámetros', icono: 'ti-adjustments', pantallas: [
+          { id: 'con-parametros', nombre: 'Parámetros de la planta', icono: 'ti-adjustments', descripcion: 'Tolerancias, temperaturas, tiempos y merma que generan avisos.' },
+          { id: 'con-cuentas', nombre: 'Cuentas contables', icono: 'ti-list-numbers', descripcion: 'Cuenta de cada concepto para generar las pólizas.' }
+        ] }
+      ],
+      mantenimientos: [
+        { subgrupo: 'Recepción y almacenamiento', icono: 'ti-truck-loading', pantallas: [
+          { id: 'con-tablero', nombre: 'Tablero de la planta', icono: 'ti-layout-dashboard', destacado: true, descripcion: 'Todo el proceso de un vistazo, con sus avisos y lo que falta hacer hoy.' },
+          { id: 'con-recepcion', nombre: 'Recepción, limpieza y secado', icono: 'ti-truck-loading', destacado: true, descripcion: 'Peso, muestra, criba, imán, secado y silo de cada camión.' },
+          { id: 'con-almacen', nombre: 'Existencia en silos y bodegas', icono: 'ti-cylinder', descripcion: 'Qué hay en cada silo, de qué lote, su temperatura y sus plagas.' }
+        ] },
+        { subgrupo: 'Producción', icono: 'ti-blender', pantallas: [
+          { id: 'con-formulas', nombre: 'Fórmulas por especie', icono: 'ti-flask-2', descripcion: 'Receta de cada alimento, su costo y su aporte.' },
+          { id: 'con-ordenes', nombre: 'Órdenes de producción', icono: 'ti-blender', destacado: true, descripcion: 'Cada lote paso a paso: pesaje, molienda, mezclado y lo que pide su forma.' },
+          { id: 'con-fases', nombre: 'Bitácora de fases', icono: 'ti-list-check', descripcion: 'Lo que se midió en cada fase, desviaciones y precisión al pesar.' },
+          { id: 'con-limpiezas', nombre: 'Purgas y limpiezas', icono: 'ti-spray', destacado: true, descripcion: 'Registro por lote que evita la contaminación entre especies.' }
+        ] }
+      ],
+      servicios: [
+        { subgrupo: 'Calidad y salida', icono: 'ti-microscope', pantallas: [
+          { id: 'con-calidad', nombre: 'Calidad e inocuidad', icono: 'ti-microscope', destacado: true, descripcion: 'Humedad, proteína, grasa, micotoxinas y bacterias; libera o retiene el lote.' },
+          { id: 'con-empaque', nombre: 'Empaque y etiquetado', icono: 'ti-package', descripcion: 'Sacos por lote, sello, etiqueta por especie y vencimiento.' },
+          { id: 'con-despacho', nombre: 'Despacho y rotación', icono: 'ti-truck-delivery', destacado: true, descripcion: 'Sale primero lo que vence antes, con cliente, piloto y vehículo.' }
+        ] },
+        { subgrupo: 'Compra y venta', icono: 'ti-cash-register', pantallas: [
+          { id: 'con-compras', nombre: 'Compras y gastos', icono: 'ti-shopping-cart', descripcion: 'Materias primas, gastos e inversión de la planta.' },
+          { id: 'con-venta', nombre: 'Venta y Kardex de concentrados', icono: 'ti-grain', descripcion: 'Existencias por tipo, precio, venta por saco, quintal o libra y Kardex.' },
+          { id: 'con-ventas', nombre: 'Ventas', icono: 'ti-cash-register', descripcion: 'Todas las ventas de la planta, con su cobro y su factura.' },
+          { id: 'con-saldos', nombre: 'Cobros y pagos', icono: 'ti-cash', descripcion: 'Lo que deben los clientes y lo que se debe a proveedores.' }
+        ] }
+      ],
+      procesos: [
+        { subgrupo: 'Costos y contabilidad', icono: 'ti-calculator', pantallas: [
+          { id: 'con-costos', nombre: 'Costos por lote', icono: 'ti-calculator', destacado: true, descripcion: 'Materia prima, proceso, merma y margen de cada lote, producto y especie.' },
+          { id: 'con-contabilizar', nombre: 'Contabilización de concentrados', icono: 'ti-book-upload', descripcion: 'Póliza de compras, ventas, cobros, pagos y costos del mes.' }
+        ] }
+      ],
+      consultas: [
+        { subgrupo: 'Consultas', icono: 'ti-file-search', pantallas: [
+          { id: 'con-trazabilidad', nombre: 'Trazabilidad de lotes', icono: 'ti-route', destacado: true, descripcion: 'Del proveedor al cliente y de regreso, y a quién avisar en un retiro.' },
+          { id: 'con-inventario', nombre: 'Existencias y Kardex', icono: 'ti-packages', descripcion: 'Lo que hay en bodega con su valor y su Kardex.' },
+          { id: 'con-operaciones', nombre: 'Operaciones financieras', icono: 'ti-arrows-exchange', descripcion: 'Compras, ventas, cobros y pagos, con su póliza, su banco, su saldo y su IVA.' }
+        ] }
+      ],
+      reportes: [
+        { subgrupo: 'Reportes', icono: 'ti-printer', pantallas: [
+          { id: 'con-reportes', nombre: 'Reportes de la planta', icono: 'ti-report-analytics', destacado: true, descripcion: 'Recepción, silos, producción, calidad, despacho, costos y trazabilidad.' }
+        ] }
+      ]
+    },
+    opciones: {
+      ayuda: ['Manual del módulo', 'Preguntas frecuentes']
+    }
+  },
+  {
     id: 'almacenes',
     corto: 'Gestión de Almacenes y Logística',
     color: 'pizarra',
@@ -2123,7 +2208,7 @@ window.MODULOS = [
 // Orden del menú principal de módulos y separadores (debajo de Presupuesto y Flujo, Importaciones y exportaciones,
 // Gestión de Almacenes y Logística, Administración de Cultivos y Lotificaciones).
 (function () {
-  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'activos-fijos', 'nominas', 'presupuesto-flujo', 'comercio', 'inventarios', 'almacenes', 'distribucion', 'cultivo', 'avicola', 'creditos', 'lotificaciones', 'hospital', 'clinicas', 'odontologia'];
+  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'activos-fijos', 'nominas', 'presupuesto-flujo', 'comercio', 'inventarios', 'almacenes', 'distribucion', 'cultivo', 'avicola', 'concentrados', 'creditos', 'lotificaciones', 'hospital', 'clinicas', 'odontologia'];
   const pos = (m) => { const i = orden.indexOf(m.id); return i < 0 ? 999 : i; };
   window.MODULOS.sort((a, b) => pos(a) - pos(b));
   window.MODULOS.forEach((m) => { m.separador = ['presupuesto-flujo', 'comercio', 'almacenes', 'cultivo', 'lotificaciones'].includes(m.id); });

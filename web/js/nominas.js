@@ -432,6 +432,9 @@
   // Cada empleado es de la nómina administrativa o de producción en fincas; quien cobra por quincena entra en las
   // nóminas de quincena y no en la mensual, aunque la empresa pague por mes.
   const AREAS = [['ADMINISTRATIVA', 'Administrativa'], ['PRODUCCIÓN EN FINCAS', 'Producción en fincas'], ['PRODUCCIÓN AVÍCOLA', 'Producción avícola']];
+  // Las áreas de Cultivos y Avícola solo se ofrecen donde está habilitado ese módulo, o si el registro ya la tiene.
+  const AREA_MOD = { 'PRODUCCIÓN EN FINCAS': 'cultivo', 'PRODUCCIÓN AVÍCOLA': ['avicola', 'concentrados'] };
+  const areasDe = (ctx, actual) => AREAS.filter(([k]) => !AREA_MOD[k] || k === actual || !window.FIN.conModulo || window.FIN.conModulo(ctx.localidad(ctx.sel.loc), AREA_MOD[k]));
   const areaTxt = (a) => (AREAS.find(([k]) => k === a) || ['', a === 'GENERAL' ? 'Todas las áreas' : 'Administrativa'])[1];
   const conArea = (B) => B.empleados.some((e) => 'area' in e);
   const areaDe = (B, l) => l.area || B.empleados.find((e) => e.id === l.empleado_id)?.area || 'ADMINISTRATIVA';
@@ -918,6 +921,6 @@
     const ok = a && !mal; t.textContent = ok ? a.name : t.dataset.texto; caja.classList.toggle('con', !!ok);
   }, true);
 
-  window.NOM = { calcularPrestacion, salarioMes, historialDestajo, bajoMinimo, AREAS, areaTxt, conArea, areaDe, pagaQuincena, hayQuincena, enNomina, claseTxt, claseDe, selClase, hayFincas, respaldo, MES, M3, r2, q, num, sum, col, kpi, G, empresaDe, faltaScript, nombre, dias, maxF, minF, marca, leerTodo, botonesExp, tabla, exportar, baseNomina, deptoTxt, periodoFiltros, isrPeriodo, parPeriodo, extrasPeriodo, calcularOrdinaria, calcularPrestacion, HORAS, traslape, masDias,
+  window.NOM = { calcularPrestacion, salarioMes, historialDestajo, bajoMinimo, AREAS, AREA_MOD, areasDe, areaTxt, conArea, areaDe, pagaQuincena, hayQuincena, enNomina, claseTxt, claseDe, selClase, hayFincas, respaldo, MES, M3, r2, q, num, sum, col, kpi, G, empresaDe, faltaScript, nombre, dias, maxF, minF, marca, leerTodo, botonesExp, tabla, exportar, baseNomina, deptoTxt, periodoFiltros, isrPeriodo, parPeriodo, extrasPeriodo, calcularOrdinaria, calcularPrestacion, HORAS, traslape, masDias,
     detLista, dm, detEmpleados, detPartes, planTxt, detMeses, detLinea, detEmpleado, porEmp, detsPlanilla, detPlanilla, detPrestamos, detVacaciones, detOrden, cuadrar };
 })();

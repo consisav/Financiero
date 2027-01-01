@@ -21,6 +21,7 @@
   let cultivo = [];       // empresas que usan el cultivo de tomate [{ id, organizacion_id }] (script 736)
   let avicola = [];       // empresas que llevan una granja avícola [{ id, organizacion_id }] (script 750)
   let modulosEmpresa = null; // módulos habilitados a la empresa conectada (Acceso Sistemas); null = todos
+  let accesos = [];       // filas de Acceso Sistemas: módulos de cada organización o localidad
   let limites = new Map(); // pantalla -> letras de lo que el rol no puede en ella (script 787)
   let vedadas = new Set(); // pantallas y ayudas sin «Ver» en Roles módulos (script 770): no aparecen ni se abren
   let empresas = null;    // empresas del usuario [{ id, codigo, nombre_comercial, organizacion_id, rol_id }]; null = todas (Super Administrador o sin script 96)
@@ -43,6 +44,8 @@
     // La empresa conectada usa el cultivo de tomate; el Super Administrador Global trabaja con todas las de su organización.
     usaCultivo: () => cultivo.some((x) => !perfil?.localidad_id || x.id === perfil.localidad_id || (perfil.es_global && x.organizacion_id === perfil.organizacion_id)),
     usaAvicola: () => avicola.some((x) => !perfil?.localidad_id || x.id === perfil.localidad_id || (perfil.es_global && x.organizacion_id === perfil.organizacion_id)),
+    // La localidad { id, organizacion_id } tiene habilitado el módulo (Acceso Sistemas): manda su configuración, luego la de su organización; sin ninguna, todos.
+    conModulo: (l, modulo) => { const f = l && (accesos.find((a) => a.localidad_id === l.id) || accesos.find((a) => !a.localidad_id && a.organizacion_id === l.organizacion_id)); return !f || [].concat(modulo).some((m) => (f.modulos || []).includes(m)); },
     // Debe coincidir con public.puede_editar_catalogos() en Supabase
     puedeEditarCatalogos: () => !!perfil && perfil.activo && ['superadministrador', 'administrador'].includes(perfil.rol_id),
     // Permiso del rol en un módulo (Ayuda: «Ir a la pantalla» en modo consulta u operación).
@@ -312,7 +315,8 @@
     rolesCache = rs || [];
     if (await elegirEmpresa()) return;
     modulosEmpresa = null;
-    const [cu, av, ma] = await Promise.all([permisos.inventarios?.puede_ver ? sb.rpc('cul_inventario_empresas') : { data: [] }, permisos.inventarios?.puede_ver ? sb.rpc('avi_empresas') : { data: [] }, perfil.localidad_id && !perfil.es_global ? sb.rpc('modulos_permitidos', { p_localidad: perfil.localidad_id }) : null]);
+    const [cu, av, ma, ac] = await Promise.all([permisos.inventarios?.puede_ver ? sb.rpc('cul_inventario_empresas') : { data: [] }, permisos.inventarios?.puede_ver ? sb.rpc('avi_empresas') : { data: [] }, perfil.localidad_id && !perfil.es_global ? sb.rpc('modulos_permitidos', { p_localidad: perfil.localidad_id }) : null, (sb.__fromOriginal || sb.from.bind(sb))('acceso_sistemas').select('organizacion_id, localidad_id, modulos')]);
+    accesos = ac.data || [];
     cultivo = !cu.error && Array.isArray(cu.data) ? cu.data : [];
     avicola = !av.error && Array.isArray(av.data) ? av.data : [];
     if (ma) {
@@ -334,7 +338,7 @@
   // ---------- «Ver» de Roles módulos (script 770) ----------
   // Lo que el rol del usuario no tiene marcado con «Ver» no se activa: ni en el menú, ni en el panel, ni por un enlace directo.
   // Quien no tiene un rol asignado en esa pantalla, y el Super Administrador Global, ven lo mismo que antes.
-  const SIGLAS = { administracion: 'ADM', contabilidad: 'CON', 'caja-bancos': 'CYB', facturacion: 'FAC', compras: 'COM', sat: 'SAT', 'presupuesto-flujo': 'PFE', comercio: 'IMP', inventarios: 'INV', almacenes: 'ALM', 'activos-fijos': 'ACT', nominas: 'NOM', distribucion: 'DYR', cultivo: 'CUL', avicola: 'AVI', creditos: 'CRE', lotificaciones: 'LOT', hospital: 'HOS', clinicas: 'CLI' };
+  const SIGLAS = { administracion: 'ADM', contabilidad: 'CON', 'caja-bancos': 'CYB', facturacion: 'FAC', compras: 'COM', sat: 'SAT', 'presupuesto-flujo': 'PFE', comercio: 'IMP', inventarios: 'INV', almacenes: 'ALM', 'activos-fijos': 'ACT', nominas: 'NOM', distribucion: 'DYR', cultivo: 'CUL', avicola: 'AVI', concentrados: 'CDO', creditos: 'CRE', lotificaciones: 'LOT', hospital: 'HOS', clinicas: 'CLI' };
   async function misPantallas() {
     let r = await sb.rpc('mis_pantallas'); if (r.error && !/mis_pantallas/.test(r.error.message || '')) r = await sb.rpc('mis_pantallas');
     return r.error ? null : r.data;
@@ -362,7 +366,9 @@
   // ---------- Barra lateral ----------
   // Además del rol, los módulos que la empresa conectada tiene habilitados (Acceso Sistemas, script 170);
   // Administración siempre, y el Super Administrador Global los ve todos.
-  const visibles = () => MODULOS.filter((m) => permisos[m.id] && permisos[m.id].puede_ver && !vacio(m.id) &&
+  // Cultivos y avícola son de las empresas que los llevan: al Global tampoco le aparecen en una organización que no los tiene.
+  const sinGranja = (m) => perfil.es_global && ['cultivo', 'avicola', 'concentrados'].includes(m.id) && perfil.organizacion_id && !accesos.some((a) => a.organizacion_id === perfil.organizacion_id && (a.modulos || []).includes(m.id)) && accesos.some((a) => !a.localidad_id && a.organizacion_id === perfil.organizacion_id);
+  const visibles = () => MODULOS.filter((m) => !sinGranja(m) && permisos[m.id] && permisos[m.id].puede_ver && !vacio(m.id) &&
     (!modulosEmpresa || m.id === 'administracion' || modulosEmpresa.includes(m.id)));
   const nombreRol = () => perfil.es_global ? 'Super Administrador Global' : (roles.find((r) => r.id === perfil.rol_id) || {}).nombre || perfil.rol_id;
   const primerNombre = () => (perfil.nombre || perfil.correo).split(/[\s@]/)[0];

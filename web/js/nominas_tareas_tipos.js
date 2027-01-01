@@ -14,7 +14,7 @@
   const pantalla = (titulo, grupo, fijo) => function (cont) {
     const ctx = montar(cont, { titulo, icono: 'ti-category', clase: 'bk-movimientos bm-solo cx-rep nm-marcaje nt-pant ntt', grupo }), { sb } = ctx;
     let tareas = []; const f = { negocio: fijo || '', grupo: '', estado: 'ACTIVOS', q: '' }; let xs = null, uso = new Map(), turno = 0;
-    const negocios = () => { const n = new Set(xs.map((x) => x.negocio)); return [...SUG.filter((k) => n.delete(k)), ...n]; }, faltan = () => SUG.filter((n) => !negocios().includes(n));
+    const negocios = () => { const n = new Set(xs.map((x) => x.negocio)); return [...SUG.filter((k) => n.delete(k)), ...n]; }, MOD = { AVÍCOLA: 'avicola', CULTIVO: 'cultivo' }, faltan = () => SUG.filter((n) => !negocios().includes(n) && (!MOD[n] || window.FIN.conModulo?.(ctx.localidad(ctx.sel.loc), MOD[n]) !== false));
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar() {
       xs = null; if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-category'); return; }

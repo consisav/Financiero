@@ -6,7 +6,8 @@
   const G = 'Administración Avícola', MOD = 'avicola', LB = 453.592;
   const suma = (xs, f) => xs.reduce((t, x) => t + num(f(x)), 0), prom = (xs) => (xs.length ? suma(xs, (x) => x) / xs.length : null), grupo = (xs, k) => xs.reduce((m, x) => { const q = k(x); if (!m.has(q)) m.set(q, []); m.get(q).push(x); return m; }, new Map());
   const pct = (n, d = 1) => (n == null || Number.isNaN(n) ? '—' : `${dec(n, d)} %`), corto = (s) => cap(s).replace('Ejemplo · ', '');
-  const ir = (p) => { location.hash = `#/${MOD}/${p}`; };
+  // La planta de concentrados (script 796) abre algunas de estas pantallas con su propio nombre y su propio permiso.
+  const enPlanta = () => /^#\/concentrados(\/|$)/.test(location.hash), ir = (p) => { const c = enPlanta() && window.CON?.ALIAS[p]; location.hash = c ? `#/concentrados/${c}` : `#/${MOD}/${p}`; };
   const falta = (e) => (['PGRST202', 'PGRST205', '42P01', '42883'].includes(e?.code) && /avi_/.test(e.message || '') ? new Error('Falta instalar los scripts 745 a 753 (Administración Avícola) en Supabase.') : e);
   const rpc = (ctx, fn, p) => C.rpc(ctx, fn, p).catch((e) => { throw falta(e); });
 
@@ -105,11 +106,17 @@
   }
 
   // ================= Piezas de pantalla =================
-  const pantalla = (cont, op) => { const ctx = C.pantalla(cont, { grupo: G, ...op }); ctx.ed = !!window.FIN.puedeEditarModulo?.(MOD); return ctx; };
+  // Muestra los avisos que caben y deja los demás en la página siguiente.
+  function ajustaAvisos(caja) {
+    const l = caja.querySelector('.avi-al'), m = caja.querySelector('.avi-mas'), it = [...l.querySelectorAll('.avi-a')]; if (!it.length || C.movil() || l.scrollHeight <= l.clientHeight + 1) return; m.hidden = false;
+    const alto = l.clientHeight - 4, hs = it.map((x) => x.offsetHeight), pg = [[]]; let t = 0; hs.forEach((h, i) => { if (t + h > alto && pg.at(-1).length) { pg.push([]); t = 0; } pg.at(-1).push(i); t += h; }); let n = 0; const b = m.firstElementChild;
+    const ve = () => { it.forEach((x, i) => { x.hidden = !pg[n].includes(i); }); b.textContent = n < pg.length - 1 ? `Ver los siguientes (${it.length - pg[n].at(-1) - 1})` : 'Volver a los primeros'; }; b.onclick = () => { n = (n + 1) % pg.length; ve(); }; ve();
+  }
+  const pantalla = (cont, op) => { const p = enPlanta() && window.CON, ctx = C.pantalla(cont, { grupo: G, ...op, ...(p ? { grupo: p.G, titulo: String(op.titulo || '').replace('de la granja', 'de la planta') } : {}) }); ctx.ed = !!window.FIN.puedeEditarModulo?.(p ? p.MOD : MOD); return ctx; };
   const opG = (B, todos) => B.galpones.filter((g) => g.activo || todos).map((g) => [g.id, nomG(g)]), opL = (B, todos) => B.lotes.filter((l) => todos || l.estado === 'ACTIVO').map((l) => [l.id, l.codigo]), opU = (B) => unidades(B).map((u) => [u.k, `${nomU(u)} · ${ent(u.aves)} aves`]), deU = (k) => { const [l, g] = String(k).split('|').map(Number); return { lote_id: l, galpon_id: g }; };
   const opI = (B, ...ts) => B.insumos.filter((i) => i.activo && ts.includes(i.tipo)).map((i) => [i.id, `${i.codigo} · ${corto(i.nombre)}`]);
   function inicio(ctx, B) {
-    if (B.listo && B.lotes.length) return false;
+    if (enPlanta() || (B.listo && B.lotes.length)) return false;
     ctx.pDet.innerHTML = `<div class="cul-ini avi-ini">${icono('ti-egg')}<h2>Empieza con tu granja</h2><ol><li>Carga los catálogos base: tamaños de huevo, fases, curva de postura, materias primas y vacunas.</li><li>Registra tus galpones y revisa los catálogos con tu nutricionista y tu veterinario.</li><li>Registra cada parvada: sus vacunas se programan solas.</li></ol>${ctx.ed ? `<div class="cul-acc">${B.listo ? boton('lote', 'Nueva parvada', 'ti-plus', { p: 1 }) + boton('galpones', 'Galpones', 'ti-building-warehouse') : ctx.admin ? boton('base', 'Cargar catálogos base', 'ti-list-check', { p: 1 }) : ''}${ctx.admin ? boton('ejemplo', 'Ver con datos de ejemplo', 'ti-flask') : ''}</div>` : ''}<p class="cul-s">Los datos de ejemplo no llegan a Contabilidad ni a Bancos y se quitan con un botón del tablero.</p></div>`;
     return true;
   }
@@ -173,7 +180,7 @@
   const MEDIOS = [['EFECTIVO', 'Efectivo'], ['TRANSFERENCIA', 'Transferencia'], ['DEPÓSITO', 'Depósito'], ['CHEQUE', 'Cheque'], ['TARJETA DE CRÉDITO', 'Tarjeta de crédito'], ['TARJETA DE DÉBITO', 'Tarjeta de débito'], ['PAGO EN LÍNEA', 'Pago en línea']];
   function camposMedio(...p) { return U.camposMedio(...p).map((c) => (c.k === 'medio' ? { ...c, op: MEDIOS } : c)); }
 
-  const A = window.AVI = { MEDIOS, limite, traeNave, guardaNave, FORMAS, camposMedio, fProv, pasaP, G, MOD, LB, suma, prom, grupo, pct, corto, ir, rpc, leer, base, PAR, aves, avesInicio, unidades, edad, meta, fase, nomG, nomU, nomI, mide, dias, ficha, segunda, reparto, porClasificar, stockI, stockH, saldo, precioH, avisos, CLIMA, fuera, pantalla, fichas, inicio, comunes, opG, opL, opU, deU, opI, fPeriodo, fGL, pasa, per, FE, GA, PA, ACC, N, FORMAS, ivaDe, ventanaLote, ventanaMover, QUE, lunes };
+  const A = window.AVI = { MEDIOS, limite, traeNave, guardaNave, FORMAS, camposMedio, fProv, pasaP, G, MOD, LB, suma, prom, grupo, pct, corto, ir, rpc, leer, base, PAR, aves, avesInicio, unidades, edad, meta, fase, nomG, nomU, nomI, mide, dias, ficha, segunda, reparto, porClasificar, stockI, stockH, saldo, precioH, avisos, CLIMA, fuera, pantalla, fichas, ajustaAvisos, enPlanta, inicio, comunes, opG, opL, opU, deU, opI, fPeriodo, fGL, pasa, per, FE, GA, PA, ACC, N, FORMAS, ivaDe, ventanaLote, ventanaMover, QUE, lunes };
 
   // ================= Tablero =================
   const TODO = ['diario', 'clasificaciones', 'huevos', 'movs', 'sanidad', 'documentos', 'ventas', 'venta_lineas', 'pagos', 'equipos', 'lecturas', 'atendidos', 'procesos', 'registros', 'enfermedades', 'casos', 'muestras'];
@@ -190,13 +197,7 @@
           ${B.ejemplo ? `<p class="cul-av">${icono('ti-flask')} Estás viendo datos de ejemplo: no llegan a Contabilidad ni a Bancos. Quítalos para registrar tu granja.</p>` : ''}
           <div class="cul-dos"><div class="avi-iz"><div class="avi-gs">${fs.map(({ u, x }) => tarjeta(u, x)).join('') || '<p class="tk-vacio">No hay aves en los galpones de esta área.</p>'}</div>${fs.length && fs.length < 9 ? `<div class="cul-graficas avi-dg"><span class="avi-pal" data-gr-aqui></span>${graficas(us).map((g) => `<div>${g}</div>`).join('')}</div>` : ''}</div>
           <section class="cul-caja"><h3>${icono('ti-bell')} Qué atender <span class="cul-et ${al.some((x) => x.n === 'r') ? 'r' : al.length ? 'a' : 'v'} der">${al.length}</span></h3><div class="avi-al">${al.length ? al.map((x, i) => `<div class="avi-a ${x.n}"><button type="button" class="avi-at" data-a="ir" data-k="${x.p}">${icono(x.n === 'r' ? 'ti-alert-triangle' : 'ti-alert-circle')}<span><b>${esc(x.t)}</b><small>${esc(x.sub)}</small></span></button>${at.has(x.clave) ? chip('Atendido', 'v') : ctx.ed ? ibtn('atender', i, 'Marcar como atendido', 'ti-check') : ''}</div>`).join('') : `<p class="tk-vacio">${icono('ti-circle-check')} Todo está dentro de lo previsto.</p>`}</div><div class="avi-mas" hidden><button type="button" class="boton secundario-sm"></button></div></section></div></div>`;
-        ajusta(ctx.pDet);
-        // Muestra los avisos que caben y deja los demás en la página siguiente.
-        function ajusta(caja) {
-          const l = caja.querySelector('.avi-al'), m = caja.querySelector('.avi-mas'), it = [...l.querySelectorAll('.avi-a')]; if (!it.length || C.movil() || l.scrollHeight <= l.clientHeight + 1) return; m.hidden = false;
-          const alto = l.clientHeight - 4, hs = it.map((x) => x.offsetHeight), pg = [[]]; let t = 0; hs.forEach((h, i) => { if (t + h > alto && pg.at(-1).length) { pg.push([]); t = 0; } pg.at(-1).push(i); t += h; }); let n = 0; const b = m.firstElementChild;
-          const ve = () => { it.forEach((x, i) => { x.hidden = !pg[n].includes(i); }); b.textContent = n < pg.length - 1 ? `Ver los siguientes (${it.length - pg[n].at(-1) - 1})` : 'Volver a los primeros'; }; b.onclick = () => { n = (n + 1) % pg.length; ve(); }; ve();
-        }
+        ajustaAvisos(ctx.pDet);
         function graficas(us) {
           const ks = new Set(us.map((u) => u.k)), xs = B.diario.filter((x) => ks.has(`${x.lote_id}|${x.galpon_id}`) && x.fecha > sumaDias(B.h, -30)), ds = [...grupo(xs, (x) => x.fecha)].sort((a, b) => a[0].localeCompare(b[0])), cl = B.huevos.filter((x) => x.tipo === 'CLASIFICACIÓN' && x.fecha > sumaDias(B.h, -30) && ks.has(`${x.lote_id}|${x.galpon_id}`)), tt = suma(cl, (x) => x.cantidad);
           return [ds.length > 1 ? Z.linea('Huevos por día, últimos 30 días', ds.map(([d, ys]) => ({ x: dia(d).slice(0, 5), y: suma(ys, (y) => y.huevos) })), (v) => ent(v), Z.COLORES.AZUL) : '', tt ? Z.barras('Huevo por tamaño, últimos 30 días', B.tamanos.filter((q) => q.activo).map((q) => { const c = suma(cl.filter((x) => x.tamano_id === q.id), (x) => x.cantidad); return { etiqueta: cap(q.nombre), valor: c, texto: `${ent(c)} (${pct((c / tt) * 100)})` }; }), Z.COLORES.VERDE) : ''].filter(Boolean);

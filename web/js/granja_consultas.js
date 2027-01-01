@@ -9,7 +9,8 @@
 
   // Saldos al crédito de la granja para las antigüedades de clientes y proveedores. Sin el script 767, no agrega nada.
   window.GRANJA_SALDOS = async (sb, locs, corte, sentido) => { const { data, error } = await sb.rpc('granja_saldos', { p_locs: locs, p_corte: corte, p_sentido: sentido }); if (error) { if (['PGRST202', '42883'].includes(error.code)) return []; throw error; } return data || []; };
-  window.GRANJA_ENLACE = (mod, sentido) => (!mod ? '' : mod === 'ALM' ? '#/almacenes/alm-cobros' : mod === 'AVI' ? '#/avicola/avi-saldos' : sentido === 'COBRAR' ? '#/cultivo/cul-ingresos' : '#/cultivo/cul-gastos');
+  const esPlanta = () => { const s = window.BANCOS?.seleccion, l = s && { id: Number(s.loc), organizacion_id: Number(s.org) }, con = window.FIN?.conModulo; return !!(l?.id && con && !con(l, 'avicola') && con(l, 'concentrados')); };
+  window.GRANJA_ENLACE = (mod, sentido) => (!mod ? '' : mod === 'ALM' ? '#/almacenes/alm-cobros' : mod === 'AVI' ? (esPlanta() ? '#/concentrados/con-saldos' : '#/avicola/avi-saldos') : sentido === 'COBRAR' ? '#/cultivo/cul-ingresos' : '#/cultivo/cul-gastos');
 
   // ================= Inventarios y Kardex =================
   const G = { AVI: A.G, CUL: U.G }, abre = (id, q) => (cont, m, x) => window.PANTALLAS[id](cont, m, x, q), op = (k, titulo, icono_) => ({ grupo: G[k], titulo, ...(icono_ ? { icono: icono_ } : {}) });
