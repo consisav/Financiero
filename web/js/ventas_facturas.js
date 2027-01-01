@@ -28,6 +28,7 @@
     // Listado de facturas del cliente: null = sin consultar; vista FACTURAS o PRODUCTOS (productos vendidos).
     let listado = null, listaTexto = '', listaVista = 'FACTURAS', vendidos = null;
     let poliza = null, guiaTamano = 'COMPLETA';
+    let cobroAlm = null; // cobro del almacén que se está facturando: queda enlazado al registrar la factura
     let envioOrigen = null; // envío (Envíos de productos) que se está facturando: queda OPERADO al registrar la factura
     let ventaVI = null; // venta de Ventas Inteligentes que se está facturando (queda FACTURADA al registrar la factura)
     // Órdenes de trabajo (Nóminas · solo TECNOALSA): la orden elegida llena la factura y queda enlazada al registrarla.
@@ -189,7 +190,7 @@
       if (extra === 'inteligente') {
         try { vi = JSON.parse(sessionStorage.getItem('fin-venta-inteligente') || 'null'); sessionStorage.removeItem('fin-venta-inteligente'); } catch { /* sin almacenamiento */ }
         vi = vi || window.VENTA_INTELIGENTE || null; window.VENTA_INTELIGENTE = null;
-        if (vi) { ctx.sel.org = vi.org; ctx.sel.loc = vi.loc; ventaVI = vi.venta_id || null; envioOrigen = vi.envio_id || null; }
+        if (vi) { ctx.sel.org = vi.org; ctx.sel.loc = vi.loc; ventaVI = vi.venta_id || null; envioOrigen = vi.envio_id || null; cobroAlm = vi.alm_cobro_id || null; }
       }
       let pedida = null;
       if (extra && /^\d+$/.test(String(extra))) {
@@ -205,7 +206,7 @@
         const fecha = new Date(`${vi.fecha}T${new Date().toTimeString().slice(0, 5)}:00`).toISOString();
         lineas = vi.lineas.map((x) => ({ ...nuevaLinea(), ...x }));
         pintar({ ...valoresNuevos(), fecha_emision: fecha, ...(c ? datosCliente(c, fecha) : {}) });
-        window.FIN.aviso(vi.origen === 'ENVIO' ? `Envío ${vi.envio_numero || ''} trasladado: revisa la factura y guárdala` : 'Venta trasladada desde Ventas Inteligentes: revisa la factura y guárdala');
+        window.FIN.aviso(vi.origen === 'ENVIO' ? `Envío ${vi.envio_numero || ''} trasladado: revisa la factura y guárdala` : (vi.alm_cobro_id ? 'Cobro del almacén: revisa la factura y guárdala' : 'Venta trasladada desde Ventas Inteligentes: revisa la factura y guárdala'));
         return;
       }
       if (pedida) return abrir(pedida);
@@ -838,6 +839,8 @@
         if (cs.length) { const r2 = await sb.from('factura_venta_contable').insert(cs.map((x, i) => ({ factura_id: id, linea: i + 1, cuenta_id: x.cuenta_id, centro_id: x.centro_id, concepto: x.concepto || null, debe: x.debe, haber: x.haber, debe_mi: miConta(x, 'debe', Number(h.tipo_cambio || 1) || 1), haber_mi: miConta(x, 'haber', Number(h.tipo_cambio || 1) || 1) }))); if (r2.error) throw r2.error; }
         if (ps.length) { const r3 = await sb.from('factura_venta_pagos').insert(ps.map((x) => ({ factura_id: id, fecha: x.fecha || fmt.hoy(), forma: x.forma, documento: x.documento || null, banco: x.banco || null, valor: x.valor, usuario: (ctx.yo.usuario || '').toUpperCase() }))); if (r3.error) throw r3.error; }
         if (!actual && envioOrigen) { const u = await sb.from('envios_venta').update({ factura_id: id }).eq('id', envioOrigen); if (!u.error) envioOrigen = null; }
+        // Cobro del almacén pasado a factura: quedan enlazados y la factura lleva el saldo y la póliza.
+        if (!actual && cobroAlm) { const u = await sb.rpc('alm_cobro_enlazar', { p_id: cobroAlm, p_factura: id }); if (u.error) window.FIN.aviso(`La factura se registró, pero no se enlazó con el cobro del almacén: ${window.UI.traducirError(u.error)}`); cobroAlm = null; }
         if (!actual && otSel) {
           const u = await sb.from('nom_ordenes_trabajo').update({ factura_venta_id: id, fel_cliente: (h.nombre || '').toUpperCase() || null, fel_monto: fmt.redondear(ls.reduce((t, x) => t + Number(x.cantidad || 0) * Number(x.precio || 0), 0)) }).eq('id', otSel);
           if (u.error) window.FIN.aviso(`La factura se registró, pero no se enlazó con la orden de trabajo: ${window.UI.traducirError(u.error)}`);

@@ -104,7 +104,17 @@ create or replace function public.nom_tarea_tipos_base() returns table (orden in
     (76, 'CLÍNICAS', 'APOYO CLÍNICO', 'Insumos y medicamentos', 'Existencias, vencimientos y pedidos.'),
     (77, 'CLÍNICAS', 'LIMPIEZA Y EQUIPO', 'Limpieza de consultorios', 'Desinfección entre pacientes y al cierre del día.'),
     (78, 'CLÍNICAS', 'LIMPIEZA Y EQUIPO', 'Revisión de equipo', 'Funcionamiento, calibración y reporte de fallas.'),
-    (79, 'CLÍNICAS', 'ADMINISTRACIÓN DE LA CLÍNICA', 'Cobros y cierre de caja', 'Pagos del día, documentos y cuadre.')
+    (79, 'CLÍNICAS', 'ADMINISTRACIÓN DE LA CLÍNICA', 'Cobros y cierre de caja', 'Pagos del día, documentos y cuadre.'),
+    (80, 'ALMACENES', 'RECEPCIÓN Y UBICACIÓN', 'Recepción de mercadería', 'Descarga, conteo y revisión contra el documento.'),
+    (81, 'ALMACENES', 'RECEPCIÓN Y UBICACIÓN', 'Ubicación en estantería', 'Traslado de la mercadería a su lugar y registro.'),
+    (82, 'ALMACENES', 'PREPARACIÓN DE PEDIDOS', 'Recolección de pedidos', 'Recorrido por las ubicaciones y lectura de códigos.'),
+    (83, 'ALMACENES', 'PREPARACIÓN DE PEDIDOS', 'Empaque y etiquetado', 'Caja, sello, etiqueta y peso del pedido.'),
+    (84, 'ALMACENES', 'DESPACHO Y TRANSPORTE', 'Carga de vehículos', 'Acomodo, conteo y cierre del embarque.'),
+    (85, 'ALMACENES', 'DESPACHO Y TRANSPORTE', 'Entrega y recolección', 'Ruta, firma de quien recibe y fotografías.'),
+    (86, 'ALMACENES', 'CONTROL DE EXISTENCIAS', 'Conteo físico o cíclico', 'Conteo por ubicación y revisión de diferencias.'),
+    (87, 'ALMACENES', 'CONTROL DE EXISTENCIAS', 'Reabastecimiento', 'Traslado de la reserva a la zona de recolección.'),
+    (88, 'ALMACENES', 'ORDEN Y EQUIPO', 'Limpieza y orden del almacén', 'Pasillos, andenes y zona de despacho.'),
+    (89, 'ALMACENES', 'ORDEN Y EQUIPO', 'Revisión de montacargas y equipo', 'Batería, llantas, frenos y reporte de fallas.')
 $$;
 create or replace function public.nom_tarea_tipos_cargar_int(p_loc bigint, p_negocio text) returns integer language plpgsql security definer set search_path = '' as $$
 declare n integer;

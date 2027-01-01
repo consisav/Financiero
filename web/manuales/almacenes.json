@@ -60,6 +60,16 @@
     "Mover, recibir o contar aquí no cambia el inventario general ni sus pólizas.",
     "Revisa «Almacén contra inventario general» cada semana."
    ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "El almacén dentro del sistema financiero",
+   "subtitulo": "De Administración a Inventarios",
+   "pasos": [
+    "Las facturas, los envíos y los traslados crean la orden de salida; las órdenes de compra y las importaciones crean el entrante.",
+    "Los cobros pasan a Facturación y los pagos entran a Caja y Bancos; lo pendiente suma en la antigüedad de saldos y en el flujo.",
+    "Abre «Integración con el financiero» y atiende lo que está en «Pendientes»."
+   ]
   }
  ],
  "preguntas": [
@@ -92,6 +102,26 @@
    "tema": "Cobros",
    "p": "¿Por qué un cobro no generó póliza?",
    "r": "Porque faltan cuentas en los parámetros, la contabilización automática está apagada o el mes está cerrado. Corrígelo y usa «Contabilizar» en la pantalla de cobros."
+  },
+  {
+   "tema": "Integración",
+   "p": "¿Cómo surto una factura desde el almacén?",
+   "r": "En «Integración con el financiero» elige Facturación, busca la factura y usa «Crear el documento del almacén». Al entregar la orden, la factura queda entregada en «Despachos»."
+  },
+  {
+   "tema": "Integración",
+   "p": "¿Cómo paso un cobro del almacén a factura?",
+   "r": "En «Cobros del almacén» usa «Pasar a factura»: se abre Facturas Ventas ya llena. Al registrarla quedan enlazados, y el saldo y la póliza los lleva la factura."
+  },
+  {
+   "tema": "Integración",
+   "p": "¿Un pago del almacén se registra dos veces en el banco?",
+   "r": "No. Si el depósito ya está registrado en esa cuenta con el mismo número y valor, se enlaza; si no está, se crea."
+  },
+  {
+   "tema": "Integración",
+   "p": "¿Los datos de prueba afectan la contabilidad?",
+   "r": "No. Lo marcado como «Prueba» nunca crea pólizas, movimientos de banco, saldos por cobrar ni ajustes de inventario."
   }
  ]
 }

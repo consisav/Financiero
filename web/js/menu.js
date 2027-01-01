@@ -1446,7 +1446,8 @@ window.MODULOS = [
       catalogos: [
         { subgrupo: 'Almacén', icono: 'ti-building-warehouse', pantallas: [
           { id: 'alm-ubicaciones', nombre: 'Ubicaciones y zonas', icono: 'ti-map-pin', descripcion: 'Pasillos, estantes y zonas de recepción, calidad, retención, recolección y despacho.' },
-          { id: 'alm-articulos', nombre: 'Artículos del almacén', icono: 'ti-box', descripcion: 'Cómo sale cada producto, su lote, serie, medidas, mínimos y punto de compra.' }
+          { id: 'alm-articulos', nombre: 'Artículos del almacén', icono: 'ti-box', descripcion: 'Cómo sale cada producto, su lote, serie, medidas, mínimos y punto de compra.' },
+          { id: 'alm-tipos-actividades', nombre: 'Tipos de actividades del almacén', icono: 'ti-category-2', descripcion: 'Clases de trabajo del almacén que se asignan y se pagan en Nóminas.' }
         ] },
         { subgrupo: 'Reglas y cobro', icono: 'ti-git-branch', pantallas: [
           { id: 'alm-reglas', nombre: 'Reglas de asignación y precios', icono: 'ti-git-branch', descripcion: 'Dónde se guarda cada producto y a qué precio se vende.' },
@@ -1489,7 +1490,8 @@ window.MODULOS = [
         { subgrupo: 'Consultas', icono: 'ti-file-search', pantallas: [
           { id: 'alm-kardex', nombre: 'Kardex por ubicación', icono: 'ti-list-details', descripcion: 'Entradas, salidas y saldo de cada producto.' },
           { id: 'alm-trazabilidad', nombre: 'Trazabilidad de lotes y series', icono: 'ti-route', descripcion: 'De dónde vino, dónde está y a quién salió.' },
-          { id: 'alm-conciliacion', nombre: 'Almacén contra inventario general', icono: 'ti-scale', descripcion: 'Diferencias entre las ubicaciones y el inventario de la bodega.' }
+          { id: 'alm-conciliacion', nombre: 'Almacén contra inventario general', icono: 'ti-scale', descripcion: 'Diferencias entre las ubicaciones y el inventario de la bodega.' },
+          { id: 'alm-enlaces', nombre: 'Integración con el financiero', icono: 'ti-topology-star-3', destacado: true, descripcion: 'Qué ya está enlazado y qué falta en cada módulo, de Administración a Inventarios.' }
         ] }
       ],
       reportes: [

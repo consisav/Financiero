@@ -173,6 +173,9 @@ begin
   end loop;
 end $$;
 
+-- Enlace con Facturación y Bancos (794)
+alter table public.alm_cobros add column if not exists factura_id bigint references public.facturas_venta(id);
+alter table public.alm_pagos add column if not exists cuenta_bancaria_id bigint references public.cuentas_bancarias(id), add column if not exists movimiento_id bigint references public.movimientos_bancarios(id), add column if not exists movimiento_propio boolean not null default true;
 -- ---------- 5. Menú y permisos del módulo ----------
 do $$
 declare v_mod bigint; v_cod integer; v_orden integer; o record;

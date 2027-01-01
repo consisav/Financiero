@@ -774,5 +774,77 @@
     ]
    }
   ]
+ },
+ "alm-enlaces": {
+  "puntos": [
+   "Una tarjeta por módulo muestra cuántos documentos están enlazados, cuántos faltan y cuántos son de prueba.",
+   "Al elegir una tarjeta se ven sus documentos, con qué están enlazados y qué se puede hacer."
+  ],
+  "pasos": [
+   "Elige el periodo y, en «Mostrar», «Pendientes».",
+   "Abre un módulo y usa el botón de la fila para crear el documento, facturar o pasar el ajuste.",
+   "Usa «Abrir en su módulo» para ver el documento original.",
+   "Con «Agregar equipo» registra los activos fijos que usa el almacén."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-tipos-actividades": {
+  "puntos": [
+   "Son las clases de trabajo del almacén: recepción, preparación, despacho, existencias y equipo.",
+   "Se usan al registrar y asignar actividades en Nóminas."
+  ],
+  "pasos": [
+   "Revisa los tipos sugeridos y agrega los que falten.",
+   "Asigna la actividad al personal en Nóminas › Tareas y Actividades."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
  }
 }

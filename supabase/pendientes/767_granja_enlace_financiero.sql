@@ -21,6 +21,9 @@ language sql stable security definer set search_path = '' as $f$
       from public.cul_embarques m where m.localidad_id = any (p_locs) and m.factura_estado = 'VIGENTE' and m.factura_forma = 'CRÉDITO' and not m.es_ejemplo and m.factura_fecha <= p_corte
     union all select 'CUL', 'PAGAR', d.id, d.localidad_id, d.fecha, coalesce(d.vence, d.fecha), coalesce(nullif(d.documento, ''), d.tipo || ' ' || d.id), coalesce(nullif(d.proveedor, ''), 'SIN PROVEEDOR'), '', d.total, d.total - coalesce((select sum(p.valor) from public.cul_pagos p where p.documento_id = d.id and p.estado = 'VIGENTE' and p.fecha <= p_corte), 0)
       from public.cul_documentos d left join public.cul_lotes l on l.id = d.lote_id where d.localidad_id = any (p_locs) and d.estado = 'VIGENTE' and d.forma = 'CRÉDITO' and not coalesce(l.es_ejemplo, false) and d.fecha <= p_corte
+    -- Cobros del almacén que todavía no tienen factura: los facturados ya están en Facturación.
+    union all select 'ALM', 'COBRAR', k.id, k.localidad_id, k.fecha, k.vence, 'COBRO DE ALMACÉN ' || k.numero, c.nombre, coalesce(nullif(c.documento, ''), 'CF'), round(k.total * k.tipo_cambio, 2), round((k.total - coalesce((select sum(p.valor) from public.alm_pagos p where p.cobro_id = k.id and p.estado = 'CONFIRMADO' and p.fecha <= p_corte), 0)) * k.tipo_cambio, 2)
+      from public.alm_cobros k join public.clientes c on c.id = k.cliente_id where k.localidad_id = any (p_locs) and k.estado <> 'ANULADO' and k.factura_id is null and coalesce(k.factura, '') = '' and not k.ejemplo and k.fecha <= p_corte
   ) q (modulo, sentido, id, localidad_id, fecha, vence, documento, tercero, nit, total, s) where s > 0.004
 $f$;
 

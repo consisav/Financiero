@@ -4,7 +4,7 @@ do $$
 declare v_confirmar text := 'NO'; r record;
 begin
   if v_confirmar <> 'SI' then raise notice 'No se quitó nada: cambia NO por SI.'; return; end if;
-  delete from public.alm_portales where ejemplo; delete from public.alm_adjuntos where ejemplo or documento_id in (select id from public.alm_documentos where ejemplo) or vehiculo_id in (select id from public.alm_vehiculos where ejemplo);
+  delete from public.alm_portales where ejemplo; delete from public.alm_equipos where ejemplo; delete from public.alm_adjuntos where ejemplo or documento_id in (select id from public.alm_documentos where ejemplo) or vehiculo_id in (select id from public.alm_vehiculos where ejemplo);
   delete from public.alm_eventos where ejemplo or documento_id in (select id from public.alm_documentos where ejemplo); delete from public.alm_pagos where ejemplo; delete from public.alm_cargos where ejemplo; delete from public.alm_cobros where ejemplo; delete from public.alm_recurrentes where ejemplo;
   delete from public.alm_conteo_lineas where existencia_id in (select id from public.alm_existencias where ejemplo); delete from public.alm_conteos c where c.ejemplo and not exists (select 1 from public.alm_conteo_lineas where conteo_id = c.id);
   delete from public.alm_tareas where ejemplo; delete from public.alm_movimientos where ejemplo; delete from public.alm_vehiculos where ejemplo; delete from public.alm_existencias where ejemplo;
