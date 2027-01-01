@@ -1428,9 +1428,9 @@ window.MODULOS = [
   },
   {
     id: 'almacenes',
-    corto: 'Almacenes',
+    corto: 'Gestión de Almacenes y Logística',
     color: 'pizarra',
-    nombre: 'Gestión de Almacenes',
+    nombre: 'Gestión de Almacenes y Logística',
     icono: 'ti-building-warehouse',
     descripcion: 'Recepción, ubicaciones, recolección, embarques, conteos, cobro del servicio y portal para clientes.',
     grupos: [

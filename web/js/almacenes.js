@@ -1,4 +1,4 @@
-// Gestión de Almacenes (scripts 788 a 790): base común (window.ALM), ubicaciones, artículos, reglas, tarifas, parámetros,
+// Gestión de Almacenes y Logística (scripts 788 a 790): base común (window.ALM), ubicaciones, artículos, reglas, tarifas, parámetros,
 //   tablero, existencias por ubicación y tareas del personal.
 (function () {
   const { esc, traducirError } = window.UI, { fmt } = window.BANCOS, G = window.GESTION, { ok, r2, suma, cant, pct, div, chip, nombre, tab, columnas, leyenda, C, nDia, fDia } = G;
@@ -33,7 +33,7 @@
 
   // Todas las pantallas del módulo: cargan la base de la empresa antes de leer lo suyo y avisan si falta preparar las ubicaciones.
   function pantalla(id, titulo, icono, grupo, def, op = {}) {
-    window.PANTALLAS[id] = (cont, m, extra) => G.pantalla(cont, { titulo, icono, grupo: `Gestión de Almacenes · ${grupo}`, modulo: 'almacenes', clase: `alm ${op.clase || ''}`, script: '788 a 790 (Gestión de Almacenes)', espera: 'Leyendo el almacén…' }, (p) => {
+    window.PANTALLAS[id] = (cont, m, extra) => G.pantalla(cont, { titulo, icono, grupo: `Gestión de Almacenes y Logística · ${grupo}`, modulo: 'almacenes', clase: `alm ${op.clase || ''}`, script: '788 a 790 (Gestión de Almacenes y Logística)', espera: 'Leyendo el almacén…' }, (p) => {
       p.f.bodega = bodega; const d = def(p, extra), cargar = d.cargar, vista = d.vista, entrar = d.entrar; let loc = null;
       d.entrar = async () => { try { await base(p); } catch { /* el motivo se muestra al cargar */ } if (bodega && !activas().some((b) => String(b.id) === bodega)) p.f.bodega = bodega = ''; loc = p.ctx.sel.loc; await entrar?.(); };
       d.cargar = async () => { bodega = p.f.bodega || ''; await base(p); if (loc !== p.ctx.sel.loc) { loc = p.ctx.sel.loc; p.f.bodega = bodega = ''; p.pintarFiltros(); } await cargar(); };

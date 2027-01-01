@@ -1,6 +1,6 @@
 {
  "version": "2026.12a",
- "titulo": "Manual del módulo Gestión de Almacenes",
+ "titulo": "Manual del módulo Gestión de Almacenes y Logística",
  "resumen": "Recepción, ubicaciones, recolección, embarques, conteos, cobro del servicio y portal para clientes.",
  "nombresTablas": {
   "alm_ubicaciones": "Ubicaciones",
@@ -13,7 +13,7 @@
  "diapositivas": [
   {
    "tipo": "portada",
-   "titulo": "Módulo de Gestión de Almacenes",
+   "titulo": "Módulo de Gestión de Almacenes y Logística",
    "subtitulo": "De la llegada de la carga a la entrega firmada",
    "nota": "CONSISAV Financiero · manual de operación"
   },
