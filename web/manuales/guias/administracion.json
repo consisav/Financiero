@@ -1502,18 +1502,18 @@
  },
  "organizaciones": {
   "puntos": [
-   "Organizaciones (grupos), sus localidades (empresas) y las sucursales de cada empresa, en tres niveles lado a lado: «Organizaciones», «Localidades» y «Sucursales». Cada nivel tiene su ficha con datos legales, contactos, ubicación, logo y eslogan, y auditoría.",
+   "Organizaciones (grupos), sus localidades (empresas) y las sucursales de cada empresa en una sola pantalla sin desplazamiento: a la izquierda la lista de «Organizaciones»; arriba la ficha de la elegida con sus totales; y debajo dos pestañas amplias, «Localidades» y «Sucursales».",
    "La sucursal guarda sus datos legales y de la SAT (establecimiento, patente, licencia sanitaria), su encargado, su ubicación y su operación (horario, centro de costo y bodega). Su número es el mismo que se escribe en las transacciones contables y en las cargas SAT.",
    "Cada usuario ve solo su organización y sus localidades; el Super Administrador Global ve todas y es el único que crea organizaciones."
   ],
   "pasos": [
    "Entra a Administración › Catálogos › Parámetros › Organizaciones.",
-   "A la izquierda, en «Organizaciones», elige la organización (con la lupa buscas cuando hay más de cuatro). Los usuarios que no son Super Administrador Global ven solo la suya; el Global ve todas y puede presionar «Nueva» para crear una. Cada una indica cuántas empresas tiene.",
+   "A la izquierda, en «Organizaciones», elige la organización; el número de cada una es su cantidad de empresas y el buscador aparece cuando hay más de seis. Los usuarios que no son Super Administrador Global ven solo la suya; el Global ve todas y puede presionar «Nueva» para crear una.",
    "En la ficha de la organización revisa los datos y la auditoría (quién la grabó y la modificó); «Modificar» abre el formulario por secciones: «Organización», «Representante legal», «Organización anterior», teléfonos, correos, dirección, país, estado o departamento, ciudad o municipio, logo y eslogan, con el interruptor «Activa» en la cabecera. «Actualizar» vuelve a leer los datos.",
-   "En «Localidades de …» elige la empresa o presiona «Nueva» para crear una. Cada empresa indica cuántas sucursales tiene.",
+   "En la pestaña «Localidades» elige la empresa o presiona «Nueva» para crear una. El buscador acepta nombre, código, NIT o municipio; la lista de al lado muestra todas, solo las activas o inactivas, o las que tienen o no sucursales. Las empresas se reparten en páginas según el tamaño de tu pantalla: cámbialas con las flechas del pie o con las teclas Re Pág y Av Pág.",
    "En el formulario de la localidad completa «Nombre comercial», «Siglas», «Razón social», «NIT», «Venta de productos», «Empresa anterior», teléfonos, correos, dirección y ubicación; sube el logo y el eslogan (sin ellos se usan los de la organización) y deja «Activa». Guarda: la empresa aparece para elegir en todas las pantallas.",
-   "En «Sucursales de …» (tercer nivel) elige una sucursal de la empresa o presiona «Nueva». La ficha se ordena en cuatro bloques: «Identificación y SAT», «Encargado», «Contacto y ubicación» y «Operación».",
-   "En «Nueva sucursal» (o «Modificar») el formulario se abre en la misma franja, sin ventana. En «Identificación y SAT» escribe el «N.º» (el siguiente libre por omisión), el «Nombre de la sucursal», el «Tipo» (Casa matriz, Sucursal, Bodega, Punto de venta u Oficina), la «Fecha de apertura», el «Establecimiento SAT», «Emite FEL», «Patente · registro», «Folio», «Libro», el «Nombre en la SAT» (como está inscrita), la «Actividad económica», la «Licencia sanitaria» y su «Vence».",
+   "Abre la pestaña «Sucursales» (o el recuadro de sucursales en la ficha de la empresa), elige una sucursal o presiona «Nueva». La ficha se ordena en cuatro bloques: «Identificación y SAT», «Encargado», «Contacto y ubicación» y «Operación».",
+   "En «Nueva sucursal» (o «Modificar») el formulario se abre en la misma pestaña, sin ventana. En «Identificación y SAT» escribe el «N.º» (el siguiente libre por omisión), el «Nombre de la sucursal», el «Tipo» (Casa matriz, Sucursal, Bodega, Punto de venta u Oficina), la «Fecha de apertura», el «Establecimiento SAT», «Emite FEL», «Patente · registro», «Folio», «Libro», el «Nombre en la SAT» (como está inscrita), la «Actividad económica», la «Licencia sanitaria» y su «Vence».",
    "En «Encargado» escribe «Nombre», «Puesto», «DPI» (13 dígitos), «Teléfono» y «Correo». En «Contacto y ubicación»: teléfonos, «WhatsApp», correo, «Zona», «Código postal», «Dirección», «Referencia», «Latitud» y «Longitud» (las dos o ninguna) y país, estado o departamento y ciudad o municipio.",
    "En «Operación» escribe el «Horario de atención» y elige el «Centro de costo» y la «Bodega» de la sucursal. Presiona «Guardar» («Cancelar» descarta; si cambias de registro con cambios sin guardar, pregunta si los descartas).",
    "Con doble clic en un registro se abre su formulario (administradores)."
@@ -1591,10 +1591,22 @@
       "Crea una organización (solo el Super Administrador Global)."
      ],
      [
-      "Lupa (buscar)",
-      "Botón",
+      "Buscar…",
+      "Texto",
       "",
-      "Aparece con más de cuatro registros en el nivel; abre un campo para filtrar por código, nombre y datos."
+      "Filtra la lista por código, nombre y datos; aparece con más de seis registros. Esc lo limpia."
+     ],
+     [
+      "Mostrar (Localidades)",
+      "Lista",
+      "Todas",
+      "Todas, Activas, Inactivas, Con sucursales o Sin sucursales."
+     ],
+     [
+      "Anterior / Siguiente",
+      "Botón",
+      "1 / 11",
+      "Cambia la página de la lista."
      ],
      [
       "Organización",
