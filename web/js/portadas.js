@@ -189,6 +189,7 @@
     cultivo: { logo: [820, 215, 450, 310], corte: 'YMid' },
     avicola: { logo: [850, 110, 480, 290] },
     almacenes: { logo: [1020, 110, 540, 300] },
+    concentrados: { logo: [837, 374, 240, 190], inclinado: [-0.29, 0], corte: 'YMax' },
     'presupuesto-flujo': { logo: [940, 62, 370, 146] },
     distribucion: { logo: [1050, 360, 330, 200] },
     comercio: { logo: [880, 680, 400, 240] },
