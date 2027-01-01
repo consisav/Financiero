@@ -132,5 +132,5 @@
       } });
   }
   window.PANTALLAS['avi-entregas'] = (c) => pantalla(c, 'AVI'); window.PANTALLAS['cul-entregas'] = (c) => pantalla(c, 'CUL');
-  window.ENTREGAS = { mapa, marca, abrir, ver, estado: (v) => (v ? EST[v.est][1] : ''), pendiente: (v) => !!v && v.est !== 'ENTREGADA' };
+  window.ENTREGAS = { lienzo, mapa, marca, abrir, ver, estado: (v) => (v ? EST[v.est][1] : ''), pendiente: (v) => !!v && v.est !== 'ENTREGADA' };
 })();

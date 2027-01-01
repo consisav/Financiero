@@ -1,0 +1,778 @@
+{
+ "alm-ubicaciones": {
+  "puntos": [
+   "Cada lugar del almacén lleva un código, una zona y, si quieres, su peso y volumen máximos.",
+   "Las zonas separan recepción, calidad, retención, almacenamiento, recolección, reabasto, cruce de andén y despacho."
+  ],
+  "pasos": [
+   "Pulsa «Crear en serie» y escribe los pasillos, los estantes y los niveles.",
+   "Revisa que existan las zonas de recepción y despacho: sin ellas no se puede recibir ni recolectar.",
+   "Imprime las etiquetas y pégalas en los estantes."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-articulos": {
+  "puntos": [
+   "Define cómo sale cada producto: FIFO, LIFO, FEFO o LEFO.",
+   "Lo que marques como obligatorio (lote, serie o vencimiento) se exige al recibir."
+  ],
+  "pasos": [
+   "Pulsa «Agregar artículo» y elige el producto del catálogo.",
+   "Escribe peso y medidas: con ellos se calcula dónde cabe.",
+   "Si tiene ubicación fija de recolección, anota su mínimo y su máximo.",
+   "Anota el precio mínimo de venta y el punto de compra."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-reglas": {
+  "puntos": [
+   "Las reglas de ubicación deciden dónde se guarda cada producto al recibirlo.",
+   "Las reglas de precio dan descuentos por cliente, clasificación o cantidad, sin bajar del precio mínimo."
+  ],
+  "pasos": [
+   "Elige la pestaña y pulsa «Nueva regla».",
+   "Escribe la prioridad: se usa la primera regla que se cumple."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-tarifas": {
+  "puntos": [
+   "Con las tarifas se generan solos los cargos por recibir, despachar, recoger, embarcar y almacenar.",
+   "La tarifa de un cliente manda sobre la general."
+  ],
+  "pasos": [
+   "Pulsa «Nueva tarifa», elige cómo se cobra y escribe el valor sin IVA."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-parametros": {
+  "puntos": [
+   "Aquí se elige qué hace solo el sistema, qué avisos ve el cliente y con qué cuentas se contabiliza.",
+   "«Cargar existencia inicial» trae lo que hay en el inventario general sin cambiarlo."
+  ],
+  "pasos": [
+   "Revisa la automatización y los avisos, y pulsa «Guardar».",
+   "Pide a tu contador las cinco cuentas antes de activar la contabilización automática.",
+   "Si tienes un enlace de pago de tu banco o pasarela, pégalo aquí."
+  ],
+  "nota": "El sistema no procesa tarjetas: el enlace abre la página de tu banco o pasarela.",
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-tablero": {
+  "puntos": [
+   "Muestra lo pendiente de hoy: por recibir, guardar, recolectar, embarcar y reabastecer."
+  ],
+  "pasos": [
+   "Presiona un cuadro para ir a su pantalla.",
+   "Revisa las órdenes con faltante y lo que vence en 60 días."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-recepcion": {
+  "puntos": [
+   "Un entrante se registra a mano, desde una orden de compra, una recolección, un archivo EDI o CSV.",
+   "Flete, aduana y otros gastos se reparten por valor y forman el costo completo."
+  ],
+  "pasos": [
+   "Crea el entrante con «Nuevo entrante» o desde «Órdenes de compra por recibir».",
+   "Cuando llegue la carga pulsa «Recibir» y escanea cada producto.",
+   "Anota lote, serie, vencimiento, paleta, peso y medidas.",
+   "Confirma: se crean las tareas para guardar cada producto."
+  ],
+  "nota": "Con cruce de andén lo recibido se reserva directo para las órdenes que lo esperan.",
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-tareas": {
+  "puntos": [
+   "Es el trabajo del personal y de los conductores, pensado para el teléfono.",
+   "Van en orden de prioridad y de recorrido."
+  ],
+  "pasos": [
+   "Pulsa «Hacer», escanea la ubicación y el producto, y confirma.",
+   "Si encuentras menos, escribe la cantidad real: el sistema busca el resto en otra ubicación.",
+   "En entregas y recolecciones anota quién recibe, pide la firma y toma una fotografía."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-existencias": {
+  "puntos": [
+   "Muestra cada ubicación con su producto, lote, serie, paleta, dueño, existencia y reserva."
+  ],
+  "pasos": [
+   "Busca por producto, lote o serie, o escanea el código.",
+   "Usa «Mover o trasladar» para cambiar de ubicación o de bodega.",
+   "Si hay una diferencia puntual, ajusta la existencia y escribe el motivo."
+  ],
+  "nota": "Esta existencia es propia del almacén: no cambia el inventario general. Compáralas en «Almacén contra inventario general».",
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-vehiculos": {
+  "puntos": [
+   "Controla vehículos por su VIN, con ubicación, llaves, kilometraje, documentos y fotografías."
+  ],
+  "pasos": [
+   "Pulsa «Ingresar vehículo» y escribe o escanea el VIN.",
+   "El sistema revisa el dígito verificador y lee el año y el país."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-ordenes": {
+  "puntos": [
+   "Una orden nace aquí, de una cotización, del portal del cliente o de un archivo.",
+   "Al registrarla se reserva la existencia y se crean las tareas de recolección."
+  ],
+  "pasos": [
+   "Pulsa «Nueva orden», elige el cliente y agrega los productos.",
+   "Si falta existencia, la orden queda pendiente y se reserva cuando llegue.",
+   "Cuando todo esté recolectado, agrégala a un embarque o despáchala sola."
+  ],
+  "nota": "Un precio por debajo del mínimo solo lo autoriza un administrador.",
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-embarques": {
+  "puntos": [
+   "Agrupa varias órdenes en un viaje con transportista, conductor, placa, guía y sello."
+  ],
+  "pasos": [
+   "Crea el embarque y marca sus órdenes.",
+   "Pulsa «Despachar el embarque»: la mercadería sale y se crean las entregas del conductor.",
+   "Cuando todo esté entregado pulsa «Liquidar en un paso»: emite un cobro por cliente."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-recolecciones": {
+  "puntos": [
+   "Son las cargas que se recogen donde el cliente, pedidas por teléfono o en línea."
+  ],
+  "pasos": [
+   "Crea la recolección o abre la que pidió el cliente y asigna al conductor.",
+   "El conductor la registra en sus tareas con firma y fotografía.",
+   "Con «Crear el recibo de esta carga» entra al almacén sin volver a escribirla."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-reabasto": {
+  "puntos": [
+   "Compara lo que hay en cada ubicación fija con su mínimo y su máximo.",
+   "«Compras sugeridas» lista lo que llegó a su punto de compra."
+  ],
+  "pasos": [
+   "Pulsa «Crear tareas» para llenar las ubicaciones desde la reserva; también se crean solas cada madrugada."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-conteos": {
+  "puntos": [
+   "El físico cuenta todo lo de un criterio; el cíclico elige unas líneas según su clase y su último conteo."
+  ],
+  "pasos": [
+   "Crea el conteo e imprime la hoja, o cuenta desde el teléfono con el escáner.",
+   "Cuenta sin ver lo que dice el sistema; puedes mostrarlo después.",
+   "Revisa las diferencias y pulsa «Aplicar»."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-cobros": {
+  "puntos": [
+   "Junta los cargos de cada cliente, emite el cobro con IVA y lleva sus pagos."
+  ],
+  "pasos": [
+   "Genera el almacenaje del periodo y revisa los cargos pendientes.",
+   "Pulsa «Emitir cobros»: se crea uno por cliente y moneda.",
+   "Registra los pagos o confirma los que informó el cliente.",
+   "Usa «Facturas recurrentes» para lo que se cobra cada mes."
+  ],
+  "nota": "El cobro no es una factura electrónica: emítela en Ventas Inteligentes y anota aquí su número.",
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-portal": {
+  "puntos": [
+   "Cada cliente entra con su propio enlace y ve su mercadería, el avance de sus órdenes, sus cobros y los archivos que tú elijas."
+  ],
+  "pasos": [
+   "Pulsa «Dar acceso», elige el cliente y copia el enlace: solo se muestra una vez.",
+   "Envíaselo solo a esa persona. Si se pierde, desactívalo y crea otro.",
+   "Atiende las solicitudes y los pagos informados desde esta pantalla."
+  ],
+  "nota": "Los avisos del navegador llegan mientras el cliente tiene abierta la página.",
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-integraciones": {
+  "puntos": [
+   "Lee EDI X12 850, 856, 940 y 943 y archivos CSV, y envía el aviso de embarque 856.",
+   "Prepara los archivos de facturas y pagos para importarlos en QuickBooks Online."
+  ],
+  "pasos": [
+   "Elige el archivo y revisa la columna «Revisión».",
+   "Pulsa «Crear documentos»: solo entran los que están listos."
+  ],
+  "nota": "Es un intercambio por archivos, sin conexión automática con QuickBooks ni con el socio de EDI.",
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-kardex": {
+  "puntos": [
+   "Muestra saldo inicial, entradas, salidas y saldo final de cada producto en el periodo."
+  ],
+  "pasos": [
+   "Presiona un producto para ver cada movimiento con su documento, ubicación y usuario."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-trazabilidad": {
+  "puntos": [
+   "Sigue un lote, una serie o una paleta desde quien lo entregó hasta quien lo recibió."
+  ],
+  "pasos": [
+   "Escribe o escanea el código completo y descarga el resultado en PDF o Excel."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-conciliacion": {
+  "puntos": [
+   "Compara la existencia por ubicación con el inventario general de la bodega.",
+   "No cuenta la mercadería de clientes ni los datos de prueba."
+  ],
+  "pasos": [
+   "Revisa las diferencias y decide si falta un movimiento en el almacén o en el inventario."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-reportes": {
+  "puntos": [
+   "Reúne cumplimiento, entrantes y compras, antigüedad, rotación ABC y productividad."
+  ],
+  "pasos": [
+   "Elige la bodega y el periodo, y descarga el reporte con sus gráficas.",
+   "Aplica las clases sugeridas cada trimestre: de ellas depende cada cuánto se cuenta."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ }
+}

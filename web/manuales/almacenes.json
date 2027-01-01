@@ -1,0 +1,97 @@
+{
+ "version": "2026.12a",
+ "titulo": "Manual del módulo Gestión de Almacenes",
+ "resumen": "Recepción, ubicaciones, recolección, embarques, conteos, cobro del servicio y portal para clientes.",
+ "nombresTablas": {
+  "alm_ubicaciones": "Ubicaciones",
+  "alm_articulos": "Artículos del almacén",
+  "alm_tarifas": "Tarifas del servicio",
+  "alm_reglas": "Reglas de asignación y precios",
+  "alm_documentos": "Documentos del almacén",
+  "alm_tareas": "Tareas del almacén"
+ },
+ "diapositivas": [
+  {
+   "tipo": "portada",
+   "titulo": "Módulo de Gestión de Almacenes",
+   "subtitulo": "De la llegada de la carga a la entrega firmada",
+   "nota": "CONSISAV Financiero · manual de operación"
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "El camino de la mercadería",
+   "subtitulo": "Entrante › Ubicación › Recolección › Embarque › Entrega › Cobro",
+   "pasos": [
+    "Entrante: llega la carga y se recibe con lote, serie, paleta y medidas.",
+    "Ubicación: el sistema sugiere dónde guardarla según tus reglas y el espacio.",
+    "Recolección: cada orden reserva existencia y crea tareas en orden de recorrido.",
+    "Embarque y entrega: el conductor entrega con firma y fotografía.",
+    "Cobro: los cargos se juntan solos y se emite un cobro por cliente."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Preparar el almacén",
+   "subtitulo": "Lo que se hace una sola vez",
+   "pasos": [
+    "Crea las ubicaciones en serie y pega sus etiquetas.",
+    "Agrega los artículos con su forma de salida, medidas y mínimos.",
+    "Escribe las tarifas y revisa los parámetros.",
+    "Carga la existencia inicial y muévela a sus ubicaciones."
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "El trabajo de cada día",
+   "subtitulo": "Lo que hace el personal",
+   "pasos": [
+    "Abre el tablero y atiende lo que está en rojo.",
+    "Recibe los entrantes y haz las tareas de guardar.",
+    "Recolecta las órdenes y arma los embarques.",
+    "Cuenta unas líneas del conteo cíclico."
+   ]
+  },
+  {
+   "tipo": "concepto",
+   "titulo": "Dos existencias que se comparan",
+   "subtitulo": "El almacén y el inventario general",
+   "pasos": [
+    "El almacén sabe en qué ubicación está cada unidad; el inventario general sabe cuántas hay por bodega.",
+    "Mover, recibir o contar aquí no cambia el inventario general ni sus pólizas.",
+    "Revisa «Almacén contra inventario general» cada semana."
+   ]
+  }
+ ],
+ "preguntas": [
+  {
+   "tema": "Existencias",
+   "p": "¿Por qué el almacén y el inventario general no dan lo mismo?",
+   "r": "Porque cada uno se registra por su lado: el almacén lleva la ubicación y el inventario general lleva la bodega y las pólizas. En «Almacén contra inventario general» ves las diferencias."
+  },
+  {
+   "tema": "Órdenes",
+   "p": "¿Por qué una orden no reserva todo lo pedido?",
+   "r": "Porque no hay suficiente existencia disponible, está en retención o vence antes de los días mínimos de los parámetros. Lo que falta queda pendiente."
+  },
+  {
+   "tema": "Escáner",
+   "p": "¿Qué escáner puedo usar?",
+   "r": "Cualquier lector USB o Bluetooth que escriba como teclado, o la cámara del teléfono en Chrome o Edge de Android. En iPhone usa un lector Bluetooth o escribe el código."
+  },
+  {
+   "tema": "Escáner",
+   "p": "¿Puedo medir bultos en tres dimensiones?",
+   "r": "Sí, con un medidor de bultos que escriba como teclado: llena largo, ancho, alto y peso al recibir. Sin el aparato se escriben a mano."
+  },
+  {
+   "tema": "Portal del cliente",
+   "p": "¿Qué hago si un cliente pierde su enlace?",
+   "r": "Desactívalo en «Portal del cliente» y crea otro: el anterior deja de abrir de inmediato."
+  },
+  {
+   "tema": "Cobros",
+   "p": "¿Por qué un cobro no generó póliza?",
+   "r": "Porque faltan cuentas en los parámetros, la contabilización automática está apagada o el mes está cerrado. Corrígelo y usa «Contabilizar» en la pantalla de cobros."
+  }
+ ]
+}

@@ -1427,6 +1427,82 @@ window.MODULOS = [
     }
   },
   {
+    id: 'almacenes',
+    corto: 'Almacenes',
+    color: 'pizarra',
+    nombre: 'Gestión de Almacenes',
+    icono: 'ti-building-warehouse',
+    descripcion: 'Recepción, ubicaciones, recolección, embarques, conteos, cobro del servicio y portal para clientes.',
+    grupos: [
+      window.GRUPOS[0],
+      { id: 'mantenimientos', nombre: 'Operación diaria', icono: 'ti-forklift' },
+      { id: 'servicios', nombre: 'Salidas y transporte', icono: 'ti-truck-delivery' },
+      window.GRUPOS.find((g) => g.id === 'procesos'),
+      { id: 'consultas', nombre: 'Consultas', icono: 'ti-file-search' },
+      window.GRUPOS.find((g) => g.id === 'reportes'),
+      window.GRUPOS.find((g) => g.id === 'ayuda')
+    ],
+    subgrupos: {
+      catalogos: [
+        { subgrupo: 'Almacén', icono: 'ti-building-warehouse', pantallas: [
+          { id: 'alm-ubicaciones', nombre: 'Ubicaciones y zonas', icono: 'ti-map-pin', descripcion: 'Pasillos, estantes y zonas de recepción, calidad, retención, recolección y despacho.' },
+          { id: 'alm-articulos', nombre: 'Artículos del almacén', icono: 'ti-box', descripcion: 'Cómo sale cada producto, su lote, serie, medidas, mínimos y punto de compra.' }
+        ] },
+        { subgrupo: 'Reglas y cobro', icono: 'ti-git-branch', pantallas: [
+          { id: 'alm-reglas', nombre: 'Reglas de asignación y precios', icono: 'ti-git-branch', descripcion: 'Dónde se guarda cada producto y a qué precio se vende.' },
+          { id: 'alm-tarifas', nombre: 'Tarifas del servicio', icono: 'ti-receipt-2', descripcion: 'Cuánto se cobra por recibir, guardar, preparar y embarcar.' },
+          { id: 'alm-parametros', nombre: 'Parámetros del almacén', icono: 'ti-adjustments', descripcion: 'Automatización, avisos, cobro y cuentas contables.' }
+        ] }
+      ],
+      mantenimientos: [
+        { subgrupo: 'Operación diaria', icono: 'ti-forklift', pantallas: [
+          { id: 'alm-tablero', nombre: 'Tablero del almacén', icono: 'ti-layout-dashboard', descripcion: 'Lo que hay por recibir, guardar, recolectar y entregar hoy.' },
+          { id: 'alm-recepcion', nombre: 'Entrantes y recibos', icono: 'ti-truck-loading', descripcion: 'Mercadería por llegar y recibida, con lote, paleta, medidas y costo completo.' },
+          { id: 'alm-tareas', nombre: 'Tareas del almacén', icono: 'ti-checklist', descripcion: 'Trabajo del personal y de los conductores, con escáner, firma y fotografía.' }
+        ] },
+        { subgrupo: 'Inventario', icono: 'ti-packages', pantallas: [
+          { id: 'alm-existencias', nombre: 'Existencias por ubicación', icono: 'ti-packages', descripcion: 'Qué hay, dónde está, de quién es y cuándo vence.' },
+          { id: 'alm-vehiculos', nombre: 'Vehículos por VIN', icono: 'ti-car', descripcion: 'Ingreso, ubicación y documentos de vehículos por su VIN.' }
+        ] }
+      ],
+      servicios: [
+        { subgrupo: 'Salidas', icono: 'ti-package-export', pantallas: [
+          { id: 'alm-ordenes', nombre: 'Órdenes de salida', icono: 'ti-clipboard-list', descripcion: 'Pedidos por surtir, creados aquí, en línea o desde una cotización.' },
+          { id: 'alm-embarques', nombre: 'Embarques y entregas', icono: 'ti-truck-delivery', descripcion: 'Órdenes agrupadas por viaje, manifiesto, entrega y liquidación en un paso.' },
+          { id: 'alm-recolecciones', nombre: 'Recolecciones y traslados', icono: 'ti-truck-return', descripcion: 'Carga que se recoge donde el cliente, con conductor asignado.' }
+        ] }
+      ],
+      procesos: [
+        { subgrupo: 'Inventario', icono: 'ti-refresh-dot', pantallas: [
+          { id: 'alm-reabasto', nombre: 'Reabastecimiento automático', icono: 'ti-refresh-dot', descripcion: 'Llena las ubicaciones de recolección y sugiere qué comprar.' },
+          { id: 'alm-conteos', nombre: 'Conteos físicos y cíclicos', icono: 'ti-clipboard-check', descripcion: 'Conteo con escáner y ajuste de diferencias.' }
+        ] },
+        { subgrupo: 'Cobro y clientes', icono: 'ti-receipt-2', pantallas: [
+          { id: 'alm-cobros', nombre: 'Cobros del almacén', icono: 'ti-receipt-2', descripcion: 'Cargos, almacenaje, facturas recurrentes, pagos y pólizas.' },
+          { id: 'alm-portal', nombre: 'Portal del cliente', icono: 'ti-device-mobile-share', descripcion: 'Enlaces para que cada cliente vea su mercadería, sus entregas y sus cobros.' }
+        ] },
+        { subgrupo: 'Integraciones', icono: 'ti-plug-connected', pantallas: [
+          { id: 'alm-integraciones', nombre: 'EDI y QuickBooks', icono: 'ti-plug-connected', descripcion: 'Archivos EDI X12, CSV y QuickBooks Online.' }
+        ] }
+      ],
+      consultas: [
+        { subgrupo: 'Consultas', icono: 'ti-file-search', pantallas: [
+          { id: 'alm-kardex', nombre: 'Kardex por ubicación', icono: 'ti-list-details', descripcion: 'Entradas, salidas y saldo de cada producto.' },
+          { id: 'alm-trazabilidad', nombre: 'Trazabilidad de lotes y series', icono: 'ti-route', descripcion: 'De dónde vino, dónde está y a quién salió.' },
+          { id: 'alm-conciliacion', nombre: 'Almacén contra inventario general', icono: 'ti-scale', descripcion: 'Diferencias entre las ubicaciones y el inventario de la bodega.' }
+        ] }
+      ],
+      reportes: [
+        { subgrupo: 'Reportes', icono: 'ti-chart-bar', pantallas: [
+          { id: 'alm-reportes', nombre: 'Reportes del almacén', icono: 'ti-chart-bar', descripcion: 'Cumplimiento, entrantes, antigüedad, rotación y productividad.' }
+        ] }
+      ]
+    },
+    opciones: {
+      ayuda: ['Manual del módulo', 'Preguntas frecuentes']
+    }
+  },
+  {
     id: 'lotificaciones',
     corto: 'Lotificaciones',
     color: 'oliva',
@@ -2045,7 +2121,7 @@ window.MODULOS = [
 // Orden del menú principal de módulos y separadores (debajo de Presupuesto y Flujo, Importaciones y exportaciones,
 // Activos Fijos y Nóminas).
 (function () {
-  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'presupuesto-flujo', 'comercio', 'inventarios', 'activos-fijos', 'nominas', 'distribucion', 'cultivo', 'avicola', 'creditos', 'lotificaciones', 'hospital', 'clinicas', 'odontologia'];
+  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'presupuesto-flujo', 'comercio', 'inventarios', 'almacenes', 'activos-fijos', 'nominas', 'distribucion', 'cultivo', 'avicola', 'creditos', 'lotificaciones', 'hospital', 'clinicas', 'odontologia'];
   const pos = (m) => { const i = orden.indexOf(m.id); return i < 0 ? 999 : i; };
   window.MODULOS.sort((a, b) => pos(a) - pos(b));
   window.MODULOS.forEach((m) => { m.separador = ['presupuesto-flujo', 'comercio', 'activos-fijos', 'cultivo', 'lotificaciones'].includes(m.id); });

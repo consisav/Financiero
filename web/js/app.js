@@ -334,7 +334,7 @@
   // ---------- «Ver» de Roles módulos (script 770) ----------
   // Lo que el rol del usuario no tiene marcado con «Ver» no se activa: ni en el menú, ni en el panel, ni por un enlace directo.
   // Quien no tiene un rol asignado en esa pantalla, y el Super Administrador Global, ven lo mismo que antes.
-  const SIGLAS = { administracion: 'ADM', contabilidad: 'CON', 'caja-bancos': 'CYB', facturacion: 'FAC', compras: 'COM', sat: 'SAT', 'presupuesto-flujo': 'PFE', comercio: 'IMP', inventarios: 'INV', 'activos-fijos': 'ACT', nominas: 'NOM', distribucion: 'DYR', cultivo: 'CUL', avicola: 'AVI', creditos: 'CRE', lotificaciones: 'LOT', hospital: 'HOS', clinicas: 'CLI' };
+  const SIGLAS = { administracion: 'ADM', contabilidad: 'CON', 'caja-bancos': 'CYB', facturacion: 'FAC', compras: 'COM', sat: 'SAT', 'presupuesto-flujo': 'PFE', comercio: 'IMP', inventarios: 'INV', almacenes: 'ALM', 'activos-fijos': 'ACT', nominas: 'NOM', distribucion: 'DYR', cultivo: 'CUL', avicola: 'AVI', creditos: 'CRE', lotificaciones: 'LOT', hospital: 'HOS', clinicas: 'CLI' };
   async function misPantallas() {
     let r = await sb.rpc('mis_pantallas'); if (r.error && !/mis_pantallas/.test(r.error.message || '')) r = await sb.rpc('mis_pantallas');
     return r.error ? null : r.data;
