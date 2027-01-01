@@ -1,4 +1,4 @@
-// Cultivo de Tomate: lo que comparten todas sus pantallas.
+// Administración de Cultivos: lo que comparten todas sus pantallas.
 //   1. Filtro «Invernadero»: deja solo los lotes, registros y documentos que ocurrieron en ese invernadero.
 //   2. Columna «Invernadero» junto a la del lote, en pantalla, PDF y Excel.
 //   3. Páginas a la medida: las tablas y galerías muestran lo que cabe y se avanza por páginas, sin barra de desplazamiento.

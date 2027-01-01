@@ -1148,9 +1148,9 @@ window.MODULOS = [
   },
   {
     id: 'cultivo',
-    corto: 'Cultivo de Tomate',
+    corto: 'Administración de Cultivos',
     color: 'verde',
-    nombre: 'Cultivo de Tomate',
+    nombre: 'Administración de Cultivos',
     icono: 'ti-plant-2',
     descripcion: 'Lotes de tomate por etapas, de la bandeja a la exportación, con alertas, sanidad, cosecha y costos.',
     grupos: [
@@ -1284,7 +1284,7 @@ window.MODULOS = [
   },
   {
     id: 'avicola',
-    corto: 'Avícola',
+    corto: 'Administración Avícola',
     color: 'ambar',
     nombre: 'Administración Avícola',
     icono: 'ti-egg',
@@ -2119,12 +2119,12 @@ window.MODULOS = [
 })();
 
 // Orden del menú principal de módulos y separadores (debajo de Presupuesto y Flujo, Importaciones y exportaciones,
-// Activos Fijos y Nóminas).
+// Gestión de Almacenes y Logística, Administración de Cultivos y Lotificaciones).
 (function () {
-  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'presupuesto-flujo', 'comercio', 'inventarios', 'almacenes', 'activos-fijos', 'nominas', 'distribucion', 'cultivo', 'avicola', 'creditos', 'lotificaciones', 'hospital', 'clinicas', 'odontologia'];
+  const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'activos-fijos', 'nominas', 'presupuesto-flujo', 'comercio', 'inventarios', 'almacenes', 'distribucion', 'cultivo', 'avicola', 'creditos', 'lotificaciones', 'hospital', 'clinicas', 'odontologia'];
   const pos = (m) => { const i = orden.indexOf(m.id); return i < 0 ? 999 : i; };
   window.MODULOS.sort((a, b) => pos(a) - pos(b));
-  window.MODULOS.forEach((m) => { m.separador = ['presupuesto-flujo', 'comercio', 'activos-fijos', 'cultivo', 'lotificaciones'].includes(m.id); });
+  window.MODULOS.forEach((m) => { m.separador = ['presupuesto-flujo', 'comercio', 'almacenes', 'cultivo', 'lotificaciones'].includes(m.id); });
 })();
 
 // Opciones sueltas del menú que ya tienen su pantalla: al tocarlas se abre esa pantalla.

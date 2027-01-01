@@ -1,5 +1,5 @@
 // Kardex de actividades (script 779): en lugar de productos, los tipos de actividad; en lugar de entradas y salidas, los empleados
-// asignados con su hora de inicio y su hora de salida. En Avícola se asigna a una nave y su lote; en Cultivo, a un invernadero y su lote.
+// asignados con su hora de inicio y su hora de salida. En Administración Avícola se asigna a una nave y su lote; en Cultivo, a un invernadero y su lote.
 // La misma pantalla se usa en Nóminas (todos los negocios), Avícola y Cultivo.
 (function () {
   const { esc, traducirError } = window.UI, { fmt } = window.BANCOS, { pantalla, columnas, chip, nombre, tab, ok, r2, suma, cant, Q, C, leyenda } = window.GESTION;
@@ -242,8 +242,8 @@ sitios: (exp) => { const xs = exp ? sitiosK().filter((x) => x.personas) : sitios
   });
   const corta = (t) => { const s = String(t).replace(/^PRUEBA · /, '').split(' ').slice(0, 2).join(' '); return s.length > 13 ? `${s.slice(0, 12)}…` : s; };
   window.PANTALLAS['nom-kardex-actividades'] = crear('Kardex de actividades', 'Nóminas · Registros', 'nominas');
-  window.PANTALLAS['avi-kardex-actividades'] = crear('Asignación de personal por actividad', 'Avícola · Alimento y ventas', 'avicola', AV);
-  window.PANTALLAS['avi-asignacion-nave'] = crear('Asignación por nave', 'Avícola · Alimento y ventas', 'avicola', AV, true);
-  window.PANTALLAS['cul-asignacion-invernadero'] = crear('Asignación por invernadero', 'Cultivo de Tomate · Cosecha y finanzas', 'cultivo', CU, true);
-  window.PANTALLAS['cul-kardex-actividades'] = crear('Asignación de personal por actividad', 'Cultivo de Tomate · Cosecha y finanzas', 'cultivo', CU);
+  window.PANTALLAS['avi-kardex-actividades'] = crear('Asignación de personal por actividad', 'Administración Avícola · Alimento y ventas', 'avicola', AV);
+  window.PANTALLAS['avi-asignacion-nave'] = crear('Asignación por nave', 'Administración Avícola · Alimento y ventas', 'avicola', AV, true);
+  window.PANTALLAS['cul-asignacion-invernadero'] = crear('Asignación por invernadero', 'Administración de Cultivos · Cosecha y finanzas', 'cultivo', CU, true);
+  window.PANTALLAS['cul-kardex-actividades'] = crear('Asignación de personal por actividad', 'Administración de Cultivos · Cosecha y finanzas', 'cultivo', CU);
 })();

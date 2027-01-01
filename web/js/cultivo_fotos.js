@@ -1,11 +1,11 @@
-// Cultivo de Tomate › Fotografías por fase y lote (script 737) y la galería que usan las demás pantallas del cultivo.
+// Administración de Cultivos › Fotografías por fase y lote (script 737) y la galería que usan las demás pantallas del cultivo.
 //   U.FOTOS.ventana: una galería con cámara, principal, datos y quitar. Sirve para un lote y fase, una muestra, un registro de enfermedad, una enfermedad o un invernadero.
 //   U.tablaS: tabla con encabezado fijo y todos los registros a la vista con desplazamiento.
 (function () {
   const C = window.CRE, U = window.CUL, I = U.INV, { esc, num, icono } = C, { cap, dia, lugar, chip } = U, BUCKET = 'cultivo-fotos';
   const CLASES = ['PLANTAS', 'TERRENO', 'LABORES', 'RIEGO Y FERTILIZACIÓN', 'CLIMA Y ESTRUCTURAS', 'PLAGAS Y ENFERMEDADES', 'MUESTRAS', 'CALIDAD Y SANITIZACIÓN', 'COSECHA', 'EMPAQUE Y EMBARQUE', 'OTRO'].map((x) => [x, cap(x)]);
   const DIB = [null, 'bandeja', 'acolchado', 'esqueje', 'tutor', 'flor', 'SALADETTE', 'caja', 'tarima'];
-  const falta = (n) => (e) => { throw ['PGRST205', 'PGRST202', '42P01'].includes(e?.code) || /Falta instalar/.test(e?.message || '') ? new Error(`Falta instalar el script ${n} (Cultivo de Tomate) en Supabase.`) : e; };
+  const falta = (n) => (e) => { throw ['PGRST205', 'PGRST202', '42P01'].includes(e?.code) || /Falta instalar/.test(e?.message || '') ? new Error(`Falta instalar el script ${n} (Administración de Cultivos) en Supabase.`) : e; };
   const nF = (n) => `${n} ${n === 1 ? 'fotografía' : 'fotografías'}`;
 
   U.tablaS = (cols, filas, { vacio = 'Sin registros para estos filtros.', cls = '', fila } = {}) => `<div class="cre-tabla cre-suelta ivc-t ${cls}"><table><thead><tr>${cols.map(([t, k]) => `<th class="${k === 'texto' ? '' : 'num'}">${t}</th>`).join('')}</tr></thead><tbody>${filas.map((x) => `<tr${fila ? ` class="${fila(x)}"` : ''}>${cols.map(([, k, v, h]) => { const n = v(x); return `<td class="${k === 'texto' ? '' : 'num'}">${h ? h(x) : typeof n === 'number' ? U.dec(n) : esc(n ?? '')}</td>`; }).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="tk-vacio">${vacio}</td></tr>`}</tbody></table></div>`;

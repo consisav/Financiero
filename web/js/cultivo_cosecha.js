@@ -1,4 +1,4 @@
-// Cultivo de Tomate: sanidad y carencia, cosecha y clasificación, empaque y exportación, y trazabilidad.
+// Administración de Cultivos: sanidad y carencia, cosecha y clasificación, empaque y exportación, y trazabilidad.
 (function () {
   const C = window.CRE, U = window.CUL, { esc, num, r2, Q, icono, boton, aviso, sumaDias, diasEntre } = C, { cap, dia, ent, dec, rpc, leer, pantalla, chip, ibtn } = U;
   const COLOR = [['VERDE MADURO', 'Verde maduro'], ['PINTÓN', 'Pintón'], ['ROSADO', 'Rosado'], ['ROJO', 'Rojo maduro']];

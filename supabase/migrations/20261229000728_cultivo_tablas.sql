@@ -207,7 +207,7 @@ begin
   select id into v_mod from public.modulos_sistema where siglas = 'CUL' limit 1;
   if v_mod is null then
     select coalesce(max(codigo), 0) + 1 into v_cod from public.modulos_sistema where modulo_mayor_id is null and codigo < 100;
-    insert into public.modulos_sistema (codigo, siglas, descripcion, activo) values (v_cod, 'CUL', 'CULTIVO DE TOMATE', true) returning id into v_mod;
+    insert into public.modulos_sistema (codigo, siglas, descripcion, activo) values (v_cod, 'CUL', 'ADMINISTRACIÓN DE CULTIVOS', true) returning id into v_mod;
   end if;
   insert into public.rol_modulos (rol_id, modulo, puede_ver, puede_editar) select id, 'cultivo', true, true from public.roles where id in ('superadministrador', 'administrador') on conflict (rol_id, modulo) do nothing;
   select coalesce(max(orden), 0) into v_orden from public.opciones_sistema;

@@ -1,6 +1,6 @@
 {
  "version": "2026.12f",
- "titulo": "Manual del módulo Cultivo de Tomate",
+ "titulo": "Manual del módulo Administración de Cultivos",
  "resumen": "Lotes de producción por etapa, labores, sanidad, clima, fertilización, documentos de calidad, cosecha, packing list, exportación, finanzas y contabilidad automática del tomate.",
  "nombresTablas": {
   "cul_etapas": "Etapas del cultivo",
@@ -29,7 +29,7 @@
  "diapositivas": [
   {
    "tipo": "portada",
-   "titulo": "Módulo de Cultivo de Tomate",
+   "titulo": "Módulo de Administración de Cultivos",
    "subtitulo": "De la semilla al embarque, con el costo de cada etapa",
    "nota": "CONSISAV Financiero · manual de operación"
   },
@@ -51,7 +51,7 @@
   {
    "tipo": "concepto",
    "titulo": "Preparar el módulo",
-   "subtitulo": "Cultivo de Tomate › Catálogos",
+   "subtitulo": "Administración de Cultivos › Catálogos",
    "pasos": [
     "En cualquier catálogo usa «Cargar catálogos base».",
     "Registra las fincas y revisa las variedades.",
@@ -244,7 +244,7 @@
     "Todo lo que lleva la palabra PRUEBA es ficticio: fincas, proveedores, clientes y precios."
    ],
    "pasos": [
-    "Entra a «Cultivo de Tomate» y elige la empresa 1-01.",
+    "Entra a «Administración de Cultivos» y elige la empresa 1-01.",
     "Abre «Tablero de producción»: verás siete lotes activos, cada uno en su etapa.",
     "Abre «Lotes de producción», elige PRUEBA-01 y haz clic en cada etapa para ver lo que se registró.",
     "Compara lo que ves con las páginas de este capítulo."
@@ -9252,7 +9252,7 @@
   {
    "tema": "Reportes",
    "p": "¿Dónde están los reportes de los procesos?",
-   "r": "En Cultivo de Tomate › Reportes elige procesos, plantas enfermas, muestras o ubicación en invernaderos."
+   "r": "En Administración de Cultivos › Reportes elige procesos, plantas enfermas, muestras o ubicación en invernaderos."
   },
   {
    "tema": "Invernaderos",
@@ -9263,7 +9263,7 @@
   {
    "tema": "Reportes",
    "p": "¿Dónde están los reportes de enfermedades?",
-   "r": "En Cultivo de Tomate › Reportes › Reportes de enfermedades, o con el botón «Reportes» de Enfermedades y muestras.",
+   "r": "En Administración de Cultivos › Reportes › Reportes de enfermedades, o con el botón «Reportes» de Enfermedades y muestras.",
    "pantalla": "cul-rep-enfermedades"
   },
   {

@@ -5,7 +5,7 @@
    "Cada lote de producción pertenece a una finca, y varios controles sanitarios se revisan por finca."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Fincas y variedades › Fincas y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Catálogos › Fincas y variedades › Fincas y elige la «Empresa».",
    "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
    "Pulsa «Nuevo» y escribe el nombre, la ubicación y la altitud.",
    "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
@@ -127,7 +127,7 @@
    "Con esos datos cada lote nuevo propone sus plantas, su rendimiento y su precio esperado."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Fincas y variedades › Variedades de tomate y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Catálogos › Fincas y variedades › Variedades de tomate y elige la «Empresa».",
    "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
    "Ajusta los rendimientos por sistema a tu experiencia.",
    "Agrega sus fotografías en Inventarios › Catálogos › Catálogo de productos de cultivo.",
@@ -273,7 +273,7 @@
    "Sus rangos de temperatura, pH y humedad generan las alertas, y el presupuesto por m² propone el de cada lote."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Plantilla del cultivo › Etapas y condiciones y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Catálogos › Plantilla del cultivo › Etapas y condiciones y elige la «Empresa».",
    "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
    "Revisa el día inicial y el día final de cada etapa. Se cuentan desde el trasplante: los negativos son antes.",
    "Ajusta los rangos con tu agrónomo.",
@@ -392,7 +392,7 @@
    "Es la plantilla del calendario: cada lote nuevo copia estas labores con su fecha."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Plantilla del cultivo › Labores por etapa y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Catálogos › Plantilla del cultivo › Labores por etapa y elige la «Empresa».",
    "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
    "Escribe la labor, su etapa y el día en que toca, contado desde el trasplante.",
    "Elige si aplica a semilla, a esqueje o a ambas formas de producción.",
@@ -524,7 +524,7 @@
    "«Muestras por proceso» define qué se toma en cada fase, cuánto y cada cuántos días."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Sanidad › Plagas y enfermedades y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Catálogos › Sanidad › Plagas y enfermedades y elige la «Empresa».",
    "Pulsa una tarjeta para abrir su ficha y ver sus fotografías.",
    "Pulsa «Agregar fotografías» para guardar imágenes propias de esa enfermedad.",
    "Pulsa «Editar» para cambiar los datos, las fases en que aparece y su límite de acción.",
@@ -693,7 +693,7 @@
    "Con la carencia el sistema bloquea el corte hasta que la fruta sea segura."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Sanidad › Productos fitosanitarios y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Catálogos › Sanidad › Productos fitosanitarios y elige la «Empresa».",
    "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
    "Copia los datos de la etiqueta del producto registrado.",
    "Enlaza el «Producto del inventario de cultivo» para que la cantidad aplicada salga de la bodega.",
@@ -832,7 +832,7 @@
    "Con esos porcentajes el sistema calcula cuánto nitrógeno, fósforo, potasio, calcio y magnesio aporta cada fertilización."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Nutrición e inocuidad › Fertilizantes y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Catálogos › Nutrición e inocuidad › Fertilizantes y elige la «Empresa».",
    "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
    "Copia los porcentajes de la etiqueta.",
    "Enlaza el «Producto del inventario de cultivo» si quieres que salga de la bodega con su costo.",
@@ -963,7 +963,7 @@
    "La pantalla «Fertilización por etapa» compara lo aplicado contra este plan."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Nutrición e inocuidad › Plan de nutrición y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Catálogos › Nutrición e inocuidad › Plan de nutrición y elige la «Empresa».",
    "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
    "Escribe los kilos por hectárea de cada etapa.",
    "Completa la conductividad mínima y máxima de la solución.",
@@ -1094,7 +1094,7 @@
    "Quién debe cumplir cada uno sale del Acuerdo Gubernativo 72-2003 del MAGA, que clasifica el tomate como hortaliza fresca de alto riesgo y ordena a los productores en cuatro categorías."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Nutrición e inocuidad › Controles sanitarios y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Catálogos › Nutrición e inocuidad › Controles sanitarios y elige la «Empresa».",
    "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
    "Revisa la frecuencia en días. Con 0 rige la fecha de vencimiento del documento.",
    "Escribe los límites en los controles que se miden, como el cloro del agua.",
@@ -1244,7 +1244,7 @@
    "Cada embarque nuevo copia los de su destino."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Parámetros › Requisitos por destino y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Catálogos › Parámetros › Requisitos por destino y elige la «Empresa».",
    "La primera vez pulsa «Cargar catálogos base» para no empezar de cero.",
    "Escribe el destino, el orden y el documento o paso.",
    "Para un país nuevo, agrega sus requisitos con ese destino: aparecerá en la lista de los lotes y embarques.",
@@ -1358,7 +1358,7 @@
    "Desde aquí se enciende la contabilidad automática y se elige la categoría sanitaria."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Parámetros › Parámetros generales y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Catálogos › Parámetros › Parámetros generales y elige la «Empresa».",
    "Revisa los días de bandeja con semilla y de enraizamiento del esqueje.",
    "Escribe el costo por hora y los kilos por caja que se proponen en labores y tarimas.",
    "Define el rango de la cadena de frío.",
@@ -1500,7 +1500,7 @@
     "Límites de los avisos de clima."
    ]
   ],
-  "nota": "Solo quien tiene permiso de edición en Cultivo de Tomate puede guardar los cambios.",
+  "nota": "Solo quien tiene permiso de edición en Administración de Cultivos puede guardar los cambios.",
   "practica": {
    "pasos": [
     "Revisa el peso de la caja vacía y de la tarima: con ellos se calcula el peso bruto del packing list.",
@@ -1518,7 +1518,7 @@
    "Solo un administrador puede cambiarlas."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Parámetros › Cuentas contables y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Catálogos › Parámetros › Cuentas contables y elige la «Empresa».",
    "Pulsa «Proponer cuentas». Lo que ya tenías asignado no cambia.",
    "Elige el «Grupo»: costos, pagos y cobros, ventas o inversión.",
    "Con «General, para todas» escribe el código o el nombre de la cuenta y elígela de la lista.",
@@ -1638,7 +1638,7 @@
    "Las alertas se calculan solas con las labores, el clima, las plagas, la carencia, los embarques, la fertilización y los controles sanitarios."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Producción › Producción › Tablero de producción y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Producción › Producción › Tablero de producción y elige la «Empresa».",
    "Lee los indicadores: lotes, área, cosecha estimada, costo y alertas urgentes.",
    "En «Lotes por etapa» la etapa actual se ve en verde, o en naranja si tiene labores atrasadas.",
    "Cambia a «Columnas» para ver los lotes agrupados por etapa, o a «Calendario» para verlos en el tiempo.",
@@ -1785,7 +1785,7 @@
    "Al crear un lote se genera su calendario completo de labores."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Producción › Producción › Lotes de producción y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Producción › Producción › Lotes de producción y elige la «Empresa».",
    "Pulsa «Nuevo lote» y elige finca, variedad, destino, forma de producción y sistema.",
    "Escribe el área: plantas, rendimiento y presupuesto se calculan solos y se pueden cambiar.",
    "Revisa las fechas de cada etapa al pie de la ventana y pulsa «Crear lote».",
@@ -2078,7 +2078,7 @@
    "Si hay más renglones de los que caben, pasa de página con las flechas de abajo, o salta a un grupo con «Ir a». No hace falta desplazar la pantalla."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Producción › Producción › Labores de campo y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Producción › Producción › Labores de campo y elige la «Empresa».",
    "En «Mostrar» elige qué labores ver.",
    "Con «Nueva labor» agrega al calendario de un lote una labor que no estaba planeada.",
    "Pulsa el botón de cheque para marcar la labor como hecha y escribe fecha, horas e insumos.",
@@ -2256,7 +2256,7 @@
    "Con las horas de cada tarea reparte la nómina entre los lotes y sus etapas."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Producción › Producción › Personal y nómina y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Producción › Producción › Personal y nómina y elige la «Empresa».",
    "En «Personal» ves a cada empleado con su área, puesto, salario y horas del periodo.",
    "En «Tareas por día» pulsa «Registrar tarea» y escribe quién trabajó, cuántas horas y en qué lote.",
    "En «Nóminas» provisiona las prestaciones, paga desde el banco y pulsa «Cargar a los lotes».",
@@ -2402,7 +2402,7 @@
    "Calcula hasta cuándo no se puede cortar ni entrar al lote."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Producción › Producción › Sanidad y carencia y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Producción › Producción › Sanidad y carencia y elige la «Empresa».",
    "Elige el lote.",
    "Pulsa «Registrar monitoreo» y escribe el conteo de cada plaga; deja vacío lo que no revisaste.",
    "Si un conteo pasa el límite, decide el tratamiento con tu agrónomo.",
@@ -2547,7 +2547,7 @@
    "Compara el aporte de nitrógeno, fósforo, potasio, calcio y magnesio contra el plan de nutrición."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Producción › Controles › Fertilización por etapa y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Producción › Controles › Fertilización por etapa y elige la «Empresa».",
    "Elige el lote. Cada etapa muestra el porcentaje cumplido del plan.",
    "Haz clic en una etapa para ver sus nutrientes y sus fertilizaciones.",
    "Pulsa «Registrar fertilización», elige el fertilizante, el método y los kilos.",
@@ -2757,7 +2757,7 @@
    "Avisa del riesgo de helada, de calor o aire seco y del clima favorable para el tizón tardío."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Producción › Controles › Control de clima y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Producción › Controles › Control de clima y elige la «Empresa».",
    "Elige el lote y el periodo.",
    "Pulsa «Registrar clima» y escribe las lecturas del día. Basta con una.",
    "Lee los avisos: dicen qué pasa y qué hacer.",
@@ -2973,7 +2973,7 @@
    "Se basa en el Acuerdo Gubernativo 72-2003."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Producción › Controles › Sanitización e inocuidad y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Producción › Controles › Sanitización e inocuidad y elige la «Empresa».",
    "Lee el porcentaje de cumplimiento de los controles obligatorios de tu categoría.",
    "Atiende primero «No cumple» y «Vencido».",
    "Pulsa el botón de cheque de la fila, o «Registrar control».",
@@ -3204,7 +3204,7 @@
    "Rechaza cortes mientras dura la carencia de una aplicación."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Cosecha y finanzas › Cosecha y envío › Cosecha y clasificación y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Cosecha y finanzas › Cosecha y envío › Cosecha y clasificación y elige la «Empresa».",
    "Elige el lote y pulsa «Registrar corte».",
    "Escribe los kilos de exportación grande, mediano, mercado local y rechazo.",
    "Si hubo rechazo, anota el motivo.",
@@ -3445,7 +3445,7 @@
    "La exportación queda también en Comercio exterior."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Cosecha y finanzas › Cosecha y envío › Empaque y exportación y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Cosecha y finanzas › Cosecha y envío › Empaque y exportación y elige la «Empresa».",
    "Pulsa «Nuevo embarque», elige la fecha de salida y el destino.",
    "Pulsa «Elegir tarimas» y marca las que salen.",
    "Marca cada requisito con su número cuando esté listo.",
@@ -3761,7 +3761,7 @@
    "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Cosecha y finanzas › Finanzas del cultivo › Gastos y pagos y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Cosecha y finanzas › Finanzas del cultivo › Gastos y pagos y elige la «Empresa».",
    "Pulsa «Registrar gasto».",
    "En «Cargar a» elige un lote, los lotes de una finca o todos los activos: el gasto se reparte por área.",
    "Deja la etapa vacía para usar la que tenía cada lote en esa fecha.",
@@ -4066,7 +4066,7 @@
    "Los deprecia cada mes y carga esa depreciación a los lotes, en la etapa que usa cada activo."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Cosecha y finanzas › Finanzas del cultivo › Inversiones y depreciación y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Cosecha y finanzas › Finanzas del cultivo › Inversiones y depreciación y elige la «Empresa».",
    "Pulsa «Registrar inversión» y elige la clase.",
    "Escribe la descripción, la vida útil en meses y el valor residual.",
    "Elige la etapa que usa el activo.",
@@ -4275,7 +4275,7 @@
    "Reúne las ventas locales y las exportaciones, lo que falta cobrar y los cobros."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Cosecha y finanzas › Finanzas del cultivo › Ingresos y cobros y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Cosecha y finanzas › Finanzas del cultivo › Ingresos y cobros y elige la «Empresa».",
    "Pulsa «Registrar venta» y elige el lote.",
    "Escribe los kilos, el total y la forma de cobro.",
    "Si la venta ya está en Facturación, elige «Ya registrada en Facturación»: aquí solo medirá la ganancia del lote.",
@@ -4529,7 +4529,7 @@
    "Normalmente las pólizas se generan al guardar; aquí se completan las que quedaron pendientes."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Procesos › Contabilidad › Contabilización y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Procesos › Contabilidad › Contabilización y elige la «Empresa».",
    "Elige el mes y el año.",
    "Revisa las que dicen «Pendiente» y lee el motivo: suele faltar una cuenta.",
    "Asigna la cuenta en Catálogos › Cuentas contables.",
@@ -4660,7 +4660,7 @@
    "El costo de las plantas dañadas ya está dentro del costo del lote: no se suma otra vez."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Procesos › Costos y ganancia › Cálculo de costos y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Procesos › Costos y ganancia › Cálculo de costos y elige la «Empresa».",
    "Revisa «Desde» y «Hasta». Si quieres, limita por invernadero, tipo de cultivo, lote o fase.",
    "Elige una de las diez fichas.",
    "Elige «Resumido» para ver un renglón por grupo, «Detallado» para ver cada registro o «Gráficas» para compararlos.",
@@ -4743,7 +4743,7 @@
    "Separa lo pagado, lo que falta pagar, lo cobrado, lo que falta cobrar y la inversión."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Consultas › Consultas › Finanzas por etapa y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Consultas › Consultas › Finanzas por etapa y elige la «Empresa».",
    "Elige el periodo y, si quieres, un lote.",
    "Cambia entre «Por etapa», «Por lote» y «Flujo por mes».",
    "Abre «Gráficas» para comparar costos e ingresos.",
@@ -4917,7 +4917,7 @@
    "Calcula el costo por kilo, el dato que dice hasta qué precio conviene vender."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Consultas › Consultas › Costos y ganancia por lote y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Consultas › Consultas › Costos y ganancia por lote y elige la «Empresa».",
    "Revisa el margen esperado de cada lote.",
    "Haz clic en un lote para ver sus costos y sus ventas.",
    "Registra desde aquí un gasto o una venta del lote.",
@@ -5096,7 +5096,7 @@
    "Es la rastreabilidad que pide el Acuerdo Gubernativo 72-2003 y la que solicitan los compradores del exterior."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Consultas › Consultas › Trazabilidad y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Consultas › Consultas › Trazabilidad y elige la «Empresa».",
    "Busca la tarima por su código o por el lote.",
    "Lee arriba el lote, la finca, el corte y el embarque.",
    "Comprueba que el corte fue después de la carencia.",
@@ -5204,7 +5204,7 @@
    "Sirven para la administración, el contador, el MAGA y el comprador."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Centro de reportes y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Reportes y gráficas › Reportes › Centro de reportes y elige la «Empresa».",
    "Toca el nombre de un reporte, o uno de sus iconos para abrirlo ya detallado, resumido, en gráficas o completo.",
    "Escribe las fechas y limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
    "Elige «Agrupar por» para obtener subtotales.",
@@ -5405,7 +5405,7 @@
    "Lo que no cumple exige una acción correctiva con fecha límite."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Producción › Controles › Documentos de calidad y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Producción › Controles › Documentos de calidad y elige la «Empresa».",
    "Elige el lote y haz clic en una etapa.",
    "En la fila del documento usa el botón «Llenar el documento».",
    "Revisa los datos que ya venían registrados y responde los demás. «Marcar Sí en lo que falta» llena las preguntas de sí o no.",
@@ -5654,7 +5654,7 @@
    "Cada formato dice de dónde sale: una ley de Guatemala, la norma del Codex, una guía del ICTA o una práctica recomendada."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Nutrición e inocuidad › Formatos de calidad y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Catálogos › Nutrición e inocuidad › Formatos de calidad y elige la «Empresa».",
    "Si la lista está vacía pulsa «Cargar los de partida»: agrega los formatos de las ocho etapas.",
    "Elige un formato para ver sus puntos.",
    "Con «Editar datos» cambia su etapa, su frecuencia, su base o si es obligatorio.",
@@ -5848,7 +5848,7 @@
    "«Toca revisar» compara lo que pide el catálogo con la última muestra de cada lote."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Producción › Controles › Enfermedades y muestras.",
+   "Entra a Administración de Cultivos › Producción › Controles › Enfermedades y muestras.",
    "Abre «Toca revisar» y pulsa el botón de agregar en la muestra que vas a tomar.",
    "Escribe la cantidad, el lugar y el resultado. Si va al laboratorio, deja el resultado pendiente y complétalo después.",
    "Si la muestra sale enferma, el sistema abre el registro de plantas enfermas.",
@@ -6115,7 +6115,7 @@
    "Su división espacial separa el área interna, donde crece la planta, y el área externa, con riego, bodega, empaque, desechos y barreras."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Fincas y variedades › Invernaderos.",
+   "Entra a Administración de Cultivos › Catálogos › Fincas y variedades › Invernaderos.",
    "Abre «Tipos» y pulsa «Tipo de invernadero» para crear uno, o pulsa una tarjeta para cambiarlo.",
    "Pulsa «Invernadero» y elige su tipo: las fases, la capacidad y el microclima se proponen solos.",
    "Abre «Dónde va cada etapa» y pulsa una etapa: marca los invernaderos que la reciben, el principal y sus bodegas.",
@@ -6342,7 +6342,7 @@
    "Al cerrar un lote, su espacio queda libre."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Producción › Producción › Ubicación de plantas.",
+   "Entra a Administración de Cultivos › Producción › Producción › Ubicación de plantas.",
    "En «Por ubicar» pulsa «Ubicar», elige el invernadero, las plantas y las camas.",
    "Cuando el lote cambie de fase y aparezca «Toca mover», pulsa el botón de mover y elige el nuevo invernadero.",
    "Usa el botón de retirar cuando se eliminen plantas, y escribe el motivo.",
@@ -6520,7 +6520,7 @@
    "También reúne las fotografías de las muestras y de las plantas enfermas."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Producción › Producción › Fotografías por fase y lote.",
+   "Entra a Administración de Cultivos › Producción › Producción › Fotografías por fase y lote.",
    "Pulsa la casilla del lote y la fase.",
    "Elige lo que muestran las nuevas y pulsa «Agregar fotografías». Puedes subir varias a la vez.",
    "Pulsa «Datos» para cambiar la fecha o la nota.",
@@ -6616,7 +6616,7 @@
    "El catálogo trae diecinueve procesos: piloneo, agua, fertirriego, esclusas, desechos, acopio, suelo, trasplante, tutoreo, poda, ventilación, polinización, raleo, deshoje, corte y descuelgue, entre otros."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Plantilla del cultivo › Procesos internos y externos.",
+   "Entra a Administración de Cultivos › Catálogos › Plantilla del cultivo › Procesos internos y externos.",
    "Pulsa el lápiz de un proceso para cambiar sus días, su frecuencia o sus rangos.",
    "Pulsa «Proceso» para agregar uno propio de tu finca.",
    "En «Lo que se anota» escribe cada dato, su tipo, su mínimo y su máximo.",
@@ -6770,7 +6770,7 @@
    "Se elige al crear un lote con pilones comprados y al registrar el piloneo."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Catálogos › Fincas y variedades › Piloneras.",
+   "Entra a Administración de Cultivos › Catálogos › Fincas y variedades › Piloneras.",
    "Pulsa «Nuevo» y escribe el nombre y el registro.",
    "Marca «Certificada» y escribe la fecha en que vence.",
    "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
@@ -6870,7 +6870,7 @@
    "El tablero se ve «Por lote e invernadero» o «Por finca»."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Producción › Controles › Procesos por área.",
+   "Entra a Administración de Cultivos › Producción › Controles › Procesos por área.",
    "En «Tablero» pulsa una casilla para registrar ese proceso.",
    "Llena lo que se revisa. Cada número muestra su rango.",
    "Abre «Supervisión» y pulsa el ojo de un registro para revisarlo.",
@@ -7056,7 +7056,7 @@
    "«Tratamientos por enfermedad» compara el conteo anterior y el siguiente a cada aplicación."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Reportes de enfermedades, o pulsa «Reportes» en Enfermedades y muestras.",
+   "Entra a Administración de Cultivos › Reportes y gráficas › Reportes › Reportes de enfermedades, o pulsa «Reportes» en Enfermedades y muestras.",
    "Elige el «Reporte» y el periodo.",
    "Limita por enfermedad, causa, severidad o estado, y por tipo de cultivo, invernadero, etapa o lote.",
    "Elige «Agrupar por» para obtener subtotales.",
@@ -7227,7 +7227,7 @@
    "«Cuentas por pagar y por cobrar» separa lo vencido de lo que está por vencer."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Costos y finanzas y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Reportes y gráficas › Reportes › Costos y finanzas y elige la «Empresa».",
    "Toca el nombre de un reporte, o uno de sus iconos para abrirlo ya detallado, resumido, en gráficas o completo.",
    "Escribe las fechas y limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
    "Elige «Agrupar por» para obtener subtotales.",
@@ -7351,7 +7351,7 @@
    "Todos se pueden ver con costos o sin costos."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Materiales e insumos y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Reportes y gráficas › Reportes › Materiales e insumos y elige la «Empresa».",
    "Toca el nombre de un reporte, o uno de sus iconos para abrirlo ya detallado, resumido, en gráficas o completo.",
    "Escribe las fechas y limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
    "Elige «Agrupar por» para obtener subtotales.",
@@ -7475,7 +7475,7 @@
    "«Fertilización contra el plan» dice cuánto falta de cada nutriente por etapa."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Producción y procesos y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Reportes y gráficas › Reportes › Producción y procesos y elige la «Empresa».",
    "Toca el nombre de un reporte, o uno de sus iconos para abrirlo ya detallado, resumido, en gráficas o completo.",
    "Escribe las fechas y limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
    "Elige «Agrupar por» para obtener subtotales.",
@@ -7599,7 +7599,7 @@
    "El Kardex de plantas muestra las entradas y salidas de cada invernadero."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Invernaderos, plantas y clima y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Reportes y gráficas › Reportes › Invernaderos, plantas y clima y elige la «Empresa».",
    "Toca el nombre de un reporte, o uno de sus iconos para abrirlo ya detallado, resumido, en gráficas o completo.",
    "Escribe las fechas y limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
    "Elige «Agrupar por» para obtener subtotales.",
@@ -7723,7 +7723,7 @@
    "Los embarques y packing lists salen con su cliente y su peso."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Cosecha, fruta y ventas y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Reportes y gráficas › Reportes › Cosecha, fruta y ventas y elige la «Empresa».",
    "Toca el nombre de un reporte, o uno de sus iconos para abrirlo ya detallado, resumido, en gráficas o completo.",
    "Escribe las fechas y limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
    "Elige «Agrupar por» para obtener subtotales.",
@@ -7846,7 +7846,7 @@
    "Sirve para una inspección del MAGA o una auditoría del comprador."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Reportes y gráficas › Reportes › Controles y calidad y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Reportes y gráficas › Reportes › Controles y calidad y elige la «Empresa».",
    "Toca el nombre de un reporte, o uno de sus iconos para abrirlo ya detallado, resumido, en gráficas o completo.",
    "Escribe las fechas y limita por tipo de cultivo, variedad, finca, invernadero, etapa o lote.",
    "Elige «Agrupar por» para obtener subtotales.",
@@ -7969,7 +7969,7 @@
    "Las fichas de «Qué se vendió» y «A quién se vendió» parten de las mismas ventas, por eso su total es igual."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Procesos › Costos y ganancia › Cálculo de ventas y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Procesos › Costos y ganancia › Cálculo de ventas y elige la «Empresa».",
    "Revisa «Desde» y «Hasta». Si quieres, limita por invernadero, tipo de cultivo o lote.",
    "Elige una ficha.",
    "Elige «Resumido», «Detallado» o «Gráficas».",
@@ -8048,7 +8048,7 @@
    "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Procesos › Costos y ganancia › Compras contra ventas y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Procesos › Costos y ganancia › Compras contra ventas y elige la «Empresa».",
    "Revisa «Desde» y «Hasta».",
    "Elige una ficha de «Compras contra ventas» para ver el dinero, o una de «Rentabilidad» para ver la ganancia.",
    "Elige «Resumido», «Detallado» o «Gráficas».",
@@ -8126,7 +8126,7 @@
    "El ISR es un estimado. El contador confirma el régimen y las tasas."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Procesos › Costos y ganancia › Ganancia neta del cultivo y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Procesos › Costos y ganancia › Ganancia neta del cultivo y elige la «Empresa».",
    "La primera vez, abre «Datos y tasas», elige el régimen de ISR, escribe los porcentajes y pulsa «Guardar cambios».",
    "En «Resumen», lee cada paso de arriba hacia abajo.",
    "Toca «Sí» o «No» en la columna «Aplica» para ver la ganancia sin ese rubro. Pulsa «Descartar cambios» para volver o «Guardar cambios» para dejarlo así.",
@@ -8209,7 +8209,7 @@
    "Aquí solo se anota lo planificado. Lo ejecutado sale solo de los registros del módulo."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Cosecha y finanzas › Planificación › Planificación de producción y venta y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Cosecha y finanzas › Planificación › Planificación de producción y venta y elige la «Empresa».",
    "Pulsa «Nuevo plan», escribe el nombre, la fecha inicial y la fecha final, y elige de dónde salen las cantidades: lo ejecutado en el periodo anterior, otro plan o ninguna.",
    "En «Producción planificada» y «Venta planificada» usa el lápiz para cambiar la cantidad, el precio o las fechas de una línea, o agrega otra. Las fechas deben quedar dentro del plan.",
    "Pulsa «Comparar con lo ejecutado» para ver cómo va el plan."
@@ -8264,7 +8264,7 @@
    "La diferencia de venta se separa en lo que viene de la cantidad y lo que viene del precio."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Procesos › Planificado contra ejecutado y elige el «Plan».",
+   "Entra a Administración de Cultivos › Procesos › Planificado contra ejecutado y elige el «Plan».",
    "Si quieres ver solo una parte, cambia la fecha inicial y la final: lo planificado se toma en proporción a los días de cada línea.",
    "Recorre Resumen, Producción, Ventas, Por lote, Avance por fecha y Todos los planes, en resumido, detallado o gráficas."
   ],
@@ -8313,7 +8313,7 @@
    "Con lo entregado se calcula, si se desea, la comisión de cada persona. No genera pólizas ni pagos de nómina."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Cosecha y finanzas › Finanzas del cultivo › Entregas y comisiones y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Cosecha y finanzas › Finanzas del cultivo › Entregas y comisiones y elige la «Empresa».",
    "En «Por entregar» pulsa «Entregar» en la venta del cliente. También está en la lista de ventas, con el botón de la firma.",
    "Revisa las cantidades: si se entrega solo una parte, escribe esa cantidad y el resto queda por entregar.",
    "Escribe el nombre de quien recibe y pásale el celular para que firme con el dedo. Con «Huella», pone su huella con tinta en un papel y se le toma la fotografía.",
@@ -8384,7 +8384,7 @@
    "Son las mismas existencias del módulo Inventarios: lo que se registra allí o aquí se ve en los dos lugares."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Consultas › Inventarios › Inventario de productos y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Consultas › Inventarios › Inventario de productos y elige la «Empresa».",
    "Cambia de ficha para ver cada tipo de producto y abre «Gráficas» para compararlos."
   ],
   "elementos": [
@@ -8419,7 +8419,7 @@
    "Avisa lo que está debajo del mínimo."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Consultas › Inventarios › Inventario de suministros y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Consultas › Inventarios › Inventario de suministros y elige la «Empresa».",
    "Filtra por bodega, clase o proveedor."
   ],
   "elementos": [
@@ -8453,7 +8453,7 @@
    "Cada movimiento de plantas y fruta de un lote, de la siembra a la venta, con su saldo y su costo."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Consultas › Kardex › Kardex de producción y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Consultas › Kardex › Kardex de producción y elige la «Empresa».",
    "Elige el periodo y, si quieres, un solo producto o lote."
   ],
   "elementos": [
@@ -8493,7 +8493,7 @@
    "Entradas, salidas y saldo de cada producto en cantidad y en quetzales."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Consultas › Kardex › Kardex con costos y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Consultas › Kardex › Kardex con costos y elige la «Empresa».",
    "Elige el periodo y el producto, y revisa el saldo inicial, los movimientos y el saldo final."
   ],
   "elementos": [
@@ -8533,7 +8533,7 @@
    "El mismo kardex solo con cantidades, para quien no debe ver costos."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Consultas › Kardex › Kardex sin costos y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Consultas › Kardex › Kardex sin costos y elige la «Empresa».",
    "Úsalo para comparar lo que dice el sistema con el conteo físico."
   ],
   "elementos": [
@@ -8575,7 +8575,7 @@
    "Lo vendido o comprado al crédito también sale en las antigüedades de saldos de Ventas y Compras, y en el flujo de caja."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Consultas › Finanzas y nómina › Operaciones financieras y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Consultas › Finanzas y nómina › Operaciones financieras y elige la «Empresa».",
    "Elige el periodo y filtra por operación, tercero o situación en Contabilidad.",
    "Haz clic en una fila para ver sus enlaces.",
    "En «Enlace con el sistema» revisa cuántas tienen póliza y cuántas están pendientes."
@@ -8625,7 +8625,7 @@
    "Muestra cuánto se cargó a cada lote y etapa."
   ],
   "pasos": [
-   "Entra a Cultivo de Tomate › Consultas › Finanzas y nómina › Nóminas aplicadas y elige la «Empresa».",
+   "Entra a Administración de Cultivos › Consultas › Finanzas y nómina › Nóminas aplicadas y elige la «Empresa».",
    "Haz clic en una nómina para ver a su personal.",
    "En «A qué se cargó» revisa el costo que recibió cada destino."
   ],
@@ -8670,7 +8670,7 @@
   "puntos": [
    "La pestaña «Asignar personal» tiene tres partes: los tipos de actividad, el Maestro con las naves o invernaderos y sus lotes, y el Detalle con el personal de producción.",
    "Asignación de personal por actividad (Cosecha y finanzas › Planificación) lleva cada tipo de actividad como si fuera un producto: a la izquierda están los tipos y a la derecha, por fecha, los empleados asignados con su hora de inicio, su hora de salida, las horas y su acumulado.",
-   "En Avícola se asigna a una nave y su lote; en Cultivo, a un invernadero y su lote. En los dos se indica el área de trabajo."
+   "En Administración Avícola se asigna a una nave y su lote; en Cultivo, a un invernadero y su lote. En los dos se indica el área de trabajo."
   ],
   "pasos": [
    "Elige el tipo de actividad. En el Maestro presiona «Cargar» y marca las naves o invernaderos con uno o varios lotes.",

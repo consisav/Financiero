@@ -1,4 +1,4 @@
-// Cultivo de Tomate: cálculo de ventas, compras contra ventas y ganancia neta (script 744).
+// Administración de Cultivos: cálculo de ventas, compras contra ventas y ganancia neta (script 744).
 //   Un solo motor: cada venta lleva el costo de los kilos que vendió, así las tres pantallas dan la misma ganancia.
 //   Lote cerrado: todo su costo se reparte entre lo que vendió. Lote en producción: costo esperado por kilo × kilos vendidos.
 (function () {

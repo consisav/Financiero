@@ -1,4 +1,4 @@
-// Cultivo de Tomate: cálculo de costos. Reparte lo gastado en cada lote por tipo de cultivo, lote, invernadero, fase y clase de costo,
+// Administración de Cultivos: cálculo de costos. Reparte lo gastado en cada lote por tipo de cultivo, lote, invernadero, fase y clase de costo,
 // resumido, detallado con sus registros y en gráficas. Cada costo se cuenta una sola vez, así todas las pestañas suman lo mismo.
 (function () {
   const C = window.CRE, U = window.CUL, { esc, num, r2, Q, icono, boton, hoy } = C, { cap, dia, ent, dec, rpc, pantalla, chip } = U;

@@ -5,7 +5,7 @@
    "La capacidad sirve para avisar cuando hay exceso de aves."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Granja › Datos de las naves y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Granja › Datos de las naves y elige la «Empresa».",
    "Pulsa «Nuevo» y escribe el código, el nombre y la capacidad.",
    "Escribe directamente en la fila: cada cambio se guarda al salir del campo."
   ],
@@ -41,7 +41,7 @@
    "Guarda las granjas donde están las naves, con su dirección, registro sanitario y responsable."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Granja › Granjas y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Granja › Granjas y elige la «Empresa».",
    "Pulsa «Nuevo» y escribe el nombre de la granja.",
    "Abre cada nave y elige su granja."
   ],
@@ -77,7 +77,7 @@
    "Las frecuencias que trae son una referencia: ajústalas con tu veterinario."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Granja › Procesos y puntos de control y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Granja › Procesos y puntos de control y elige la «Empresa».",
    "Pulsa «Cargar catálogos base» la primera vez.",
    "Escribe los puntos de control separados por punto y coma.",
    "Deja vacíos los días si el proceso solo se hace cuando hace falta."
@@ -113,7 +113,7 @@
    "Líneas o razas de gallina y el color de su huevo."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Granja › Líneas de aves y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Granja › Líneas de aves y elige la «Empresa».",
    "Agrega la línea que compras y elige el color del huevo."
   ],
   "elementos": [
@@ -148,7 +148,7 @@
    "Los avisos comparan cada parvada contra esta curva."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Granja › Curva de postura y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Granja › Curva de postura y elige la «Empresa».",
    "Elige la línea de aves y corrige las metas con la guía de tu proveedor de pollitas."
   ],
   "elementos": [
@@ -182,7 +182,7 @@
    "Sensores, ventiladores, comederos y alarmas de cada nave, con su próximo servicio."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Granja › Equipos y sensores y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Granja › Equipos y sensores y elige la «Empresa».",
    "Registra el equipo, su nave y la fecha de su próximo servicio."
   ],
   "elementos": [
@@ -218,7 +218,7 @@
    "La proteína, la energía y el calcio permiten revisar las fórmulas."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Alimento y sanidad › Materias primas e insumos y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Alimento y sanidad › Materias primas e insumos y elige la «Empresa».",
    "Agrega el producto, su clase y su unidad.",
    "Copia la proteína, la energía y el calcio del análisis o de la etiqueta."
   ],
@@ -253,7 +253,7 @@
    "Etapas de alimentación por semana de edad, con lo que debe aportar cada alimento."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Alimento y sanidad › Etapas de alimentación y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Alimento y sanidad › Etapas de alimentación y elige la «Empresa».",
    "Revisa las semanas y los límites de cada etapa con tu nutricionista."
   ],
   "elementos": [
@@ -287,7 +287,7 @@
    "Vacunas, tratamientos y visitas que se programan a cada parvada según su edad."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Alimento y sanidad › Plan sanitario y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Alimento y sanidad › Plan sanitario y elige la «Empresa».",
    "Ajusta el plan con tu veterinario antes de ingresar la primera parvada."
   ],
   "elementos": [
@@ -322,7 +322,7 @@
    "No sustituye al veterinario: él decide el diagnóstico y los medicamentos."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Alimento y sanidad › Enfermedades de las aves y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Alimento y sanidad › Enfermedades de las aves y elige la «Empresa».",
    "Marca las que deben avisarse a la autoridad de sanidad animal."
   ],
   "elementos": [
@@ -356,7 +356,7 @@
    "Tamaños de huevo (mini, pequeño, mediano, grande y jumbo) con su rango de gramos y su precio."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Venta y contabilidad › Tamaños de huevo y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Venta y contabilidad › Tamaños de huevo y elige la «Empresa».",
    "Cambia los rangos a los que usa tu clasificadora.",
    "Escribe el precio que se propone al vender."
   ],
@@ -392,7 +392,7 @@
    "«Días de descanso de la nave» es el tiempo sin aves después de sacar una parvada; cada nave puede tener el suyo."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Venta y contabilidad › Parámetros generales y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Venta y contabilidad › Parámetros generales y elige la «Empresa».",
    "Revisa el IVA, los huevos por cartón y la semana de descarte.",
    "Define los rangos de temperatura, humedad, amoníaco y CO₂."
   ],
@@ -427,7 +427,7 @@
    "Cuenta contable de cada concepto: compras, inventario, ventas, IVA, costo y depreciación."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Venta y contabilidad › Cuentas contables y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Venta y contabilidad › Cuentas contables y elige la «Empresa».",
    "Elige la cuenta de cada renglón con tu contador."
   ],
   "elementos": [
@@ -463,7 +463,7 @@
    "Avisa si cae la postura, sube la mortalidad, cambia el consumo, el ambiente sale de rango o hay procesos atrasados."
   ],
   "pasos": [
-   "Entra a Avícola › Granja y aves › Granja › Tablero de la granja y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Granja › Tablero de la granja y elige la «Empresa».",
    "Toca un aviso para ir a la pantalla donde se resuelve.",
    "Marca un aviso como atendido cuando ya lo revisaste."
   ],
@@ -499,7 +499,7 @@
    "Con este registro se calculan la postura, el consumo y el costo por ave."
   ],
   "pasos": [
-   "Entra a Avícola › Granja y aves › Granja › Registro diario y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Granja › Registro diario y elige la «Empresa».",
    "Elige la fecha y escribe lo de cada nave en su fila.",
    "Pulsa «Guardar el día»: las aves muertas y el alimento se descuentan solos."
   ],
@@ -535,7 +535,7 @@
    "El reparto de tamaños puede proponerse según el peso promedio del huevo."
   ],
   "pasos": [
-   "Entra a Avícola › Granja y aves › Granja › Clasificación de huevo y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Granja › Clasificación de huevo y elige la «Empresa».",
    "Pulsa «Clasificar», elige la nave y escribe los huevos de cada tamaño.",
    "Usa «Merma o ajuste» para sacar el huevo dañado de la bodega."
   ],
@@ -571,7 +571,7 @@
    "Si la nave está en descanso sanitario, el sistema lo avisa al ingresar aves."
   ],
   "pasos": [
-   "Entra a Avícola › Granja y aves › Granja › Parvadas y aves y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Granja › Parvadas y aves y elige la «Empresa».",
    "Pulsa «Nueva parvada» y anota la línea, la fecha de nacimiento, las aves y el valor de la compra.",
    "Usa «Mover o descartar» para trasladarlas a otra nave."
   ],
@@ -608,7 +608,7 @@
    "El color del borde indica si hay avisos: rojo es urgente y ámbar es por atender."
   ],
   "pasos": [
-   "Entra a Avícola › Granja y aves › Naves avícolas y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Naves avícolas y elige la «Empresa».",
    "Pulsa «Nueva nave» y anota su granja, sistema, medidas y capacidad.",
    "Toca una nave para abrir su ficha.",
    "Pulsa «Registrar proceso» para anotar lo que se hizo."
@@ -674,7 +674,7 @@
    "Si un punto no se cumple, pide la acción correctiva y queda pendiente hasta corregirlo."
   ],
   "pasos": [
-   "Entra a Avícola › Granja y aves › Naves avícolas › Bitácora de procesos y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Naves avícolas › Bitácora de procesos y elige la «Empresa».",
    "En «Qué toca» pulsa el botón de la fila para registrar el proceso.",
    "Marca «Todo se cumplió» o elige el resultado de cada punto.",
    "Anota quién lo hizo y quién lo supervisó, y guarda.",
@@ -729,7 +729,7 @@
    "Usa los registros de la bitácora y las muestras de laboratorio: no se anotan dos veces."
   ],
   "pasos": [
-   "Entra a Avícola › Granja y aves › Naves avícolas › Bioseguridad y calidad y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Naves avícolas › Bioseguridad y calidad y elige la «Empresa».",
    "Elige el periodo y, si quieres, una nave.",
    "Abre «No conformidades» y anota la corrección de las pendientes."
   ],
@@ -783,7 +783,7 @@
    "El personal de oficina también puede dedicar parte de su tiempo a ventas o a administración de la granja: ese costo se resta en Ganancia neta."
   ],
   "pasos": [
-   "Entra a Avícola › Granja y aves › Naves avícolas › Personal de las naves y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Naves avícolas › Personal de las naves y elige la «Empresa».",
    "En Nóminas › Empleados elige el área «Producción avícola» para cada persona.",
    "Pulsa «Anotar horas» y elige la persona, la nave y el proceso.",
    "En «Nóminas», un administrador pulsa «Cargar» cuando la nómina ya está aprobada.",
@@ -821,7 +821,7 @@
    "Galería de naves, aves, huevo, equipos, limpieza y sanidad."
   ],
   "pasos": [
-   "Entra a Avícola › Granja y aves › Naves avícolas › Fotografías de las naves y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Naves avícolas › Fotografías de las naves y elige la «Empresa».",
    "Abre una nave y pulsa «Fotografías» para agregarlas desde el teléfono o la computadora.",
    "Usa los filtros para ver las de una nave o de una clase."
   ],
@@ -857,7 +857,7 @@
    "Compara la postura de 7 días antes y después de cada caso."
   ],
   "pasos": [
-   "Entra a Avícola › Granja y aves › Cuidado de las aves › Enfermedades y muestras y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Cuidado de las aves › Enfermedades y muestras y elige la «Empresa».",
    "Pulsa «Nuevo caso», elige la nave y escribe los signos: el sistema sugiere a qué se parece.",
    "Pulsa «Tomar muestra» y anota el resultado cuando llegue.",
    "Cierra el caso y escribe cómo terminó."
@@ -895,7 +895,7 @@
    "Los tratamientos guardan sus días de retiro."
   ],
   "pasos": [
-   "Entra a Avícola › Granja y aves › Cuidado de las aves › Sanidad y vacunas y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Cuidado de las aves › Sanidad y vacunas y elige la «Empresa».",
    "Pulsa «Marcar como hecho» y elige el producto usado: se descuenta de la bodega."
   ],
   "elementos": [
@@ -930,7 +930,7 @@
    "Cada nave puede tener sus propios límites; si no, usa los de la granja."
   ],
   "pasos": [
-   "Entra a Avícola › Granja y aves › Cuidado de las aves › Ambiente y equipos y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Cuidado de las aves › Ambiente y equipos y elige la «Empresa».",
    "Pulsa «Anotar lectura» o conecta un sensor con su clave."
   ],
   "elementos": [
@@ -965,7 +965,7 @@
    "El filtro «Proveedor» muestra solo lo de uno; si no eliges, salen todos."
   ],
   "pasos": [
-   "Entra a Avícola › Alimento y ventas › Alimento › Compras y gastos y elige la «Empresa».",
+   "Entra a Administración Avícola › Alimento y ventas › Alimento › Compras y gastos y elige la «Empresa».",
    "Pulsa «Comprar productos» para lo que entra a bodega o «Gasto» para energía, agua y servicios.",
    "Elige la nave si el gasto es de una sola; sin nave se reparte entre todas las aves."
   ],
@@ -1001,7 +1001,7 @@
    "Revisa la proteína, la energía y el calcio contra lo que pide la etapa."
   ],
   "pasos": [
-   "Entra a Avícola › Alimento y ventas › Alimento › Fórmulas y mezclas y elige la «Empresa».",
+   "Entra a Administración Avícola › Alimento y ventas › Alimento › Fórmulas y mezclas y elige la «Empresa».",
    "Crea la fórmula hasta sumar 100 %.",
    "Pulsa «Mezclar» y escribe las libras: la materia prima se descuenta y el alimento entra a bodega."
   ],
@@ -1036,7 +1036,7 @@
    "Existencia, costo y Kardex de materia prima, alimento y huevo."
   ],
   "pasos": [
-   "Entra a Avícola › Alimento y ventas › Alimento › Existencias y Kardex y elige la «Empresa».",
+   "Entra a Administración Avícola › Alimento y ventas › Alimento › Existencias y Kardex y elige la «Empresa».",
    "Elige un producto para ver sus entradas y salidas.",
    "Usa «Conteo físico» para corregir la existencia con lo contado."
   ],
@@ -1072,7 +1072,7 @@
    "Cada venta y cada cobro lleva su forma: contado, transferencia, cheque, tarjeta de crédito o débito, depósito, pago en línea o crédito. Con ella se separa lo recibido en los reportes y en el cierre."
   ],
   "pasos": [
-   "Entra a Avícola › Alimento y ventas › Ventas y elige la «Empresa».",
+   "Entra a Administración Avícola › Alimento y ventas › Ventas y elige la «Empresa».",
    "Elige qué vendes, el cliente y la forma de pago.",
    "Escribe las cantidades: el precio se propone y la existencia se descuenta al guardar."
   ],
@@ -1108,7 +1108,7 @@
    "Cada venta y cada cobro lleva su forma: contado, transferencia, cheque, tarjeta de crédito o débito, depósito, pago en línea o crédito. Con ella se separa lo recibido en los reportes y en el cierre."
   ],
   "pasos": [
-   "Entra a Avícola › Alimento y ventas › Ventas › Cobros y pagos y elige la «Empresa».",
+   "Entra a Administración Avícola › Alimento y ventas › Ventas › Cobros y pagos y elige la «Empresa».",
    "Pulsa «Cobrar» o «Pagar» en la fila y escribe el valor y la forma."
   ],
   "elementos": [
@@ -1143,7 +1143,7 @@
    "Incluye alimento, mano de obra, sanidad, energía, desgaste de las aves y depreciación."
   ],
   "pasos": [
-   "Entra a Avícola › Procesos › Costos y ganancia › Costos de producción y elige la «Empresa».",
+   "Entra a Administración Avícola › Procesos › Costos y ganancia › Costos de producción y elige la «Empresa».",
    "Elige el rango de fechas y la ficha."
   ],
   "elementos": [
@@ -1178,7 +1178,7 @@
    "Resta por separado la nómina de ventas y la de administración; la nómina de las naves ya está en la mano de obra."
   ],
   "pasos": [
-   "Entra a Avícola › Procesos › Costos y ganancia › Ganancia neta avícola y elige la «Empresa».",
+   "Entra a Administración Avícola › Procesos › Costos y ganancia › Ganancia neta avícola y elige la «Empresa».",
    "Confirma el régimen y las tasas de ISR con tu contador.",
    "Cambia el escenario para ver cómo queda la ganancia.",
    "Abre «Por venta» para ver el costo y la nómina que le tocan a cada venta."
@@ -1215,7 +1215,7 @@
    "La venta se muestra sin IVA; el IVA va en su propia columna."
   ],
   "pasos": [
-   "Entra a Avícola › Procesos › Costos y ganancia › Cálculo de ventas avícolas y elige la «Empresa».",
+   "Entra a Administración Avícola › Procesos › Costos y ganancia › Cálculo de ventas avícolas y elige la «Empresa».",
    "Elige el rango de fechas y la ficha.",
    "Pulsa «Calcular una venta» y escribe los cartones para ver el total, el IVA y la ganancia. No guarda nada."
   ],
@@ -1251,7 +1251,7 @@
    "«Ventas menos lo comprado» incluye la inversión y lo que sigue en bodega; «Ganancia de producción» solo resta el costo del periodo."
   ],
   "pasos": [
-   "Entra a Avícola › Procesos › Costos y ganancia › Compras contra ventas avícolas y elige la «Empresa».",
+   "Entra a Administración Avícola › Procesos › Costos y ganancia › Compras contra ventas avícolas y elige la «Empresa».",
    "Elige el rango de fechas y, si quieres, un proveedor.",
    "Abre «Rentabilidad por nave» para ver cuál deja más."
   ],
@@ -1286,7 +1286,7 @@
    "Pólizas de compras, ventas, pagos y costos del mes, y lo que falta por contabilizar."
   ],
   "pasos": [
-   "Entra a Avícola › Procesos › Contabilidad › Contabilización avícola y elige la «Empresa».",
+   "Entra a Administración Avícola › Procesos › Contabilidad › Contabilización avícola y elige la «Empresa».",
    "Revisa el motivo de lo pendiente y asigna la cuenta que falte.",
    "Pulsa «Contabilizar pendientes» para generar las pólizas pendientes."
   ],
@@ -1321,7 +1321,7 @@
    "Compara naves y aves contra su curva y por lo que dejan."
   ],
   "pasos": [
-   "Entra a Avícola › Consultas › Análisis › Rendimiento por nave y elige la «Empresa».",
+   "Entra a Administración Avícola › Consultas › Análisis › Rendimiento por nave y elige la «Empresa».",
    "Elige el periodo y toca una nave para ver el detalle."
   ],
   "elementos": [
@@ -1356,7 +1356,7 @@
    "Es una estimación con la curva y los precios actuales."
   ],
   "pasos": [
-   "Entra a Avícola › Consultas › Análisis › Proyección y descarte y elige la «Empresa».",
+   "Entra a Administración Avícola › Consultas › Análisis › Proyección y descarte y elige la «Empresa».",
    "Elige las semanas a proyectar."
   ],
   "elementos": [
@@ -1391,7 +1391,7 @@
    "Supone que sale primero el huevo más antiguo de cada tamaño y color."
   ],
   "pasos": [
-   "Entra a Avícola › Consultas › Análisis › Trazabilidad del huevo y elige la «Empresa».",
+   "Entra a Administración Avícola › Consultas › Análisis › Trazabilidad del huevo y elige la «Empresa».",
    "Toca una venta para ver toda su historia.",
    "Pulsa «Simular un retiro», elige la nave y las fechas, y tendrás los clientes por avisar."
   ],
@@ -1426,7 +1426,7 @@
    "Todos los reportes de la granja, con los mismos filtros y listos para imprimir."
   ],
   "pasos": [
-   "Entra a Avícola › Reportes y gráficas › Reportes › Reportes avícolas y elige la «Empresa».",
+   "Entra a Administración Avícola › Reportes y gráficas › Reportes › Reportes avícolas y elige la «Empresa».",
    "Elige el reporte, las fechas y la nave.",
    "Pulsa «PDF» o «Excel»."
   ],
@@ -1463,7 +1463,7 @@
    "Compara cada respuesta con su límite y decide si cumple. Si falla, pide la acción correctiva."
   ],
   "pasos": [
-   "Entra a Avícola › Granja y aves › Naves avícolas › Documentos de calidad avícola y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Naves avícolas › Documentos de calidad avícola y elige la «Empresa».",
    "Toca una etapa para ver solo sus documentos.",
    "Pulsa «Llenar» en el renglón, revisa lo que ya viene y completa lo que falta.",
    "Imprime el documento, fírmalo y adjunta la copia desde «Ver».",
@@ -1501,7 +1501,7 @@
    "Guarda los formatos de calidad con sus puntos, límites, frecuencia y a qué se aplican."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Alimento y sanidad › Formatos de calidad avícola y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Alimento y sanidad › Formatos de calidad avícola y elige la «Empresa».",
    "Pulsa «Cargar los de partida» si la lista está vacía.",
    "Agrega puntos de sí o no, número, texto, fecha o lista, y su límite.",
    "Desactiva el formato que no uses: lo emitido se conserva."
@@ -1537,7 +1537,7 @@
    "Lista los papeles que pide cada destino: mercado local, Centroamérica u otro país."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Venta y contabilidad › Requisitos por destino y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Venta y contabilidad › Requisitos por destino y elige la «Empresa».",
    "Pulsa «Nuevo», elige el destino, escribe el documento y quién lo emite.",
    "Marca «Obligatorio» si sin ese papel no puede salir el despacho."
   ],
@@ -1575,7 +1575,7 @@
    "No mueve existencias: el huevo sale de la bodega con la venta."
   ],
   "pasos": [
-   "Entra a Avícola › Alimento y ventas › Ventas › Empaque y despacho y elige la «Empresa».",
+   "Entra a Administración Avícola › Alimento y ventas › Ventas › Empaque y despacho y elige la «Empresa».",
    "En «Ventas por despachar» elige la venta y pulsa «Crear el despacho».",
    "Completa el transporte y marca los papeles del destino.",
    "Pulsa «Despachar» cuando salga y «Registrar entrega» cuando llegue."
@@ -1612,7 +1612,7 @@
    "Guarda los movimientos y el historial de cada nave, con sus días de descanso."
   ],
   "pasos": [
-   "Entra a Avícola › Granja y aves › Naves avícolas › Ubicación y traslado de aves y elige la «Empresa».",
+   "Entra a Administración Avícola › Granja y aves › Naves avícolas › Ubicación y traslado de aves y elige la «Empresa».",
    "Pulsa «Trasladar o descartar», elige la nave y escribe cuántas aves se mueven.",
    "Revisa «Historial por nave» antes de recibir otra parvada."
   ],
@@ -1648,7 +1648,7 @@
    "Las cifras son las mismas de Costos de producción y de la póliza del mes."
   ],
   "pasos": [
-   "Entra a Avícola › Procesos › Costos y ganancia › Cálculo de costos avícolas y elige la «Empresa».",
+   "Entra a Administración Avícola › Procesos › Costos y ganancia › Cálculo de costos avícolas y elige la «Empresa».",
    "Elige las fechas y toca una tarjeta de arriba.",
    "Cambia entre «Resumido», «Detallado» y «Gráficas».",
    "Elige una nave o parvada para ver solo su costo, con su parte de lo general."
@@ -1686,7 +1686,7 @@
    "El flujo por mes muestra lo cobrado y lo pagado de verdad, con IVA."
   ],
   "pasos": [
-   "Entra a Avícola › Procesos › Costos y ganancia › Finanzas por etapa y elige la «Empresa».",
+   "Entra a Administración Avícola › Procesos › Costos y ganancia › Finanzas por etapa y elige la «Empresa».",
    "Elige las fechas y la vista que quieres comparar.",
    "Pulsa «Gráficas» para ver dónde se gasta más."
   ],
@@ -1722,7 +1722,7 @@
    "La depreciación y el desgaste de las parvadas entran solos al costo."
   ],
   "pasos": [
-   "Entra a Avícola › Procesos › Costos y ganancia › Inversiones y depreciación y elige la «Empresa».",
+   "Entra a Administración Avícola › Procesos › Costos y ganancia › Inversiones y depreciación y elige la «Empresa».",
    "Pulsa «Registrar inversión», escribe el costo y los meses de vida.",
    "Toca un renglón para ver su documento."
   ],
@@ -1757,7 +1757,7 @@
    "Reúne los reportes de dinero: costo por nave, resumen por mes, compras y cuentas."
   ],
   "pasos": [
-   "Entra a Avícola › Reportes y gráficas › Reportes por tema › Reportes de costos avícolas y elige la «Empresa».",
+   "Entra a Administración Avícola › Reportes y gráficas › Reportes por tema › Reportes de costos avícolas y elige la «Empresa».",
    "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
   ],
   "elementos": [
@@ -1791,7 +1791,7 @@
    "Reúne consumo, mezclas, existencia de bodega y compras de alimento y materiales."
   ],
   "pasos": [
-   "Entra a Avícola › Reportes y gráficas › Reportes por tema › Reportes de alimento y materiales y elige la «Empresa».",
+   "Entra a Administración Avícola › Reportes y gráficas › Reportes por tema › Reportes de alimento y materiales y elige la «Empresa».",
    "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
   ],
   "elementos": [
@@ -1825,7 +1825,7 @@
    "Reúne producción, bitácora, procesos que tocan y horas del personal."
   ],
   "pasos": [
-   "Entra a Avícola › Reportes y gráficas › Reportes por tema › Reportes de producción y procesos y elige la «Empresa».",
+   "Entra a Administración Avícola › Reportes y gráficas › Reportes por tema › Reportes de producción y procesos y elige la «Empresa».",
    "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
   ],
   "elementos": [
@@ -1859,7 +1859,7 @@
    "Reúne ocupación, descanso, producción por nave y salida de aves."
   ],
   "pasos": [
-   "Entra a Avícola › Reportes y gráficas › Reportes por tema › Reportes de naves y aves y elige la «Empresa».",
+   "Entra a Administración Avícola › Reportes y gráficas › Reportes por tema › Reportes de naves y aves y elige la «Empresa».",
    "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
   ],
   "elementos": [
@@ -1893,7 +1893,7 @@
    "Reúne vacunas, enfermedades, muestras y mortalidad."
   ],
   "pasos": [
-   "Entra a Avícola › Reportes y gráficas › Reportes por tema › Reportes de sanidad y elige la «Empresa».",
+   "Entra a Administración Avícola › Reportes y gráficas › Reportes por tema › Reportes de sanidad y elige la «Empresa».",
    "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
   ],
   "elementos": [
@@ -1927,7 +1927,7 @@
    "Reúne clasificación, existencia de huevo, ventas y cobros."
   ],
   "pasos": [
-   "Entra a Avícola › Reportes y gráficas › Reportes por tema › Reportes de huevo y ventas y elige la «Empresa».",
+   "Entra a Administración Avícola › Reportes y gráficas › Reportes por tema › Reportes de huevo y ventas y elige la «Empresa».",
    "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
   ],
   "elementos": [
@@ -1961,7 +1961,7 @@
    "Reúne documentos emitidos y por llenar, acciones correctivas y despachos."
   ],
   "pasos": [
-   "Entra a Avícola › Reportes y gráficas › Reportes por tema › Reportes de calidad y despacho y elige la «Empresa».",
+   "Entra a Administración Avícola › Reportes y gráficas › Reportes por tema › Reportes de calidad y despacho y elige la «Empresa».",
    "Elige el reporte y las fechas, y pulsa «PDF» o «Excel»."
   ],
   "elementos": [
@@ -1996,7 +1996,7 @@
    "Aquí solo se anota lo planificado. Lo ejecutado sale solo de los registros del módulo."
   ],
   "pasos": [
-   "Entra a Avícola › Alimento y ventas › Planificación › Planificación de producción y venta y elige la «Empresa».",
+   "Entra a Administración Avícola › Alimento y ventas › Planificación › Planificación de producción y venta y elige la «Empresa».",
    "Pulsa «Nuevo plan», escribe el nombre, la fecha inicial y la fecha final, y elige de dónde salen las cantidades: lo ejecutado en el periodo anterior, otro plan o ninguna.",
    "En «Producción planificada» y «Venta planificada» usa el lápiz para cambiar la cantidad, el precio o las fechas de una línea, o agrega otra. Las fechas deben quedar dentro del plan.",
    "Pulsa «Comparar con lo ejecutado» para ver cómo va el plan."
@@ -2051,7 +2051,7 @@
    "La diferencia de venta se separa en lo que viene de la cantidad y lo que viene del precio."
   ],
   "pasos": [
-   "Entra a Avícola › Procesos › Planificado contra ejecutado y elige el «Plan».",
+   "Entra a Administración Avícola › Procesos › Planificado contra ejecutado y elige el «Plan».",
    "Si quieres ver solo una parte, cambia la fecha inicial y la final: lo planificado se toma en proporción a los días de cada línea.",
    "Recorre Resumen, Producción, Ventas, Por nave, Avance por fecha y Todos los planes, en resumido, detallado o gráficas."
   ],
@@ -2098,7 +2098,7 @@
    "Clasifica el concentrado que mezclas o compras: inicio, crecimiento, postura, engorde, medicado y otros."
   ],
   "pasos": [
-   "Entra a Avícola › Catálogos › Tipos de concentrado y elige la «Empresa».",
+   "Entra a Administración Avícola › Catálogos › Tipos de concentrado y elige la «Empresa».",
    "Agrega o cambia los tipos. Cada concentrado lleva uno, y por él se agrupan existencias, ventas y Kardex."
   ],
   "elementos": [
@@ -2132,7 +2132,7 @@
    "Vende concentrado por quintal, saco o libra y lleva su inventario por tipo, con Kardex con costo y sin costo."
   ],
   "pasos": [
-   "Entra a Avícola › Alimento y ventas › Concentrados: venta y Kardex y elige la «Empresa».",
+   "Entra a Administración Avícola › Alimento y ventas › Concentrados: venta y Kardex y elige la «Empresa».",
    "Crea el concentrado, o cómpralo; si lo mezclas en la granja, sale de Fórmulas y mezclas.",
    "Pulsa «Vender concentrado», elige el cliente, la cantidad y la forma de cobro: la existencia se descuenta al guardar.",
    "Revisa el Kardex por tipo o por concentrado, con costo o sin costo."
@@ -2175,7 +2175,7 @@
    "El costo del alimento, la sanidad y el desgaste de las aves va en una sola póliza al terminar el mes, no en cada cierre de día."
   ],
   "pasos": [
-   "Entra a Avícola › Procesos › Cierre del día o periodo y elige la fecha inicial y la fecha final.",
+   "Entra a Administración Avícola › Procesos › Cierre del día o periodo y elige la fecha inicial y la fecha final.",
    "Revisa el resumen: producción, gastos por nave y tipo, ventas, cobros, y la comparación entre ventas y gastos.",
    "Escribe el efectivo contado. La diferencia queda anotada en el cierre; no genera póliza.",
    "Pulsa «Cerrar el periodo». Para corregir un día cerrado, un administrador reabre el cierre con su motivo."
@@ -2225,7 +2225,7 @@
    "Con lo entregado se calcula, si se desea, la comisión de cada persona. No genera pólizas ni pagos de nómina."
   ],
   "pasos": [
-   "Entra a Avícola › Alimento y ventas › Ventas › Entregas y comisiones y elige la «Empresa».",
+   "Entra a Administración Avícola › Alimento y ventas › Ventas › Entregas y comisiones y elige la «Empresa».",
    "En «Por entregar» pulsa «Entregar» en la venta del cliente. También está en la lista de ventas, con el botón de la firma.",
    "Revisa las cantidades: si se entrega solo una parte, escribe esa cantidad y el resto queda por entregar.",
    "Escribe el nombre de quien recibe y pásale el celular para que firme con el dedo. Con «Huella», pone su huella con tinta en un papel y se le toma la fotografía.",
@@ -2296,7 +2296,7 @@
    "Son las mismas existencias del módulo Inventarios: lo que se registra allí o aquí se ve en los dos lugares."
   ],
   "pasos": [
-   "Entra a Avícola › Consultas › Inventarios › Inventario de productos y elige la «Empresa».",
+   "Entra a Administración Avícola › Consultas › Inventarios › Inventario de productos y elige la «Empresa».",
    "Cambia de ficha para ver cada tipo de producto y abre «Gráficas» para compararlos."
   ],
   "elementos": [
@@ -2331,7 +2331,7 @@
    "Avisa lo que está debajo del mínimo."
   ],
   "pasos": [
-   "Entra a Avícola › Consultas › Inventarios › Inventario de suministros y elige la «Empresa».",
+   "Entra a Administración Avícola › Consultas › Inventarios › Inventario de suministros y elige la «Empresa».",
    "Filtra por bodega, clase o proveedor."
   ],
   "elementos": [
@@ -2365,7 +2365,7 @@
    "Cada entrada y salida de huevo y de aves, con su saldo."
   ],
   "pasos": [
-   "Entra a Avícola › Consultas › Kardex › Kardex de producción y elige la «Empresa».",
+   "Entra a Administración Avícola › Consultas › Kardex › Kardex de producción y elige la «Empresa».",
    "Elige el periodo y, si quieres, un solo producto o lote."
   ],
   "elementos": [
@@ -2405,7 +2405,7 @@
    "Entradas, salidas y saldo de cada producto en cantidad y en quetzales."
   ],
   "pasos": [
-   "Entra a Avícola › Consultas › Kardex › Kardex con costos y elige la «Empresa».",
+   "Entra a Administración Avícola › Consultas › Kardex › Kardex con costos y elige la «Empresa».",
    "Elige el periodo y el producto, y revisa el saldo inicial, los movimientos y el saldo final."
   ],
   "elementos": [
@@ -2445,7 +2445,7 @@
    "El mismo kardex solo con cantidades, para quien no debe ver costos."
   ],
   "pasos": [
-   "Entra a Avícola › Consultas › Kardex › Kardex sin costos y elige la «Empresa».",
+   "Entra a Administración Avícola › Consultas › Kardex › Kardex sin costos y elige la «Empresa».",
    "Úsalo para comparar lo que dice el sistema con el conteo físico."
   ],
   "elementos": [
@@ -2487,7 +2487,7 @@
    "Lo vendido o comprado al crédito también sale en las antigüedades de saldos de Ventas y Compras, y en el flujo de caja."
   ],
   "pasos": [
-   "Entra a Avícola › Consultas › Finanzas y nómina › Operaciones financieras y elige la «Empresa».",
+   "Entra a Administración Avícola › Consultas › Finanzas y nómina › Operaciones financieras y elige la «Empresa».",
    "Elige el periodo y filtra por operación, tercero o situación en Contabilidad.",
    "Haz clic en una fila para ver sus enlaces.",
    "En «Enlace con el sistema» revisa cuántas tienen póliza y cuántas están pendientes."
@@ -2537,7 +2537,7 @@
    "Muestra cuánto se cargó a las naves, a ventas y a administración."
   ],
   "pasos": [
-   "Entra a Avícola › Consultas › Finanzas y nómina › Nóminas aplicadas y elige la «Empresa».",
+   "Entra a Administración Avícola › Consultas › Finanzas y nómina › Nóminas aplicadas y elige la «Empresa».",
    "Haz clic en una nómina para ver a su personal.",
    "En «A qué se cargó» revisa el costo que recibió cada destino."
   ],
@@ -2582,7 +2582,7 @@
   "puntos": [
    "La pestaña «Asignar personal» tiene tres partes: los tipos de actividad, el Maestro con las naves o invernaderos y sus lotes, y el Detalle con el personal de producción.",
    "Asignación de personal por actividad (Alimento y ventas › Planificación) lleva cada tipo de actividad como si fuera un producto: a la izquierda están los tipos y a la derecha, por fecha, los empleados asignados con su hora de inicio, su hora de salida, las horas y su acumulado.",
-   "En Avícola se asigna a una nave y su lote; en Cultivo, a un invernadero y su lote. En los dos se indica el área de trabajo."
+   "En Administración Avícola se asigna a una nave y su lote; en Cultivo, a un invernadero y su lote. En los dos se indica el área de trabajo."
   ],
   "pasos": [
    "Elige el tipo de actividad. En el Maestro presiona «Cargar» y marca las naves o invernaderos con uno o varios lotes.",

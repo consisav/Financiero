@@ -1,4 +1,4 @@
-// Cultivo de Tomate (script 742): personal de la finca, tareas de cada día y nóminas de producción en fincas.
+// Administración de Cultivos (script 742): personal de la finca, tareas de cada día y nóminas de producción en fincas.
 //   La nómina se calcula en Nóminas; aquí se provisiona, se paga desde el banco y se reparte entre los lotes según las horas de cada tarea.
 (function () {
   const C = window.CRE, U = window.CUL, N = window.NOM, { esc, num, r2, Q, boton, aviso, sumaDias, hoy } = C, { cap, dia, dec, rpc, leer, chip, ibtn, suma, grupo } = U;

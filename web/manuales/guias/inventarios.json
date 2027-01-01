@@ -10897,7 +10897,7 @@
    "Es un inventario aparte del de productos: tiene sus propias bodegas, sus propios productos y sus propios movimientos.",
    "Las plantas se administran por invernadero, cada uno con las fases que recibe.",
    "Los insumos y materiales se guardan en bodegas: fertilizantes, fitosanitarios, semilla, empaque, sanitización, riego y clima.",
-   "Solo aparece en las empresas que usan el módulo Cultivo de Tomate.",
+   "Solo aparece en las empresas que usan el módulo Administración de Cultivos.",
    "Si hay más renglones de los que caben, pasa de página con las flechas de abajo, o salta a un grupo con «Ir a». No hace falta desplazar la pantalla."
   ],
   "pasos": [

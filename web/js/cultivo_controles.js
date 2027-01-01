@@ -1,4 +1,4 @@
-// Cultivo de Tomate (script 731): fertilización por etapa, control de clima, sanitización e inocuidad, y sus catálogos.
+// Administración de Cultivos (script 731): fertilización por etapa, control de clima, sanitización e inocuidad, y sus catálogos.
 //   Los controles sanitarios siguen el Acuerdo Gubernativo 72-2003 (MAGA); el tomate es hortaliza fresca de alto riesgo.
 (function () {
   const C = window.CRE, U = window.CUL, { esc, num, r2, Q, icono, boton, aviso, sumaDias, diasEntre } = C, { cap, dia, ent, dec, rpc, leer, pantalla, chip, ibtn, suma, cat, lee, n1, sig, COD, NOM, ACT, PROD, productos } = U;

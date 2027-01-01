@@ -1,4 +1,4 @@
-// Cultivo de Tomate › Procesos del área externa e interna (script 738): catálogo, registro diario, supervisión y piloneras.
+// Administración de Cultivos › Procesos del área externa e interna (script 738): catálogo, registro diario, supervisión y piloneras.
 //   Cada proceso dice en qué días toca, cada cuánto y qué se anota. El tablero compara eso con el último registro de cada lote o finca.
 //   El servidor revisa cada dato contra su rango y guarda lo que quedó fuera.
 (function () {

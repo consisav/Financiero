@@ -3483,7 +3483,7 @@
  "Lista": "Liste",
  "Todos": "Alle",
  "Deja en la lista e imprime solo los artículos del proveedor elegido, o los que no tienen proveedor asignado. Al abrir vienen todos y se combina con el rango y con la casilla de existencia.": "Behält in der Liste und druckt nur die Artikel des gewählten Lieferanten oder die ohne zugeordneten Lieferanten. Beim Öffnen sind alle gewählt; kombinierbar mit dem Bereich und dem Bestandsfeld.",
- "Incluye los saldos al crédito de Cultivo de Tomate y Administración Avícola. Su número abre el módulo de donde vienen.": "Enthält offene Salden aus Tomatenanbau und Geflügelverwaltung. Ihre Nummer öffnet das Herkunftsmodul.",
+ "Incluye los saldos al crédito de Administración de Cultivos y Administración Avícola. Su número abre el módulo de donde vienen.": "Enthält offene Salden aus Anbauverwaltung und Geflügelverwaltung. Ihre Nummer öffnet das Herkunftsmodul.",
  "Dice qué formas de pago acepta la empresa en los recibos, cuánto cobra el banco, en cuántos días se acredita y cuánto se cobró con cada una.": "Zeigt, welche Zahlungsarten in Quittungen akzeptiert werden, die Bankgebühr, die Tage bis zur Gutschrift und die Einnahmen je Art.",
  "Entra a Facturación/Ventas › Catálogos › Formas de pago y elige {empresa} y las fechas.": "Öffnen Sie Fakturierung/Verkauf › Kataloge › Zahlungsarten und wählen Sie {empresa} und den Zeitraum.",
  "Con el lápiz cambia la comisión, los días o si está activa. Una forma inactiva ya no se acepta en recibos nuevos.": "Mit dem Stift ändern Sie Gebühr, Tage oder Aktivstatus. Inaktive Arten werden in neuen Quittungen nicht akzeptiert.",

@@ -1,4 +1,4 @@
-// Cultivo de Tomate (script 733): clima, fertilización y calidad de cada etapa, documentos de control de calidad y sus formatos.
+// Administración de Cultivos (script 733): clima, fertilización y calidad de cada etapa, documentos de control de calidad y sus formatos.
 //   Fuentes de los formatos: Acuerdo Gubernativo 72-2003 (MAGA), norma del Codex para el tomate (CXS 293) y manual de poscosecha del ICTA.
 (function () {
   const C = window.CRE, U = window.CUL, { esc, num, Q, icono, boton, aviso, sumaDias, diasEntre } = C, { cap, dia, ent, dec, rpc, leer, pantalla, chip, ibtn, segs } = U;

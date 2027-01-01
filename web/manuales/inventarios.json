@@ -442,7 +442,7 @@
   {
    "tipo": "concepto",
    "titulo": "Inventario de cultivo",
-   "subtitulo": "Solo en las empresas que usan Cultivo de Tomate",
+   "subtitulo": "Solo en las empresas que usan Administración de Cultivos",
    "pasos": [
     "Es un inventario aparte: no comparte productos, bodegas ni movimientos con el inventario general.",
     "Las plantas se administran por invernadero, cada uno con las fases que recibe.",
@@ -791,7 +791,7 @@
   {
    "tema": "Inventario de cultivo",
    "p": "¿Por qué no veo el Inventario de cultivo?",
-   "r": "Solo aparece en las empresas que usan el módulo Cultivo de Tomate y a quienes tienen permiso para verlo. Se activa al cargar los catálogos base del cultivo.",
+   "r": "Solo aparece en las empresas que usan el módulo Administración de Cultivos y a quienes tienen permiso para verlo. Se activa al cargar los catálogos base del cultivo.",
    "pantalla": "inventario-cultivo"
   },
   {

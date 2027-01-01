@@ -1,4 +1,4 @@
-// Cultivo de Tomate › Plagas y enfermedades (catálogo con fotografías y muestras de cada proceso) y Enfermedades y muestras (registro por lote y fase). Script 737.
+// Administración de Cultivos › Plagas y enfermedades (catálogo con fotografías y muestras de cada proceso) y Enfermedades y muestras (registro por lote y fase). Script 737.
 (function () {
   const C = window.CRE, U = window.CUL, I = U.INV, { esc, num, icono, sumaDias, diasEntre } = C, { cap, dia, dec, chip, ibtn, ent } = U, F = U.FOTOS;
   const AG = [['HONGO U OOMICETO', 'Hongos y oomicetos', 'hongo'], ['BACTERIA', 'Bacterias', 'bacteria'], ['VIRUS', 'Virus', 'virus'], ['NEMATODO', 'Nematodos', 'nematodo'], ['INSECTO', 'Insectos', 'insecto'], ['ÁCARO', 'Ácaros', 'acaro'], ['FISIOLÓGICO', 'Daños fisiológicos', 'fisiologico'], ['OTRO', 'Otros', 'hoja_enf']], AN = new Map(AG.map(([k, t]) => [k, t])), AD = new Map(AG.map(([k, , d]) => [k, d]));

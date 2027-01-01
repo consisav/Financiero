@@ -1,4 +1,4 @@
-// Consultas de Administración Avícola y de Cultivo de Tomate: inventarios, Kardex, operaciones financieras y nóminas aplicadas (script 767).
+// Consultas de Administración Avícola y de Administración de Cultivos: inventarios, Kardex, operaciones financieras y nóminas aplicadas (script 767).
 //   Los inventarios y los Kardex son las mismas pantallas del módulo Inventarios, abiertas en lo que se consulta.
 (function () {
   const C = window.CRE, U = window.CUL, A = window.AVI, Z = window.GRAFICAS, { esc, num, r2, Q, icono, hoy } = C, { cap, dia, ent, chip, segs, kpis } = U, COL = Z.COLORES;

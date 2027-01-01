@@ -105,5 +105,5 @@
       clic: (acc, b) => { const a = elegida(); if (acc === 'guardar') return guardar(b); if (acc === 'deshacer') { D.delete(a.id); return p.pintar(true); } if (acc === 'asignar') location.hash = asignarEn; }
     };
   });
-  window.PANTALLAS['cul-registrar-actividades'] = crear('Cultivo de Tomate · Cosecha y envío', 'cultivo', 'CULTIVO', '#/cultivo/cul-asignacion-invernadero');
+  window.PANTALLAS['cul-registrar-actividades'] = crear('Administración de Cultivos · Cosecha y envío', 'cultivo', 'CULTIVO', '#/cultivo/cul-asignacion-invernadero');
 })();

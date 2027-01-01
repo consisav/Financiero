@@ -1,4 +1,4 @@
-// Cultivo de Tomate › Invernaderos (catálogo con su área interna y externa, microclima y fotografías) y Ubicación de plantas (qué lote está en cada uno). Script 737.
+// Administración de Cultivos › Invernaderos (catálogo con su área interna y externa, microclima y fotografías) y Ubicación de plantas (qué lote está en cada uno). Script 737.
 (function () {
   const C = window.CRE, U = window.CUL, I = U.INV, { esc, num, r2, icono, diasEntre } = C, { cap, dia, dec, ent, chip, ibtn, lugar } = U, F = U.FOTOS;
   const DB = [['invernadero', 'Invernadero o túnel'], ['malla', 'Casa malla'], ['bandeja', 'Bandejas']], EST = { 'EN SERVICIO': ['v', 'En servicio'], 'EN MANTENIMIENTO': ['a', 'En mantenimiento'], 'FUERA DE SERVICIO': ['r', 'Fuera de servicio'] };

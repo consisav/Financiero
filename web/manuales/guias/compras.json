@@ -13352,7 +13352,7 @@
   "puntos": [
    "Saldo de los proveedores a una fecha de corte repartido por días de mora (por vencer, 1-30, 31-60, 61-90, 91-120, 121-180 y más de 180), de una empresa o de todas las de la organización.",
    "Con indicadores, barra de mora, alertas, detalle por proveedor, tipo de proveedor o documento y un consolidado general; gráficas, PDF y Excel.",
-   "Incluye los saldos al crédito de Cultivo de Tomate y Administración Avícola. Su número abre el módulo de donde vienen."
+   "Incluye los saldos al crédito de Administración de Cultivos y Administración Avícola. Su número abre el módulo de donde vienen."
   ],
   "pasos": [
    "Entra a Compras › Procesos › Cuentas x Pagar › Antigüedad de saldos y elige la «Empresa» ({empresa}).",

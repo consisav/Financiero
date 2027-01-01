@@ -1,4 +1,4 @@
-// Cultivo de Tomate (script 732): packing list del embarque. Datos del consignatario, peso y posición de cada tarima, emisión, PDF en español e inglés y Excel.
+// Administración de Cultivos (script 732): packing list del embarque. Datos del consignatario, peso y posición de cada tarima, emisión, PDF en español e inglés y Excel.
 (function () {
   const C = window.CRE, U = window.CUL, { esc, num, icono, boton, aviso } = C, { cap, dia, ent, dec, rpc, leer, chip, ibtn } = U;
   const kg = (n) => num(n).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), sm = (xs, k) => xs.reduce((t, x) => t + num(x[k]), 0);

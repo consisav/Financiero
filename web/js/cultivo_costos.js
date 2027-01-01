@@ -1,4 +1,4 @@
-// Cultivo de Tomate: costos y ganancia por lote, reportes y catálogos.
+// Administración de Cultivos: costos y ganancia por lote, reportes y catálogos.
 (function () {
   const C = window.CRE, U = window.CUL, { esc, num, r2, Q, icono, boton, aviso, sumaDias, hoy } = C, { cap, dia, ent, dec, rpc, leer, pantalla, chip, ibtn, G } = U;
   const suma = (xs, f) => r2(xs.reduce((t, x) => t + num(f(x)), 0)), grupo = (xs, k, v) => { const m = new Map(); xs.forEach((x) => m.set(k(x), r2((m.get(k(x)) || 0) + num(v(x))))); return [...m.entries()].filter(([, t]) => t > 0).sort((a, b) => b[1] - a[1]); };

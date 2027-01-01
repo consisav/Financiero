@@ -1,16 +1,16 @@
-// Cultivo de Tomate (scripts 728 a 731): motor (window.CUL), tablero de producción, lotes y labores de campo.
+// Administración de Cultivos (scripts 728 a 731): motor (window.CUL), tablero de producción, lotes y labores de campo.
 //   Todo parte del «día cero»: la fecha real de trasplante o, si no se ha hecho, la planeada.
 //   CUL.base lee lo de la empresa; CUL.etapa y CUL.alertas calculan en qué etapa va cada lote y qué hay que atender.
 (function () {
   const C = window.CRE, { esc, fmt, num, r2, Q, icono, boton, marca, aviso, hoy, sumaDias, diasEntre } = C;
-  const G = 'Cultivo de Tomate', MOD = 'cultivo';
+  const G = 'Administración de Cultivos', MOD = 'cultivo';
   const dia = (f) => (f ? fmt.fechaDia(String(f).slice(0, 10)) : ''), ent = (n) => Math.round(num(n)).toLocaleString('es-GT'), dec = (n, d = 2) => num(n).toLocaleString('es-GT', { maximumFractionDigits: d });
   const SIGLAS = [['maga', 'MAGA'], ['duca', 'DUCA'], ['ph', 'pH'], ['cm', 'cm'], ['°c', '°C'], ['cc', 'cc'], ['ej', 'EJ'], ['iva', 'IVA'], ['bpa', 'BPA'], ['pipaa', 'PIPAA'], ['ee. uu.', 'EE. UU.'], ['cfr', 'CFR'], ['aphis', 'APHIS'], ['cao', 'CaO'], ['mgo', 'MgO'], ['usd', 'USD'], ['a. g.', 'A. G.'], ['estados unidos', 'Estados Unidos'], ['el salvador', 'El Salvador'], ['guatemala', 'Guatemala']];
   // Los datos se guardan en mayúsculas; en la pantalla se leen mejor como oración.
   const cap = (s) => { let t = String(s || ''); if (t !== t.toUpperCase()) return t; t = t.toLowerCase(); t = t.charAt(0).toUpperCase() + t.slice(1); SIGLAS.forEach(([a, b]) => { t = t.replace(new RegExp(`(^|[^a-záéíóúñ°])${a}(?![a-záéíóúñ])`, 'gi'), (m, x) => x + b); }); return t.replace(/ · [a-záéíóúñ]/g, (m) => m.toUpperCase()).replace(/(^|[^a-záéíóúñ])[a-z]{1,4}\d{0,4}-\d/g, (m) => m.toUpperCase()); };
   // Lugares: cada palabra con mayúscula inicial.
   const lugar = (s) => cap(s).replace(/(^| )([a-záéíóúñ])/g, (m, a, b) => a + b.toUpperCase());
-  const falta = (e) => (['PGRST202', 'PGRST205', '42P01', '42883'].includes(e?.code) && /cul_/.test(e.message || '') ? new Error('Falta instalar los scripts 728 a 731 (Cultivo de Tomate) en Supabase.') : e);
+  const falta = (e) => (['PGRST202', 'PGRST205', '42P01', '42883'].includes(e?.code) && /cul_/.test(e.message || '') ? new Error('Falta instalar los scripts 728 a 731 (Administración de Cultivos) en Supabase.') : e);
   const rpc = (ctx, fn, p) => C.rpc(ctx, fn, p).catch((e) => { throw falta(e); });
   const leer = (ctx, t, orden = 'id', filtro) => C.leerTodo(() => { const q = ctx.sb.from(t).select('*').eq('localidad_id', ctx.sel.loc).order(orden).order('id'); return filtro ? filtro(q) : q; }).then((xs) => window.CUL.VISTA.filtra(ctx, t, xs)).catch((e) => { throw falta(e); });
   const pantalla = (cont, op) => { const V = window.CUL.VISTA, ctx = C.pantalla(cont, { grupo: G, ...V.prepara(op) }); V.activa(ctx); ctx.ed = !!window.FIN.puedeEditarModulo?.(MOD); return ctx; };

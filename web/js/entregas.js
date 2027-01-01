@@ -1,5 +1,5 @@
 // Entregas y comisiones (script 765): el cliente confirma en el celular de quien entrega, con su firma o con la fotografía de su huella.
-//   Un solo motor para Administración Avícola (avi-entregas) y Cultivo de Tomate (cul-entregas). La persona que entrega es el usuario
+//   Un solo motor para Administración Avícola (avi-entregas) y Administración de Cultivos (cul-entregas). La persona que entrega es el usuario
 //   conectado y la fecha y hora las pone el servidor. ENTREGAS.mapa y ENTREGAS.abrir las usan también las pantallas de ventas.
 (function () {
   const C = window.CRE, U = window.CUL, A = window.AVI, Z = window.GRAFICAS, { esc, num, r2, Q, boton, icono, aviso, hoy, sumaDias } = C, { cap, dia, ent, dec, chip, ibtn, segs, kpis, pedir } = U, COL = Z.COLORES, BUCKET = 'entregas';

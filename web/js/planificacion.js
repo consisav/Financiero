@@ -1,5 +1,5 @@
 // Planificación de producción y venta, y su comparación con lo ejecutado (script 754).
-//   Un solo motor para Administración Avícola y Cultivo de Tomate: cada módulo dice qué campos tiene una línea y de dónde sale lo ejecutado.
+//   Un solo motor para Administración Avícola y Administración de Cultivos: cada módulo dice qué campos tiene una línea y de dónde sale lo ejecutado.
 //   Cada registro ejecutado cuenta una sola vez, en la línea más específica que le corresponde; lo que no tiene línea sale como «Sin planificar».
 (function () {
   const C = window.CRE, U = window.CUL, A = window.AVI, Z = window.GRAFICAS, X = U.CALC, { esc, num, r2, Q, boton, aviso, hoy, sumaDias, diasEntre } = C, { cap, dia, ent, dec, chip, ibtn, segs, kpis, pedir } = U, COL = Z.COLORES;

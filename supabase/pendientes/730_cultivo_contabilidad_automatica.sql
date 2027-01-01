@@ -591,7 +591,7 @@ begin
   elsif tg_table_name = 'cul_embarques' then
     if new.estado = 'ANULADO' and old.estado <> 'ANULADO' and (new.factura_estado = 'VIGENTE' or exists (select 1 from public.cul_documentos where embarque_id = new.id and estado = 'VIGENTE')) then raise exception 'El embarque tiene factura o gastos vigentes: anúlalos primero.'; end if;
     if old.factura_estado = 'VIGENTE' and new.factura_estado = 'VIGENTE' and new.exportacion_id is distinct from old.exportacion_id then raise exception 'El embarque ya está facturado: su exportación no cambia.'; end if;
-  elsif new.origen = 'EXPORTACIÓN' and exists (select 1 from public.cul_embarques where localidad_id = new.localidad_id and exportacion_id = new.referencia_id and factura_estado = 'VIGENTE' and factura_forma = 'CRÉDITO') then raise exception 'Esta exportación ya se contabilizó en Cultivo de Tomate.';
+  elsif new.origen = 'EXPORTACIÓN' and exists (select 1 from public.cul_embarques where localidad_id = new.localidad_id and exportacion_id = new.referencia_id and factura_estado = 'VIGENTE' and factura_forma = 'CRÉDITO') then raise exception 'Esta exportación ya se contabilizó en Administración de Cultivos.';
   end if;
   return new;
 end;

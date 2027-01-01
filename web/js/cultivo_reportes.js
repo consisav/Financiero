@@ -1,6 +1,6 @@
 // Reportes del cultivo y de sus inventarios, con los mismos parámetros en todos: fechas, tipo de cultivo, variedad, finca, invernadero, etapa y lote.
 //   Cada reporte se ve en detalle, en resumen o en gráfica, agrupado por etapa, lote, invernadero, tipo, variedad, finca o mes, y sale en PDF y Excel.
-//   «Reportes del cultivo» está en Cultivo de Tomate; «Reportes de inventario de cultivo», en Inventarios.
+//   «Reportes del cultivo» está en Administración de Cultivos; «Reportes de inventario de cultivo», en Inventarios.
 (function () {
   const C = window.CRE, U = window.CUL, I = U.INV, { esc, num, r2, Q, sumaDias, diasEntre, hoy } = C, { cap, dia, ent, dec, leer, lugar } = U;
   // Columnas: T texto, N número que no se suma, S cantidad que se suma, M valor en quetzales o kilos con total. Lo que se suma se reparte entre invernaderos. V suma solo si todo tiene la misma unidad. P es un porcentaje que en los totales se calcula de nuevo.
@@ -76,7 +76,7 @@
       } });
   }
 
-  // ================= Cultivo de Tomate › Reportes del cultivo y Reportes de enfermedades =================
+  // ================= Administración de Cultivos › Reportes del cultivo y Reportes de enfermedades =================
   const CLASES = [['cos', 'Costos y finanzas', 'ti-coins'], ['mat', 'Inventario de materiales e insumos', 'ti-packages'], ['prod', 'Producción y procesos', 'ti-plant-2'], ['inv', 'Invernaderos, plantas y clima', 'ti-building-tunnel'], ['san', 'Enfermedades y sanidad', 'ti-virus-search'], ['com', 'Cosecha, fruta y ventas', 'ti-basket'], ['cal', 'Controles y calidad', 'ti-checklist']];
   const DE = { cos: ['rentab', 'presup', 'costos', 'i_costos', 'documentos', 'saldos', 'pagos', 'inversiones'], mat: ['i_consol', 'i_exist', 'i_minimos', 'i_kar_ins', 'i_compras', 'i_consumo', 'i_otros'], prod: ['consolidado', 'lotes', 'avance', 'pendientes', 'labores', 'procesos', 'fertilizacion', 'nutricion'], inv: ['ocupacion', 'i_plantas', 'i_kar_inv', 'ubicaciones', 'salidas', 'mediciones', 'rangos', 'equipo'], san: ['enfermedades', 'incidencia', 'seguimiento', 'muestras', 'monitoreo', 'tratamientos', 'aplicaciones'], com: ['rendimiento', 'cortes', 'i_fruta', 'i_kar_lote', 'ventas', 'embarques', 'packing'], cal: ['controles', 'calidad'] }, clase = (k) => Object.keys(DE).find((c) => DE[c].includes(k)) || 'prod';
   const de1 = (c) => CLASES.filter(([k]) => k === c);

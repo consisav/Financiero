@@ -1,4 +1,4 @@
-// Cultivo de Tomate (script 730): gastos y pagos, inversiones, ingresos y cobros, finanzas por etapa, contabilización y cuentas.
+// Administración de Cultivos (script 730): gastos y pagos, inversiones, ingresos y cobros, finanzas por etapa, contabilización y cuentas.
 //   Cada operación genera su póliza al guardarse; lo que ya se registró en otro módulo solo se traslada.
 (function () {
   const C = window.CRE, U = window.CUL, { esc, num, r2, Q, icono, boton, aviso, sumaDias, sumaMeses, hoy } = C, { cap, dia, ent, dec, rpc, leer, pantalla, chip, ibtn, MES, suma, grupo } = U;
