@@ -846,5 +846,352 @@
     ]
    }
   ]
+ },
+ "alm-fl-catalogos": {
+  "puntos": [
+   "Guarda puertos, transportistas, agentes, conceptos de cobro, contenedores, eventos, empaques y personas restringidas.",
+   "Si un nombre está en «Personas restringidas», el sistema no deja guardar documentos con él."
+  ],
+  "pasos": [
+   "Pulsa «Completar los de base» para traer los puertos, contenedores, conceptos y eventos más usados.",
+   "Agrega tus transportistas y agentes, con sus días libres y su demora por día."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-fl-tarifas": {
+  "puntos": [
+   "Cada tarifa une una ruta, un transportista y un concepto con su costo y su venta, sin IVA.",
+   "La tarifa de un cliente manda sobre la general, y solo se usan las vigentes."
+  ],
+  "pasos": [
+   "Crea la tarifa y elige cómo se cobra: por kilo, m³, contenedor, bulto, embarque o porcentaje del valor.",
+   "Anota la vigencia y, si aplica, el mínimo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-fl-itinerarios": {
+  "puntos": [
+   "Lista los viajes con su corte, salida, llegada y espacio disponible.",
+   "Al confirmar una reserva se revisa que quepa en el viaje."
+  ],
+  "pasos": [
+   "Crea el viaje y marca si los clientes lo ven en su portal.",
+   "Cambia su estado cuando salga, llegue o se cancele."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-fl-tablero": {
+  "puntos": [
+   "Muestra lo que necesita atención hoy: cotizaciones por vencer, reservas por confirmar, llegadas y tareas."
+  ],
+  "pasos": [
+   "Presiona un cuadro o una fila para abrir el documento.",
+   "Marca las tareas al terminarlas."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-fl-cotizaciones": {
+  "puntos": [
+   "Una cotización vale 30 días, salvo que cambies la fecha.",
+   "Al aceptarla se convierte en reserva o en embarque sin volver a escribir nada."
+  ],
+  "pasos": [
+   "Escribe el cliente, el medio, el origen y el destino, y describe la carga.",
+   "En «Cargos» pulsa «Comparar y aplicar tarifas» y elige el transportista.",
+   "Guarda, imprime y márcala como enviada: el cliente puede aceptarla desde su portal."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-fl-reservas": {
+  "puntos": [
+   "La reserva pide espacio en un viaje antes de recibir la carga."
+  ],
+  "pasos": [
+   "Elige el viaje del itinerario: llena la nave, las fechas y el transportista.",
+   "Confirma el espacio cuando responda el transportista y luego crea el embarque."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-fl-operaciones": {
+  "puntos": [
+   "Un embarque puede ser directo, máster o casa. El máster reparte su costo entre sus casas según el peso cobrable.",
+   "Los documentos salen de los mismos datos: conocimiento de embarque, guía aérea, manifiesto, aviso de llegada, orden de entrega, factura comercial, lista de empaque, certificado de origen y mercancías peligrosas."
+  ],
+  "pasos": [
+   "Completa las cinco pestañas: datos, carga, contenedores, cargos y seguimiento.",
+   "Registra cada evento: el estado cambia solo y el cliente lo ve en su portal.",
+   "Usa «Pasar la venta a cobro» para facturarla desde «Cobros del almacén».",
+   "Con «Enviar al almacén» se crea el entrante, y al entregar se cierra el embarque."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-fl-contenedores": {
+  "puntos": [
+   "Calcula hasta cuándo es libre cada contenedor y cuánto se debe por la demora."
+  ],
+  "pasos": [
+   "Registra la descarga, el retiro y la devolución.",
+   "Si hubo demora, pulsa «Cobrar la demora» para agregarla al embarque."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-fl-costos": {
+  "puntos": [
+   "Reúne lo que se debe a transportistas, agentes y vendedores, con su factura y su pago.",
+   "Anotar el pago aquí no genera póliza: la factura del proveedor se contabiliza en Compras."
+  ],
+  "pasos": [
+   "Marca los costos, escribe la factura y, cuando se pague, la fecha."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "alm-fl-utilidad": {
+  "puntos": [
+   "Compara venta, costo y margen por embarque, cliente, ruta, transportista o vendedor, en quetzales y sin IVA."
+  ],
+  "pasos": [
+   "Elige el periodo y la pestaña, y descarga el resultado en PDF o Excel."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
  }
 }

@@ -1517,7 +1517,7 @@ window.MODULOS = [
     color: 'pizarra',
     nombre: 'Almacenes y Logística',
     icono: 'ti-building-warehouse',
-    descripcion: 'Recepción, ubicaciones, recolección, embarques, conteos, cobro del servicio y portal para clientes.',
+    descripcion: 'Recepción, ubicaciones, recolección, fletes marítimos, aéreos y terrestres, cobro del servicio y portal para clientes.',
     grupos: [
       window.GRUPOS[0],
       { id: 'mantenimientos', nombre: 'Operación diaria', icono: 'ti-forklift' },
@@ -1538,6 +1538,11 @@ window.MODULOS = [
           { id: 'alm-reglas', nombre: 'Reglas de asignación y precios', icono: 'ti-git-branch', descripcion: 'Dónde se guarda cada producto y a qué precio se vende.' },
           { id: 'alm-tarifas', nombre: 'Tarifas del servicio', icono: 'ti-receipt-2', descripcion: 'Cuánto se cobra por recibir, guardar, preparar y embarcar.' },
           { id: 'alm-parametros', nombre: 'Parámetros del almacén', icono: 'ti-adjustments', descripcion: 'Automatización, avisos, cobro y cuentas contables.' }
+        ] },
+        { subgrupo: 'Carga y fletes', icono: 'ti-ship', pantallas: [
+          { id: 'alm-fl-tarifas', nombre: 'Tarifas de flete', icono: 'ti-route-2', descripcion: 'Costo y venta por ruta, transportista, contenedor o peso, con su vigencia.' },
+          { id: 'alm-fl-itinerarios', nombre: 'Itinerarios de viaje', icono: 'ti-calendar-time', descripcion: 'Salidas, cortes, llegadas y espacio disponible de cada viaje.' },
+          { id: 'alm-fl-catalogos', nombre: 'Catálogos de carga', icono: 'ti-world-pin', descripcion: 'Puertos, transportistas, agentes, contenedores, conceptos, eventos y personas restringidas.' }
         ] }
       ],
       mantenimientos: [
@@ -1549,6 +1554,9 @@ window.MODULOS = [
         { subgrupo: 'Inventario', icono: 'ti-packages', pantallas: [
           { id: 'alm-existencias', nombre: 'Existencias por ubicación', icono: 'ti-packages', descripcion: 'Qué hay, dónde está, de quién es y cuándo vence.' },
           { id: 'alm-vehiculos', nombre: 'Vehículos por VIN', icono: 'ti-car', descripcion: 'Ingreso, ubicación y documentos de vehículos por su VIN.' }
+        ] },
+        { subgrupo: 'Carga y fletes', icono: 'ti-ship', pantallas: [
+          { id: 'alm-fl-tablero', nombre: 'Tablero de embarques', icono: 'ti-world', descripcion: 'Cotizaciones, reservas, llegadas, contenedores y tareas del día.' }
         ] }
       ],
       servicios: [
@@ -1556,6 +1564,12 @@ window.MODULOS = [
           { id: 'alm-ordenes', nombre: 'Órdenes de salida', icono: 'ti-clipboard-list', descripcion: 'Pedidos por surtir, creados aquí, en línea o desde una cotización.' },
           { id: 'alm-embarques', nombre: 'Embarques y entregas', icono: 'ti-truck-delivery', descripcion: 'Órdenes agrupadas por viaje, manifiesto, entrega y liquidación en un paso.' },
           { id: 'alm-recolecciones', nombre: 'Recolecciones y traslados', icono: 'ti-truck-return', descripcion: 'Carga que se recoge donde el cliente, con conductor asignado.' }
+        ] },
+        { subgrupo: 'Carga y fletes', icono: 'ti-ship', pantallas: [
+          { id: 'alm-fl-cotizaciones', nombre: 'Cotizaciones de flete', icono: 'ti-file-invoice', descripcion: 'Precio por ruta con las tarifas vigentes, comparando transportistas.' },
+          { id: 'alm-fl-reservas', nombre: 'Reservas de espacio', icono: 'ti-calendar-check', descripcion: 'Espacio pedido y confirmado en cada viaje.' },
+          { id: 'alm-fl-operaciones', nombre: 'Embarques internacionales y de carga', icono: 'ti-ship', descripcion: 'Embarques marítimos, aéreos y terrestres: directos, máster y casas.' },
+          { id: 'alm-fl-contenedores', nombre: 'Control de contenedores', icono: 'ti-container', descripcion: 'Días libres, demora, devolución y plan de carga.' }
         ] }
       ],
       procesos: [
@@ -1566,6 +1580,9 @@ window.MODULOS = [
         { subgrupo: 'Cobro y clientes', icono: 'ti-receipt-2', pantallas: [
           { id: 'alm-cobros', nombre: 'Cobros del almacén', icono: 'ti-receipt-2', descripcion: 'Cargos, almacenaje, facturas recurrentes, pagos y pólizas.' },
           { id: 'alm-portal', nombre: 'Portal del cliente', icono: 'ti-device-mobile-share', descripcion: 'Enlaces para que cada cliente vea su mercadería, sus entregas y sus cobros.' }
+        ] },
+        { subgrupo: 'Carga y fletes', icono: 'ti-ship', pantallas: [
+          { id: 'alm-fl-costos', nombre: 'Costos de los embarques', icono: 'ti-coins', descripcion: 'Lo que se debe a transportistas, agentes y vendedores por cada embarque.' }
         ] },
         { subgrupo: 'Integraciones', icono: 'ti-plug-connected', pantallas: [
           { id: 'alm-integraciones', nombre: 'EDI y QuickBooks', icono: 'ti-plug-connected', descripcion: 'Archivos EDI X12, CSV y QuickBooks Online.' }
@@ -1581,7 +1598,8 @@ window.MODULOS = [
       ],
       reportes: [
         { subgrupo: 'Reportes', icono: 'ti-chart-bar', pantallas: [
-          { id: 'alm-reportes', nombre: 'Reportes del almacén', icono: 'ti-chart-bar', descripcion: 'Cumplimiento, entrantes, antigüedad, rotación y productividad.' }
+          { id: 'alm-reportes', nombre: 'Reportes del almacén', icono: 'ti-chart-bar', descripcion: 'Cumplimiento, entrantes, antigüedad, rotación y productividad.' },
+          { id: 'alm-fl-utilidad', nombre: 'Utilidad por embarque', icono: 'ti-trending-up', descripcion: 'Venta, costo y margen por embarque, cliente, ruta, transportista y vendedor.' }
         ] }
       ]
     },

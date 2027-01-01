@@ -8,7 +8,9 @@
   "alm_tarifas": "Tarifas del servicio",
   "alm_reglas": "Reglas de asignación y precios",
   "alm_documentos": "Documentos del almacén",
-  "alm_tareas": "Tareas del almacén"
+  "alm_tareas": "Tareas del almacén",
+  "alm_fl_documentos": "Cotizaciones, reservas y embarques",
+  "alm_fl_tarifas": "Tarifas de flete"
  },
  "diapositivas": [
   {
@@ -28,6 +30,17 @@
     "Embarque y entrega: el conductor entrega con firma y fotografía.",
     "Cobro: los cargos se juntan solos y se emite un cobro por cliente."
    ]
+  },
+  {
+   "tipo": "concepto",
+   "pasos": [
+    "Cotiza comparando las tarifas vigentes de cada transportista.",
+    "Reserva el espacio en un viaje y conviértelo en embarque directo, máster o casa.",
+    "Registra los eventos y vigila los días libres de los contenedores.",
+    "Pasa la venta a cobro, documenta los costos y cierra el embarque con su utilidad."
+   ],
+   "titulo": "Carga y fletes, de la cotización al cierre",
+   "subtitulo": "Cotización › Reserva › Embarque › Seguimiento › Cobro › Utilidad"
   },
   {
    "tipo": "concepto",
@@ -122,6 +135,26 @@
    "tema": "Integración",
    "p": "¿Los datos de prueba afectan la contabilidad?",
    "r": "No. Lo marcado como «Prueba» nunca crea pólizas, movimientos de banco, saldos por cobrar ni ajustes de inventario."
+  },
+  {
+   "tema": "Carga y fletes",
+   "p": "¿Cómo se calcula el peso cobrable?",
+   "r": "Es el mayor entre el peso real y el volumen por los kilos por m³ del medio: 1,000 en marítimo, 166.67 en aéreo y 333 en terrestre. Puedes cambiarlo en cada documento."
+  },
+  {
+   "tema": "Carga y fletes",
+   "p": "¿Por qué no puedo anular un embarque?",
+   "r": "Porque tiene cargos cobrados o pagados, o es un máster con casas. Anula o quita eso primero."
+  },
+  {
+   "tema": "Carga y fletes",
+   "p": "¿Qué ve el cliente en «Mi carga» de su portal?",
+   "r": "Sus cotizaciones con el precio de venta, sus reservas y embarques con los eventos visibles, los archivos que compartas y las próximas salidas. Nunca ve tus costos."
+  },
+  {
+   "tema": "Carga y fletes",
+   "p": "¿El sistema envía declaraciones a la aduana?",
+   "r": "No. Guarda el número de la DUCA y prepara los documentos de apoyo; la declaración la transmite tu agente aduanero."
   }
  ]
 }
