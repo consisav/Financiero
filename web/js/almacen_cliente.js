@@ -1,4 +1,4 @@
-// Gestión de Almacenes y Logística: portal del cliente. El enlace lleva su clave después de #, así no viaja al servidor ni queda en sus registros.
+// Almacenes y Logística: portal del cliente. El enlace lleva su clave después de #, así no viaja al servidor ni queda en sus registros.
 (() => {
   const c = window.FIN_CONFIG, z = document.getElementById('z'), dlg = document.getElementById('ver'), tk = location.hash.slice(1), $ = (s, o = z) => o.querySelector(s), $$ = (s, o = z) => [...o.querySelectorAll(s)];
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[x]), num = (v) => Number(v || 0).toLocaleString('es-GT', { maximumFractionDigits: 2 }), din = (v, s) => `${s} ${Number(v || 0).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

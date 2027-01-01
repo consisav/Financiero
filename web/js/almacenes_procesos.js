@@ -1,4 +1,4 @@
-// Gestión de Almacenes y Logística: reabastecimiento, conteos, cobros, portal de clientes, integraciones, consultas y reportes.
+// Almacenes y Logística: reabastecimiento, conteos, cobros, portal de clientes, integraciones, consultas y reportes.
 (function () {
   const { esc } = window.UI, { fmt } = window.BANCOS, A = window.ALM, { B, EST, ZN, ZONAS, TD, BN, TAREA, est, prueba, hora, diaDe, rpc, datos, ib, c, acc, buscar, catalogo, activas, halla, ops, nom, dinero, pantalla, selBodega, texto, hojas, motivo, bodegaUna, opBod, imprimir, escanear, falta, aviso } = A;
   const { r2, suma, cant, pct, div, chip, nombre, tab, columnas, leyenda, C, Q, ok, nDia, fDia } = window.GESTION, mes1 = (h) => `${h.slice(0, 8)}01`, prod = (x) => nombre(x.nombre, x.codigo), cP = (o = {}) => c('Producto', 'texto', (x) => `${x.codigo} · ${x.nombre}`, { a: 44, h: prod, ...o });

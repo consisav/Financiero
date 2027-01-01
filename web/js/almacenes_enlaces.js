@@ -1,4 +1,4 @@
-// Gestión de Almacenes y Logística dentro del sistema financiero (script 794): qué documento de cada módulo, de Administración a Inventarios,
+// Almacenes y Logística dentro del sistema financiero (script 794): qué documento de cada módulo, de Administración a Inventarios,
 //   ya está enlazado con el almacén y cuál falta, con la acción que lo enlaza.
 (function () {
   const { esc } = window.UI, { fmt } = window.BANCOS, A = window.ALM, { B, EST, rpc, ib, c, acc, buscar, activas, opBod, dinero, pantalla, texto, hojas, falta, aviso } = A, { r2, suma, cant, pct, chip, Q, ok } = window.GESTION, mes1 = (h) => `${h.slice(0, 8)}01`;

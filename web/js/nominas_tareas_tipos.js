@@ -73,6 +73,6 @@
     iniciar();
   };
   window.PANTALLAS['nom-tareas-tipos'] = pantalla('Tipos de actividades por negocio', 'Nóminas, Planillas y RRHH · Catálogos');
-  [['cul', 'del cultivo', 'Administración de Cultivos', 'CULTIVO'], ['avi', 'avícolas', 'Administración Avícola', 'AVÍCOLA'], ['dr', 'de rutas', 'Distribución y Rutas', 'DISTRIBUCIÓN'], ['cre', 'de créditos', 'Créditos Cooperativa', 'CRÉDITOS'], ['lot', 'de lotificaciones', 'Lotificaciones', 'LOTIFICACIONES'], ['hos', 'del hospital', 'Hospital', 'HOSPITAL'], ['cli', 'de clínicas', 'Clínicas Médicas', 'CLÍNICAS'], ['alm', 'del almacén', 'Gestión de Almacenes y Logística', 'ALMACENES']]
+  [['cul', 'del cultivo', 'Administración de Cultivos', 'CULTIVO'], ['avi', 'avícolas', 'Administración Avícola', 'AVÍCOLA'], ['dr', 'de rutas', 'Distribución y Rutas', 'DISTRIBUCIÓN'], ['cre', 'de créditos', 'Créditos Cooperativa', 'CRÉDITOS'], ['lot', 'de lotificaciones', 'Lotificaciones', 'LOTIFICACIONES'], ['hos', 'del hospital', 'Hospital', 'HOSPITAL'], ['cli', 'de clínicas', 'Clínicas Médicas', 'CLÍNICAS'], ['alm', 'del almacén', 'Almacenes y Logística', 'ALMACENES']]
     .forEach(([s, t, m, n]) => { window.PANTALLAS[`${s}-tipos-actividades`] = pantalla(`Tipos de actividades ${t}`, `${m} · Catálogos`, n); });
 })();

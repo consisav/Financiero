@@ -1513,9 +1513,9 @@ window.MODULOS = [
   },
   {
     id: 'almacenes',
-    corto: 'Gestión de Almacenes y Logística',
+    corto: 'Almacenes y Logística',
     color: 'pizarra',
-    nombre: 'Gestión de Almacenes y Logística',
+    nombre: 'Almacenes y Logística',
     icono: 'ti-building-warehouse',
     descripcion: 'Recepción, ubicaciones, recolección, embarques, conteos, cobro del servicio y portal para clientes.',
     grupos: [
@@ -2206,7 +2206,7 @@ window.MODULOS = [
 })();
 
 // Orden del menú principal de módulos y separadores (debajo de Presupuesto y Flujo, Importaciones y exportaciones,
-// Gestión de Almacenes y Logística, Administración de Cultivos y Lotificaciones).
+// Almacenes y Logística, Administración de Cultivos y Lotificaciones).
 (function () {
   const orden = ['administracion', 'contabilidad', 'caja-bancos', 'facturacion', 'compras', 'sat', 'activos-fijos', 'nominas', 'presupuesto-flujo', 'comercio', 'inventarios', 'almacenes', 'distribucion', 'cultivo', 'avicola', 'concentrados', 'creditos', 'lotificaciones', 'hospital', 'clinicas', 'odontologia'];
   const pos = (m) => { const i = orden.indexOf(m.id); return i < 0 ? 999 : i; };

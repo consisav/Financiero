@@ -1,4 +1,4 @@
-// Gestión de Almacenes y Logística: recepción, órdenes de salida, recolecciones locales, embarques y vehículos por VIN.
+// Almacenes y Logística: recepción, órdenes de salida, recolecciones locales, embarques y vehículos por VIN.
 (function () {
   const { esc } = window.UI, { fmt } = window.BANCOS, A = window.ALM, { B, EST, est, prueba, hora, rpc, datos, ib, c, acc, buscar, catalogo, activas, halla, ops, nom, moneda, dinero, pantalla, selBodega, texto, hojas, motivo, bodegaUna, opBod, imprimir, escanear, expediente, falta, aviso } = A;
   const { r2, suma, cant, pct, div, chip, nombre, tab, nDia, fDia } = window.GESTION, n0 = (v) => Math.max(0, Number(v) || 0), TP = [[1, 'Urgente'], [2, 'Alta'], [3, 'Normal'], [4, 'Baja'], [5, 'Puede esperar']];
