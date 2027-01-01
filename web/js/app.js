@@ -10,6 +10,7 @@
     return;
   }
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { global: { fetch: window.LECTURA_COMPLETA } });
+  window.PERMISOS?.vigilar(sb, (t) => aviso(t)); // crear, modificar, anular e imprimir de Roles módulos (script 787)
   const urlSitio = location.origin + location.pathname;
 
   let perfil = null;      // fila de public.perfiles del usuario actual
@@ -20,6 +21,7 @@
   let cultivo = [];       // empresas que usan el cultivo de tomate [{ id, organizacion_id }] (script 736)
   let avicola = [];       // empresas que llevan una granja avícola [{ id, organizacion_id }] (script 750)
   let modulosEmpresa = null; // módulos habilitados a la empresa conectada (Acceso Sistemas); null = todos
+  let limites = new Map(); // pantalla -> letras de lo que el rol no puede en ella (script 787)
   let vedadas = new Set(); // pantallas y ayudas sin «Ver» en Roles módulos (script 770): no aparecen ni se abren
   let empresas = null;    // empresas del usuario [{ id, codigo, nombre_comercial, organizacion_id, rol_id }]; null = todas (Super Administrador o sin script 96)
 
@@ -339,14 +341,15 @@
   }
   const ayudaId = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   function aplicarVer(d) {
-    vedadas = new Set(); if (!d?.aplica) return;
+    vedadas = new Set(); limites = new Map(); if (!d?.aplica) return;
     const si = new Set(d.si), no = new Set(d.no), en = (xs, id) => [...xs].some((k) => k.endsWith(`/${id}`));
     // La opción de su módulo; si está registrada en otro (cambió de lugar), la de ese.
     const falta = (m, id) => { const k = `${SIGLAS[m.id]}/${id}`; return si.has(k) ? false : no.has(k) || (en(no, id) && !en(si, id)); };
+    const lim = d.limites || {}, tope = (m, id) => { const k = `${SIGLAS[m.id]}/${id}`, q = si.has(k) ? k : d.si.find((x) => x.endsWith(`/${id}`)); return (q && lim[q]) || ''; };
     MODULOS.forEach((m) => {
       // Dos módulos pueden compartir una pantalla: cada uno queda con la suya para verla en uno y no en el otro.
       if (!m.propias && m.subgrupos) { const copia = (p) => (p.pantallas ? { ...p, pantallas: p.pantallas.map(copia) } : { ...p }); m.subgrupos = Object.fromEntries(Object.entries(m.subgrupos).map(([g, xs]) => [g, xs.map(copia)])); m.propias = true; }
-      const ver = (p) => (p.pantallas ? p.pantallas.forEach(ver) : falta(m, p.id) && vedadas.add(p));
+      const ver = (p) => { if (p.pantallas) return p.pantallas.forEach(ver); if (falta(m, p.id)) vedadas.add(p); else if (tope(m, p.id)) limites.set(p, tope(m, p.id)); };
       [...(m.comunes ? CATALOGOS_COMUNES : []), ...Object.values(m.subgrupos || {}).flat()].forEach(ver);
       // De las que todavía no tienen pantalla solo queda la ayuda, y lo que el rol tenga marcado.
       Object.values(m.opciones || {}).flat().forEach((t) => { const k = `${SIGLAS[m.id]}/${ayudaId(t)}`; if (!si.has(k) && (no.has(k) || !/^(Manual del módulo|Preguntas frecuentes)$/.test(t))) vedadas.add(`${m.id}/${t}`); });
@@ -773,6 +776,7 @@
 
   // Pantalla de un subgrupo dentro de un módulo: #/<modulo>/<pantalla>
   function pantalla(m, p, extra) {
+    window.PERMISOS?.pantalla(limites.get(p));
     migas.innerHTML = `<a href="#/">Panel</a><i class="ti ti-chevron-right" aria-hidden="true"></i>
       <a href="#/${m.id}">${esc(m.corto)}</a><i class="ti ti-chevron-right" aria-hidden="true"></i>
       <span>${esc((gruposDe(m).find((g) => subgruposDe(m, g.id).some((sg) => contiene(sg, p))) || gruposDe(m)[0]).nombre)} · ${esc(p.nombre)}</span>`;
@@ -800,6 +804,7 @@
   }
 
   function rutear() {
+    window.PERMISOS?.pantalla(''); // cada pantalla pone los suyos
     if (!perfil || !perfil.activo) return;
     const [id, sub, extra] = location.hash.replace(/^#\/?/, '').split('/');
     // El enlace "Usuarios" de la barra lateral abre Catálogos · Usuarios del módulo que lo tiene (Administración).

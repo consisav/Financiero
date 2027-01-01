@@ -329,5 +329,8 @@
  "Planilla calculada: {*} empleado(s) · A destajo bajo el salario mínimo: {*}": "Payroll calculated: {*} employee(s) · Piecework below minimum wage: {*}",
  "Nómina generada: {*} empleado(s) · A destajo bajo el salario mínimo: {*}": "Payroll generated: {*} employee(s) · Piecework below minimum wage: {*}",
  "¿Aprobar la planilla? · A destajo bajo el salario mínimo: {*}": "Approve the payroll? · Piecework below minimum wage: {*}",
- "Destajo incluido": "Piecework included"
+ "Destajo incluido": "Piecework included",
+ "Tu rol no permite anular en esta pantalla.": "Your role does not allow voiding on this screen.",
+ "Tu rol no permite guardar cambios en esta pantalla.": "Your role does not allow saving changes on this screen.",
+ ". Sin «Ver», la pantalla no aparece cuando se conectan. Sin «Crear», «Modificar», «Anular» o «Imprimir», esos botones no salen y el cambio no se guarda.": ". Without “View”, the screen does not appear when they sign in. Without “Create”, “Modify”, “Void” or “Print”, those buttons are hidden and the change is not saved."
 }

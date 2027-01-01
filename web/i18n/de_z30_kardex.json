@@ -329,5 +329,8 @@
  "Planilla calculada: {*} empleado(s) · A destajo bajo el salario mínimo: {*}": "Abrechnung berechnet: {*} Mitarbeiter · Akkord unter dem Mindestlohn: {*}",
  "Nómina generada: {*} empleado(s) · A destajo bajo el salario mínimo: {*}": "Abrechnung erstellt: {*} Mitarbeiter · Akkord unter dem Mindestlohn: {*}",
  "¿Aprobar la planilla? · A destajo bajo el salario mínimo: {*}": "Abrechnung genehmigen? · Akkord unter dem Mindestlohn: {*}",
- "Destajo incluido": "Davon Akkord"
+ "Destajo incluido": "Davon Akkord",
+ "Tu rol no permite anular en esta pantalla.": "Ihre Rolle erlaubt auf diesem Bildschirm kein Stornieren.",
+ "Tu rol no permite guardar cambios en esta pantalla.": "Ihre Rolle erlaubt auf diesem Bildschirm kein Speichern von Änderungen.",
+ ". Sin «Ver», la pantalla no aparece cuando se conectan. Sin «Crear», «Modificar», «Anular» o «Imprimir», esos botones no salen y el cambio no se guarda.": ". Ohne „Ansehen“ erscheint der Bildschirm bei der Anmeldung nicht. Ohne „Erstellen“, „Ändern“, „Stornieren“ oder „Drucken“ fehlen diese Schaltflächen und die Änderung wird nicht gespeichert."
 }
