@@ -242,8 +242,8 @@ sitios: (exp) => { const xs = exp ? sitiosK().filter((x) => x.personas) : sitios
   });
   const corta = (t) => { const s = String(t).replace(/^PRUEBA · /, '').split(' ').slice(0, 2).join(' '); return s.length > 13 ? `${s.slice(0, 12)}…` : s; };
   window.PANTALLAS['nom-kardex-actividades'] = crear('Kardex de actividades', 'Nóminas, Planillas y RRHH · Registros', 'nominas');
-  window.PANTALLAS['avi-kardex-actividades'] = crear('Asignación de personal por actividad', 'Administración Avícola · Alimento y ventas', 'avicola', AV);
+  window.PANTALLAS['avi-kardex-actividades'] = crear('Asignación por actividad', 'Administración Avícola · Alimento y ventas', 'avicola', AV);
   window.PANTALLAS['avi-asignacion-nave'] = crear('Asignación por galpón', 'Administración Avícola · Alimento y ventas', 'avicola', AV, true);
   window.PANTALLAS['cul-asignacion-invernadero'] = crear('Asignación por invernadero', 'Administración de Cultivos · Cosecha y finanzas', 'cultivo', CU, true);
-  window.PANTALLAS['cul-kardex-actividades'] = crear('Asignación de personal por actividad', 'Administración de Cultivos · Cosecha y finanzas', 'cultivo', CU);
+  window.PANTALLAS['cul-kardex-actividades'] = crear('Asignación por actividad', 'Administración de Cultivos · Cosecha y finanzas', 'cultivo', CU);
 })();

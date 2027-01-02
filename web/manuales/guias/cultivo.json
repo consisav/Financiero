@@ -8669,7 +8669,7 @@
  "cul-kardex-actividades": {
   "puntos": [
    "La pestaña «Asignar personal» tiene tres partes: los tipos de actividad, el Maestro con los galpones o invernaderos y sus lotes, y el Detalle con el personal de producción.",
-   "Asignación de personal por actividad (Cosecha y finanzas › Planificación) lleva cada tipo de actividad como si fuera un producto: a la izquierda están los tipos y a la derecha, por fecha, los empleados asignados con su hora de inicio, su hora de salida, las horas y su acumulado.",
+   "Asignación por actividad (Cosecha y finanzas › Planificación) lleva cada tipo de actividad como si fuera un producto: a la izquierda están los tipos y a la derecha, por fecha, los empleados asignados con su hora de inicio, su hora de salida, las horas y su acumulado.",
    "En Administración Avícola se asigna a un galpón y su lote; en Cultivo, a un invernadero y su lote. En los dos se indica el área de trabajo."
   ],
   "pasos": [
@@ -8688,7 +8688,7 @@
  "cul-asignacion-invernadero": {
   "puntos": [
    "La pestaña «Asignar personal» tiene tres partes en este orden: el Maestro con los galpones o invernaderos, sus lotes y sus áreas de trabajo; la actividad; y el Detalle con el personal de producción.",
-   "Hace lo mismo que «Asignación de personal por actividad», pero empieza por el lugar. Lo que se asigna en una pantalla se ve también en la otra."
+   "Hace lo mismo que «Asignación por actividad», pero empieza por el lugar. Lo que se asigna en una pantalla se ve también en la otra."
   ],
   "pasos": [
    "En el Maestro presiona «Cargar», marca los lugares con su lote y elige debajo sus áreas de trabajo. Cada renglón muestra cuántas personas tiene asignadas en la fecha.",

@@ -1,11 +1,11 @@
--- 782. Avícola y Cultivo: «Asignación del personal» pasa a llamarse «Asignación de personal por actividad» y se agrega la misma asignación
+-- 782. Avícola y Cultivo: «Asignación del personal» pasa a llamarse «Asignación por actividad» y se agrega la misma asignación
 -- con el orden invertido: «Asignación por nave» y «Asignación por invernadero» (primero el lugar con sus áreas, después la actividad y el personal).
 -- Se puede ejecutar varias veces. Necesita el 780. Quien ya tenía permiso en la primera opción lo recibe también en la nueva.
 do $$
 declare r record; v public.opciones_sistema; v_id bigint;
 begin
   for r in select * from (values ('avi-kardex-actividades', 'avi-asignacion-nave', 'Asignación por nave'), ('cul-kardex-actividades', 'cul-asignacion-invernadero', 'Asignación por invernadero')) as x(base, clave, nombre) loop
-    update public.opciones_sistema set nombre = 'Asignación de personal por actividad' where clave = r.base and nombre <> 'Asignación de personal por actividad';
+    update public.opciones_sistema set nombre = 'Asignación por actividad' where clave = r.base and nombre <> 'Asignación por actividad';
     if exists (select 1 from public.opciones_sistema where clave = r.clave) then continue; end if;
     select * into v from public.opciones_sistema where clave = r.base limit 1; if v.id is null then continue; end if;
     update public.opciones_sistema set orden = orden + 1 where orden > v.orden;

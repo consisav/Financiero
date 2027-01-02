@@ -1216,7 +1216,7 @@ window.MODULOS = [
       servicios: [
         { subgrupo: 'Planificación', icono: 'ti-calendar-stats', pantallas: [
           { id: 'cul-planificacion', nombre: 'Planificación de producción y venta', icono: 'ti-calendar-stats', destacado: true, descripcion: 'Cuánto se espera producir y vender en cada periodo, por lote, calidad y mercado.' },
-          { id: 'cul-kardex-actividades', nombre: 'Asignación de personal por actividad', icono: 'ti-user-plus', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué invernadero, lote y área, con sus recursos, costos y contabilización.' },
+          { id: 'cul-kardex-actividades', nombre: 'Asignación por actividad', icono: 'ti-user-plus', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué invernadero, lote y área, con sus recursos, costos y contabilización.' },
           { id: 'cul-asignacion-invernadero', nombre: 'Asignación por invernadero', icono: 'ti-plant-2', destacado: true, descripcion: 'Primero el invernadero con su lote y sus áreas, después la actividad y al final el personal. Muestra quién está asignado en cada invernadero.' }
         ] },
         { subgrupo: 'Cosecha y envío', icono: 'ti-truck-delivery', pantallas: [
@@ -1351,7 +1351,7 @@ window.MODULOS = [
       servicios: [
         { subgrupo: 'Planificación', icono: 'ti-calendar-stats', pantallas: [
           { id: 'avi-planificacion', nombre: 'Planificación de producción y venta', icono: 'ti-calendar-stats', destacado: true, descripcion: 'Cuánto se espera producir y vender en cada periodo, por galpón, tamaño y producto.' },
-          { id: 'avi-kardex-actividades', nombre: 'Asignación de personal por actividad', icono: 'ti-user-plus', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué galpón, lote y área, con sus recursos, costos y contabilización.' },
+          { id: 'avi-kardex-actividades', nombre: 'Asignación por actividad', icono: 'ti-user-plus', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué galpón, lote y área, con sus recursos, costos y contabilización.' },
           { id: 'avi-asignacion-nave', nombre: 'Asignación por galpón', icono: 'ti-building-warehouse', destacado: true, descripcion: 'Primero el galpón con su lote y sus áreas, después la actividad y al final el personal. Muestra quién está asignado en cada galpón.' }
         ] },
         { subgrupo: 'Alimento', icono: 'ti-grain', pantallas: [
