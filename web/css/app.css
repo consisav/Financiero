@@ -12942,3 +12942,11 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion] { field-sizi
 
 /* Una gráfica sola en la pestaña ocupa todo el alto disponible (antes quedaba sin altura). */
 @media (min-width: 901px) { .gn-form > .gn-vista > .av-c:only-child { flex: 1 1 0; } }
+
+/* Kardex maestro y detalle (Avícola, Cultivos y Concentrados) */
+.kmd { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 7px; }
+.kmd-p { flex: 0 0 clamp(180px, 22.5vh, 240px); min-height: 0; } .kmd-m { flex: 1 1 0; min-height: 0; } .kmd > :is(.kmd-p, .kmd-m) { border: 1px solid var(--borde); border-radius: 10px; overflow: hidden; background: var(--panel); }
+.kmd-p tr { cursor: pointer; } .kmd-p tr.actual td { background: color-mix(in srgb, var(--acento) 13%, transparent); font-weight: 700; } .kmd-p tr.actual td:first-child { box-shadow: inset 3px 0 0 var(--acento); }
+.kmd-r { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; } .kmd-r .ec-kpi { flex: 1 1 108px; } .kmd-r .ec-kpi :is(small, b) { overflow: visible; text-overflow: clip; }
+.kmd-t { flex: 3 1 300px; display: flex; align-items: center; gap: 10px; min-width: 0; } .kmd-t > div { min-width: 0; } .kmd-t small { display: block; font-size: 11.5px; color: var(--suave); } .kmd-t b { font-size: 14.5px; line-height: 1.25; } .kmd-n { display: inline-flex; gap: 2px; } .kmd-t .icono-boton { width: 28px; height: 28px; }
+@media (max-width: 767px) { .kmd, .kmd > * { flex: none; } .kmd > :is(.kmd-p, .kmd-m) { overflow: visible; border: 0; } .kmd-r .ec-kpi { flex: 1 1 44%; } .kmd-t { flex: 1 1 100%; } .kmd-t .icono-boton { width: 40px; height: 40px; } #vista .kmd-p div:has(> .mb-tarjetas) { max-height: 40vh !important; } }

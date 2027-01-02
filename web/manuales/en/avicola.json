@@ -525,5 +525,12 @@
  "Pulsa «Etiquetas» para imprimir las de los productos que ves.": "Press «Labels» to print those of the products shown.",
  "{empresa}": "{empresa}",
  "PDF": "PDF",
- "Excel": "Excel"
+ "Excel": "Excel",
+ "Define los tipos de gallina que vende la granja: pollita, polla, gallina en postura, de descarte y gallo.": "Defines the types of hen the farm sells: chick, pullet, laying hen, spent hen and rooster.",
+ "Al vender gallinas se propone el tipo según la edad de la parvada, con su precio y su forma de cobro.": "When selling hens, the type is suggested by the age of the flock, with its price and how it is charged.",
+ "Entra a Administración Avícola › Catálogos › Productos › Tipos de gallinas para venta y elige la «Empresa».": "Go to Poultry Management › Catalogs › Products › Hen types for sale and choose the «Company».",
+ "Escribe el precio de cada tipo y si se cobra por gallina o por libra.": "Enter the price of each type and whether it is charged per hen or per pound.",
+ "Ajusta las semanas de edad y el peso a los de tu granja.": "Adjust the weeks of age and the weight to those of your farm.",
+ "Pulsa «Nuevo» para agregar otro tipo.": "Press «New» to add another type.",
+ "Un tipo que ya tiene ventas no se puede borrar: quítale «Activo» y deja de ofrecerse.": "A type that already has sales cannot be deleted: clear «Active» and it is no longer offered."
 }

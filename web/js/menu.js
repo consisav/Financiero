@@ -1308,7 +1308,8 @@ window.MODULOS = [
     subgrupos: {
       catalogos: [
         { subgrupo: 'Productos', icono: 'ti-books', pantallas: [
-          { id: 'avi-productos', nombre: 'Productos avícolas', icono: 'ti-egg', destacado: true, descripcion: 'Materias primas, alimento, medicinas, empaque y huevo por tamaño: define cada producto, con su costo y último proveedor.' }
+          { id: 'avi-productos', nombre: 'Productos avícolas', icono: 'ti-egg', destacado: true, descripcion: 'Materias primas, alimento, medicinas, empaque y huevo por tamaño: define cada producto, con su costo y último proveedor.' },
+          { id: 'avi-gallinas', nombre: 'Tipos de gallinas para venta', icono: 'ti-feather', destacado: true, descripcion: 'Pollita, polla, gallina en postura, de descarte y gallo: edad, peso, cómo se cobra y precio de cada tipo.' }
         ] },
         { subgrupo: 'Granja', icono: 'ti-building-warehouse', pantallas: [
           { id: 'avi-galpones', nombre: 'Datos de los galpones', icono: 'ti-building-warehouse', descripcion: 'Galpones o galeras, su área, sistema y capacidad de aves.' },

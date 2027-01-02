@@ -522,5 +522,12 @@
  "Busca por nombre, clase o proveedor.": "Nach Name, Klasse oder Lieferant suchen.",
  "Pulsa «Editar productos» para cambiar precios, mínimos o agregar uno nuevo.": "«Produkte bearbeiten» drücken, um Preise, Mindestbestände oder neue Produkte zu pflegen.",
  "Pulsa «Etiquetas» para imprimir las de los productos que ves.": "«Etiketten» drücken, um die der angezeigten Produkte zu drucken.",
- "{empresa}": "{empresa}"
+ "{empresa}": "{empresa}",
+ "Define los tipos de gallina que vende la granja: pollita, polla, gallina en postura, de descarte y gallo.": "Legt die Hennentypen fest, die der Betrieb verkauft: Küken, Junghenne, Legehenne, Schlachthenne und Hahn.",
+ "Al vender gallinas se propone el tipo según la edad de la parvada, con su precio y su forma de cobro.": "Beim Verkauf von Hennen wird der Typ nach dem Alter der Herde vorgeschlagen, mit Preis und Abrechnungsart.",
+ "Entra a Administración Avícola › Catálogos › Productos › Tipos de gallinas para venta y elige la «Empresa».": "Öffnen Sie Geflügelverwaltung › Kataloge › Produkte › Hennentypen für den Verkauf und wählen Sie die «Firma».",
+ "Escribe el precio de cada tipo y si se cobra por gallina o por libra.": "Geben Sie den Preis jedes Typs ein und ob nach Henne oder Pfund abgerechnet wird.",
+ "Ajusta las semanas de edad y el peso a los de tu granja.": "Passen Sie Alterswochen und Gewicht an Ihren Betrieb an.",
+ "Pulsa «Nuevo» para agregar otro tipo.": "«Neu» drücken, um einen weiteren Typ hinzuzufügen.",
+ "Un tipo que ya tiene ventas no se puede borrar: quítale «Activo» y deja de ofrecerse.": "Ein Typ mit Verkäufen kann nicht gelöscht werden: «Aktiv» abwählen, dann wird er nicht mehr angeboten."
 }

@@ -2664,5 +2664,43 @@
    }
   ],
   "nota": "Son los mismos productos de Inventarios › Catálogos: lo que cambias aquí se ve también allá."
+ },
+ "avi-gallinas": {
+  "puntos": [
+   "Define los tipos de gallina que vende la granja: pollita, polla, gallina en postura, de descarte y gallo.",
+   "Al vender gallinas se propone el tipo según la edad de la parvada, con su precio y su forma de cobro."
+  ],
+  "pasos": [
+   "Entra a Administración Avícola › Catálogos › Productos › Tipos de gallinas para venta y elige la «Empresa».",
+   "Escribe el precio de cada tipo y si se cobra por gallina o por libra.",
+   "Ajusta las semanas de edad y el peso a los de tu granja.",
+   "Pulsa «Nuevo» para agregar otro tipo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ],
+  "nota": "Un tipo que ya tiene ventas no se puede borrar: quítale «Activo» y deja de ofrecerse."
  }
 }
