@@ -107,6 +107,17 @@ begin
     perform public.nom_planilla_desembolsar(v_pl, jsonb_build_object('fecha', d, 'medio', 'TRANSFERENCIA', 'cuenta_bancaria_id', v_b, 'referencia', 'PRUEBA-CON-NOM' || q));
   end loop;
 end $$;
+
+-- Mano de obra de las dos nóminas a los lotes de ejemplo (script 810), si los hay.
+do $$
+declare x record;
+begin
+  if to_regprocedure('public.con_nomina_cargar(bigint)') is null then return; end if;
+  for x in select n.id from public.nom_planillas n where n.localidad_id = 884 and n.estado = 'PAGADA' and n.tipo = 'ORDINARIA' and n.anio = 2026 and n.mes = 12
+      and not exists (select 1 from public.con_nomina_repartos r where r.planilla_id = n.id) and exists (select 1 from public.nom_planilla_lineas l join public.nom_empleados e on e.id = l.empleado_id where l.planilla_id = n.id and e.codigo between 222 and 231)
+      and exists (select 1 from public.con_ordenes o where o.localidad_id = 884 and o.es_ejemplo and o.mezcladas_lb > 0 and o.estado <> 'ANULADA' and o.fecha between make_date(2026, 12, case n.quincena when 2 then 16 else 1 end) and make_date(2026, 12, case n.quincena when 1 then 15 else 31 end)) order by n.quincena loop
+    perform public.con_nomina_cargar(x.id); end loop;
+end $$;
 commit;
 select p.numero nomina, p.quincena, p.estado, p.empleados, p.total_ingresos ingresos, p.total_liquido liquido, (select count(*) from public.nom_asignaciones where localidad_id = 884) actividades
 from public.nom_planillas p where p.localidad_id = 884 order by p.numero;

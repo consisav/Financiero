@@ -885,12 +885,15 @@
  },
  "con-costos": {
   "puntos": [
-   "Materia prima, proceso, merma y purga de cada lote, con su costo por quintal y su margen.",
-   "También por producto, especie, ingrediente y mes."
+   "Materia prima, mano de obra, proceso, merma y purga de cada lote, con su costo por quintal y su margen.",
+   "También por producto, especie, ingrediente y mes.",
+   "La pestaña «Nómina» reparte el costo del personal de producción entre los lotes según las horas de sus actividades; no genera otra póliza."
   ],
   "pasos": [
    "Entra a Administración de Concentrados › Procesos › Costos y contabilidad › Costos por lote y elige la «Empresa».",
-   "Elige el periodo y la especie."
+   "Elige el periodo y la especie.",
+   "En la pestaña «Nómina» pulsa «Cargar» en una nómina aprobada o pagada; toca la fila para ver cuánto recibió cada lote.",
+   "Para corregirla usa «Anular la carga» y vuelve a cargarla."
   ],
   "elementos": [
    {

@@ -18,6 +18,7 @@ begin
   select array_agg(a.id) into aa from public.nom_asignaciones a where a.localidad_id = 884 and exists (select 1 from public.nom_asignacion_empleados e where e.asignacion_id = a.id and e.empleado_id = any (ep)) and not exists (select 1 from public.nom_asignacion_empleados e where e.asignacion_id = a.id and not (e.empleado_id = any (ep)));
   delete from public.nom_asignacion_empleados where empleado_id = any (ep);
   delete from public.nom_asignaciones where id = any (aa);
+  if to_regclass('public.con_nomina_repartos') is not null then delete from public.con_nomina_repartos where planilla_id = any (np); end if; -- mano de obra cargada a los lotes
   delete from public.partidas_generadas where partida_id = any (pn);
   update public.nom_novedades set planilla_id = null where empleado_id = any (ep);
   update public.nom_planillas set pago_movimiento_id = null, partida_id = null where id = any (np);

@@ -275,5 +275,9 @@
  "Muestra los tipos de actividades de este sistema en paletas por grupo: qué comprende cada uno y qué actividades lo usan.": "It shows this system's activity types in palettes by group: what each one covers and which activities use it.",
  "En Catálogos › Planta y reglas abre los tipos de actividades y elige {empresa}.": "Under Catalogs › Plant and rules open the activity types and choose {empresa}.",
  "Toca una paleta para ver solo ese grupo con sus actividades; con «Nuevo tipo» agregas otro.": "Tap a palette to see only that group with its activities; with “New type” you add another.",
- "Es el mismo catálogo de Nóminas: lo que cambies aquí se ve también allá.": "It is the same catalog as in Payroll: what you change here is also seen there."
+ "Es el mismo catálogo de Nóminas: lo que cambies aquí se ve también allá.": "It is the same catalog as in Payroll: what you change here is also seen there.",
+ "Materia prima, mano de obra, proceso, merma y purga de cada lote, con su costo por quintal y su margen.": "Raw material, labor, process, shrinkage and purge of each batch, with its cost per quintal and margin.",
+ "La pestaña «Nómina» reparte el costo del personal de producción entre los lotes según las horas de sus actividades; no genera otra póliza.": "The “Payroll” tab distributes the cost of production staff among the batches by the hours of their activities; it creates no other journal entry.",
+ "En la pestaña «Nómina» pulsa «Cargar» en una nómina aprobada o pagada; toca la fila para ver cuánto recibió cada lote.": "In the “Payroll” tab press “Load” on an approved or paid payroll; tap the row to see how much each batch received.",
+ "Para corregirla usa «Anular la carga» y vuelve a cargarla.": "To correct it, use “Void the load” and load it again."
 }

@@ -1507,7 +1507,7 @@ window.MODULOS = [
       ],
       procesos: [
         { subgrupo: 'Costos y contabilidad', icono: 'ti-calculator', pantallas: [
-          { id: 'con-costos', nombre: 'Costos por lote', icono: 'ti-calculator', destacado: true, descripcion: 'Materia prima, proceso, merma y margen de cada lote, producto y especie.' },
+          { id: 'con-costos', nombre: 'Costos por lote', icono: 'ti-calculator', destacado: true, descripcion: 'Materia prima, mano de obra, proceso, merma y margen de cada lote, producto y especie.' },
           { id: 'con-contabilizar', nombre: 'Contabilización de concentrados', icono: 'ti-book-upload', descripcion: 'Póliza de compras, ventas, cobros, pagos y costos del mes.' }
         ] }
       ],
