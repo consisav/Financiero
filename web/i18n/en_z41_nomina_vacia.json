@@ -1,0 +1,11 @@
+{
+ "La planilla no tiene empleados.": "The payroll has no employees.",
+ "Anula esta planilla vacía y calcula la correcta.": "Void this empty payroll and calculate the right one.",
+ "No hay empleados activos en esa clasificación.": "There are no active employees in that classification.",
+ "La empresa no tiene empleados activos.": "The company has no active employees.",
+ "Los empleados no tienen días por pagar en ese período.": "The employees have no days to pay in that period.",
+ "Los empleados cobran por mes: elige el tipo de nómina mensual.": "The employees are paid monthly: choose the monthly payroll type.",
+ "Los empleados cobran por mes: en «Quincena» elige «Mes completo».": "The employees are paid monthly: under «Fortnight» choose the full month.",
+ "Los empleados cobran por quincena: elige el tipo de nómina quincenal.": "The employees are paid fortnightly: choose the fortnightly payroll type.",
+ "Los empleados cobran por quincena: en «Quincena» elige la 1.ª o la 2.ª.": "The employees are paid fortnightly: choose the 1st or 2nd fortnight."
+}

@@ -51,7 +51,7 @@
         const p = (await sb.from('nom_planillas').select('tipo_planilla_id, quincena').eq('id', id).maybeSingle()).data;
         if (p) tipoId = p.tipo_planilla_id || tipos.find((y) => (y.frecuencia === 'QUINCENAL') === p.quincena > 0)?.id || tipoId;
       }
-      if (!tipos.some((y) => y.id === tipoId)) tipoId = (tipos.find((y) => usados.has(y.id)) || tipos[0])?.id ?? null;
+      if (!tipos.some((y) => y.id === tipoId)) tipoId = (tipos.find((y) => usados.has(y.id) && (y.frecuencia === 'QUINCENAL' || !N.soloQuincena(B))) || (N.soloQuincena(B) && tipos.find((y) => y.frecuencia === 'QUINCENAL' && y.activo !== false)) || tipos[0])?.id ?? null;
       await cargarPlas(id);
     }
     const tipo = () => tipos.find((y) => y.id === tipoId) || null;
@@ -88,7 +88,7 @@
       `${ad && tipo() && tipo().activo !== false ? '<button type="button" class="boton secundario-sm" data-accion="nueva"><i class="ti ti-plus" aria-hidden="true"></i> Nueva nómina</button>' : ''}
         ${ad && est === 'CALCULADA' ? '<button type="button" class="boton secundario-sm" data-accion="generar"><i class="ti ti-refresh" aria-hidden="true"></i> Recalcular</button>' : ''}
         ${ad && ['CALCULADA', 'APROBADA'].includes(est) ? '<button type="button" class="boton secundario-sm dsn-rev" data-accion="ANULAR"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> Reversar</button>' : ''}
-        ${ad && est === 'CALCULADA' ? '<button type="button" class="boton primario-sm" data-accion="APROBAR"><i class="ti ti-check" aria-hidden="true"></i> Aprobar</button>' : ''}
+        ${ad && est === 'CALCULADA' && lineas.length ? '<button type="button" class="boton primario-sm" data-accion="APROBAR"><i class="ti ti-check" aria-hidden="true"></i> Aprobar</button>' : ''}
         ${ad && est === 'APROBADA' ? '<button type="button" class="boton primario-sm" data-accion="PAGAR"><i class="ti ti-cash" aria-hidden="true"></i> Registrar pago</button>' : ''}`);
     }
     const otros = (l) => num(l.otros_ingresos) + num(l.prestaciones);
@@ -116,7 +116,7 @@
             <thead><tr class="dsn-g"><th colspan="3">Empleado</th><th colspan="5" class="dsn-b">Base de cálculo</th><th colspan="5" class="dsn-b dsn-gi">Ingresos</th><th colspan="5" class="dsn-b dsn-gd">Descuentos</th><th class="dsn-gl">A pagar</th></tr>
             <tr><th>Cód.</th><th>Nombre</th><th>Centro de costo</th>${th('Sueldo mes', 'dsn-b')}${th('Días')}${th('Sueldo diario')}${th('Valor h. extra')}${th('Horas extra')}${th('Ordinarios', 'dsn-b')}${th('Extras')}${th('Bonificación')}${th('Otros ingresos')}${th('Total ingresos')}${th('IGSS', 'dsn-b')}${th('ISR')}${th('Préstamos')}${th('Otros desc.')}${th('Total desc.')}${th('Líquido', 'dsn-b')}</tr></thead><tbody>
             ${lineas.map((l, i) => { const e = emp(l.empleado_id), sm = sueldo(l), n = nombre(e), dp = deptoTxt(B, l.departamento_id); return `${filaArea(l, i)}<tr data-emp="${l.empleado_id}"${window.DETALLE.attr(detLinea(B, l, p))}><td>${e?.codigo ?? ''}</td><td title="${x(n)}">${x(n)}</td><td title="${x(dp)}">${x(dp)}</td><td class="num dsn-b">${fmt.monto(sm)}</td><td class="num">${entero(l.dias)}</td><td class="num">${fmt.monto(sm / 30)}</td><td class="num">${fmt.monto(r2(sm / 30 / 8 * 1.5))}</td>
-              <td class="num">${ed ? `<input type="number" step="0.5" min="0" name="hx" value="${num(l.horas_extra)}" aria-label="Horas extra">` : num(l.horas_extra) ? entero(l.horas_extra) : ceros(0)}</td><td class="num dsn-b">${ceros(l.salario)}</td><td class="num">${ceros(l.monto_horas_extra)}</td><td class="num">${ceros(l.bonificacion)}</td><td class="num">${ceros(otros(l))}</td><td class="num"><b>${fmt.monto(l.total_ingresos)}</b></td><td class="num dsn-b">${ceros(l.igss_laboral)}</td><td class="num">${ceros(l.isr)}</td><td class="num">${ceros(l.prestamos)}</td><td class="num">${ceros(l.otros_descuentos)}</td><td class="num"><b>${ceros(l.total_descuentos)}</b></td><td class="num dsn-b dsn-l"><b>${fmt.monto(l.liquido)}</b></td></tr>`; }).join('') || `<tr><td colspan="19" class="vacio">${p ? 'La nómina no tiene empleados.' : tipos.length ? 'Todavía no hay nóminas de este tipo: genera la primera con «Nueva nómina».' : 'No hay tipos de planilla ordinaria: créalos en Catálogos › Tipos de planillas.'}</td></tr>`}
+              <td class="num">${ed ? `<input type="number" step="0.5" min="0" name="hx" value="${num(l.horas_extra)}" aria-label="Horas extra">` : num(l.horas_extra) ? entero(l.horas_extra) : ceros(0)}</td><td class="num dsn-b">${ceros(l.salario)}</td><td class="num">${ceros(l.monto_horas_extra)}</td><td class="num">${ceros(l.bonificacion)}</td><td class="num">${ceros(otros(l))}</td><td class="num"><b>${fmt.monto(l.total_ingresos)}</b></td><td class="num dsn-b">${ceros(l.igss_laboral)}</td><td class="num">${ceros(l.isr)}</td><td class="num">${ceros(l.prestamos)}</td><td class="num">${ceros(l.otros_descuentos)}</td><td class="num"><b>${ceros(l.total_descuentos)}</b></td><td class="num dsn-b dsn-l"><b>${fmt.monto(l.liquido)}</b></td></tr>`; }).join('') || `<tr><td colspan="19" class="vacio">${p ? `<span>La nómina no tiene empleados.</span>${p.estado === 'CALCULADA' ? ` <span>${N.porQueVacia(B, p.quincena, p.clasificacion_id, true)}</span>` : ''}` : tipos.length ? 'Todavía no hay nóminas de este tipo: genera la primera con «Nueva nómina».' : 'No hay tipos de planilla ordinaria: créalos en Catálogos › Tipos de planillas.'}</td></tr>`}
           </tbody>${hay ? `<tfoot><tr${window.DETALLE.attr(detsPlanilla(B, lineas, planTxt(p), (l) => detLinea(B, l, p)).emp)}><td colspan="3">Totales · ${lineas.length} empleado${lineas.length === 1 ? '' : 's'}</td><td class="num dsn-b">${fmt.monto(sum(lineas.map(sueldo)))}</td><td class="num">${entero(tot('dias'))}</td><td></td><td></td><td class="num">${entero(tot('horas_extra'))}</td><td class="num dsn-b">${fmt.monto(tot('salario'))}</td><td class="num">${fmt.monto(tot('monto_horas_extra'))}</td><td class="num">${fmt.monto(tot('bonificacion'))}</td><td class="num">${fmt.monto(sum(lineas.map(otros)))}</td><td class="num">${fmt.monto(tot('total_ingresos'))}</td><td class="num dsn-b">${fmt.monto(tot('igss_laboral'))}</td><td class="num">${fmt.monto(tot('isr'))}</td><td class="num">${fmt.monto(tot('prestamos'))}</td><td class="num">${fmt.monto(tot('otros_descuentos'))}</td><td class="num">${fmt.monto(tot('total_descuentos'))}</td><td class="num dsn-b">${fmt.monto(tot('liquido'))}</td></tr></tfoot>` : ''}</table></div>
         </section>
         <section class="dsn-pol">${window.NOM_POLIZA.caja(ctx, pol)}</section>
@@ -195,7 +195,7 @@
     async function generar(p) {
       const calc = await motor(p);
       const ls = activos(p).map(calc).filter(Boolean);
-      if (!ls.length) return window.FIN.aviso('No hay empleados para la nómina');
+      if (!ls.length) return window.FIN.aviso(N.porQueVacia(B, p.quincena, p.clasificacion_id, true));
       const d = await sb.from('nom_planilla_lineas').delete().eq('planilla_id', p.id); if (d.error) return window.FIN.aviso(err(d.error));
       const { error } = await sb.from('nom_planilla_lineas').insert(ls.map((l) => ({ ...l, planilla_id: p.id })));
       if (error) return window.FIN.aviso(err(error));
@@ -208,6 +208,9 @@
       const qn = quincenal() ? nueva.quincena : 0;
       const ya = plas.find((p) => p.anio === nueva.anio && p.mes === nueva.mes && p.quincena === qn && p.estado !== 'ANULADA' && (String(p.clasificacion_id || '') === nueva.clase || !nueva.clase || !p.clasificacion_id));
       if (ya) return window.FIN.aviso(`Ya existe la nómina ${ya.numero} de ese período (${ya.estado.toLowerCase()}): elígela o revérsala`);
+      // Sin empleados no se crea nada: antes quedaba el encabezado de una nómina vacía.
+      const prueba = { anio: nueva.anio, mes: nueva.mes, quincena: qn, clasificacion_id: nueva.clase ? Number(nueva.clase) : null };
+      if (!activos(prueba).map(await motor(prueba)).filter(Boolean).length) return window.FIN.aviso(N.porQueVacia(B, qn, nueva.clase, true));
       if (!confirm(`¿Generar la nómina ${tp.nombre} de ${MES[nueva.mes - 1]} ${nueva.anio}${qn ? ` (${qn}.ª quincena)` : ''}${nueva.clase ? ` · ${N.claseTxt(B, nueva.clase)}` : ''}?`)) return;
       if (!(await window.NOM_REPETIDA(sb, ctx.sel.loc, { anio: nueva.anio, mes: nueva.mes, quincena: qn, empleados: activos({ anio: nueva.anio, mes: nueva.mes, quincena: qn, clasificacion_id: nueva.clase }).map((e) => e.id) }))) return;
       const r = await sb.from('nom_planillas').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero: 0, tipo: 'ORDINARIA', anio: nueva.anio, mes: nueva.mes, quincena: qn, fecha_pago: nueva.fecha_pago, tipo_planilla_id: tp.id, forma_pago: nueva.forma_pago, ...(nueva.clase ? { clasificacion_id: Number(nueva.clase) } : {}) }).select('*').single();

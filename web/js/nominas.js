@@ -440,6 +440,16 @@
   const areaDe = (B, l) => l.area || B.empleados.find((e) => e.id === l.empleado_id)?.area || 'ADMINISTRATIVA';
   const pagaQuincena = (e, par) => (e.frecuencia_pago || par.frecuencia) === 'QUINCENAL';
   const hayQuincena = (B) => B.par.frecuencia === 'QUINCENAL' || B.empleados.some((e) => e.frecuencia_pago === 'QUINCENAL' && e.estado !== 'BAJA');
+  // Cuando todos los empleados activos cobran por quincena, la pantalla propone la quincena en curso y no el mes completo.
+  const soloQuincena = (B) => { const xs = B.empleados.filter((e) => e.estado !== 'BAJA'); return xs.length > 0 && xs.every((e) => e.frecuencia_pago === 'QUINCENAL'); };
+  // Por qué una nómina ordinaria no tendría a nadie. En Detalle de salarios (det) el período se elige con el tipo de nómina.
+  const porQueVacia = (B, quincena, clase, det) => {
+    const xs = B.empleados.filter((e) => e.estado !== 'BAJA' && (!clase || e.clasificacion_id === Number(clase)));
+    if (!xs.length) return clase ? 'No hay empleados activos en esa clasificación.' : 'La empresa no tiene empleados activos.';
+    if (xs.some((e) => enNomina(e, B.par, quincena, null, clase))) return 'Los empleados no tienen días por pagar en ese período.';
+    if (quincena) return det ? 'Los empleados cobran por mes: elige el tipo de nómina mensual.' : 'Los empleados cobran por mes: en «Quincena» elige «Mes completo».';
+    return det ? 'Los empleados cobran por quincena: elige el tipo de nómina quincenal.' : 'Los empleados cobran por quincena: en «Quincena» elige la 1.ª o la 2.ª.';
+  };
   const enNomina = (e, par, quincena, area, clase) => (!clase || e.clasificacion_id === Number(clase)) && (!area || area === 'GENERAL' || (e.area || 'ADMINISTRATIVA') === area) && (quincena ? pagaQuincena(e, par) : e.frecuencia_pago !== 'QUINCENAL');
   // Clasificación del empleado (script 774): cada nómina puede ser de una sola o de todas.
   const claseTxt = (B, id, sin = 'Todas las clasificaciones') => (id ? (B.clases || []).find((c) => c.id === Number(id))?.nombre || '' : sin);
@@ -596,15 +606,18 @@
   window.PANTALLAS['nom-planilla'] = function (cont) {
     const ctx = montar(cont, { titulo: 'Procesar Nómina (Planilla)', icono: 'ti-file-dollar', clase: 'bk-movimientos bm-solo cx-rep pr-rep pn-pant', grupo: 'Nóminas, Planillas y RRHH · Procesos' });
     const { sb } = ctx;
-    const h = new Date(); const f = { tipo: 'ORDINARIA', anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 0, clase: '' }; if (window.NOM.abrirClase) { f.clase = String(window.NOM.abrirClase); window.NOM.abrirClase = null; }
+    const h = new Date(); const f = { tipo: 'ORDINARIA', anio: h.getFullYear(), mes: h.getMonth() + 1, quincena: 0, clase: '' }; let proponer = true; if (window.NOM.abrirClase) { f.clase = String(window.NOM.abrirClase); window.NOM.abrirClase = null; }
     let B = null, plas = [], actual = null, lineas = [], pol = null, paleta = 'REGISTROS';
     async function iniciar() { if (!(await ctx.cargarBase())) return; await cargar(); }
     async function cargar(id = actual?.id) {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', 'ti-file-dollar'); return; }
       try { B = await baseNomina(ctx); } catch (e) { return faltaScript(ctx, e); }
       if (f.quincena && !hayQuincena(B)) f.quincena = 0;
+      if (proponer && !id && f.tipo === 'ORDINARIA' && !f.quincena && soloQuincena(B)) f.quincena = h.getDate() > 15 ? 2 : 1;
       plas = (await sb.from('nom_planillas').select('*').eq('localidad_id', ctx.sel.loc).eq('anio', f.anio).order('numero', { ascending: false })).data || [];
-      actual = plas.find((p) => p.id === id) || plas.find((p) => p.tipo === f.tipo && p.mes === f.mes && p.quincena === f.quincena && String(p.clasificacion_id || '') === f.clase && p.estado !== 'ANULADA') || null;
+      actual = plas.find((p) => p.id === id) || plas.find((p) => p.tipo === f.tipo && p.mes === f.mes && p.quincena === f.quincena && String(p.clasificacion_id || '') === f.clase && p.estado !== 'ANULADA')
+        // Con «Todas» se muestra la que ya paga ese período aunque sea de una sola clasificación.
+        || (!f.clase && plas.find((p) => p.tipo === f.tipo && p.mes === f.mes && p.quincena === f.quincena && p.estado !== 'ANULADA')) || null;
       if (f.clase && !B.clases.some((c) => String(c.id) === f.clase)) f.clase = '';
       if (actual && id) { f.clase = String(actual.clasificacion_id || ''); f.tipo = actual.tipo; f.mes = actual.mes; f.quincena = actual.quincena || 0; }
       lineas = actual ? (await sb.from('nom_planilla_lineas').select('*').eq('planilla_id', actual.id)).data || [] : [];
@@ -649,11 +662,11 @@
       ctx.pDet.innerHTML = `<div class="bm-form cx-form cl-clasico">
         <section class="pr-cab"><div class="pr-id"><small>Planilla ${esc(p.tipo.toLowerCase())}</small><b>No. ${p.numero}</b>${marca(p.estado)}</div>
           <div class="pr-datos"><span><small>Período</small>${MES[p.mes - 1]} ${p.anio}${p.quincena ? ` · ${p.quincena}.ª quincena` : ''}</span>${B.clases.length ? `<span><small>Clasificación</small>${esc(claseTxt(B, p.clasificacion_id, 'Todas'))}</span>` : ''}${hayFincas(B) ? `<span><small>Área</small>${areaTxt(p.area || 'GENERAL')}</span>` : ''}<span><small>Fecha de pago</small>${fmt.fechaDia(p.fecha_pago)}</span><span><small>Elaboró</small>${esc(p.elaborado_por || '')}</span>${p.aprobado_por ? `<span><small>Aprobó</small>${esc(p.aprobado_por)}</span>` : ''}${p.pagado_por ? `<span><small>Pagó</small>${esc(p.pagado_por)}</span>` : ''}${p.partida_id ? '<span><small>Partida</small>generada</span>' : ''}${p.motivo_anulacion ? `<span class="pc-rojo"><small>Anulada</small>${esc(p.motivo_anulacion)}</span>` : ''}</div>
-          <div class="pr-acc">${p.tipo === 'ORDINARIA' ? '<button type="button" class="boton secundario-sm" data-accion="detalle"><i class="ti ti-cash-register" aria-hidden="true"></i> Detalle de salarios</button>' : ''}${ctx.admin && p.estado === 'CALCULADA' ? `<button type="button" class="boton primario-sm" data-accion="APROBAR" ${yo === p.elaborado_por && !window.FIN.esSuperAdmin() ? 'title="Quien calculó no puede aprobar"' : ''}><i class="ti ti-check" aria-hidden="true"></i> Aprobar</button>` : ''}${ctx.admin && p.estado === 'APROBADA' ? '<button type="button" class="boton primario-sm" data-accion="PAGAR"><i class="ti ti-cash" aria-hidden="true"></i> Registrar pago</button>' : ''}${window.NOM_POLIZA.linea(ctx, pol)}${ctx.admin && ['CALCULADA', 'APROBADA'].includes(p.estado) ? '<button type="button" class="boton secundario-sm" data-accion="ANULAR"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div></section>
+          <div class="pr-acc">${p.tipo === 'ORDINARIA' ? '<button type="button" class="boton secundario-sm" data-accion="detalle"><i class="ti ti-cash-register" aria-hidden="true"></i> Detalle de salarios</button>' : ''}${ctx.admin && p.estado === 'CALCULADA' && lineas.length ? `<button type="button" class="boton primario-sm" data-accion="APROBAR" ${yo === p.elaborado_por && !window.FIN.esSuperAdmin() ? 'title="Quien calculó no puede aprobar"' : ''}><i class="ti ti-check" aria-hidden="true"></i> Aprobar</button>` : ''}${ctx.admin && p.estado === 'APROBADA' ? '<button type="button" class="boton primario-sm" data-accion="PAGAR"><i class="ti ti-cash" aria-hidden="true"></i> Registrar pago</button>' : ''}${window.NOM_POLIZA.linea(ctx, pol)}${ctx.admin && ['CALCULADA', 'APROBADA'].includes(p.estado) ? '<button type="button" class="boton secundario-sm" data-accion="ANULAR"><i class="ti ti-ban" aria-hidden="true"></i> Anular</button>' : ''}</div></section>
         <div class="pn-barra"><div class="rp-pestanas" role="tablist">${[['REGISTROS', `Registros <b>${lineas.length}</b>`, 'ti-list-details'], ['GRAFICAS', 'Gráficas', 'ti-chart-bar']].map(([k, t, i]) => `<button type="button" role="tab" aria-selected="${k === paleta}" class="${k === paleta ? 'activa' : ''}" data-paleta="${k}"><i class="ti ${i}" aria-hidden="true"></i> ${t}</button>`).join('')}</div>
         <ol class="pf-ciclo">${(() => { const v = window.NOM_POLIZA.vigente(pol), k = { CALCULADA: 1, APROBADA: 2, PAGADA: 3 }[p.estado] || 0; return [['Calcular', k > 0], ['Contabilizar', v], ['Aprobar', k > 1], ['Pagar', k > 2]].map(([t, si], i, a) => `<li class="${si ? 'hecho' : k && a.findIndex((y) => !y[1]) === i ? 'actual' : ''}">${si ? '<i class="ti ti-check" aria-hidden="true"></i> ' : ''}${t}</li>`).join(''); })()}</ol></div>
         <div class="ec-kpis pn-k">${kpi('Empleados', p.empleados, '', D.emp)}${kpi('Total ingresos', q(p.total_ingresos), '', D.ing)}${kpi('Descuentos', q(p.total_descuentos), '', D.des)}${kpi('Líquido a pagar', q(p.total_liquido), 'ec-fin', D.liq)}</div>
-        ${paleta === 'GRAFICAS' ? `<div class="pn-graf">${resultados(p, D)}<section class="pr-graficas">${graficas().map((g) => `<div>${g.join('')}</div>`).join('')}</section></div>` : tabla(cfg(), false)}</div>`;
+        ${paleta === 'GRAFICAS' ? `<div class="pn-graf">${resultados(p, D)}<section class="pr-graficas">${graficas().map((g) => `<div>${g.join('')}</div>`).join('')}</section></div>` : !lineas.length && p.tipo === 'ORDINARIA' && p.estado === 'CALCULADA' ? `<p class="ck-elige"><i class="ti ti-info-circle" aria-hidden="true"></i> <span>La planilla no tiene empleados.</span> <span>${porQueVacia(B, p.quincena, p.clasificacion_id)}</span> <span>Anula esta planilla vacía y calcula la correcta.</span></p>` : tabla(cfg(), false)}</div>`;
       window.CUENTAS_XLSX.ajustarAlto(cont); acomodar();
     }
     // Gráficas de la paleta: las del reporte y las del resultado por concepto y por empleado.
@@ -693,7 +706,7 @@
         const enPer = (h) => (f.tipo === 'BONO 14' ? claveMes(h.anio, h.mes) <= `${f.anio}-06` : claveMes(h.anio, h.mes) >= `${f.anio - 1}-12`);
         ls = act.map((e) => calcularPrestacion(e, f.tipo, f.anio, (H.get(e.id) || []).filter(enPer))).filter(Boolean);
       }
-      if (!ls.length) return window.FIN.aviso('No hay empleados para la planilla (revisa el catálogo de empleados)');
+      if (!ls.length) return window.FIN.aviso(f.tipo === 'ORDINARIA' ? porQueVacia(B, f.quincena, f.clase) : 'No hay empleados para la planilla (revisa el catálogo de empleados)');
       let id = actual && actual.estado === 'CALCULADA' && actual.tipo === f.tipo && actual.mes === f.mes && actual.quincena === f.quincena ? actual.id : null;
       if (f.tipo === 'ORDINARIA' && !(await window.NOM_REPETIDA(sb, ctx.sel.loc, { anio: f.anio, mes: f.mes, quincena: f.quincena, empleados: ls.map((l) => l.empleado_id), excepto: id }))) return;
       if (!id) { const r = await sb.from('nom_planillas').insert({ organizacion_id: ctx.sel.org, localidad_id: ctx.sel.loc, numero: 0, tipo: f.tipo, anio: f.anio, mes: f.mes, quincena: f.tipo === 'ORDINARIA' ? f.quincena : 0, fecha_pago: fmt.hoy(), ...(f.clase ? { clasificacion_id: Number(f.clase) } : {}) }).select('id').single(); if (r.error) return window.FIN.aviso(window.UI.traducirError(r.error)); id = r.data.id; }
@@ -702,7 +715,7 @@
       if (error) return window.FIN.aviso(window.UI.traducirError(error));
       await cargar(id); window.NOM_POLIZA.avisar(pol, `Planilla calculada: ${ls.length} empleado(s)${bajoMinimo(ls)}`);
     }
-    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') return cargar(null); const n = e.target.name; if (!e.target.closest('.bk-filtros')) return; if (n === 'tipo') { f.tipo = e.target.value; if (f.tipo === 'BONO 14') f.mes = 7; if (f.tipo === 'AGUINALDO') f.mes = 12; return cargar(null); } if (['anio', 'mes', 'quincena'].includes(n)) { f[n] = Number(e.target.value); return cargar(null); } if (n === 'clase') { f.clase = e.target.value; return cargar(null); } if (n === 'pla') return cargar(Number(e.target.value)); });
+    cont.addEventListener('change', (e) => { const cm = ctx.cambioOrgLoc(e); if (cm === 'org' || cm === 'loc') { proponer = true; return cargar(null); } const n = e.target.name; if (!e.target.closest('.bk-filtros')) return; if (n === 'tipo') { f.tipo = e.target.value; if (f.tipo === 'BONO 14') f.mes = 7; if (f.tipo === 'AGUINALDO') f.mes = 12; return cargar(null); } if (['anio', 'mes', 'quincena'].includes(n)) { if (n === 'quincena') proponer = false; f[n] = Number(e.target.value); return cargar(null); } if (n === 'clase') { f.clase = e.target.value; return cargar(null); } if (n === 'pla') return cargar(Number(e.target.value)); });
     cont.addEventListener('click', async (e) => {
       const ex = e.target.closest('[data-exp]'); if (ex) return actual ? exportar(cfg(), ex.dataset.exp) : null;
       const pa = e.target.closest('[data-paleta]'); if (pa) { paleta = pa.dataset.paleta; pintar(); return ctx.pDet.querySelector(`[data-paleta=${paleta}]`)?.focus(); }
@@ -921,6 +934,6 @@
     const ok = a && !mal; t.textContent = ok ? a.name : t.dataset.texto; caja.classList.toggle('con', !!ok);
   }, true);
 
-  window.NOM = { calcularPrestacion, salarioMes, historialDestajo, bajoMinimo, AREAS, AREA_MOD, areasDe, areaTxt, conArea, areaDe, pagaQuincena, hayQuincena, enNomina, claseTxt, claseDe, selClase, hayFincas, respaldo, MES, M3, r2, q, num, sum, col, kpi, G, empresaDe, faltaScript, nombre, dias, maxF, minF, marca, leerTodo, botonesExp, tabla, exportar, baseNomina, deptoTxt, periodoFiltros, isrPeriodo, parPeriodo, extrasPeriodo, calcularOrdinaria, calcularPrestacion, HORAS, traslape, masDias,
+  window.NOM = { calcularPrestacion, salarioMes, historialDestajo, bajoMinimo, AREAS, AREA_MOD, areasDe, areaTxt, conArea, areaDe, pagaQuincena, hayQuincena, soloQuincena, porQueVacia, enNomina, claseTxt, claseDe, selClase, hayFincas, respaldo, MES, M3, r2, q, num, sum, col, kpi, G, empresaDe, faltaScript, nombre, dias, maxF, minF, marca, leerTodo, botonesExp, tabla, exportar, baseNomina, deptoTxt, periodoFiltros, isrPeriodo, parPeriodo, extrasPeriodo, calcularOrdinaria, calcularPrestacion, HORAS, traslape, masDias,
     detLista, dm, detEmpleados, detPartes, planTxt, detMeses, detLinea, detEmpleado, porEmp, detsPlanilla, detPlanilla, detPrestamos, detVacaciones, detOrden, cuadrar };
 })();

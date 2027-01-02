@@ -1,0 +1,11 @@
+{
+ "La planilla no tiene empleados.": "Die Lohnabrechnung hat keine Mitarbeitenden.",
+ "Anula esta planilla vacía y calcula la correcta.": "Storniere diese leere Abrechnung und berechne die richtige.",
+ "No hay empleados activos en esa clasificación.": "In dieser Klassifikation gibt es keine aktiven Mitarbeitenden.",
+ "La empresa no tiene empleados activos.": "Die Firma hat keine aktiven Mitarbeitenden.",
+ "Los empleados no tienen días por pagar en ese período.": "Die Mitarbeitenden haben in diesem Zeitraum keine zu zahlenden Tage.",
+ "Los empleados cobran por mes: elige el tipo de nómina mensual.": "Die Mitarbeitenden werden monatlich bezahlt: Wähle die monatliche Lohnart.",
+ "Los empleados cobran por mes: en «Quincena» elige «Mes completo».": "Die Mitarbeitenden werden monatlich bezahlt: Wähle den ganzen Monat.",
+ "Los empleados cobran por quincena: elige el tipo de nómina quincenal.": "Die Mitarbeitenden werden halbmonatlich bezahlt: Wähle die halbmonatliche Lohnart.",
+ "Los empleados cobran por quincena: en «Quincena» elige la 1.ª o la 2.ª.": "Die Mitarbeitenden werden halbmonatlich bezahlt: Wähle die 1. oder 2. Monatshälfte."
+}
