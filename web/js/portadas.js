@@ -1,4 +1,4 @@
-// Portada de cada módulo: una escena ilustrada con el logo y el nombre de la empresa conectada.
+// Portada de cada módulo: una escena con el logo y el nombre de la empresa conectada. El logo va solo a la izquierda, sobre el nombre del módulo.
 //   PORTADAS.html(modulo, extra) devuelve la portada; PORTADAS.marca(contenedor, empresa) pone el logo (o el nombre) en ella.
 //   Las escenas miden 1580 × 770: a la izquierda (0 a 600) va el texto y a la derecha el dibujo. No llevan palabras,
 //   para que sirvan igual en español y en inglés.
@@ -7,9 +7,8 @@
   const rep = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
 
   // ---------------- Piezas ----------------
-  // Letrero con el logo: se llena en marca().
-  const logo = (x, y, w, h, r = 10, fondo = '#fff') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fondo}"/><foreignObject x="${x + w * 0.05}" y="${y + h * 0.08}" width="${w * 0.9}" height="${h * 0.84}"><div xmlns="http://www.w3.org/1999/xhtml" class="po-logo" style="font-size:${Math.min(h * 0.3, w * 0.1).toFixed(1)}px"></div></foreignObject>`;
-  const letrero = (x, y, w, h) => `<rect x="${x + 5}" y="${y + 8}" width="${w}" height="${h}" rx="16" fill="#0b2440" opacity=".13"/>${logo(x, y, w, h, 16)}`;
+  // Los dibujos ya no llevan letrero con el logo: el logo va solo sobre el nombre del módulo.
+  const logo = () => '', letrero = logo;
   const ventanas = (x, y, w, h, cols, filas, c, luz) => rep(cols, (i) => rep(filas, (j) => `<rect x="${(x + (w / cols) * (i + 0.22)).toFixed(1)}" y="${(y + (h / filas) * (j + 0.24)).toFixed(1)}" width="${((w / cols) * 0.56).toFixed(1)}" height="${((h / filas) * 0.5).toFixed(1)}" rx="2" fill="${(i * 7 + j * 5) % 4 === 0 ? luz : c}"/>`));
   const TONO = [['#8fb4d8', '#c4dcf2'], ['#7ba5ce', '#bcd6ef'], ['#a2c2e1', '#d3e5f6']];
   const edif = (x, w, h, base, t = 0, luz = '#ffe3a1') => `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" rx="4" fill="${TONO[t][0]}"/>${ventanas(x + 6, base - h + 10, w - 12, h - 20, Math.max(2, Math.round(w / 26)), Math.max(3, Math.round(h / 30)), TONO[t][1], luz)}`;
@@ -179,32 +178,10 @@
   };
 
   // ---------------- Imágenes hechas con IA ----------------
-  // img/portadas/<módulo>.jpg, de 2048 × 1152. El módulo que no está aquí usa su dibujo. logo: [x, y, ancho, alto] del letrero en blanco de la imagen;
-  // corte: qué parte se conserva en pantallas anchas (YMin arriba, YMid centro). inclinado: [caída, sesgo] cuando el letrero se ve en perspectiva.
-  const FOTOS = {
-    compras: { logo: [960, 70, 360, 108] },
-    nominas: { logo: [850, 140, 560, 200] },
-    creditos: { logo: [1160, 366, 490, 216], inclinado: [-0.06, 0] },
-    lotificaciones: { logo: [1058, 130, 600, 285] },
-    cultivo: { logo: [820, 215, 450, 310], corte: 'YMid' },
-    avicola: { logo: [850, 110, 480, 290] },
-    almacenes: { logo: [1020, 110, 540, 300] },
-    concentrados: { logo: [837, 374, 240, 190], inclinado: [-0.29, 0], corte: 'YMax' },
-    'presupuesto-flujo': { logo: [940, 62, 370, 146] },
-    distribucion: { logo: [1050, 360, 330, 200] },
-    comercio: { logo: [880, 680, 400, 240] },
-    hospital: { logo: [1040, 110, 600, 270], inclinado: [-0.17, 0.1] },
-    contabilidad: { logo: [900, 150, 500, 250] },
-    'caja-bancos': { logo: [1050, 70, 530, 240] },
-    facturacion: { logo: [950, 95, 490, 290] },
-    inventarios: { logo: [700, 180, 310, 200] },
-    'activos-fijos': { logo: [820, 190, 400, 260] },
-    administracion: { logo: [1030, 180, 660, 360], inclinado: [-0.03, 0] },
-    sat: { logo: [900, 130, 420, 160] },
-    clinicas: { logo: [900, 160, 420, 300] },
-    odontologia: { logo: [700, 270, 320, 180], inclinado: [0.07, 0] }
-  };
-  const foto = (id) => { const { logo: l, inclinado: n, corte = 'YMin' } = FOTOS[id], cx = l && l[0] + l[2] / 2, cy = l && l[1] + l[3] / 2; return `<svg class="po-escena" viewBox="0 0 2048 1152" preserveAspectRatio="xMax${corte} slice" aria-hidden="true"><image class="po-foto" href="img/portadas/${id}.jpg" width="2048" height="1152"/>${l ? `<g${n ? ` transform="translate(${cx} ${cy}) matrix(1 ${n[0]} ${n[1]} 1 0 0) translate(${-cx} ${-cy})"` : ''}><foreignObject x="${l[0]}" y="${l[1]}" width="${l[2]}" height="${l[3]}"><div xmlns="http://www.w3.org/1999/xhtml" class="po-logo" style="font-size:${Math.min(l[3] * 0.3, l[2] * 0.1).toFixed(1)}px"></div></foreignObject></g>` : ''}</svg><div class="po-velo"></div>`; };
+  // img/portadas/<módulo>.jpg, de 2048 × 1152, sin letreros. El módulo que no está aquí usa su dibujo.
+  // El valor es la parte que se conserva en pantallas anchas: YMin arriba, YMid centro, YMax abajo.
+  const FOTOS = { compras: 'YMid', nominas: 'YMid', creditos: 'YMax', lotificaciones: 'YMid', cultivo: 'YMid', avicola: 'YMid', almacenes: 'YMax', concentrados: 'YMax', 'presupuesto-flujo': 'YMid', distribucion: 'YMid', comercio: 'YMid', hospital: 'YMid', contabilidad: 'YMid', 'caja-bancos': 'YMid', facturacion: 'YMid', inventarios: 'YMid', 'activos-fijos': 'YMid', administracion: 'YMid', sat: 'YMid', clinicas: 'YMid', odontologia: 'YMid' };
+  const foto = (id) => `<svg class="po-escena" viewBox="0 0 2048 1152" preserveAspectRatio="xMax${FOTOS[id]} slice" aria-hidden="true"><image class="po-foto" href="img/portadas/${id}.jpg?v=2" width="2048" height="1152"/></svg><div class="po-velo"></div>`;
   const dibujo = (id) => `<svg class="po-escena" viewBox="0 0 1580 770" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${ESCENAS[id]()}</svg>`;
 
   // ---------------- Portada ----------------
