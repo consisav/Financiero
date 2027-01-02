@@ -58,7 +58,7 @@
     const hoy = new Date();
     const previo = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1); // por omisión, el mes anterior (el que se declara)
     const f = { anio: previo.getFullYear(), mes: previo.getMonth() + 1, ver: 'TODAS' };
-    let nit = '', cui = '', emisor = '', guardadas = [], archivo = null, filas = [], pasos = { abrir: false, fechas: false }, ocupado = false, cargado = '', revertir = null;
+    let nit = '', cui = '', emisor = '', guardadas = [], archivo = null, filas = [], pasos = { abrir: false, fechas: false }, ocupado = false, cargado = '', revertir = null, dispo = null;
     const desde = () => `${f.anio}-${dos(f.mes)}-01`;
     const hasta = () => `${f.anio}-${dos(f.mes)}-${dos(ultimo(f.anio, f.mes))}`;
     const periodo = () => `${MES[f.mes - 1]} ${f.anio}`;
@@ -103,6 +103,7 @@
       const llave = `${ctx.sel.loc}|${desde()}`;
       if (llave !== cargado || archivo) { detSel = null; detCache.clear(); }
       if (llave === cargado && !archivo) return pintar();
+      if (!cargado) dispo = null;
       ctx.pDet.innerHTML = '<p class="vacio">Leyendo las facturas del período…</p>';
       try {
         guardadas = await leerTodo(() => sb.from(T.tabla).select('id, carga_id, fecha_emision, numero_autorizacion, tipo_dte, serie, numero, nit_emisor, nombre_emisor, id_receptor, nombre_receptor, moneda, gran_total, iva, anulada, fecha_anulacion, estado, compra_id, caja_documento_id, generado')
@@ -114,6 +115,28 @@
       }
       if (!archivo) filas = await clasificar(guardadas, new Map(guardadas.map((x) => [x.numero_autorizacion, x])));
       pintar();
+      if (!filas.length && !archivo) buscarDisponibles();
+    }
+
+    // Mes vacío: dice en qué meses (o en qué empresas del grupo) sí hay facturas guardadas, script 811.
+    async function buscarDisponibles() {
+      const llave = `${ctx.sel.loc}`;
+      if (dispo?.llave === llave) return;
+      dispo = { llave, meses: [], empresas: [], lista: false };
+      const d = dispo, { data, error } = await sb.rpc('sat_facturas_disponibles', { p_loc: ctx.sel.loc, p_tipo: ventas ? 'VENTAS' : 'COMPRAS' });
+      if (dispo !== d) return;
+      if (error) { dispo = null; return; }
+      d.meses = data?.meses || []; d.empresas = (data?.empresas || []).filter((x) => ctx.localidad(x.id)); d.lista = true;
+      if (!filas.length && !archivo && cont.isConnected) pintar();
+    }
+    const mesTxt = (m) => `${MES[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`;
+    function vacioHtml() {
+      const d = dispo?.lista ? dispo : null;
+      const ir = (m, loc, tit, sub) => `<button type="button" class="sf-tab" data-ir-mes="${m}"${loc ? ` data-ir-loc="${loc}"` : ''}>${esc(tit)} <b>${sub}</b></button>`;
+      const ayuda = !d ? '' : d.meses.length
+        ? `<div class="sf-donde"><b>Esta empresa sí tiene facturas guardadas en:</b><div class="sf-tabs">${d.meses.map((x) => ir(x.mes, '', mesTxt(x.mes), x.n)).join('')}</div></div>`
+        : `<div class="sf-donde"><b>Esta empresa no tiene facturas de la SAT guardadas en ningún mes.</b>${d.empresas.length ? `<span>En su grupo sí tienen, hasta el mes indicado:</span><div class="sf-tabs">${d.empresas.map((x) => { const e = ctx.localidad(x.id); return ir(x.hasta, x.id, `${e.codigo} · ${e.nombre_comercial}`, mesTxt(x.hasta)); }).join('')}</div>` : ''}</div>`;
+      return `<div class="tk-vacio${d ? ' sf-vacio' : ''}"><i class="ti ti-cloud-download" aria-hidden="true"></i>No hay facturas de ${esc(periodo())}. Sigue los tres pasos para obtenerlas de la SAT.${ayuda}</div>`;
     }
 
     // Estado de cada factura en el sistema.
@@ -384,7 +407,7 @@
       const paso = (n, hecho, titulo, cuerpo) => `<div class="sf-paso ${hecho ? 'hecho' : ''}"><span class="sf-n">${hecho ? '<i class="ti ti-check" aria-hidden="true"></i>' : n}</span><b>${titulo}</b>${cuerpo}</div>`;
       // Con facturas guardadas (y sin archivo en revisión) los pasos van en una sola barra y los totales en una franja,
       // para dejar el mayor alto posible al detalle de facturas.
-      const compacto = !archivo && guardadas.length > 0 && !val;
+      const compacto = !archivo && !val && (guardadas.length > 0 || !!(dispo?.lista && (dispo.meses.length || dispo.empresas.length)));
       const barra = () => `<div class="sf-barra">
           <span class="sf-barra-t"><i class="ti ti-route" aria-hidden="true"></i> Descarga guiada</span>
           <a class="sf-pill ${pasos.abrir ? 'hecho' : ''}" href="${PORTAL_SAT}" target="_blank" rel="noopener" data-accion="abrir" title="Abre el portal de la SAT en otra pestaña: entra a la Agencia Virtual con tu usuario y clave (no se guardan aquí)."><span class="sf-n">${pasos.abrir ? '<i class="ti ti-check" aria-hidden="true"></i>' : 1}</span> Abrir Agencia Virtual <i class="ti ti-external-link" aria-hidden="true"></i></a>
@@ -432,7 +455,7 @@
           <div class="sf-cuerpo ${detSel && filas.length ? 'con-det' : ''}"><div class="pc-lineas sf-tabla">${filas.length ? `<table class="tk-tabla sf-ajusta"><colgroup><col class="c-fec"><col class="c-tip"><col class="c-ser"><col class="c-aut"><col class="c-nit"><col><col class="c-mon"><col class="c-iva"><col class="c-mon"><col class="c-iva"><col class="c-est"><col class="c-ver"></colgroup><thead><tr><th>Fecha</th><th>Tipo</th><th>Serie · Número</th><th>Autorización</th><th>${T.otroNitTxt}</th><th>${T.otroTxt}</th><th class="n sf-q">Total Q</th><th class="n sf-q">IVA Q</th><th class="n sf-d">Total US$</th><th class="n sf-d">IVA US$</th><th>Estado en el sistema</th><th class="sf-c-ver">Detalle</th></tr></thead>
             <tbody>${ls.map((x) => { const [c, i, t] = ESTADOS[x.est]; return `<tr data-aut="${esc(x.numero_autorizacion || '')}" title="Clic para ver el detalle" class="sf-fila ${x.est === 'ANULADA' ? 'sf-anu' : ''} ${x.numero_autorizacion === detSel ? 'sf-sel' : ''}"><td>${ddmm(x.fecha)}</td><td>${esc(x.tipo_dte || '')}</td><td title="${esc([x.serie, x.numero].filter(Boolean).join(' · '))}">${esc([x.serie, x.numero].filter(Boolean).join(' · '))}</td><td title="${esc(x.numero_autorizacion)}">${esc(x.numero_autorizacion || '')}</td><td>${esc(x[T.otro] || '')}</td><td title="${esc(x[T.otroNombre] || '')}">${esc(x[T.otroNombre] || '')}</td>${enDolares(x) ? `<td class="n sf-q sf-vac">—</td><td class="n sf-q sf-vac">—</td><td class="n sf-d" title="${esc(x.moneda)}">${fmt.monto(x.gran_total)}</td><td class="n sf-d">${fmt.monto(x.iva)}</td>` : `<td class="n sf-q">${fmt.monto(x.gran_total)}</td><td class="n sf-q">${fmt.monto(x.iva)}</td><td class="n sf-d sf-vac">—</td><td class="n sf-d sf-vac">—</td>`}<td>${chip(c, i, x.est === 'REGISTRADA' && x.ref ? x.ref : x.est === 'ANULADA' && x.fecha_anulacion ? `Anulada ${ddmm(diaLocal(x.fecha_anulacion))}` : t)}</td><td class="sf-c-ver"><button type="button" class="sf-ver ${x.numero_autorizacion === detSel ? 'on' : ''}" title="${x.numero_autorizacion === detSel ? 'Ocultar el detalle' : 'Ver el detalle de la factura'}" aria-label="Ver el detalle de la factura ${esc([x.serie, x.numero].filter(Boolean).join(' '))}"><i class="ti ${x.numero_autorizacion === detSel ? 'ti-eye-off' : 'ti-eye'}" aria-hidden="true"></i></button></td></tr>`; }).join('') || '<tr><td colspan="12" class="vacio">Ninguna factura con ese filtro.</td></tr>'}</tbody>
             <tfoot><tr${window.DETALLE.attr(dF('Total', (x) => x.est !== 'ANULADA'))}><td colspan="6">${R.total} facturas${R.anu ? ` · ${R.anu} anuladas excluidas del total` : ''}</td><td class="n sf-q">${fmt.monto(R.totalQ)}</td><td class="n sf-q">${fmt.monto(R.iva)}</td><td class="n sf-d">${fmt.monto(R.totalD)}</td><td class="n sf-d">${fmt.monto(R.ivaD)}</td><td></td><td></td></tr></tfoot></table>`
-            : `<div class="tk-vacio"><i class="ti ti-cloud-download" aria-hidden="true"></i>No hay facturas de ${esc(periodo())}. Sigue los tres pasos para obtenerlas de la SAT.</div>`}</div>${detSel && filas.length ? `<aside class="sf-det" aria-label="Detalle de la factura">${detHtml()}</aside>` : ''}</div>
+            : vacioHtml()}</div>${detSel && filas.length ? `<aside class="sf-det" aria-label="Detalle de la factura">${detHtml()}</aside>` : ''}</div>
           <div class="sf-pie"><p><i class="ti ti-info-circle" aria-hidden="true"></i> ${archivo ? 'Se guardan con todas las columnas del archivo de la SAT (receptor, certificador, moneda e impuestos especiales).' : `Las facturas guardadas alimentan ${T.alimenta}.`}</p>
             <div class="sf-acc">${archivo ? `<button type="button" class="boton secundario-sm" data-accion="descartar"><i class="ti ti-x" aria-hidden="true"></i> Descartar</button>
               <button type="button" class="boton primario-sm" data-accion="guardar" ${val?.bloquea || ocupado ? 'disabled' : ''}><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar ${filas.length} facturas</button>` : ''}
@@ -583,6 +606,13 @@ Si después vuelves a subir el archivo, NO generes otra vez esas facturas en Car
       if (fila && fila.dataset.aut) { const k = fila.dataset.aut; detSel = detSel === k ? null : k; detTab = null; pintar(); if (detSel) cargarDetalle(filas.find((x) => x.numero_autorizacion === k)); return; }
       if (e.target.closest('[data-accion="det-cerrar"]')) { detSel = null; return pintar(); }
       const dt = e.target.closest('[data-det-tab]'); if (dt) { detTab = dt.dataset.detTab; const as = cont.querySelector('.sf-det'); if (as) as.innerHTML = detHtml(); return; }
+      const im = e.target.closest('[data-ir-mes]');
+      if (im) {
+        f.anio = Number(im.dataset.irMes.slice(0, 4)); f.mes = Number(im.dataset.irMes.slice(5)); f.ver = 'TODAS'; pasos.fechas = false; revertir = null;
+        const s = im.dataset.irLoc && cont.querySelector('select[name="loc"]');
+        if (s) { s.value = im.dataset.irLoc; s.dispatchEvent(new Event('change', { bubbles: true })); return; }
+        pintarFiltros(); return consultar();
+      }
       const v = e.target.closest('[data-ver]'); if (v) { f.ver = v.dataset.ver; return pintar(); }
       const a = e.target.closest('[data-accion]')?.dataset.accion;
       if (a === 'abrir') { pasos.abrir = true; setTimeout(pintar, 0); return; }

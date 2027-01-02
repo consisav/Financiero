@@ -7395,6 +7395,7 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .sf-paso.hecho { border-color: #86efac; background: #f6fef8; }
 .sf-paso .boton { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 .sf-n { flex: none; align-self: flex-start; width: 24px; height: 24px; border-radius: 50%; background: #6d4bd8; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+.sf-paso > .sf-n { color: #fff; flex: none; font-size: 13px; }
 .sf-paso.hecho .sf-n { background: #15803d; }
 .sf-drop { border: 2px dashed #c4b5fd; border-radius: 10px; background: #faf8ff; padding: 10px; text-align: center; color: #6d4bd8; font-weight: 600; font-size: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .sf-drop .ti { font-size: 22px; }
@@ -7421,6 +7422,11 @@ body .vf-form .pc-lineas .vf-lineas thead th { white-space: normal; line-height:
 .sf-tabs, .sf-exp, .sf-acc { display: flex; gap: 6px; flex-wrap: wrap; }
 .sf-tab { padding: 5px 10px; border-radius: 999px; border: 1px solid #e5e7eb; background: #fff; font: inherit; font-size: 12px; font-weight: 600; color: #6b7280; cursor: pointer; }
 .sf-tab.on { background: #ede8fb; border-color: #c4b5fd; color: #6d4bd8; }
+.tk-vacio.sf-vacio { padding: 14px 10px; }
+.sf-donde { display: grid; justify-items: center; gap: 8px; margin-top: 8px; max-width: 1100px; color: #374151; }
+.sf-donde .sf-tabs { justify-content: center; }
+.sf-donde .sf-tab { overflow-wrap: anywhere; white-space: normal; text-align: left; }
+.sf-donde .sf-tab:hover { border-color: #c4b5fd; color: #6d4bd8; }
 .sf-tabla { max-height: calc(60vh / var(--z, 1)); overflow: auto; }
 .sf-tabla td.n, .sf-tabla th.n { text-align: right; font-variant-numeric: tabular-nums; }
 .sf-tabla tfoot td { font-weight: 700; border-top: 2px solid #e5e7eb; background: #f8f9fc; position: sticky; bottom: 0; }
@@ -12908,3 +12914,19 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion] { field-sizi
 /* Fijo en planilla o a destajo */
 .ka-pg { grid-column: 1 / -1; color: var(--suave); font-size: 11.5px; } .ka-pg:empty { display: none; } .ka-dj, .av-nom small.ka-dj { color: #0f7a4d; font-weight: 600; } .ne-sec-c [data-destajo][hidden] { display: none; }
 @media (max-width: 900px) { .ka-ficha .ka-h .ka-pg { order: 1; } }
+
+/* Obtener Facturas SAT en el teléfono: la página se desplaza y la lista conserva su alto (antes quedaba aplastada). */
+@media (max-width: 760px) {
+  #vista .sf-obtener.ta-espacio { height: auto !important; }
+  #vista .sf-obtener .bk-detalle, #vista .sf-obtener .bk-detalle > .sf-form { overflow: visible; flex: none; }
+  #vista .sf-obtener .sf-lista:not(.sf-revertir) > .sf-cuerpo { flex: none; }
+  #vista .sf-obtener .sf-cuerpo > .sf-tabla { flex: 1 1 auto; max-height: 68vh; overflow: auto; }
+  #vista .sf-obtener .sf-cuerpo { flex-direction: column; }
+  #vista .sf-obtener .sf-cuerpo > .sf-tabla { width: 100%; }
+  .sf-cuerpo .sf-ajusta:not(.mb-tarjetas) { min-width: 940px; }
+  #vista .sf-ajusta.mb-tarjetas > tbody > tr > td { word-break: normal; overflow-wrap: anywhere; }
+  .sf-kpis, .sf-kpis.sf-kpis-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sf-kpis-mini .sf-kpi em { white-space: normal; }
+  .sf-obtener .sf-lista { padding: 12px 10px; }
+  .sf-obtener .sf-ir { white-space: normal; text-align: center; }
+}
