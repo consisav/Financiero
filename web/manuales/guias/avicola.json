@@ -1140,7 +1140,8 @@
  "avi-costos": {
   "puntos": [
    "Costo por galpón, concepto, tamaño de huevo y mes.",
-   "Incluye alimento, mano de obra, sanidad, energía, desgaste de las aves y depreciación."
+   "Incluye alimento, mano de obra, sanidad, energía, desgaste de las aves y depreciación.",
+   "Toca un registro para ver qué integra su costo: cada concepto con su parte y, abajo, los movimientos que lo forman."
   ],
   "pasos": [
    "Entra a Administración Avícola › Procesos › Costos y ganancia › Costos de producción y elige la «Empresa».",
@@ -2175,7 +2176,7 @@
    "El costo del alimento, la sanidad y el desgaste de las aves va en una sola póliza al terminar el mes, no en cada cierre de día."
   ],
   "pasos": [
-   "Entra a Administración Avícola › Procesos › Cierre del día o periodo y elige la fecha inicial y la fecha final.",
+   "Entra a Administración Avícola › Procesos › Cierre de Producción y elige la fecha inicial y la fecha final.",
    "Revisa el resumen: producción, gastos por galpón y tipo, ventas, cobros, y la comparación entre ventas y gastos.",
    "Escribe el efectivo contado. La diferencia queda anotada en el cierre; no genera póliza.",
    "Pulsa «Cerrar el periodo». Para corregir un día cerrado, un administrador reabre el cierre con su motivo."
@@ -2702,5 +2703,125 @@
    }
   ],
   "nota": "Un tipo que ya tiene ventas no se puede borrar: quítale «Activo» y deja de ofrecerse."
+ },
+ "avi-cierre-actividades": {
+  "puntos": [
+   "Cierra las actividades que hizo cada empleado: por omisión, las del día de hoy.",
+   "Solo la usa un administrador o un rol superior. Después del cierre no cambian las horas, el valor ni los materiales."
+  ],
+  "pasos": [
+   "Entra a Administración Avícola › Procesos › Cierre de Actividades y elige la «Empresa».",
+   "Elige la fecha inicial y la final, y si quieres un galpón o un empleado; si no, entran todos.",
+   "Revisa la lista y pulsa «Cerrar actividades». Decide qué pasa con las que no se iniciaron: cerrarlas como no realizadas o dejarlas abiertas.",
+   "En «Cierres hechos» ves cada cierre; para corregir, un administrador lo reabre con su motivo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Fecha inicial",
+      "Campo",
+      "",
+      "Primer día que se cierra."
+     ],
+     [
+      "Fecha final",
+      "Campo",
+      "",
+      "Último día que se cierra, como máximo hoy."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-precios": {
+  "puntos": [
+   "Guarda tres precios por producto: A, B y C, uno por tipo de cliente, con IVA.",
+   "Al vender, el precio se coloca solo según el tipo del cliente; si el B o el C está vacío, se usa el A."
+  ],
+  "pasos": [
+   "Entra a Administración Avícola › Catálogos › Precios y clientes › Precios por tipo de cliente y elige la «Empresa».",
+   "Escribe los precios de cada producto, o usa «Calcular B y C» para obtenerlos con un descuento sobre el A.",
+   "Pulsa «Guardar precios»: nada se guarda antes."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "avi-clientes-tipo": {
+  "puntos": [
+   "Lista de clientes con su tipo A, B o C. El tipo decide el precio que se coloca al vender."
+  ],
+  "pasos": [
+   "Entra a Administración Avícola › Catálogos › Precios y clientes › Clientes y su tipo y elige la «Empresa».",
+   "Toca un cliente para cambiar su tipo, su NIT o su teléfono.",
+   "Un cliente nuevo que se escribe en una venta entra solo a esta lista."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
  }
 }

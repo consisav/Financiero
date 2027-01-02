@@ -1168,6 +1168,10 @@ window.MODULOS = [
         { subgrupo: 'Productos', icono: 'ti-books', pantallas: [
           { id: 'cul-productos', nombre: 'Productos de cultivo', icono: 'ti-plant-2', destacado: true, descripcion: 'Semillas, sustratos, riego, clima, fertilizantes, fitosanitarios y empaque: productos, tipos, variedades, bodegas y fotografías.' }
         ] },
+        { subgrupo: 'Precios y clientes', icono: 'ti-tags', pantallas: [
+          { id: 'cul-precios', nombre: 'Precios por tipo de cliente', icono: 'ti-tags', destacado: true, descripcion: 'Precio A, B y C de cada variedad por kilo: al vender se coloca solo según el tipo del cliente.' },
+          { id: 'cul-clientes-tipo', nombre: 'Clientes y su tipo', icono: 'ti-users-group', descripcion: 'Cada cliente con su tipo A, B o C, su NIT y su teléfono.' }
+        ] },
         { subgrupo: 'Fincas y variedades', icono: 'ti-map-pin', pantallas: [
           { id: 'cul-fincas', nombre: 'Fincas', icono: 'ti-map-pin', descripcion: 'Lugares donde se cultiva, con su ubicación y altitud.' },
           { id: 'cul-variedades', nombre: 'Variedades de tomate', icono: 'ti-seeding', descripcion: 'Tipo, hábito, densidad, rendimiento y precio de cada variedad.' },
@@ -1239,6 +1243,9 @@ window.MODULOS = [
         ] }
       ],
       procesos: [
+        { subgrupo: 'Cierre', icono: 'ti-calendar-check', pantallas: [
+          { id: 'cul-cierre-actividades', nombre: 'Cierre de Actividades', icono: 'ti-lock', destacado: true, descripcion: 'Un administrador cierra lo que hizo cada empleado en el día o entre dos fechas, por invernadero y por persona.' }
+        ] },
         { subgrupo: 'Contabilidad', icono: 'ti-book', pantallas: [
           { id: 'cul-contabilizar', nombre: 'Contabilización', icono: 'ti-book-upload', descripcion: 'Póliza de cada gasto, pago, inversión, ingreso, exportación y cierre de lote.' }
         ] },
@@ -1310,6 +1317,10 @@ window.MODULOS = [
         { subgrupo: 'Productos', icono: 'ti-books', pantallas: [
           { id: 'avi-productos', nombre: 'Productos avícolas', icono: 'ti-egg', destacado: true, descripcion: 'Materias primas, alimento, medicinas, empaque y huevo por tamaño: define cada producto, con su costo y último proveedor.' },
           { id: 'avi-gallinas', nombre: 'Tipos de gallinas para venta', icono: 'ti-feather', destacado: true, descripcion: 'Pollita, polla, gallina en postura, de descarte y gallo: edad, peso, cómo se cobra y precio de cada tipo.' }
+        ] },
+        { subgrupo: 'Precios y clientes', icono: 'ti-tags', pantallas: [
+          { id: 'avi-precios', nombre: 'Precios por tipo de cliente', icono: 'ti-tags', destacado: true, descripcion: 'Precio A, B y C de huevo, gallinas, concentrado y gallinaza: al vender se coloca solo según el tipo del cliente.' },
+          { id: 'avi-clientes-tipo', nombre: 'Clientes y su tipo', icono: 'ti-users-group', descripcion: 'Cada cliente con su tipo A, B o C, su NIT y su teléfono.' }
         ] },
         { subgrupo: 'Granja', icono: 'ti-building-warehouse', pantallas: [
           { id: 'avi-galpones', nombre: 'Datos de los galpones', icono: 'ti-building-warehouse', descripcion: 'Galpones o galeras, su área, sistema y capacidad de aves.' },
@@ -1383,7 +1394,8 @@ window.MODULOS = [
       ],
       procesos: [
         { subgrupo: 'Cierre', icono: 'ti-calendar-check', pantallas: [
-          { id: 'avi-cierre', nombre: 'Cierre del día o periodo', icono: 'ti-calendar-check', destacado: true, descripcion: 'Producción, gastos, ventas, cobros por forma y rentabilidad por galpón entre dos fechas.' }
+          { id: 'avi-cierre', nombre: 'Cierre de Producción', icono: 'ti-calendar-check', destacado: true, descripcion: 'Producción, gastos, ventas, cobros por forma y rentabilidad por galpón entre dos fechas.' },
+          { id: 'avi-cierre-actividades', nombre: 'Cierre de Actividades', icono: 'ti-lock', destacado: true, descripcion: 'Un administrador cierra lo que hizo cada empleado en el día o entre dos fechas, por galpón y por persona.' }
         ] },
         { subgrupo: 'Planificación', icono: 'ti-target-arrow', pantallas: [
           { id: 'avi-plan-ejecutado', nombre: 'Planificado contra ejecutado', icono: 'ti-target-arrow', destacado: true, descripcion: 'Lo planificado frente a lo producido y vendido: cumplimiento, diferencias y avance, por galpón y producto.' }
@@ -1460,11 +1472,16 @@ window.MODULOS = [
       catalogos: [
         { subgrupo: 'Producto', icono: 'ti-paw', pantallas: [
           { id: 'con-productos', nombre: 'Productos de concentrados', icono: 'ti-books', destacado: true, descripcion: 'Granos, harinas, aditivos, líquidos, empaque y concentrado terminado: define cada producto, con su costo y último proveedor.' },
+          { id: 'con-formulas-catalogo', nombre: 'Fórmulas de Concentrados', icono: 'ti-flask-2', destacado: true, descripcion: 'Cuánto lleva cada concentrado: 6 de gallina, de la pollita a la postura, 1 de caballo y 1 mixto, con lo que aportan y su fuente.' },
           { id: 'con-especies', nombre: 'Especies', icono: 'ti-paw', descripcion: 'Gallinas, caballos, perros y otras, con su presentación y su cuidado principal.' },
           { id: 'con-etapas', nombre: 'Especificaciones por etapa', icono: 'ti-ruler-measure', descripcion: 'Proteína, humedad, partícula y micotoxinas que debe cumplir cada alimento.' },
           { id: 'con-tipos', nombre: 'Tipos de concentrado', icono: 'ti-category', descripcion: 'Inicio, crecimiento, postura, mantenimiento, medicado y otros.' },
           { id: 'con-insumos', nombre: 'Materias primas y productos', icono: 'ti-grain', descripcion: 'Granos, harinas, aditivos, líquidos, empaque y producto terminado.' },
           { id: 'con-materias', nombre: 'Fichas de materia prima', icono: 'ti-id', descripcion: 'Humedad, impureza y micotoxinas máximas, alérgenos y especies prohibidas.' }
+        ] },
+        { subgrupo: 'Precios y clientes', icono: 'ti-tags', pantallas: [
+          { id: 'con-precios', nombre: 'Precios por tipo de cliente', icono: 'ti-tags', destacado: true, descripcion: 'Precio A, B y C de cada concentrado y materia prima: al vender se coloca solo según el tipo del cliente.' },
+          { id: 'con-clientes-tipo', nombre: 'Clientes y su tipo', icono: 'ti-users-group', descripcion: 'Cada cliente con su tipo A, B o C, su NIT y su teléfono.' }
         ] },
         { subgrupo: 'Planta y reglas', icono: 'ti-building-factory-2', pantallas: [
           { id: 'con-lineas', nombre: 'Líneas de producción', icono: 'ti-route-2', descripcion: 'Qué especies produce cada línea y si es exclusiva o compartida.' },
@@ -1515,6 +1532,9 @@ window.MODULOS = [
         ] }
       ],
       procesos: [
+        { subgrupo: 'Cierre', icono: 'ti-calendar-check', pantallas: [
+          { id: 'con-cierre-actividades', nombre: 'Cierre de Actividades', icono: 'ti-lock', destacado: true, descripcion: 'Un administrador cierra lo que hizo cada empleado en el día o entre dos fechas, por línea y por persona.' }
+        ] },
         { subgrupo: 'Costos y contabilidad', icono: 'ti-calculator', pantallas: [
           { id: 'con-costos', nombre: 'Costos por lote', icono: 'ti-calculator', destacado: true, descripcion: 'Materia prima, mano de obra, proceso, merma y margen de cada lote, producto y especie.' },
           { id: 'con-contabilizar', nombre: 'Contabilización de concentrados', icono: 'ti-book-upload', descripcion: 'Póliza de compras, ventas, cobros, pagos y costos del mes.' }

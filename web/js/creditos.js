@@ -102,7 +102,8 @@
     if (c.tipo === 'area') return `<label class="campo ${cls}">${rot}<textarea ${base} rows="${c.filas || 2}" maxlength="${c.max || 1000}">${esc(x ?? '')}</textarea></label>`;
     if (c.tipo === 'lista') { const op = lista2(c.op); return `<label class="campo ${cls}">${rot}<input ${base} list="cre-dl-${c.k}" autocomplete="off" placeholder="${esc(c.ph || 'Escribe para buscar')}" value="${esc(op.find(([a]) => String(a) === String(x ?? ''))?.[1] || '')}"><datalist id="cre-dl-${c.k}">${op.map(([, t]) => `<option value="${esc(t)}">`).join('')}</datalist></label>`; }
     const tipo = c.tipo === 'num' ? `type="number" step="any" min="${c.neg ? '' : 0}" class="num" inputmode="decimal"` : c.tipo === 'fecha' ? `type="date" ${c.max ? `max="${c.max}"` : ''}` : `type="text" maxlength="${c.max || 200}"`;
-    return `<label class="campo ${cls}">${rot}<input ${tipo} ${base} placeholder="${esc(c.ph || '')}" value="${esc(String(c.tipo === 'num' && x != null && x !== '' ? (c.dec != null ? num(x).toFixed(c.dec) : num(x)) : x ?? ''))}"></label>`;
+    const sg = c.sug ? `list="cre-dl-${c.k}" autocomplete="off"` : ''; // sug: nombres que se sugieren; también se puede escribir otro
+    return `<label class="campo ${cls}">${rot}<input ${tipo} ${base} ${sg} placeholder="${esc(c.ph || '')}" value="${esc(String(c.tipo === 'num' && x != null && x !== '' ? (c.dec != null ? num(x).toFixed(c.dec) : num(x)) : x ?? ''))}">${c.sug ? `<datalist id="cre-dl-${c.k}">${c.sug.map((t) => `<option value="${esc(t)}">`).join('')}</datalist>` : ''}</label>`;
   }
   const formulario = (cs, v, ed = true) => `<div class="cre-form">${cs.map((c) => campo(c, v, ed)).join('')}</div>`;
   // Pasa el valor de un control al objeto; las listas guardan el id de lo elegido.

@@ -11,7 +11,7 @@
  "Concentrados: venta y Kardex": "Futter: Verkauf und Lagerkartei",
  "Concentrados por tipo: existencias, precio, venta y Kardex con y sin costo.": "Futter nach Typ: Bestand, Preis, Verkauf und Lagerkartei mit und ohne Kosten.",
  "Huevos por tamaño y tipo, gallinas, concentrados, materias primas y gallinaza.": "Eier nach Größe und Typ, Hennen, Futter, Rohstoffe und Hühnermist.",
- "Cierre del día o periodo": "Tages- oder Periodenabschluss",
+ "Cierre de Producción": "Produktionsabschluss",
  "Producción, gastos, ventas, cobros por forma y rentabilidad por galpón entre dos fechas.": "Produktion, Ausgaben, Verkäufe, Einnahmen nach Zahlungsart und Rentabilität je Stall zwischen zwei Daten.",
  "Falta instalar el script 754 (planificación de producción y venta) en Supabase.": "Skript 754 (Produktions- und Verkaufsplanung) muss noch in Supabase installiert werden.",
  "Rendimiento esperado de los lotes": "Erwarteter Ertrag der Partien",

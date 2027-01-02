@@ -11,7 +11,7 @@
  "Concentrados: venta y Kardex": "Feed: sales and stock ledger",
  "Concentrados por tipo: existencias, precio, venta y Kardex con y sin costo.": "Feed by type: stock, price, sales and stock ledger with and without cost.",
  "Huevos por tamaño y tipo, gallinas, concentrados, materias primas y gallinaza.": "Eggs by size and type, hens, feed, raw materials and poultry manure.",
- "Cierre del día o periodo": "Daily or period close",
+ "Cierre de Producción": "Production Close",
  "Producción, gastos, ventas, cobros por forma y rentabilidad por galpón entre dos fechas.": "Production, expenses, sales, collections by method and profitability by house between two dates.",
  "Falta instalar el script 754 (planificación de producción y venta) en Supabase.": "Script 754 (production and sales planning) still has to be installed in Supabase.",
  "Rendimiento esperado de los lotes": "Expected yield of the lots",

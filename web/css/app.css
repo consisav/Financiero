@@ -11890,6 +11890,8 @@ tr[data-dt] > td:first-child::after { content: ' ›'; color: var(--acento); fon
 /* Ventanas */
 .cre-modal { max-width: 720px; max-height: calc(100vh / var(--z, 1) - 32px); display: flex; flex-direction: column; }
 .cre-modal.cre-ancho { max-width: 860px; }
+@media (min-width: 768px) { .cre-modal.cre-ancho { max-height: calc(88vh / var(--z, 1)); } }
+@media (min-width: 1100px) { .cre-modal.cre-ancho.con-for { max-width: 1180px; width: calc(94vw / var(--z, 1)); } }
 .cre-modal .modal-cab { padding: 12px 18px; }
 .cre-cuerpo { padding: 14px 18px; overflow: auto; min-height: 0; }
 .cre-modal .modal-error:empty { display: none; }
@@ -12950,3 +12952,8 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion] { field-sizi
 .kmd-r { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; } .kmd-r .ec-kpi { flex: 1 1 108px; } .kmd-r .ec-kpi :is(small, b) { overflow: visible; text-overflow: clip; }
 .kmd-t { flex: 3 1 300px; display: flex; align-items: center; gap: 10px; min-width: 0; } .kmd-t > div { min-width: 0; } .kmd-t small { display: block; font-size: 11.5px; color: var(--suave); } .kmd-t b { font-size: 14.5px; line-height: 1.25; } .kmd-n { display: inline-flex; gap: 2px; } .kmd-t .icono-boton { width: 28px; height: 28px; }
 @media (max-width: 767px) { .kmd, .kmd > * { flex: none; } .kmd > :is(.kmd-p, .kmd-m) { overflow: visible; border: 0; } .kmd-r .ec-kpi { flex: 1 1 44%; } .kmd-t { flex: 1 1 100%; } .kmd-t .icono-boton { width: 40px; height: 40px; } #vista .kmd-p div:has(> .mb-tarjetas) { max-height: 40vh !important; } }
+/* Precios por tipo de cliente y detalle de costos */
+.agp-i { width: 108px; height: 30px; text-align: right; padding: 2px 8px; border: 1px solid var(--borde); border-radius: 7px; background: var(--panel); color: inherit; font: inherit; font-variant-numeric: tabular-nums; } .agp-i:focus { outline: 2px solid var(--acento); outline-offset: -1px; } .agp tbody td:has(.agp-i) { padding-top: 3px; padding-bottom: 3px; }
+@media (max-width: 767px) { .agp-i { width: 100%; height: 42px; font-size: 16px; } }
+.cre-modal.cdt { width: min(1180px, calc(96vw / var(--z, 1))); max-width: none; height: calc(88vh / var(--z, 1)); } .cdt .cre-cuerpo { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; } .cdt-z { flex: 1; min-height: 0; display: flex; flex-direction: column; } .cdt .kmd-p { flex-basis: clamp(200px, 42%, 330px); } .cdt .kmd-m td { max-width: none !important; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; } .cdt .kmd-m td:is(:first-child, :last-child) { white-space: nowrap; } .cdt .modal-cab .boton { margin-right: 10px; } .cdt .modal-cab > :nth-child(2) { margin-left: auto; }
+@media (max-width: 767px) { .cre-modal.cdt { height: auto; } .cdt .cre-cuerpo { display: block; overflow: auto; } .cdt-z { display: block; } .cdt .kmd-p { max-height: none; } }

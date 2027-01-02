@@ -4914,7 +4914,8 @@
  "cul-costos": {
   "puntos": [
    "Compara el costo, la venta y la ganancia esperada de cada lote.",
-   "Calcula el costo por kilo, el dato que dice hasta qué precio conviene vender."
+   "Calcula el costo por kilo, el dato que dice hasta qué precio conviene vender.",
+   "Toca un registro para ver qué integra su costo: cada concepto con su parte y, abajo, los movimientos que lo forman."
   ],
   "pasos": [
    "Entra a Administración de Cultivos › Consultas › Consultas › Costos y ganancia por lote y elige la «Empresa».",
@@ -8912,5 +8913,125 @@
    ]
   },
   "nota": "Son los mismos productos de Inventarios › Catálogos: lo que cambias aquí se ve también allá."
+ },
+ "cul-cierre-actividades": {
+  "puntos": [
+   "Cierra las actividades que hizo cada empleado: por omisión, las del día de hoy.",
+   "Solo la usa un administrador o un rol superior. Después del cierre no cambian las horas, el valor ni los materiales."
+  ],
+  "pasos": [
+   "Entra a Administración de Cultivos › Procesos › Cierre de Actividades y elige la «Empresa».",
+   "Elige la fecha inicial y la final, y si quieres un invernadero o un empleado; si no, entran todos.",
+   "Revisa la lista y pulsa «Cerrar actividades». Decide qué pasa con las que no se iniciaron: cerrarlas como no realizadas o dejarlas abiertas.",
+   "En «Cierres hechos» ves cada cierre; para corregir, un administrador lo reabre con su motivo."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Fecha inicial",
+      "Campo",
+      "",
+      "Primer día que se cierra."
+     ],
+     [
+      "Fecha final",
+      "Campo",
+      "",
+      "Último día que se cierra, como máximo hoy."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "cul-precios": {
+  "puntos": [
+   "Guarda tres precios por producto: A, B y C, uno por tipo de cliente, con IVA.",
+   "Al vender, el precio se coloca solo según el tipo del cliente; si el B o el C está vacío, se usa el A."
+  ],
+  "pasos": [
+   "Entra a Administración de Cultivos › Catálogos › Precios y clientes › Precios por tipo de cliente y elige la «Empresa».",
+   "Escribe los precios de cada producto, o usa «Calcular B y C» para obtenerlos con un descuento sobre el A.",
+   "Pulsa «Guardar precios»: nada se guarda antes."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "cul-clientes-tipo": {
+  "puntos": [
+   "Lista de clientes con su tipo A, B o C. El tipo decide el precio que se coloca al vender."
+  ],
+  "pasos": [
+   "Entra a Administración de Cultivos › Catálogos › Precios y clientes › Clientes y su tipo y elige la «Empresa».",
+   "Toca un cliente para cambiar su tipo, su NIT o su teléfono.",
+   "Un cliente nuevo que se escribe en una venta entra solo a esta lista."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
  }
 }
