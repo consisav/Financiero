@@ -1426,9 +1426,9 @@
   ],
   "pasos": [
    "Entra a Administración de Concentrados › Catálogos › Producto › Fórmulas de Concentrados y elige la «Empresa».",
-   "Toca una fórmula arriba y escribe las libras por preparar: abajo ves cuánto lleva de cada ingrediente, lo que hay en bodega y su costo.",
+   "Toca una fórmula arriba y escribe los quintales por preparar (1 quintal = 100 libras): abajo ves cuántas libras lleva de cada ingrediente, lo que hay en bodega y su costo.",
    "Usa «Nueva fórmula», «Editar» o «Copiar para otra fórmula». Los ingredientes deben sumar 100 libras.",
-   "«Crear orden de producción» pasa la fórmula y las libras a una orden nueva."
+   "«Crear orden de producción» pasa la fórmula y los quintales a una orden nueva."
   ],
   "elementos": [
    {
@@ -1441,10 +1441,10 @@
       "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
      ],
      [
-      "Libras por preparar",
+      "Quintales por preparar",
       "Campo",
-      "1000",
-      "Cantidad con la que se calculan los ingredientes y el costo."
+      "10",
+      "Cantidad que se quiere preparar, en quintales de 100 libras."
      ],
      [
       "PDF",

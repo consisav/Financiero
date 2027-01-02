@@ -318,5 +318,9 @@
  "Revisa los sobrantes y faltantes con «Mostrar: Con diferencia» y anota la causa en «Nota».": "Review surpluses and shortages with «Show: With differences» and write the cause in «Note».",
  "Presiona «Aplicar toma»: cada diferencia entra o sale del inventario a la fecha del conteo, al costo promedio.": "Press «Apply count»: each difference enters or leaves the inventory on the count date, at average cost.",
  "Entra a Administración de Concentrados › Procesos › Toma Física de Inventario, elige la «Empresa» y presiona «Nueva toma».": "Go to Feed Management › Processes › Physical Inventory Count, choose the «Company» and press «New count».",
- "Escribe la fecha del conteo y elige si cuentas todo o solo las materias primas o los concentrados. Marca «Incluir productos sin existencia» si puede aparecer algo que el sistema no tiene.": "Enter the count date and choose whether you count everything or only the raw materials or the feeds. Tick «Include products with no stock» if something may turn up that the system does not have."
+ "Escribe la fecha del conteo y elige si cuentas todo o solo las materias primas o los concentrados. Marca «Incluir productos sin existencia» si puede aparecer algo que el sistema no tiene.": "Enter the count date and choose whether you count everything or only the raw materials or the feeds. Tick «Include products with no stock» if something may turn up that the system does not have.",
+ "Toca una fórmula arriba y escribe los quintales por preparar (1 quintal = 100 libras): abajo ves cuántas libras lleva de cada ingrediente, lo que hay en bodega y su costo.": "Tap a formula above and enter the quintals to prepare (1 quintal = 100 pounds): below you see how many pounds of each ingredient it takes, what is in stock and its cost.",
+ "«Crear orden de producción» pasa la fórmula y los quintales a una orden nueva.": "«Create production order» passes the formula and the quintals to a new order.",
+ "Quintales por preparar": "Quintals to prepare",
+ "Cantidad que se quiere preparar, en quintales de 100 libras.": "Amount to prepare, in quintals of 100 pounds."
 }
