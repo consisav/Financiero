@@ -13,6 +13,9 @@
 //   comprimido) o Todo (los dos archivos).
 //   Diseño A: alcance y contenido, programación automática y destino en tres columnas; el historial
 //   (manuales y automáticos, con su resultado) abajo.
+//   Backup por organización y módulo (script 822): el Super Administrador Global lo guarda en
+//   BK_BDD_DDMMAAAA › organización › módulo, con «00 GENERAL» para lo compartido, un índice y el ajuste final de numeración.
+//   Cada módulo es un archivo que se restaura solo; si algo falla, al continuar no se repiten los módulos terminados.
 //   Backup automático (script 109): frecuencia diaria, semanal o mensual, día de la semana (semanal y
 //   mensual; en la mensual, la semana del mes) y hora. Lo genera el servidor (pg_cron de Supabase) a esa hora
 //   aunque nadie esté conectado; su resultado (exitoso, o el error con su detalle) queda en el historial, y el
@@ -56,6 +59,56 @@
   const esSuper = () => { const p = window.FIN.perfil?.(); return !!(window.FIN.esAdmin?.() && p?.rol_id === 'superadministrador'); };
   const ultimaCarpeta = (ruta) => (ruta || '').replace(/[\\/]+$/, '').split(/[\\/]/).pop().replace(/:$/, '');
 
+  // ---------- Organización › módulo (script 822) ----------
+  const MODULOS = { '01': 'Administración', '02': 'Contabilidad', '03': 'Caja y Bancos', '04': 'Facturación/Ventas', '05': 'Compras', '06': 'Integraciones SAT', '07': 'Activos Fijos', '08': 'Nóminas, Planillas y RRHH', '09': 'Presupuesto y Flujo', 10: 'Importaciones y exportaciones', 11: 'Inventarios', 12: 'Almacenes y Logística', 13: 'Distribución y Rutas', 14: 'Administración de Cultivos', 15: 'Administración Avícola', 16: 'Administración de Concentrados', 17: 'Créditos Cooperativa', 18: 'Lotificaciones', 19: 'Hospital', 20: 'Clínicas Médicas', 21: 'Canalización Clientes' };
+  const deCarpeta = (c) => { const [o, m = ''] = String(c || '').split('/'); return { o, m, no: o.slice(0, 2), nombre: o.startsWith('00 ') ? 'General' : o.slice(3), modulo: MODULOS[m.slice(0, 2)] || m.slice(3) }; };
+  const PARTE_GRUPO = 100 * 1048576;   // un módulo muy grande se divide en archivos de hasta 100 MB (sin comprimir)
+  const INICIO_SQL = 'begin;\nset session_replication_role = replica;\n', FIN_SQL = '\nset session_replication_role = origin;\ncommit;\n';
+  const cabeceraGrupo = (c, cuando, quien, n) => { const d = deCarpeta(c); return ['-- Backup de la base de datos · Financiero CONSISAV (Supabase)', `-- Generado: ${fechaHora(cuando)} (hora de Guatemala) · ${quien}`, `-- Organización: ${d.o} · Módulo: ${d.m}${n ? ` · Parte ${n}` : ''}`,
+    '-- Restaurar: primero la carpeta 00 GENERAL, después las organizaciones y al final 99_AJUSTAR_NUMERACION.sql. No duplica lo que ya existe.', '', INICIO_SQL].join('\n'); };
+  const nombreGrupo = (c, cuando, n) => { const d = deCarpeta(c); return `backup_bd_${d.no}_${d.m.slice(3).replace(/[^A-Z0-9]+/gi, '_')}_${sello(cuando)}${n ? `_parte${String(n).padStart(2, '0')}` : ''}.sql`; };
+  const gzip = (blob) => new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();
+  // Escribe en carpeta › sub › sub… (las crea si no existen).
+  async function escribirEn(raiz, subs, nombre, blob) {
+    let dir = raiz; for (const x of subs) dir = await dir.getDirectoryHandle(x, { create: true });
+    const h = await dir.getFileHandle(nombre, { create: true }), w = await h.createWritable(); await w.write(blob); await w.close();
+  }
+  // Arma los archivos de un módulo: junta los textos y guarda una parte cada vez que se llena.
+  function escritor(carpetaM, cuando, quien, comprimir, guardar) {
+    let buf = [], largo = 0, n = 0; const hechos = [];
+    const cerrar = async (ultimo) => {
+      const num = ultimo && !n ? 0 : n + 1, nombre = nombreGrupo(carpetaM, cuando, num) + (comprimir ? '.gz' : '');
+      const b0 = new Blob([cabeceraGrupo(carpetaM, cuando, quien, num), ...buf, FIN_SQL], { type: 'application/sql' }), blob = comprimir ? await gzip(b0) : b0;
+      await guardar(nombre, blob); hechos.push({ nombre, bytes: blob.size }); n += 1; buf = []; largo = 0;
+    };
+    return { hechos, agregar: async (t) => { if (!t) return; if (largo && largo + t.length > PARTE_GRUPO) await cerrar(false); buf.push(new Blob([t])); largo += t.length; }, fin: () => (buf.length ? cerrar(true) : null) };
+  }
+  const nombreHechos = (xs) => (xs.length > 1 ? `${xs[0].nombre} … parte${String(xs.length).padStart(2, '0')}` : xs[0]?.nombre || '');
+  // Varias tareas a la vez, sin pasar de n; si una falla, las demás terminan la que tienen y se detienen.
+  async function aLaVez(xs, n, fn) { let i = 0, mal = null; await Promise.all(Array.from({ length: Math.min(n, xs.length) }, async () => { while (i < xs.length && !mal) { const x = xs[i++]; try { await fn(x, () => !!mal); } catch (e) { mal ||= e; } } })); if (mal) throw mal; }
+  const LEEME = (cuando, ms) => `\ufeff${['BACKUP DE LA BASE DE DATOS POR ORGANIZACIÓN Y MÓDULO', `Generado: ${fechaHora(cuando)} (hora de Guatemala)`, '', `Organizaciones: ${new Set(ms.filter((m) => !m.carpeta.startsWith('00 ')).map((m) => m.carpeta.split('/')[0])).size}   Módulos: ${ms.length}   Registros: ${ms.reduce((t, m) => t + m.registros, 0).toLocaleString('en-US')}`, '',
+    'Cada carpeta es una organización y dentro hay una carpeta por módulo.', '00 GENERAL lleva lo compartido: tablas generales del sistema y registros sin organización.', 'Solo aparecen los módulos que tienen registros.', '',
+    'PARA RESTAURAR, en el SQL Editor de Supabase o con psql:', '1. Crea la estructura con los scripts de supabase/migrations, si la base está vacía.', '2. Ejecuta los archivos de 00 GENERAL.', '3. Ejecuta los de cada organización (se puede restaurar solo una, o solo un módulo).', '   Si un módulo tiene varias partes, en orden: parte01, parte02…', '4. Ejecuta 99_AJUSTAR_NUMERACION.sql para que los registros nuevos sigan la numeración.', '', 'Lo que ya existe en la base no se duplica ni se cambia.'].join('\r\n')}\r\n`;
+  const INDICE = (ms) => `\ufeff${[['Organización', 'Módulo', 'Archivo', 'Tablas', 'Registros', 'Bytes'], ...ms.flatMap((m) => m.hechos.map((h, i) => [m.carpeta.split('/')[0], m.carpeta.split('/')[1], h.nombre, i ? '' : m.tablas, i ? '' : m.registros, h.bytes]))].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n')}\r\n`;
+  const NUMERACION = `-- Después de restaurar: deja la numeración interna de cada tabla en el último registro, para que los nuevos no choquen.\ndo $$ declare r record; m bigint; begin\n  for r in select c.relname as t, a.attname as c, pg_get_serial_sequence(format('public.%I', c.relname), a.attname) as s from pg_class c join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped\n    where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and pg_get_serial_sequence(format('public.%I', c.relname), a.attname) is not null loop\n    execute format('select max(%I) from public.%I', r.c, r.t) into m;\n    if m is not null then perform setval(r.s, greatest(m, (select coalesce(last_value, 1) from pg_sequences where format('%I.%I', schemaname, sequencename) = r.s))); end if;\n  end loop;\nend $$;\n`;
+  async function guias(raiz, subs, cuando, ms) {
+    await escribirEn(raiz, subs, '00_LEEME.txt', new Blob([LEEME(cuando, ms)])); await escribirEn(raiz, subs, `00_INDICE_${sello(cuando)}.csv`, new Blob([INDICE(ms)])); await escribirEn(raiz, subs, '99_AJUSTAR_NUMERACION.sql', new Blob([NUMERACION]));
+  }
+  // Automático generado por organización y módulo: un archivo por módulo, leyendo varias partes a la vez.
+  async function copiarGrupos(sb, x, indice, raiz, subs, comprimir, avance) {
+    const cuando = new Date(x.inicio || Date.now()), ms = []; let listos = 0;
+    await aLaVez(indice, 2, async (g, parar) => {
+      const sub = [...subs, ...g.carpeta.split('/')], w = escritor(g.carpeta, cuando, 'proceso programado', comprimir, (nombre, blob) => escribirEn(raiz, sub, nombre, blob));
+      for (let i = g.desde; i <= g.hasta; i += 4) {
+        if (parar()) return;
+        const ts = await Promise.all([0, 1, 2, 3].filter((k) => i + k <= g.hasta).map(async (k) => { for (let v = 1; ; v++) { const { data, error } = await sb.rpc('backup_automatico_trozo', { p_id: x.id, p_orden: i + k }); if (!error && data != null) return data; if (v >= 3) throw new Error(error?.message || `Falta la parte ${i + k} del backup.`); await new Promise((ok) => setTimeout(ok, 900 * v)); } }));
+        for (const t of ts) await w.agregar(t);
+      }
+      await w.fin(); ms.push({ carpeta: g.carpeta, tablas: Number(g.tablas), registros: Number(g.registros), hechos: w.hechos }); listos += 1; avance?.(listos, indice.length, g.carpeta);
+    });
+    ms.sort((a, b) => a.carpeta.localeCompare(b.carpeta)); await guias(raiz, subs, cuando, ms);
+  }
+
   // Copia a la carpeta (o descarga) los backups automáticos exitosos que aún no se copiaron. Con pedir=false
   // solo copia si el navegador ya tiene permiso (al entrar a la app); con pedir=true lo solicita (botón).
   // Contenido de un backup automático: por partes (script 513), para no traer cientos de MB en una sola
@@ -93,7 +146,7 @@
     if (!r.error) return r;
     return sb.from('respaldos_automaticos').select(campos).eq('estado', 'EXITOSO').is('copiado_en', null).not('contenido', 'is', null).order('inicio');
   }
-  async function copiarPendientes({ pedir = false, soloPequenos = false, carpetaDada = null } = {}) {
+  async function copiarPendientes({ pedir = false, soloPequenos = false, carpetaDada = null, avance = null } = {}) {
     const sb = window.FIN.sb;
     const { data: lista0, error } = await pendientesAuto(sb, 'id, archivo, bytes, inicio');
     const lista = (lista0 || []).filter((x) => !soloPequenos || Number(x.bytes || 0) <= AUTO_MAX);
@@ -111,6 +164,14 @@
     const ruta = sup && carpeta ? RUTA_TOTAL : leerLocal('fin.backup.ruta') || carpeta?.name || 'Descargas';
     let n = 0;
     for (const x of lista) {
+      if (carpeta) {
+        const { data: indice } = await sb.rpc('backup_automatico_indice', { p_id: x.id });
+        if (indice?.length) {
+          const subs = [carpetaDia('BDD', x.inicio || Date.now())], base = sup && carpeta.name.toLowerCase() === NOMBRE_TOTAL.toLowerCase() ? RUTA_TOTAL : ruta;
+          await copiarGrupos(sb, x, indice, carpeta, subs, comprimir, avance);
+          await sb.rpc('backup_copiado', { p_id: x.id, p_ruta: `${base}\\${subs[0]}` }); n += 1; continue;
+        }
+      }
       const blob0 = await contenidoAutomatico(sb, x);
       if (!blob0) continue;
       const nombre = x.archivo + (comprimir ? '.gz' : '');
@@ -206,7 +267,8 @@
     const superadmin = admin && yo.rol_id === 'superadministrador';
     let organizaciones = [];
     let localidades = [];
-    let historial = [];
+    let historial = [];        // un elemento por backup, con sus archivos (organización › módulo)
+    let verH = null, verO = null;   // backup y organización elegidos en el historial
     let programacion = null;   // backup_programacion (undefined = falta el script 109)
     let pendientes = [];       // backups automáticos por copiar a la carpeta
     let permiso = 'prompt';    // permiso del navegador sobre la carpeta
@@ -224,7 +286,7 @@
     let trabajando = false;
     let comprimirArchivo = true;
     // Tarjetas de configuración: resumidas; se abren con «Editar» para cambiarlas.
-    const abierta = { alcance: false, prog: false, destino: !leerLocal('fin.backup.ruta') };
+    const abierta = { alcance: false, prog: false, destino: !superadmin && !leerLocal('fin.backup.ruta') };
     const guardado = leerLocal('fin.backup.contenido');
     const contenido = { app: guardado === 'app' || guardado === 'todo', bd: guardado !== 'app' };
     const CONTENIDOS = [
@@ -275,13 +337,29 @@
 
     async function cargarHistorial() {
       const [h, p, a] = await Promise.all([
-        sb.from('respaldos').select('*').order('fecha', { ascending: false }).limit(60),
+        sb.from('respaldos').select('id, fecha, origen, usuario, archivo, ruta, tablas, registros, bytes, estado, detalle, organizacion_id, localidad_id, automatico_id, lote, carpeta').order('fecha', { ascending: false }).limit(1000),
         sb.from('backup_programacion').select('*').eq('id', 1).maybeSingle(),
         pendientesAuto(sb, 'id, inicio, estado, archivo, bytes, detalle')
       ]);
-      historial = h.error ? null : h.data || [];
+      const filas = h.error ? null : h.data || [], autos = [...new Set((filas || []).map((r) => r.automatico_id).filter(Boolean))].slice(0, 30);
+      const { data: res } = autos.length ? await sb.from('respaldos_automaticos').select('id, resumen').in('id', autos).not('resumen', 'is', null) : { data: [] };
+      historial = filas && agrupar(filas, new Map((res || []).map((x) => [x.id, x.resumen])));
       programacion = p.error ? undefined : p.data || null;
       pendientes = a.error ? [] : a.data || [];
+    }
+
+    // Un backup puede tener muchos archivos: se juntan por su lote (o, en los anteriores, por el sello de fecha y hora del nombre).
+    function agrupar(filas, resumenes) {
+      const g = new Map(); filas.forEach((r) => { const k = r.automatico_id ? `a${r.automatico_id}` : r.lote || r.archivo.match(/\d{8}_\d{6}/)?.[0] || `r${r.id}`; if (!g.has(k)) g.set(k, []); g.get(k).push(r); });
+      if (filas.length === 1000 && g.size > 1) g.delete([...g.keys()].pop());   // el más antiguo podría venir incompleto
+      return [...g].map(([id, xs]) => {
+        const a = xs[0], rs = resumenes.get(a.automatico_id), ok = xs.filter((r) => r.estado !== 'ERROR'), mal = xs.find((r) => r.estado === 'ERROR');
+        const archivos = rs ? Object.entries(rs).map(([c, v]) => ({ carpeta: c, archivo: nombreGrupo(c, new Date(xs[0].fecha), 0), tablas: v.t, registros: v.r, bytes: v.b, estado: 'EXITOSO', servidor: true })) : xs;
+        const s1 = (k) => ok.reduce((t, r) => t + Number(r[k] || 0), 0), cs = archivos.map((r) => r.carpeta).filter(Boolean), terminado = !mal || (ok.length && ok[0].fecha > mal.fecha);
+        return { ...a, id, archivos: [...archivos].sort((p, q) => String(p.carpeta || 'zz').localeCompare(String(q.carpeta || 'zz')) || p.archivo.localeCompare(q.archivo)), estado: terminado ? a.estado === 'ERROR' ? 'EXITOSO' : a.estado : 'ERROR', detalle: terminado ? '' : mal.detalle,
+          contenidos: [...new Set(ok.length ? ok.map((r) => tipoArchivo(r.archivo)) : [tipoArchivo(a.archivo)])], orgs: new Set(cs.filter((c) => !c.startsWith('00 ')).map((c) => c.split('/')[0])).size, mods: cs.length,
+          registros: s1('registros'), bytes: s1('bytes'), ruta: ok.find((r) => /BK_BDD/.test(r.ruta || ''))?.ruta.replace(/(BK_BDD_\d{8}).*/, '$1') || a.ruta };
+      }).sort((p, q) => (p.fecha < q.fecha ? 1 : -1)).slice(0, 60);
     }
 
     const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -352,12 +430,30 @@
     }
     // El historial usa todo el alto que queda en la pantalla.
     function ajustarHistorial() {
-      const t = cont.querySelector('.bu-tabla'); if (!t || !t.isConnected) return;
-      const libre = window.innerHeight - t.getBoundingClientRect().top - 22;
-      t.style.maxHeight = `${Math.max(180, libre)}px`;
+      const t = cont.querySelector('.bu-h'); if (!t || !t.isConnected) return;
+      if (window.innerWidth <= 900) { t.style.height = ''; return; }
+      const libre = window.innerHeight - t.getBoundingClientRect().top - window.scrollY - 24;
+      t.style.height = `${Math.max(300, libre)}px`;
       const sobra = document.documentElement.scrollHeight - window.innerHeight;
-      if (sobra > 0) t.style.maxHeight = `${Math.max(180, libre - sobra)}px`;
+      if (sobra > 0) t.style.height = `${Math.max(300, libre - sobra)}px`;
     }
+    const nro = (v) => Number(v || 0).toLocaleString('es-GT');
+    // Maestro: un renglón por backup. Detalle: sus organizaciones y, de la elegida, sus módulos.
+    function bloqueHistorial() {
+      if (historial === null) return '<p class="vacio">Falta instalar el script 49 (backup) en Supabase.</p>';
+      if (!historial.length) return '<p class="tk-vacio"><i class="ti ti-database" aria-hidden="true"></i>Todavía no se ha generado ningún backup.</p>';
+      const h = historial.find((x) => x.id === verH) || historial[0]; verH = h.id;
+      const alcance = (r) => (r.localidad_id ? `${loc(r.localidad_id)?.codigo || ''} · ${loc(r.localidad_id)?.nombre_comercial || ''}` : r.organizacion_id && !r.carpeta ? `${org(r.organizacion_id)?.codigo ?? ''} · ${org(r.organizacion_id)?.nombre || ''}` : 'Todas las organizaciones');
+      const gs = new Map(); h.archivos.forEach((r) => { const k = r.carpeta ? r.carpeta.split('/')[0] : tipoArchivo(r.archivo) === 'Aplicativo' ? 'zz Aplicativo' : `zy ${alcance(r)}`; if (!gs.has(k)) gs.set(k, []); gs.get(k).push(r); });
+      const os = [...gs].map(([k, xs]) => ({ k, xs, nombre: k.startsWith('00 ') ? 'General' : /^z/.test(k) ? k.slice(3) : `${Number(k.slice(0, 2))} · ${k.slice(3)}`, icono: k.startsWith('00 ') ? 'ti-world' : k === 'zz Aplicativo' ? 'ti-brand-github' : 'ti-building' })), o = os.find((x) => x.k === verO) || os[0]; verO = o?.k;
+      const t = (xs, c) => xs.reduce((n, r) => n + Number(r[c] || 0), 0), porMod = o?.xs.some((r) => r.carpeta);
+      return `<div class="pc-lineas bu-maestro"><table><thead><tr><th>Fecha y hora</th><th>Origen</th><th>Contenido</th><th>Alcance</th><th>Usuario</th><th>Carpeta</th><th class="num">Organizaciones</th><th class="num">Módulos</th><th class="num">Registros</th><th class="num">Tamaño</th><th>Resultado</th></tr></thead>
+          <tbody>${historial.map((r) => `<tr data-bh="${esc(r.id)}" class="${r.id === h.id ? 'actual' : ''}${r.estado === 'ERROR' ? ' bu-fila-error' : ''}"><td class="fuerte">${esc(fechaHora(r.fecha))}</td><td>${r.origen === 'AUTOMÁTICO' ? '<span class="pc-tipo">Automático</span>' : 'Manual'}</td><td>${r.contenidos.length > 1 ? 'Base de datos y aplicativo' : r.contenidos[0]}</td><td>${esc(alcance(r.archivos.find((y) => !y.carpeta && y.organizacion_id) || { carpeta: r.orgs ? 1 : 0 }))}</td><td>${esc(r.usuario || '')}</td><td>${esc(r.ruta || '')}</td><td class="num">${r.orgs || '—'}</td><td class="num">${r.mods || '—'}</td><td class="num">${nro(r.registros)}</td><td class="num">${tamano(r.bytes)}</td><td>${resultado(r)}</td></tr>`).join('')}</tbody></table></div>
+        <div class="bu-hd"><div class="bu-orgs" role="listbox" aria-label="Organizaciones">${os.map((x) => `<button type="button" role="option" aria-selected="${x === o}" data-bo="${esc(x.k)}" class="${x === o ? 'on' : ''}"><i class="ti ${x.icono}" aria-hidden="true"></i><span><b>${esc(x.nombre)}</b><small>${x.xs.some((r) => r.carpeta) ? `${x.xs.length} ${x.xs.length === 1 ? 'módulo' : 'módulos'}` : `${x.xs.length} archivos`} · ${nro(t(x.xs, 'registros'))} registros</small></span><em>${tamano(t(x.xs, 'bytes'))}</em></button>`).join('')}</div>
+          <div class="pc-lineas bu-mods"><table><thead><tr>${porMod ? '<th>Módulo</th>' : ''}<th>Archivo</th><th class="num">Tablas</th><th class="num">Registros</th><th class="num">Tamaño</th><th>Resultado</th></tr></thead>
+            <tbody>${(o?.xs || []).map((r) => `<tr class="${r.estado === 'ERROR' ? 'bu-fila-error' : ''}">${porMod ? `<td class="fuerte">${esc(deCarpeta(r.carpeta).modulo)}</td>` : ''}<td>${esc(r.archivo)}</td><td class="num">${nro(r.tablas)}</td><td class="num">${nro(r.registros)}</td><td class="num">${tamano(Number(r.bytes))}</td><td>${resultado(r)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    }
+    function repintarHistorial() { const c = cont.querySelector('.bu-h'); if (!c) return; const y = c.querySelector('.bu-maestro')?.scrollTop || 0, z = c.querySelector('.bu-orgs')?.scrollTop || 0; c.innerHTML = bloqueHistorial(); if (c.querySelector('.bu-maestro')) { c.querySelector('.bu-maestro').scrollTop = y; c.querySelector('.bu-orgs').scrollTop = z; } }
     window.addEventListener('resize', () => ajustarHistorial());
 
     function pintar() {
@@ -372,7 +468,7 @@
               <div class="tk-marcas">${superadmin ? '<span class="pc-marca definitiva"><i class="ti ti-shield-check" aria-hidden="true"></i> Super administrador: todas las organizaciones y localidades</span>' : admin ? '<span class="pc-marca definitiva"><i class="ti ti-shield-check" aria-hidden="true"></i> Administrador: puede respaldar todas</span>' : '<span class="pc-marca pendiente">Solo tu organización y localidad</span>'}
                 <span class="bu-usuario"><i class="ti ti-user" aria-hidden="true"></i> ${esc((yo.usuario || '').toUpperCase())} · <b data-reloj>${esc(fechaHora(new Date()))}</b></span></div>
               <div class="tk-titulo-acciones">${contenido.bd ? `<a class="boton secundario-sm" href="${panelBackups}" target="_blank" rel="noopener" title="Respaldos del proyecto en el panel de Supabase"><i class="ti ti-external-link" aria-hidden="true"></i> Backups en Supabase</a>` : ''}
-                ${superadmin ? '<button type="button" class="boton primario-sm" data-total title="Toda la base de datos (Supabase) y todo el aplicativo (GitHub), de todas las organizaciones y localidades, a D:\\BACKUP CLOUDE\\TOTAL\\FINANCIERO"><i class="ti ti-stack-2" aria-hidden="true"></i> Generar backup total</button>' : ''}
+                ${superadmin ? '<button type="button" class="boton primario-sm" data-total title="Toda la base de datos, por organización y módulo, y todo el aplicativo (GitHub), a D:\\BACKUP CLOUDE\\TOTAL\\FINANCIERO"><i class="ti ti-stack-2" aria-hidden="true"></i> Generar backup total</button>' : ''}
                 <button type="submit" class="${superadmin ? 'boton secundario-sm' : 'boton primario-sm'}" data-generar><i class="ti ti-database-export" aria-hidden="true"></i> Generar backup ahora</button></div>
             </header>
             <p class="modal-error tk-error" role="alert"></p>
@@ -406,7 +502,7 @@
               <section class="bm-bloque">
                 <h3 class="ta-col-titulo"><i class="ti ti-folder" aria-hidden="true"></i> Destino ${botonAbrir('destino')}</h3>
                 ${resumenDestino()}<div class="bu-edit" ${abierta.destino ? '' : 'hidden'}>
-                <label class="campo"><span>Directorio o ruta (computadora o servidor)</span>${esTotal() ? '<p class="bu-nota bu-fija"><i class="ti ti-lock" aria-hidden="true"></i> Backup total del Super Administrador (toda la base y todo el aplicativo): se guarda siempre en <b>' + esc(RUTA_TOTAL) + '</b>, también los automáticos, en la carpeta del día: <b>BK_BDD_' + diaCarpeta(Date.now()) + '</b> (base de datos) y <b>BK_APL_' + diaCarpeta(Date.now()) + '</b> (aplicativo).</p>' : ''}<input name="ruta" ${esTotal() ? 'readonly' : ''} value="${esc(rutaActual())}" placeholder="Ej. D:\\Respaldos\\Financiero o \\\\SERVIDOR\\Respaldos" maxlength="300"></label>
+                <label class="campo"><span>Directorio o ruta (computadora o servidor)</span>${esTotal() ? '<p class="bu-nota bu-fija"><i class="ti ti-lock" aria-hidden="true"></i><span>Backup total (toda la base y todo el aplicativo): se guarda siempre en <b>' + esc(RUTA_TOTAL) + '</b>, también los automáticos, en la carpeta del día: <b>BK_BDD_' + diaCarpeta(Date.now()) + '</b> (base de datos, con una carpeta por organización y dentro una por módulo) y <b>BK_APL_' + diaCarpeta(Date.now()) + '</b> (aplicativo).</span></p>' : ''}<input name="ruta" ${esTotal() ? 'readonly' : ''} value="${esc(rutaActual())}" placeholder="Ej. D:\\Respaldos\\Financiero o \\\\SERVIDOR\\Respaldos" maxlength="300"></label>
                 ${puedeCarpeta ? `<div class="bu-carpeta">
                     <button type="button" class="boton secundario-sm" data-carpeta><i class="ti ti-folder-open" aria-hidden="true"></i> ${carpeta ? 'Cambiar carpeta' : 'Elegir carpeta…'}</button>
                     <span>${carpeta ? `<i class="ti ti-folder-check" aria-hidden="true"></i> Se guarda en la carpeta <b>${esc(carpeta.name)}</b>${permiso === 'granted' ? ' · permiso concedido' : ' · el navegador pedirá permiso'}.` : 'Elige la carpeta de la ruta (también una carpeta compartida del servidor).'}</span></div>
@@ -419,17 +515,13 @@
             <section class="bu-progreso" data-progreso hidden>
               <div class="bu-barra"><i data-barra style="width:0%"></i></div>
               <span data-estado></span>
+              <div class="bu-avance" data-avance></div>
             </section>
 
             ${indicadores()}
             <section class="bm-bloque bu-historial">
-              <h3 class="ta-col-titulo"><i class="ti ti-history" aria-hidden="true"></i> Historial de backups <small>manuales y automáticos, con su resultado</small></h3>
-              ${historial === null ? '<p class="vacio">Falta instalar el script 49 (backup) en Supabase.</p>' : `
-              <div class="pc-lineas bu-tabla"><table>
-                <thead><tr><th>Fecha y hora</th><th>Origen</th><th>Contenido</th><th>Usuario</th><th>Archivo</th><th>Ruta del archivo</th><th class="num">Tablas</th><th class="num">Registros</th><th class="num">Tamaño</th><th>Resultado</th></tr></thead>
-                <tbody>${historial.map((r) => `<tr class="${r.estado === 'ERROR' ? 'bu-fila-error' : ''}"><td>${esc(fechaHora(r.fecha))}</td><td>${r.origen === 'AUTOMÁTICO' ? '<span class="pc-tipo">Automático</span>' : 'Manual'}</td><td>${tipoArchivo(r.archivo)}</td><td>${esc(r.usuario || '')}</td><td class="fuerte" title="${esc(`${r.archivo}\nOrganización: ${r.organizacion_id ? `${org(r.organizacion_id)?.codigo ?? ''} · ${org(r.organizacion_id)?.nombre || ''}` : 'Todas'}\nLocalidad: ${r.localidad_id ? `${loc(r.localidad_id)?.codigo || ''} · ${loc(r.localidad_id)?.nombre_comercial || ''}` : 'Todas'}`)}">${r.organizacion_id ? `<span class="bu-alc">${esc(`${org(r.organizacion_id)?.codigo ?? ''}${r.localidad_id ? ` · ${loc(r.localidad_id)?.codigo || ''}` : ''}`)}</span>` : ''}${esc(r.archivo)}</td><td>${esc(r.ruta || '')}</td><td class="num">${r.tablas}</td><td class="num">${Number(r.registros).toLocaleString('es-GT')}</td><td class="num">${tamano(Number(r.bytes))}</td><td>${resultado(r)}</td></tr>`).join('')
-                  || '<tr><td colspan="10" class="tk-vacio"><i class="ti ti-database" aria-hidden="true"></i>Todavía no se ha generado ningún backup.</td></tr>'}</tbody>
-              </table></div>`}
+              <h3 class="ta-col-titulo"><i class="ti ti-history" aria-hidden="true"></i> Historial de backups <small>cada backup con sus organizaciones y módulos</small></h3>
+              <div class="bu-h">${bloqueHistorial()}</div>
             </section>
           </form>
         </div>`;
@@ -532,7 +624,7 @@
     function explicar(err, tabla) {
       const m = String(err?.message || err || '');
       const t = tabla ? ` en la tabla «${tabla}»` : '';
-      const seguir = 'Pulsa «Continuar backup»: sigue desde donde se detuvo, sin repetir las partes que ya se guardaron.';
+      const seguir = 'Pulsa «Continuar backup»: sigue desde donde se detuvo, sin repetir lo que ya se guardó.';
       if (err?.name === 'NotAllowedError' || err?.name === 'SecurityError') return { causa: 'El navegador quitó el permiso para escribir en la carpeta de destino.', pasos: ['Pulsa «Continuar backup» y acepta el permiso de la carpeta cuando el navegador lo pida.', 'Si no lo pide, abre «Destino», pulsa «Cambiar carpeta», elige la misma carpeta y vuelve a pulsar «Continuar backup».'] };
       if (err?.name === 'QuotaExceededError' || /quota|no space|espacio/i.test(m)) return { causa: 'No hay espacio suficiente en el disco de la carpeta de destino.', pasos: ['Libera espacio en ese disco o elige otra carpeta en «Destino › Cambiar carpeta».', seguir] };
       if (err?.name === 'NotFoundError' || err?.name === 'InvalidStateError') return { causa: 'La carpeta de destino ya no está disponible (se movió, se desconectó la unidad o la red).', pasos: ['Revisa que la unidad o la carpeta compartida esté conectada, o elige otra en «Destino › Cambiar carpeta».', seguir] };
@@ -550,7 +642,7 @@
       return `<section class="bu-fallo" role="alert">
         <h4><i class="ti ti-alert-triangle" aria-hidden="true"></i> El backup no terminó</h4>
         <p><b>Causa:</b> ${esc(fallo.causa)}</p>
-        ${r ? `<p><b>Avance:</b> ${r.hechos.length} parte(s) guardada(s) · ${r.leidas.toLocaleString('es-GT')} de ${r.total.toLocaleString('es-GT')} registros · se detuvo en la tabla <b>${esc(fallo.tabla || '—')}</b> (${r.idx + 1} de ${r.tablas.length}).</p>` : ''}
+        ${r?.plan ? `<p><b>Avance:</b> ${r.plan.filter((m) => m.estado === 'ok').length} de ${r.plan.length} módulos guardados${r.moduloActual ? ` · se detuvo en <b>${esc(deCarpeta(r.moduloActual).nombre)} › ${esc(deCarpeta(r.moduloActual).modulo)}</b>` : ''}. Al continuar no se repiten.</p>` : r ? `<p><b>Avance:</b> ${r.hechos.length} parte(s) guardada(s) · ${r.leidas.toLocaleString('es-GT')} de ${r.total.toLocaleString('es-GT')} registros · se detuvo en la tabla <b>${esc(fallo.tabla || '—')}</b> (${r.idx + 1} de ${r.tablas.length}).</p>` : ''}
         <p><b>Cómo proceder:</b></p><ol>${fallo.pasos.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>
         <details><summary>Detalle técnico</summary><pre>${esc(fallo.mensaje)}</pre></details>
         <div class="bu-fallo-acc">${r ? '<button type="button" class="boton primario-sm" data-continuar><i class="ti ti-player-play" aria-hidden="true"></i> Continuar backup</button>' : ''}
@@ -579,6 +671,59 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
       await new Promise((r) => setTimeout(r, 700));
       return rutaActual() || 'Descargas';
+    }
+
+    // Base de datos por organización y módulo: tres módulos a la vez, cada uno en su carpeta. Lo terminado no se repite al continuar.
+    async function basePorGrupos(R, tope) {
+      const llamar = async (fn, args, limite) => { for (let v = 1; ; v++) { const { data, error } = await sb.rpc(fn, args); if (!error) return data; if (v < 4 && /failed to fetch|networkerror|load failed|err_|502|503|504/i.test(error.message || '')) { await new Promise((ok) => setTimeout(ok, 1500 * v)); continue; } if (limite && (await limite(error))) continue; throw error; } };
+      if (!R.plan) {
+        progreso(1, 'Revisando las organizaciones y sus módulos…');
+        const cat = await sb.rpc('respaldo_catalogo'); if (cat.error) { if (/respaldo_catalogo|Super Administrador Global/.test(cat.error.message || '')) return false; throw cat.error; }
+        const carpetas = new Map((await llamar('respaldo_carpetas')).map((x) => [Number(x.grupo), x.carpeta])), mod = new Map(cat.data.map((x) => [x.tabla, x.modulo]));
+        const tandas = []; let t = [], n = 0; cat.data.forEach((x) => { const a = Number(x.aprox); if (t.length && (n + a > 250000 || t.length >= 40)) { tandas.push(t); t = []; n = 0; } t.push(x.tabla); n += a; }); if (t.length) tandas.push(t);
+        const cuenta = []; let v = 0; await aLaVez(tandas, 3, async (ts) => { cuenta.push(...await llamar('respaldo_grupos', { p_tablas: ts })); v += 1; progreso(1 + v / tandas.length, `Contando los registros de cada organización · ${v} de ${tandas.length}`); });
+        const P = new Map(); cuenta.forEach((x) => { const g = Number(x.grupo); if (R.pOrg && g && g !== R.pOrg) return; const c = `${carpetas.get(g)}/${mod.get(x.tabla)}`; if (!P.has(c)) P.set(c, { carpeta: c, grupo: g, tablas: [], filas: 0, leidas: 0, estado: '' }); const m = P.get(c); m.tablas.push({ tabla: x.tabla, filas: Number(x.filas) }); m.filas += Number(x.filas); });
+        R.plan = [...P.values()].sort((a, b) => a.carpeta.localeCompare(b.carpeta)); R.plan.forEach((m) => m.tablas.sort((a, b) => a.tabla.localeCompare(b.tabla)));
+        R.total = R.plan.reduce((x, m) => x + m.filas, 0) || 1; R.cols = new Map();
+      }
+      const raizSub = [carpetaDia('BDD', R.inicio)], base = coincide() ? rutaActual() || carpeta?.name : carpeta?.name; let pinto = 0;
+      const pinta = (ya) => { if (!ya && Date.now() - pinto < 300) return; pinto = Date.now(); R.leidas = R.plan.reduce((x, m) => x + m.leidas, 0); const l = R.plan.filter((m) => m.estado === 'ok').length;
+        progreso(2 + Math.min(1, R.leidas / R.total) * (tope - 2), `<b>${l} de ${R.plan.length}</b> módulos guardados · ${nro(R.leidas)} de ${nro(R.total)} registros`);
+        const c = cont.querySelector('[data-avance]'); if (!c) return; const g = new Map(); R.plan.forEach((m) => { const k = m.carpeta.split('/')[0]; if (!g.has(k)) g.set(k, []); g.get(k).push(m); });
+        c.innerHTML = [...g].map(([k, ms]) => { const d = deCarpeta(k), f = ms.reduce((x, m) => x + m.filas, 0), le = ms.reduce((x, m) => x + m.leidas, 0), ok = ms.filter((m) => m.estado === 'ok').length, en = ms.filter((m) => m.estado === 'en').map((m) => deCarpeta(m.carpeta).modulo);
+          return `<div class="bu-av ${ok === ms.length ? 'ok' : en.length ? 'en' : ''}"><b title="${esc(d.nombre)}">${d.no === '00' ? '' : `${Number(d.no)} · `}${esc(d.nombre)}</b><span class="bu-barra"><i style="width:${ok === ms.length ? 100 : Math.min(99, (le / (f || 1)) * 100)}%"></i></span><small>${ok === ms.length ? `<i class="ti ti-circle-check" aria-hidden="true"></i> ${ms.length} ${ms.length === 1 ? 'módulo' : 'módulos'}` : en.length ? en.map((x) => `<span>${esc(x)}</span>`).join(', ') : `${ok} de ${ms.length} módulos`}</small></div>`; }).join(''); };
+      pinta(true);
+      const quien = `usuario ${(yo.usuario || '').toUpperCase()}`, faltan = R.plan.filter((m) => m.estado !== 'ok');
+      try {
+        await aLaVez(faltan, 3, async (m, parar) => {
+          m.estado = 'en'; m.leidas = 0; pinta();
+          const w = escritor(m.carpeta, R.inicio, quien, R.comprimir, async (nombre, blob) => { if (carpeta) await escribirEn(carpeta, [...raizSub, ...m.carpeta.split('/')], nombre, blob); else await guardarArchivo(nombre, blob); });
+          try {
+            for (const t of m.tablas) {
+              R.ultima = { t: t.tabla, m: m.carpeta };
+              if (!R.cols.has(t.tabla)) R.cols.set(t.tabla, await llamar('respaldo_columnas', { p_tabla: t.tabla }));
+              await w.agregar(`\n-- ${t.tabla}\n`); let despues = null, desde = 0, tam = 2000, techo = 5000;
+              for (;;) {
+                if (parar()) { m.estado = ''; m.leidas = 0; return; }
+                const d = await llamar('respaldo_grupo_pagina', { p_tabla: t.tabla, p_grupo: m.grupo, p_despues: despues, p_desde: desde, p_cantidad: tam }, async () => false).catch((e) => { if (tam <= 20) throw e; return e; });
+                if (!d?.filas) { techo = tam - 1; tam = Math.max(20, Math.floor(tam / 5)); continue; }   // muy lenta o muy grande: menos registros
+                await w.agregar(insertLineas(t.tabla, d.filas, R.cols.get(t.tabla))); m.leidas += d.filas.length; pinta();
+                if (d.llave) despues = d.ultimo; else desde += d.filas.length;
+                if (d.filas.length < tam) break; if (tam < techo) tam = Math.min(techo, tam * 2);
+              }
+            }
+            await w.fin();
+          } catch (e) { m.estado = ''; m.leidas = 0; if (!R.fallada) R.fallada = { tabla: R.ultima?.t, modulo: m.carpeta }; throw e; }
+          const bytes = w.hechos.reduce((x, h) => x + h.bytes, 0);
+          const { error: e3 } = await sb.from('respaldos').insert({ organizacion_id: m.grupo || null, localidad_id: null, archivo: nombreHechos(w.hechos), ruta: carpeta ? [base, ...raizSub, ...m.carpeta.split('/')].join('\\') : 'Descargas', tablas: m.tablas.length, registros: m.leidas, bytes, lote: R.lote, carpeta: m.carpeta });
+          m.estado = 'ok'; m.hechos = w.hechos; m.bytes = bytes; if (e3) R.sinHistorial = true; pinta();
+        });
+      } catch (e) { R.tablaActual = R.fallada?.tabla || null; R.moduloActual = R.fallada?.modulo || null; R.fallada = null; throw e; }
+      pinta(true); R.tablaActual = null;
+      const ms = R.plan.map((m) => ({ carpeta: m.carpeta, tablas: m.tablas.length, registros: m.leidas, hechos: m.hechos }));
+      if (carpeta) await guias(carpeta, raizSub, R.inicio, ms);
+      R.hechos.push(`<b>Base de datos</b> · ${new Set(R.plan.filter((m) => m.grupo).map((m) => m.grupo)).size} organizaciones · ${R.plan.length} módulos · ${nro(ms.reduce((x, m) => x + m.registros, 0))} registros · ${tamano(R.plan.reduce((x, m) => x + m.bytes, 0))} · ${esc([base, ...raizSub].join('\\'))}${R.sinHistorial ? ' · <span class="pc-rojo">algunos módulos no se registraron en el historial</span>' : ''}`);
+      return true;
     }
 
     async function generar(form, continuar = false) {
@@ -627,6 +772,7 @@
             leidas: 0, porLlave: true, parte: 0, buffer: [], bytes: 0, regParte: 0, tablasParte: new Set(), hechos: [], appHecho: false
           };
         }
+        R.lote ||= sello(R.inicio);
         const gz = R.comprimir ? '.gz' : '';
         const tope = R.app ? 80 : 92;   // la base llega hasta aquí; el aplicativo, de ahí a 92
         // Cierra la parte actual: cabecera + contenido + cierre, se escribe y queda en el historial.
@@ -639,7 +785,7 @@
           const blob = await empacar([cab, ...R.buffer, '\nset session_replication_role = origin;\ncommit;\n'], 'application/sql', R.comprimir);
           const destino = await guardarArchivo(nombre, blob, 'BDD', R.inicio);
           R.parte = num;
-          const { error: e3 } = await sb.from('respaldos').insert({ organizacion_id: R.pOrg, localidad_id: R.pLoc, archivo: nombre, ruta: destino || null, tablas: R.tablasParte.size, registros: R.regParte, bytes: blob.size });
+          const { error: e3 } = await sb.from('respaldos').insert({ organizacion_id: R.pOrg, localidad_id: R.pLoc, archivo: nombre, ruta: destino || null, tablas: R.tablasParte.size, registros: R.regParte, bytes: blob.size, lote: R.lote });
           R.hechos.push(`<b>${esc(nombre)}</b> · ${R.tablasParte.size} tablas · ${R.regParte.toLocaleString('es-GT')} registros · ${tamano(blob.size)}${e3 ? ' · <span class="pc-rojo">no se pudo registrar en el historial</span>' : ''}`);
           R.buffer = []; R.bytes = 0; R.regParte = 0; R.tablasParte = new Set();
         };
@@ -649,7 +795,8 @@
           R.buffer.push(new Blob([txt])); R.bytes += txt.length; if (tabla) R.tablasParte.add(tabla);
           return false;
         };
-        // a) Base de datos: respaldo SQL leído de Supabase, por partes.
+        // a) Base de datos. Super Administrador Global: por organización y módulo. Los demás (o una sola localidad): respaldo SQL por partes.
+        if (R.bd && superadmin && !R.pLoc && !R.tablas && await basePorGrupos(R, tope)) R.bd = false;
         if (R.bd) {
           if (!R.tablas) {
             progreso(1, 'Conectando con Supabase: revisando las tablas…');
@@ -716,7 +863,7 @@
             const blob = await armarZip(archivos, R.inicio);
             progreso(95, `Guardando <b>${esc(nombre)}</b>…`);
             const destino = await guardarArchivo(nombre, blob, 'APL', R.inicio);
-            const { error: e3 } = await sb.from('respaldos').insert({ organizacion_id: R.pOrg, localidad_id: R.pLoc, archivo: nombre, ruta: destino || null, tablas: 0, registros: 0, bytes: blob.size });
+            const { error: e3 } = await sb.from('respaldos').insert({ organizacion_id: R.pOrg, localidad_id: R.pLoc, archivo: nombre, ruta: destino || null, tablas: 0, registros: 0, bytes: blob.size, lote: R.lote });
             R.hechos.push(`<b>${esc(nombre)}</b> · repositorio de GitHub · ${repo.archivos.length} archivos · commit ${esc(repo.commit.slice(0, 7))} · ${tamano(blob.size)}${e3 ? ' · <span class="pc-rojo">no se pudo registrar en el historial</span>' : ''}`);
             R.appHecho = true;
           }
@@ -734,11 +881,11 @@
           progreso(95, `Guardando <b>${esc(nombre)}</b>…`);
           const blob = await empacar(JSON.stringify(respaldo), 'application/json', R.comprimir);
           const destino = await guardarArchivo(nombre, blob, 'APL', R.inicio);
-          const { error: e3 } = await sb.from('respaldos').insert({ organizacion_id: R.pOrg, localidad_id: R.pLoc, archivo: nombre, ruta: destino || null, tablas: 0, registros: 0, bytes: blob.size });
+          const { error: e3 } = await sb.from('respaldos').insert({ organizacion_id: R.pOrg, localidad_id: R.pLoc, archivo: nombre, ruta: destino || null, tablas: 0, registros: 0, bytes: blob.size, lote: R.lote });
           R.hechos.push(`<b>${esc(nombre)}</b> · ${n} archivos publicados de la página (GitHub no respondió${avisoRepo ? ': ' + esc(avisoRepo) : ''}) · ${tamano(blob.size)}${e3 ? ' · <span class="pc-rojo">no se pudo registrar en el historial</span>' : ''}`);
           R.appHecho = true;
         }
-        reanudar = null; fallo = null;
+        reanudar = null; fallo = null; abierta.destino = false; verH = null; verO = null;
         await cargarHistorial();
         pintar();
         progreso(100, `<i class="ti ti-circle-check" aria-hidden="true"></i> Backup completo${carpeta ? ` en la carpeta ${esc(carpeta.name)}` : ' (descargado)'} · ${R.hechos.length} archivo(s)${R.parte > 1 ? ` · la base quedó en ${R.parte} partes: restaurarlas en orden` : ''}:<br>${R.hechos.join('<br>')}`);
@@ -748,9 +895,9 @@
         const mensaje = `${tabla ? `Tabla ${tabla}: ` : ''}${err?.message || err}${err?.details ? ` · ${err.details}` : ''}${err?.hint ? ` · ${err.hint}` : ''}`;
         fallo = { tabla, mensaje, ...explicar(err, tabla) };
         // Queda en el historial como ERROR, con la causa y el avance.
-        await sb.from('respaldos').insert({ organizacion_id: pOrg, localidad_id: pLoc, archivo: `backup_bd_${R?.alcance || 'TODAS_TODAS'}_${sello(R?.inicio || new Date())} (incompleto)`,
-          ruta: R?.ruta || null, tablas: R?.idx || 0, registros: R?.leidas || 0, bytes: 0, estado: 'ERROR',
-          detalle: `${fallo.causa}\n${R ? `Avance: ${R.hechos.length} parte(s) guardada(s), ${R.leidas} registros.\n` : ''}Cómo proceder: ${fallo.pasos.join(' ')}\nDetalle: ${mensaje}` });
+        await sb.from('respaldos').insert({ organizacion_id: pOrg, localidad_id: pLoc, lote: R?.lote || null, archivo: `backup_bd_${R?.alcance || 'TODAS_TODAS'}_${sello(R?.inicio || new Date())} (incompleto)`,
+          ruta: R?.ruta || null, tablas: R?.plan ? R.plan.filter((m) => m.estado === 'ok').reduce((t, m) => t + m.tablas.length, 0) : R?.idx || 0, registros: R?.leidas || 0, bytes: 0, estado: 'ERROR',
+          detalle: `${fallo.causa}\n${R ? `Avance: ${R.plan ? `${R.plan.filter((m) => m.estado === 'ok').length} de ${R.plan.length} módulos guardados` : `${R.hechos.length} parte(s) guardada(s)`}, ${R.leidas} registros.\n` : ''}Cómo proceder: ${fallo.pasos.join(' ')}\nDetalle: ${mensaje}` });
         await cargarHistorial();
         pintar();
         window.FIN.aviso('El backup no terminó: revisa la causa y cómo continuar');
@@ -789,6 +936,8 @@
         return generar(cont.querySelector('.bu-form'));
       }
       if (e.target.closest('[data-descartar]')) { reanudar = null; fallo = null; return pintar(); }
+      const bh = e.target.closest('[data-bh]'); if (bh && !e.target.closest('summary, a')) { verH = bh.dataset.bh; verO = null; return repintarHistorial(); }
+      const bo = e.target.closest('[data-bo]'); if (bo) { verO = bo.dataset.bo; return repintarHistorial(); }
       const ab = e.target.closest('[data-bu-abrir]');
       if (ab) { const k = ab.dataset.buAbrir; abierta[k] = !abierta[k]; return pintar(); }
       if (e.target.closest('[data-guardar-prog]')) {
@@ -822,7 +971,7 @@
             const antes = { ...sel }; sel.org = ''; sel.loc = '';
             try { await elegirCarpeta(); } finally { Object.assign(sel, antes); await usarCarpeta(); }
           }
-          const n = await copiarPendientes({ pedir: true, carpetaDada: superadmin ? carpetaTotal : null });
+          const n = await copiarPendientes({ pedir: true, carpetaDada: superadmin ? carpetaTotal : null, avance: (v, de) => { bc.innerHTML = `<i class="ti ti-loader-2" aria-hidden="true"></i> Copiando… ${v} de ${de} módulos`; } });
           if (carpeta) { try { permiso = await carpeta.queryPermission({ mode: 'readwrite' }); } catch { /* sin permiso */ } }
           await cargarHistorial(); pintar();
           window.FIN.aviso(n ? (n === 1 ? 'Se copió 1 backup automático' : `Se copiaron ${n} backups automáticos`) : 'No se copió ningún backup: revisa el permiso de la carpeta');
