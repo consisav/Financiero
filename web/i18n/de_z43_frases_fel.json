@@ -45,6 +45,14 @@
  "Usadas sin asignar": "Verwendet, nicht zugewiesen",
  "los {*} más recientes de {*}": "die {*} neuesten von {*}",
  "Última vez": "Letztes Mal",
+ "La empresa no tiene frases.": "Das Unternehmen hat keine Sätze.",
+ "Frase de retención del ISR": "Satz zur Einkommensteuereinbehaltung",
+ "Frase de retención del IVA": "Satz zur MwSt.-Einbehaltung",
+ "Frase de no genera derecho a crédito fiscal del IVA": "Satz ohne Vorsteuerabzug",
+ "Frase de exento o no afecto al IVA": "Satz zur MwSt.-Befreiung",
+ "Frase de factura especial": "Satz für Sonderrechnung",
+ "Frase de exportación": "Exportsatz",
+ "Frases de la factura electrónica de la empresa elegida, comparadas con las de sus documentos certificados migrados.": "Sätze auf der elektronischen Rechnung des gewählten Unternehmens, verglichen mit denen seiner migrierten zertifizierten Dokumente.",
  "{*} frases asignadas": "{*} Sätze zugewiesen",
  "Solo un administrador puede cambiar las frases de una empresa.": "Nur ein Administrator kann die Sätze eines Unternehmens ändern."
 }

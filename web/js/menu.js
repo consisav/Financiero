@@ -890,7 +890,7 @@ window.MODULOS = [
           { id: 'sat-mant-dte', nombre: 'Documentos FEL (DTE)', icono: 'ti-file-certificate', descripcion: 'DTE del sistema anterior con emisor, receptor, ítems e impuestos, frases, complementos (cambiaria, exportación, notas), adendas, resultado, anulación e ID FEL.' },
           { id: 'sat-mant-ids', nombre: 'IDs FEL', icono: 'ti-id', descripcion: 'ID reservados en el sistema anterior con su estado y el DTE que lo usó.' },
           { id: 'sat-mant-frases', nombre: 'Tipos de frase y escenarios', icono: 'ti-quote', descripcion: 'Tipos de frase FEL con sus escenarios, texto en el DTE y si es exento de IVA.' },
-          { id: 'sat-mant-frases-empresa', nombre: 'Frases FEL por empresa', icono: 'ti-blockquote', descripcion: 'Frases que lleva la factura electrónica de cada empresa, comparadas con las de sus documentos certificados migrados.' },
+          { id: 'sat-mant-frases-empresa', nombre: 'Frases FEL por empresa', icono: 'ti-blockquote', descripcion: 'Frases de la factura electrónica de la empresa elegida, comparadas con las de sus documentos certificados migrados.' },
           { id: 'sat-mant-tipos-doc', nombre: 'Tipos de documento FEL', icono: 'ti-files', descripcion: 'Códigos de documento del sistema anterior con su tipo de DTE.' },
           { id: 'sat-mant-conexion', nombre: 'Conexión del certificador', icono: 'ti-plug-connected', descripcion: 'Ambiente, URL y credenciales del certificador por empresa y sucursal.' },
           { id: 'sat-mant-errores', nombre: 'Errores FEL', icono: 'ti-alert-triangle', descripcion: 'Errores y rechazos de COFIDI al certificar, anular o consultar DTE, con el motivo, la respuesta del certificador y el XML enviado.' }

@@ -8579,16 +8579,16 @@
  },
  "sat-mant-frases-empresa": {
   "puntos": [
-   "Muestra las frases que lleva la factura electrónica de cada empresa y las compara con las de sus documentos certificados, incluidos los migrados del sistema anterior.",
+   "Muestra solo la empresa en la que estás: sus datos como emisor y las frases que lleva su factura electrónica, comparadas con las de sus documentos certificados, incluidos los migrados del sistema anterior.",
    "Solo un administrador asigna o quita frases. El cambio vale para las próximas facturas; las certificadas no cambian."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Mantenimientos › FEL › Frases FEL por empresa.",
-   "Presiona una empresa de la lista de arriba; abajo aparecen sus frases, cuándo sale cada una y en cuántos documentos se usó.",
-   "Para agregar una frase presiona «Asignar frase», o elige «Mostrar: Todo el catálogo» y marca la casilla «Asignada».",
+   "Elige la «Empresa»: aparecen solo sus frases, cuándo sale cada una y en cuántos documentos se usó.",
+   "Para agregar una frase nueva a la empresa presiona «Asignar frase» y elígela.",
    "Para quitar una frase desmarca su casilla y confirma.",
    "Presiona la cantidad de «DTE con la frase» para ver los documentos que la llevan.",
-   "«PDF» y «Excel» sacan la empresa elegida; «Todas las empresas» saca un solo reporte con todas."
+   "«PDF» y «Excel» sacan las frases de la empresa."
   ]
  }
 }
