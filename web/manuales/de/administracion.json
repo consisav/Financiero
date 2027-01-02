@@ -1543,5 +1543,13 @@
  "Mostrar (Localidades)": "Anzeigen (Standorte)",
  "Todas, Activas, Inactivas, Con sucursales o Sin sucursales.": "Alle, Aktive, Inaktive, Mit Filialen oder Ohne Filialen.",
  "Anterior / Siguiente": "Zurück / Weiter",
- "Cambia la página de la lista.": "Blättert in der Liste."
+ "Cambia la página de la lista.": "Blättert in der Liste.",
+ "Registra las empresas de la organización sin operaciones desde una fecha, con su última operación en pólizas, compras, ventas, SAT, caja y cualquier otro registro.": "Erfasst die Unternehmen der Organisation ohne Vorgänge seit einem Datum, mit ihrem letzten Vorgang in Buchungen, Einkäufen, Verkäufen, SAT, Kasse und allen anderen Datensätzen.",
+ "Solo el Super Administrador Global puede verla y decidir.": "Nur der globale Superadministrator kann sie sehen und entscheiden.",
+ "Entra a Administración › Procesos › Depuración de empresas y elige una empresa de la organización que quieres revisar.": "Öffnen Sie Verwaltung › Prozesse › Unternehmensbereinigung und wählen Sie ein Unternehmen der Organisation, die Sie prüfen möchten.",
+ "Escribe la fecha en «Sin operaciones desde» y presiona «Revisar de nuevo»: el listado se actualiza y respeta lo que ya decidiste.": "Geben Sie das Datum unter „Ohne Vorgänge seit“ ein und klicken Sie auf „Erneut prüfen“: Die Liste wird aktualisiert und behält Ihre bisherigen Entscheidungen.",
+ "Presiona una empresa para ver cuántos registros tiene y hasta qué fecha.": "Klicken Sie auf ein Unternehmen, um zu sehen, wie viele Datensätze es hat und bis zu welchem Datum.",
+ "Con el escudo la conservas y con el bote la marcas para eliminar; puedes escribir el motivo.": "Mit dem Schild behalten Sie es, mit dem Papierkorb merken Sie es zum Löschen vor; Sie können den Grund angeben.",
+ "Descarga el listado en PDF o Excel para que lo revisen antes de eliminar.": "Laden Sie die Liste als PDF oder Excel herunter, damit sie vor dem Löschen geprüft wird.",
+ "Esta pantalla no borra nada. La eliminación se hace con un script que pide confirmación, vuelve a revisar cada empresa y guarda copia de sus datos.": "Dieser Bildschirm löscht nichts. Das Löschen erfolgt mit einem Skript, das eine Bestätigung verlangt, jedes Unternehmen erneut prüft und eine Kopie der Daten speichert."
 }

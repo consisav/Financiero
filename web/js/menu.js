@@ -73,7 +73,8 @@ window.MODULOS = [
           icono: 'ti-settings-automation',
           pantallas: [
             { id: 'backup', nombre: 'Backup', icono: 'ti-database-export', descripcion: 'Respaldo de la información por organización y localidad en un archivo, en la carpeta o ruta indicada.' },
-            { id: 'cierre-administrativo', nombre: 'Cierre administrativo', icono: 'ti-lock-check', descripcion: 'Los 12 meses con el cierre de cada módulo y lo que falta: pólizas, conciliaciones, órdenes y cheques; deja constancia del cierre.' }
+            { id: 'cierre-administrativo', nombre: 'Cierre administrativo', icono: 'ti-lock-check', descripcion: 'Los 12 meses con el cierre de cada módulo y lo que falta: pólizas, conciliaciones, órdenes y cheques; deja constancia del cierre.' },
+            { id: 'depuracion-empresas', nombre: 'Depuración de empresas', icono: 'ti-building-off', soloGlobal: true, descripcion: 'Empresas sin operaciones desde una fecha: su último movimiento, lo que tienen registrado y si se eliminan o se conservan. Solo el Super Administrador Global.' }
           ]
         }
       ],

@@ -6558,5 +6558,19 @@
    "Con el candado cierras el mes; si queda algo pendiente, explica por qué en las observaciones."
   ],
   "nota": "Es una constancia: no bloquea los módulos. Cada módulo se cierra en su propia pantalla."
+ },
+ "depuracion-empresas": {
+  "puntos": [
+   "Registra las empresas de la organización sin operaciones desde una fecha, con su última operación en pólizas, compras, ventas, SAT, caja y cualquier otro registro.",
+   "Solo el Super Administrador Global puede verla y decidir."
+  ],
+  "pasos": [
+   "Entra a Administración › Procesos › Depuración de empresas y elige una empresa de la organización que quieres revisar.",
+   "Escribe la fecha en «Sin operaciones desde» y presiona «Revisar de nuevo»: el listado se actualiza y respeta lo que ya decidiste.",
+   "Presiona una empresa para ver cuántos registros tiene y hasta qué fecha.",
+   "Con el escudo la conservas y con el bote la marcas para eliminar; puedes escribir el motivo.",
+   "Descarga el listado en PDF o Excel para que lo revisen antes de eliminar."
+  ],
+  "nota": "Esta pantalla no borra nada. La eliminación se hace con un script que pide confirmación, vuelve a revisar cada empresa y guarda copia de sus datos."
  }
 }

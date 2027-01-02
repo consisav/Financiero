@@ -1557,5 +1557,13 @@
  "Mostrar (Localidades)": "Show (Locations)",
  "Todas, Activas, Inactivas, Con sucursales o Sin sucursales.": "All, Active, Inactive, With branches or Without branches.",
  "Anterior / Siguiente": "Previous / Next",
- "Cambia la página de la lista.": "Changes the page of the list."
+ "Cambia la página de la lista.": "Changes the page of the list.",
+ "Registra las empresas de la organización sin operaciones desde una fecha, con su última operación en pólizas, compras, ventas, SAT, caja y cualquier otro registro.": "Records the organization's companies with no transactions since a date, with their last transaction in journal entries, purchases, sales, SAT, petty cash and any other record.",
+ "Solo el Super Administrador Global puede verla y decidir.": "Only the Global Super Administrator can view it and decide.",
+ "Entra a Administración › Procesos › Depuración de empresas y elige una empresa de la organización que quieres revisar.": "Go to Administration › Processes › Company cleanup and choose a company of the organization you want to check.",
+ "Escribe la fecha en «Sin operaciones desde» y presiona «Revisar de nuevo»: el listado se actualiza y respeta lo que ya decidiste.": "Enter the date in “No transactions since” and press “Check again”: the list is updated and keeps what you already decided.",
+ "Presiona una empresa para ver cuántos registros tiene y hasta qué fecha.": "Click a company to see how many records it has and up to what date.",
+ "Con el escudo la conservas y con el bote la marcas para eliminar; puedes escribir el motivo.": "Use the shield to keep it and the bin to mark it for deletion; you can write the reason.",
+ "Descarga el listado en PDF o Excel para que lo revisen antes de eliminar.": "Download the list as PDF or Excel so it can be reviewed before deleting.",
+ "Esta pantalla no borra nada. La eliminación se hace con un script que pide confirmación, vuelve a revisar cada empresa y guarda copia de sus datos.": "This screen deletes nothing. Deletion is done with a script that asks for confirmation, checks each company again and saves a copy of its data."
 }

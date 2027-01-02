@@ -12939,3 +12939,6 @@ body .vf-form .pc-lineas .vf-lineas td textarea[data-l=descripcion] { field-sizi
   .sf-obtener .sf-lista { padding: 12px 10px; }
   .sf-obtener .sf-ir { white-space: normal; text-align: center; }
 }
+
+/* Una gráfica sola en la pestaña ocupa todo el alto disponible (antes quedaba sin altura). */
+@media (min-width: 901px) { .gn-form > .gn-vista > .av-c:only-child { flex: 1 1 0; } }
