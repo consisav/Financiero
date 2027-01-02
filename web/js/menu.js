@@ -1246,6 +1246,9 @@ window.MODULOS = [
         { subgrupo: 'Cierre', icono: 'ti-calendar-check', pantallas: [
           { id: 'cul-cierre-actividades', nombre: 'Cierre de Actividades', icono: 'ti-lock', destacado: true, descripcion: 'Un administrador cierra lo que hizo cada empleado en el día o entre dos fechas, por invernadero y por persona.' }
         ] },
+        { subgrupo: 'Inventario', icono: 'ti-clipboard-check', pantallas: [
+          { id: 'cul-toma-fisica', nombre: 'Toma Física de Inventario', icono: 'ti-clipboard-check', destacado: true, descripcion: 'Conteo de fertilizantes, fitosanitarios, semilla, empaque y materiales por bodega; muestra las diferencias y actualiza la existencia.' }
+        ] },
         { subgrupo: 'Contabilidad', icono: 'ti-book', pantallas: [
           { id: 'cul-contabilizar', nombre: 'Contabilización', icono: 'ti-book-upload', descripcion: 'Póliza de cada gasto, pago, inversión, ingreso, exportación y cierre de lote.' }
         ] },
@@ -1397,6 +1400,9 @@ window.MODULOS = [
           { id: 'avi-cierre', nombre: 'Cierre de Producción', icono: 'ti-calendar-check', destacado: true, descripcion: 'Producción, gastos, ventas, cobros por forma y rentabilidad por galpón entre dos fechas.' },
           { id: 'avi-cierre-actividades', nombre: 'Cierre de Actividades', icono: 'ti-lock', destacado: true, descripcion: 'Un administrador cierra lo que hizo cada empleado en el día o entre dos fechas, por galpón y por persona.' }
         ] },
+        { subgrupo: 'Inventario', icono: 'ti-clipboard-check', pantallas: [
+          { id: 'avi-toma-fisica', nombre: 'Toma Física de Inventario', icono: 'ti-clipboard-check', destacado: true, descripcion: 'Conteo de huevo, aves, alimento, empaque y medicina; muestra las diferencias y actualiza la existencia.' }
+        ] },
         { subgrupo: 'Planificación', icono: 'ti-target-arrow', pantallas: [
           { id: 'avi-plan-ejecutado', nombre: 'Planificado contra ejecutado', icono: 'ti-target-arrow', destacado: true, descripcion: 'Lo planificado frente a lo producido y vendido: cumplimiento, diferencias y avance, por galpón y producto.' }
         ] },
@@ -1534,6 +1540,9 @@ window.MODULOS = [
       procesos: [
         { subgrupo: 'Cierre', icono: 'ti-calendar-check', pantallas: [
           { id: 'con-cierre-actividades', nombre: 'Cierre de Actividades', icono: 'ti-lock', destacado: true, descripcion: 'Un administrador cierra lo que hizo cada empleado en el día o entre dos fechas, por línea y por persona.' }
+        ] },
+        { subgrupo: 'Inventario', icono: 'ti-clipboard-check', pantallas: [
+          { id: 'con-toma-fisica', nombre: 'Toma Física de Inventario', icono: 'ti-clipboard-check', destacado: true, descripcion: 'Conteo de materias primas y concentrados por silo y bodega; muestra las diferencias y actualiza la existencia.' }
         ] },
         { subgrupo: 'Costos y contabilidad', icono: 'ti-calculator', pantallas: [
           { id: 'con-costos', nombre: 'Costos por lote', icono: 'ti-calculator', destacado: true, descripcion: 'Materia prima, mano de obra, proceso, merma y margen de cada lote, producto y especie.' },

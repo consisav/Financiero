@@ -1461,5 +1461,19 @@
     ]
    }
   ]
+ },
+ "con-toma-fisica": {
+  "puntos": [
+   "Cuenta lo que hay en bodega, lo compara con la existencia del sistema y, al aplicarla, deja la existencia igual a lo contado.",
+   "Lo que no se cuenta no cambia. Solo un administrador o un rol superior aplica o anula la toma."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Procesos › Toma Física de Inventario, elige la «Empresa» y presiona «Nueva toma».",
+   "Escribe la fecha del conteo y elige si cuentas todo o solo las materias primas o los concentrados. Marca «Incluir productos sin existencia» si puede aparecer algo que el sistema no tiene.",
+   "Presiona «Hoja de conteo» para imprimirla y llevarla a la bodega.",
+   "Escribe lo contado en cada producto y presiona «Guardar conteo»; puedes guardar por partes y continuar después.",
+   "Revisa los sobrantes y faltantes con «Mostrar: Con diferencia» y anota la causa en «Nota».",
+   "Presiona «Aplicar toma»: cada diferencia entra o sale del inventario a la fecha del conteo, al costo promedio."
+  ]
  }
 }

@@ -310,5 +310,13 @@
  "Usa «Nueva fórmula», «Editar» o «Copiar para otra fórmula». Los ingredientes deben sumar 100 libras.": "Use «New formula», «Edit» or «Copy for another formula». The ingredients must add up to 100 pounds.",
  "«Crear orden de producción» pasa la fórmula y las libras a una orden nueva.": "«Create production order» passes the formula and pounds to a new order.",
  "Cantidad con la que se calculan los ingredientes y el costo.": "Amount used to calculate ingredients and cost.",
- "Toca un registro para ver qué integra su costo: cada concepto con su parte y, abajo, los movimientos que lo forman.": "Tap a record to see what makes up its cost: each item with its share and, below, the movements behind it."
+ "Toca un registro para ver qué integra su costo: cada concepto con su parte y, abajo, los movimientos que lo forman.": "Tap a record to see what makes up its cost: each item with its share and, below, the movements behind it.",
+ "Cuenta lo que hay en bodega, lo compara con la existencia del sistema y, al aplicarla, deja la existencia igual a lo contado.": "Counts what is in the warehouse, compares it with the system stock and, when applied, makes the stock match the count.",
+ "Lo que no se cuenta no cambia. Solo un administrador o un rol superior aplica o anula la toma.": "What is not counted does not change. Only an administrator or a higher role applies or voids the count.",
+ "Presiona «Hoja de conteo» para imprimirla y llevarla a la bodega.": "Press «Count sheet» to print it and take it to the warehouse.",
+ "Escribe lo contado en cada producto y presiona «Guardar conteo»; puedes guardar por partes y continuar después.": "Enter the counted quantity for each product and press «Save count»; you can save in parts and continue later.",
+ "Revisa los sobrantes y faltantes con «Mostrar: Con diferencia» y anota la causa en «Nota».": "Review surpluses and shortages with «Show: With differences» and write the cause in «Note».",
+ "Presiona «Aplicar toma»: cada diferencia entra o sale del inventario a la fecha del conteo, al costo promedio.": "Press «Apply count»: each difference enters or leaves the inventory on the count date, at average cost.",
+ "Entra a Administración de Concentrados › Procesos › Toma Física de Inventario, elige la «Empresa» y presiona «Nueva toma».": "Go to Feed Management › Processes › Physical Inventory Count, choose the «Company» and press «New count».",
+ "Escribe la fecha del conteo y elige si cuentas todo o solo las materias primas o los concentrados. Marca «Incluir productos sin existencia» si puede aparecer algo que el sistema no tiene.": "Enter the count date and choose whether you count everything or only the raw materials or the feeds. Tick «Include products with no stock» if something may turn up that the system does not have."
 }

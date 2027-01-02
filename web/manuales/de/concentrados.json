@@ -310,5 +310,13 @@
  "Usa «Nueva fórmula», «Editar» o «Copiar para otra fórmula». Los ingredientes deben sumar 100 libras.": "Nutze «Neues Rezept», «Bearbeiten» oder «Für andere Rezeptur kopieren». Die Zutaten müssen 100 Pfund ergeben.",
  "«Crear orden de producción» pasa la fórmula y las libras a una orden nueva.": "«Produktionsauftrag anlegen» übernimmt Rezeptur und Pfund in einen neuen Auftrag.",
  "Cantidad con la que se calculan los ingredientes y el costo.": "Menge zur Berechnung von Zutaten und Kosten.",
- "Toca un registro para ver qué integra su costo: cada concepto con su parte y, abajo, los movimientos que lo forman.": "Tippe auf einen Eintrag, um seine Kosten zu sehen: jeden Posten mit Anteil und darunter die zugehörigen Bewegungen."
+ "Toca un registro para ver qué integra su costo: cada concepto con su parte y, abajo, los movimientos que lo forman.": "Tippe auf einen Eintrag, um seine Kosten zu sehen: jeden Posten mit Anteil und darunter die zugehörigen Bewegungen.",
+ "Cuenta lo que hay en bodega, lo compara con la existencia del sistema y, al aplicarla, deja la existencia igual a lo contado.": "Zählt, was im Lager ist, vergleicht es mit dem Systembestand und gleicht den Bestand bei der Übernahme an die Zählung an.",
+ "Lo que no se cuenta no cambia. Solo un administrador o un rol superior aplica o anula la toma.": "Nicht Gezähltes ändert sich nicht. Nur ein Administrator oder eine höhere Rolle übernimmt oder storniert die Zählung.",
+ "Presiona «Hoja de conteo» para imprimirla y llevarla a la bodega.": "Drücken Sie «Zählliste», um sie zu drucken und ins Lager mitzunehmen.",
+ "Escribe lo contado en cada producto y presiona «Guardar conteo»; puedes guardar por partes y continuar después.": "Tragen Sie je Produkt die gezählte Menge ein und drücken Sie «Zählung speichern»; Sie können in Teilen speichern und später fortfahren.",
+ "Revisa los sobrantes y faltantes con «Mostrar: Con diferencia» y anota la causa en «Nota».": "Prüfen Sie Über- und Fehlmengen mit «Anzeigen: Mit Differenz» und notieren Sie die Ursache unter «Notiz».",
+ "Presiona «Aplicar toma»: cada diferencia entra o sale del inventario a la fecha del conteo, al costo promedio.": "Drücken Sie «Zählung übernehmen»: jede Differenz wird zum Zähldatum zu Durchschnittskosten zu- oder abgebucht.",
+ "Entra a Administración de Concentrados › Procesos › Toma Física de Inventario, elige la «Empresa» y presiona «Nueva toma».": "Gehen Sie zu Kraftfutterverwaltung › Prozesse › Inventur, wählen Sie die «Firma» und drücken Sie «Neue Zählung».",
+ "Escribe la fecha del conteo y elige si cuentas todo o solo las materias primas o los concentrados. Marca «Incluir productos sin existencia» si puede aparecer algo que el sistema no tiene.": "Geben Sie das Zähldatum ein und wählen Sie, ob Sie alles oder nur die Rohstoffe oder das Kraftfutter zählen. Markieren Sie «Produkte ohne Bestand einbeziehen», wenn etwas auftauchen kann, das das System nicht führt."
 }
