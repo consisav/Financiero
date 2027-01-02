@@ -42,6 +42,8 @@
     let paleta = 'PROV';
     // Destino de la compra (script 605): mercadería para la venta o activo fijo, con los activos ya dados de alta con ella.
     let hayDestino = false, activosCompra = [];
+    // Factura del proveedor adjunta (script 823): por guardar (recién leída) o guardada con la compra.
+    let hayFactura = false, facturaNueva = null;
     const esActivo = (v) => v?.destino === 'ACTIVO_FIJO';
     let cerradoMes = false; // el mes de la compra abierta está cerrado (cierres_mes)
     // Una compra se modifica si está activa, su mes está abierto y no generó partida en el sistema (lo
@@ -115,6 +117,7 @@
       const prueba = await sb.from('compras_saldo').select('id, tipo_dte, tipo_documento_id').limit(1);
       if (prueba.error) { ctx.espacio.innerHTML = `<section class="panel"><p class="vacio">${/tipo_documento_id/.test(prueba.error.message) ? 'Falta instalar el script 58 (clasificaciones, tipos de documento y contraseñas de pago) en Supabase.' : /tipo_dte|proveedor/.test(prueba.error.message) ? 'Falta instalar el script 57 (proveedores, bodegas y facturas de compra) en Supabase.' : /compras/.test(prueba.error.message) ? 'Falta instalar el script 53 (facturas de compra) en Supabase.' : esc(prueba.error.message)}</p></section>`; return; }
       hayDestino = !(await sb.from('compras').select('destino').limit(1)).error;
+      hayFactura = !(await sb.from('compras').select('factura_archivos').limit(1)).error;
       const [r, u, t, k] = await Promise.all([sb.from('regimenes_isr').select('*').order('codigo'), sb.from('rubros_presupuesto').select('id, codigo, nombre, activo').order('codigo'),
         sb.from('tipos_documento_compra').select('*').order('codigo'), sb.from('clasificaciones_compra').select('*').order('codigo')]);
       regimenes = r.data || []; rubros = u.data || []; tiposDoc = t.data || []; clasificaciones = k.data || [];
@@ -202,7 +205,8 @@
       actual = c;
       modificando = false;
       paleta = !c || editar ? 'PROV' : null;
-      items = []; lineas = []; pagos = []; articulos = []; liquidaciones = []; docsBanco = []; ingresoVincular = null; activosCompra = [];
+      items = []; lineas = []; pagos = []; articulos = []; liquidaciones = []; docsBanco = []; ingresoVincular = null; activosCompra = []; facturaNueva = null;
+      if (c && hayFactura) { const r = await sb.from('compras').select('factura_archivos, autorizacion').eq('id', c.id).maybeSingle(); c.factura_archivos = r.data?.factura_archivos || []; c.autorizacion = r.data?.autorizacion || null; }
       if (c && hayDestino) {
         const [d, a] = await Promise.all([sb.from('compras').select('destino').eq('id', c.id).maybeSingle(), sb.from('af_activos').select('id, codigo, descripcion, costo').eq('compra_id', c.id).order('codigo')]);
         activosCompra = a.data || []; c.destino = activosCompra.length ? 'ACTIVO_FIJO' : d.data?.destino || 'MERCADERIA';
@@ -327,6 +331,7 @@
           ${!c && rango ? (rango.n ? `<p class="tk-aviso cf-rango"><i class="ti ti-calendar-search" aria-hidden="true"></i> No hay compras del ${esc(fmt.fechaDia(f.desde))} al ${esc(fmt.fechaDia(f.hasta))}: la empresa tiene <b>${rango.n}</b> compras del ${esc(fmt.fechaDia(rango.desde))} al ${esc(fmt.fechaDia(rango.hasta))}. <button type="button" class="boton secundario-sm" data-accion="ver-todas"><i class="ti ti-list-search" aria-hidden="true"></i> Ver todas</button></p>` : `<p class="tk-aviso cf-rango"><i class="ti ti-info-circle" aria-hidden="true"></i> Esta empresa todavía no tiene compras. Si esperabas las compras migradas del sistema anterior, ejecuta en Supabase los scripts 87 a 94.</p>`) : ''}
           ${c?.estado === 'ANULADA' ? `<p class="tk-aviso bm-anulado"><i class="ti ti-ban" aria-hidden="true"></i> Anulada por ${esc(c.anulado_por || '')} · ${esc(fmt.fechaHora(c.anulado_en))}: ${esc(c.motivo_anulacion || '')}</p>` : ''}
 
+          ${ed ? facturaHtml(c) : ''}
           <div class="vfa vfb2">
             <aside class="vfp" aria-label="Datos de la compra">
             ${destinoHtml(c, v, ed)}
@@ -515,6 +520,66 @@
     }
 
     // Destino de la compra y, si es de activo fijo, sus activos o el botón para darlos de alta.
+    // Zona para arrastrar la factura; con una ya leída o guardada, muestra cuál es.
+    function facturaHtml(c) {
+      const ya = facturaNueva ? facturaNueva.archivos.map((a) => a.name) : (c?.factura_archivos || []).map((a) => a.nombre);
+      return `<div class="cg-drop cf-factura${ya.length ? ' cf-con' : ''}" data-accion="factura" role="button" tabindex="0"><i class="ti ${ya.length ? 'ti-file-check' : 'ti-file-upload'}" aria-hidden="true"></i>
+        <span><b>${ya.length ? 'Factura adjunta' : 'Arrastra aquí la factura del proveedor'}</b><small>${ya.length ? esc(ya.join(', ')) : 'Foto, PDF o XML: se leen el proveedor, el documento y los productos para que solo los confirmes'}</small></span>
+        ${!facturaNueva && ya.length ? '<button type="button" class="boton secundario-sm" data-accion="ver-factura"><i class="ti ti-eye" aria-hidden="true"></i> Ver</button>' : ''}<span class="boton secundario-sm"><i class="ti ti-paperclip" aria-hidden="true"></i> ${ya.length ? 'Cambiar' : 'Elegir o fotografiar'}</span></div>`;
+    }
+    const elegirFactura = () => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = window.COMPRA_FACTURA.ACEPTA; i.addEventListener('change', () => { const fs = [...i.files]; if (fs.length) leerFactura(fs); }); i.click(); };
+    async function leerFactura(files) {
+      if (!window.COMPRA_FACTURA) return window.FIN.aviso('No se cargó el lector de facturas.');
+      // Compra ya registrada, en consulta: solo se adjunta el archivo.
+      if (!editable()) return actual ? adjuntarFactura(files) : null;
+      const form = ctx.pDet.querySelector('.cf-form'); if (!form) return;
+      leerFilas(); const v0 = leer(form);
+      const r = await window.COMPRA_FACTURA.abrir({ ctx, files, productos, proveedores, compra: actual, conLote: conLote(), bienes: articulos.length || esActivo(v0) ? !esActivo(v0) : undefined });
+      if (!r || !ctx.pDet.querySelector('.cf-form')) return;
+      const fijos = articulos.some((a) => a.inventariado || a.ingreso_linea_id);
+      let fm = ctx.pDet.querySelector('.cf-form'); leerFilas();
+      fm.elements.proveedor.value = provTxt(r.proveedor); await aplicarProveedor(fm); fm = ctx.pDet.querySelector('.cf-form');
+      const v = { ...(actual || {}), ...leer(fm) }; delete v._cxp; delete v._prov;
+      Object.assign(v, { proveedor_id: r.proveedor.id, proveedor_codigo: String(r.proveedor.codigo), proveedor_nombre: r.proveedor.nombre_fiscal || r.proveedor.nombre_comercial, nit: r.proveedor.nit, serie: r.serie, documento: r.documento, fecha_documento: r.fecha, fecha_vencimiento: sumaDias(r.fecha, v.dias_credito) });
+      if (!actual) { v.mes_presentacion = Number(r.fecha.slice(5, 7)); v.anio_presentacion = Number(r.fecha.slice(0, 4)); }
+      const mon = ctx.monedas.find((m) => m.iso === r.moneda) || (r.moneda === 'GTQ' ? ctx.monedaBase() : null); if (mon && mon.id !== v.moneda_id) { v.moneda_id = mon.id; v.tipo_cambio = mon.cambio || 1; }
+      if (r.pequeno) { const t = tiposDoc.find((x) => x.activo && /PEQUE/.test(x.nombre)); if (t) v.tipo_documento_id = t.id; }
+      if (fijos) window.FIN.aviso('Se actualizó el documento. El detalle no se cambió porque ya tiene artículos en inventario.');
+      else {
+        v.bonificaciones = r.descuento;
+        if (r.mercaderia && !v.bodega_id) { const b = bodegas.filter((x) => x.estado === 'ACTIVO'); if (b.length === 1) v.bodega_id = b[0].id; }
+        if (r.mercaderia && !esActivo(v)) {
+          if (!aplicaInv(clasificacion(v.clasificacion_id))) v.clasificacion_id = (clasificaciones.find((x) => x.activo && aplicaInv(x)) || {}).id || v.clasificacion_id;
+          items = []; articulos = r.lineas.map((l) => ({ producto_id: l.producto_id, serie: conLote() ? l.lote : '', fecha_vencimiento: conLote() ? l.vence : null, control_fecha: conLote() && !!l.vence, cantidad: l.cantidad, costo_unitario: l.costo, descuento: l.descuento, costo_extra: 0, inventario: true, exento: false, inventariado: false })); pestana = 'ARTICULOS';
+        } else {
+          if (!esActivo(v) && aplicaInv(clasificacion(v.clasificacion_id))) v.clasificacion_id = (clasificaciones.find((x) => x.activo && !aplicaInv(x)) || {}).id || v.clasificacion_id;
+          articulos = []; items = r.lineas.map((l) => ({ descripcion: l.descripcion || prod(l.producto_id)?.nombre || '', cantidad: l.cantidad, costo_total: l.total })); pestana = 'ITEMS';
+        }
+        v.valor_total = r.mercaderia ? fmt.redondear(subtotal() - r.descuento) : r.total;
+      }
+      facturaNueva = { archivos: r.archivos, autorizacion: r.autorizacion };
+      pintarDetalle(v);
+      window.FIN.aviso(['Factura interpretada: revisa y registra la compra', r.proveedorNuevo ? 'proveedor agregado al catálogo' : '', r.productosNuevos ? `${r.productosNuevos} producto(s) creado(s)` : ''].filter(Boolean).join(' · '));
+    }
+    async function subirFactura(files) {
+      const out = [];
+      for (const [k, a] of files.entries()) {
+        const ext = (a.name.match(/\.([a-z0-9]{2,5})$/i)?.[1] || 'jpg').toLowerCase(), ruta = `${ctx.sel.loc}/${fmt.hoy().slice(0, 4)}/${Date.now()}-${k}-${Math.random().toString(36).slice(2, 8)}.${ext}`, tipo = ext === 'xml' ? 'text/xml' : ext === 'zip' ? 'application/zip' : a.type || (ext === 'pdf' ? 'application/pdf' : 'image/jpeg');
+        const r = await sb.storage.from('compras-facturas').upload(ruta, a, { contentType: tipo, upsert: false });
+        if (r.error) { if (out.length) await sb.storage.from('compras-facturas').remove(out.map((x) => x.ruta)); throw r.error; }
+        out.push({ ruta, nombre: a.name.slice(0, 150), tipo });
+      }
+      return out;
+    }
+    async function adjuntarFactura(files) {
+      if (!hayFactura) return window.FIN.aviso('Falta ejecutar en Supabase el script 823 (facturas de compra adjuntas).');
+      try {
+        const n = await subirFactura(files), r = await sb.from('compras').update({ factura_archivos: [...(actual.factura_archivos || []), ...n] }).eq('id', actual.id);
+        if (r.error) { await sb.storage.from('compras-facturas').remove(n.map((x) => x.ruta)); throw r.error; }
+        window.FIN.aviso('Factura adjuntada a la compra'); await abrir(actual);
+      } catch (e) { window.FIN.aviso(window.UI.traducirError(e)); }
+    }
+
     function destinoHtml(c, v, ed) {
       if (!hayDestino) return '';
       const af = esActivo(v), op = (k, ic, t) => `<label class="${(af ? 'ACTIVO_FIJO' : 'MERCADERIA') === k ? 'on' : ''}"><input type="radio" name="destino" value="${k}" ${(af ? 'ACTIVO_FIJO' : 'MERCADERIA') === k ? 'checked' : ''} ${ed ? '' : 'disabled'}><i class="ti ${ic}" aria-hidden="true"></i> ${t}</label>`;
@@ -540,6 +605,7 @@
         <div class="cf-botones">
           ${consulta && ctx.admin ? '<button type="button" class="boton secundario-sm" data-accion="nuevo" title="Nueva compra"><i class="ti ti-plus" aria-hidden="true"></i> Nueva</button>' : ''}
           ${consulta ? '<button type="button" class="icono-boton cf-imprimir" data-accion="imprimir" title="Imprimir la compra" aria-label="Imprimir la compra"><i class="ti ti-printer" aria-hidden="true"></i></button>' : ''}
+          ${consulta && hayFactura && c.factura_archivos?.length ? '<button type="button" class="icono-boton cf-imprimir" data-accion="ver-factura" title="Ver la factura adjunta" aria-label="Ver la factura adjunta"><i class="ti ti-file-search" aria-hidden="true"></i></button>' : consulta && hayFactura && ctx.admin && c.estado === 'ACTIVA' ? '<button type="button" class="icono-boton cf-imprimir" data-accion="factura" title="Adjuntar la factura" aria-label="Adjuntar la factura"><i class="ti ti-paperclip" aria-hidden="true"></i></button>' : ''}
           ${consulta && (articulos.some((a) => a.producto_id) || activosCompra.length) ? '<button type="button" class="icono-boton cf-imprimir" data-accion="etiquetas" title="Imprimir etiquetas" aria-label="Imprimir etiquetas"><i class="ti ti-barcode" aria-hidden="true"></i></button>' : ''}
           ${consulta && ctx.admin && c.estado === 'ACTIVA' ? (bloqueoMod(c) ? `<span class="cq-bloqueo" title="${esc(bloqueoMod(c))}"><i class="ti ti-lock" aria-hidden="true"></i> ${esc(bloqueoMod(c).replace(/^La compra /, '').replace(/\.$/, ''))}</span>` : '<button type="button" class="boton primario-sm" data-accion="modificar"><i class="ti ti-pencil" aria-hidden="true"></i> Modificar</button>') : ''}
           ${modificando || (!c && compras.length) ? '<button type="button" class="boton secundario-sm" data-accion="cancelar"><i class="ti ti-x" aria-hidden="true"></i> Cancelar</button>' : ''}
@@ -786,8 +852,11 @@
       error.textContent = '';
       const boton = document.querySelector('[type=submit][form=cf-form]');
       if (boton) boton.disabled = true;
+      let subidos = [];
       try {
         let id = actual?.id;
+        // La factura se guarda primero: si la compra no se registra, se retira.
+        if (facturaNueva && hayFactura) { subidos = await subirFactura(facturaNueva.archivos); v.factura_archivos = [...(actual?.factura_archivos || []), ...subidos]; v.autorizacion = facturaNueva.autorizacion || actual?.autorizacion || null; }
         if (actual) {
           const r = await sb.from('compras').update(v).eq('id', id);
           if (r.error) throw r.error;
@@ -796,6 +865,7 @@
           if (r.error) throw r.error;
           id = r.data.id;
         }
+        subidos = []; facturaNueva = null;
         if (bienes) await guardarArticulos(id);
         const di = await sb.from('compra_items').delete().eq('compra_id', id);
         if (di.error) throw di.error;
@@ -814,7 +884,8 @@
         actual = { id };
         await consultar(id);
       } catch (err) {
-        error.textContent = /compras_documento_key/.test(err.message || '') ? 'Ese documento ya está registrado para el proveedor.' : window.UI.traducirError(err);
+        if (subidos.length) await sb.storage.from('compras-facturas').remove(subidos.map((x) => x.ruta));
+        error.textContent = /compras_autorizacion_uk/.test(err.message || '') ? 'Esa factura (autorización de la SAT) ya está registrada en otra compra.' : /compras_documento_key/.test(err.message || '') ? 'Ese documento ya está registrado para el proveedor.' : window.UI.traducirError(err);
       } finally { if (boton) boton.disabled = false; }
     }
 
@@ -1067,6 +1138,7 @@
     });
     cont.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && e.target.matches('[data-buscar]')) e.preventDefault();
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.cf-factura')) { e.preventDefault(); return elegirFactura(); }
       if (e.key === 'Enter' && e.target.matches('[data-agregar-art]')) { e.preventDefault(); const t = e.target.value; e.target.value = ''; agregarArticulo(t); }
       if (e.key === 'Enter' && e.target.matches('[data-escanear]')) { e.preventDefault(); const c = e.target.value; e.target.value = ''; if (c.trim()) enCola(() => escanear(c)); }
     });
@@ -1092,6 +1164,8 @@
       const ac = e.target.closest('[data-accion]');
       if (!ac) return;
       const a = ac.dataset.accion;
+      if (a === 'factura') return elegirFactura();
+      if (a === 'ver-factura') return window.COMPRA_FACTURA.ver(sb, actual.factura_archivos, `Compra ${actual.numero} · ${actual.proveedor_nombre || ''}`);
       if (a === 'ver-todas' && rango?.desde) { f.estado = 'TODAS'; f.desde = rango.desde; f.hasta = rango.hasta > fmt.hoy() ? rango.hasta : fmt.hoy(); pintarFiltros(); return consultar(); }
       if (a === 'alta-activo') return irAlActivo(actual.id);
       if (a === 'lov-ingresos') return elegirIngreso();
@@ -1101,7 +1175,7 @@
       if (a === 'crear-producto') return crearProducto();
       if (a === 'crear-por-barras') return crearPorBarras(e.target.closest('[data-codigo]').dataset.codigo);
       if (a === 'total-articulos') { leerFilas(); const form = ctx.pDet.querySelector('.cf-form'); form.elements.valor_total.value = fmt.redondear(articulos.reduce((t, x) => t + totalArt(x), 0) - Number(form.elements.bonificaciones.value || 0)); return actualizar(form); }
-      if (a === 'nuevo') { actual = null; modificando = false; items = []; lineas = []; pagos = []; cuentasProv = []; articulos = []; activosCompra = []; ingresoVincular = null; pestana = 'ITEMS'; pintarDetalle(); return ctx.pDet.querySelector('[name=proveedor]')?.focus(); }
+      if (a === 'nuevo') { actual = null; modificando = false; items = []; lineas = []; pagos = []; cuentasProv = []; articulos = []; activosCompra = []; ingresoVincular = null; facturaNueva = null; pestana = 'ITEMS'; pintarDetalle(); return ctx.pDet.querySelector('[name=proveedor]')?.focus(); }
       if (a === 'modificar') { if (bloqueoMod(actual)) return window.FIN.aviso(bloqueoMod(actual)); modificando = true; return repintar(); }
       if (a === 'cancelar') return actual ? abrir(actual) : abrir(compras[0] || null);
       if (a === 'imprimir') return imprimirCompra();
@@ -1121,6 +1195,13 @@
       if (a === 'anular') return procesar('ANULAR');
       if (a === 'partida') return procesar('PARTIDA');
     });
+    // Arrastrar la factura a cualquier parte de la pantalla, o pegarla.
+    const puedeFactura = () => editable() || (actual && ctx.admin && actual.estado === 'ACTIVA' && hayFactura);
+    cont.addEventListener('dragover', (e) => { if (![...(e.dataTransfer?.types || [])].includes('Files') || !puedeFactura()) return; e.preventDefault(); ctx.pDet.querySelector('.cf-factura')?.classList.add('sobre'); });
+    cont.addEventListener('dragleave', (e) => { if (!cont.contains(e.relatedTarget)) ctx.pDet.querySelector('.cf-factura')?.classList.remove('sobre'); });
+    cont.addEventListener('drop', (e) => { const fs = [...(e.dataTransfer?.files || [])]; if (!fs.length || !puedeFactura()) return; e.preventDefault(); ctx.pDet.querySelector('.cf-factura')?.classList.remove('sobre'); leerFactura(fs); });
+    const pegar = (e) => { if (!ctx.pDet.isConnected) return document.removeEventListener('paste', pegar); const fs = [...(e.clipboardData?.files || [])]; if (fs.length && editable() && !document.querySelector('dialog[open]')) { e.preventDefault(); leerFactura(fs); } };
+    document.addEventListener('paste', pegar);
     // releer = false cuando las filas en pantalla ya no corresponden a las listas (se acaba de quitar una).
     function repintar(releer = true) {
       const form = ctx.pDet.querySelector('.cf-form');
