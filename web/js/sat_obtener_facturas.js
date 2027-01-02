@@ -80,10 +80,20 @@
     function pintarFiltros() {
       ctx.filtros(`
         <label class="campo sf-nit"><span>${T.propioTxt} (Datos del emisor)</span><input readonly value="${esc(nit || 'Sin registrar')}" title="Se toma de Integraciones SAT › Catálogos › Datos del emisor"></label>
+        ${ventas ? '' : `<div class="campo sf-ultimo"><span>Último mes cargado</span><div data-ultimo>${ultimoHtml()}</div></div>`}
         <label class="campo cx-anio"><span>Año</span><input type="number" name="anio" value="${f.anio}" min="2019" max="${hoy.getFullYear()}"></label>
         <label class="campo"><span>Mes</span><select name="mes">${MES.map((m, i) => `<option value="${i + 1}" ${f.mes === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>`,
-        `<a class="boton secundario-sm" href="${T.cargas}"><i class="ti ti-history" aria-hidden="true"></i> Cargas anteriores</a>`);
+        `${ventas ? '' : `<div class="sf-ultimo sf-ultimo-movil"><small>Último mes cargado</small><div data-ultimo>${ultimoHtml()}</div></div>`}<a class="boton secundario-sm" href="${T.cargas}"><i class="ti ti-history" aria-hidden="true"></i> Cargas anteriores</a>`);
     }
+
+    // Encabezado de compras: último mes con facturas de la SAT cargadas; un clic lo abre.
+    function ultimoHtml() {
+      const d = dispo?.llave === `${ctx.sel.loc}` && dispo.lista ? dispo : null, u = d?.meses[0];
+      if (!d) return '<button type="button" disabled>…</button>';
+      return u ? `<button type="button" data-ir-mes="${u.mes}" title="Ver las facturas del último mes cargado"><i class="ti ti-calendar-check" aria-hidden="true"></i><span><b>${mesTxt(u.mes)}</b> ${u.n} ${u.n === 1 ? 'factura' : 'facturas'}</span></button>`
+        : '<button type="button" disabled><i class="ti ti-calendar-off" aria-hidden="true"></i><span>Sin facturas cargadas</span></button>';
+    }
+    const pintarUltimo = () => cont.querySelectorAll('[data-ultimo]').forEach((e) => { e.innerHTML = ultimoHtml(); });
 
     async function cargar() {
       if (!ctx.sel.loc) { ctx.filtros(''); ctx.pDet.innerHTML = ctx.vacio('Elige la empresa.', T.icono); return; }
@@ -94,16 +104,23 @@
       nit = em.data?.nit || lo.data?.nit || '';
       cui = nitN(em.data?.cui);
       emisor = em.data?.nombre_emisor || lo.data?.razon_social || lo.data?.nombre_comercial || '';
+      dispo = null;
+      // Grupo 8: la consulta se abre en el último mes cargado de cada empresa.
+      if (!ventas && /^8-/.test(ctx.localidad(ctx.sel.loc)?.codigo || '')) {
+        await buscarDisponibles();
+        const u = dispo?.meses[0]?.mes;
+        if (u) { f.anio = Number(u.slice(0, 4)); f.mes = Number(u.slice(5)); }
+      }
       pintarFiltros();
-      await consultar();
+      await consultar(true);
     }
 
     // Facturas del mes ya guardadas y las compras que les corresponden (por autorización o por NIT, serie y número).
-    async function consultar() {
+    async function consultar(conservar = false) {
       const llave = `${ctx.sel.loc}|${desde()}`;
       if (llave !== cargado || archivo) { detSel = null; detCache.clear(); }
       if (llave === cargado && !archivo) return pintar();
-      if (!cargado) dispo = null;
+      if (!cargado && conservar !== true) dispo = null;
       ctx.pDet.innerHTML = '<p class="vacio">Leyendo las facturas del período…</p>';
       try {
         guardadas = await leerTodo(() => sb.from(T.tabla).select('id, carga_id, fecha_emision, numero_autorizacion, tipo_dte, serie, numero, nit_emisor, nombre_emisor, id_receptor, nombre_receptor, moneda, gran_total, iva, anulada, fecha_anulacion, estado, compra_id, caja_documento_id, generado')
@@ -115,7 +132,7 @@
       }
       if (!archivo) filas = await clasificar(guardadas, new Map(guardadas.map((x) => [x.numero_autorizacion, x])));
       pintar();
-      if (!filas.length && !archivo) buscarDisponibles();
+      if (!ventas || (!filas.length && !archivo)) buscarDisponibles();
     }
 
     // Mes vacío: dice en qué meses (o en qué empresas del grupo) sí hay facturas guardadas, script 811.
@@ -127,7 +144,8 @@
       if (dispo !== d) return;
       if (error) { dispo = null; return; }
       d.meses = data?.meses || []; d.empresas = (data?.empresas || []).filter((x) => ctx.localidad(x.id)); d.lista = true;
-      if (!filas.length && !archivo && cont.isConnected) pintar();
+      pintarUltimo();
+      if (!filas.length && !archivo && !ctx.pDet.querySelector('.vacio') && cont.isConnected) pintar();
     }
     const mesTxt = (m) => `${MES[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`;
     function vacioHtml() {

@@ -6716,7 +6716,8 @@
    "Totales separados en quetzales y dólares (columnas Total Q, IVA Q, Total US$ e IVA US$). Al hacer clic en una factura se abre a la derecha su detalle: registro de la factura (emisión, estado SAT, establecimiento, certificador, gran total, IVA y base) y las pestañas «Detalle contable» y «Artículos», donde se puede adjuntar el XML FEL para traer los artículos.",
    "«Revertir carga» quita una carga guardada con todas sus facturas (con su Excel de respaldo); si ya generó compras o caja chica se permite con aviso y esos documentos se mantienen.",
    "Filtro «Proveedor»: escribe el código, el NIT o parte del nombre para ver solo lo de ese proveedor; vacío muestra todos. También sale en los parámetros de lo que imprimes o exportas.",
-   "Si el mes está vacío, la pantalla indica en qué meses sí hay facturas guardadas de esa empresa; si no tiene ninguna, muestra las empresas del grupo que sí tienen. Haz clic en el botón del mes o de la empresa para verlas."
+   "Si el mes está vacío, la pantalla indica en qué meses sí hay facturas guardadas de esa empresa; si no tiene ninguna, muestra las empresas del grupo que sí tienen. Haz clic en el botón del mes o de la empresa para verlas.",
+   "«Último mes cargado», en el encabezado de compras, muestra el mes más reciente con facturas de la SAT de la empresa y cuántas tiene; haz clic para abrirlo."
   ],
   "pasos": [
    "Entra a Integraciones SAT › Procesos › Facturas SAT › Obtener Facturas Compras y elige la «Empresa» ({empresa}).",

@@ -1,5 +1,8 @@
 {
  "Esta empresa sí tiene facturas guardadas en:": "Dieses Unternehmen hat gespeicherte Rechnungen in:",
  "Esta empresa no tiene facturas de la SAT guardadas en ningún mes.": "Dieses Unternehmen hat in keinem Monat gespeicherte SAT-Rechnungen.",
- "En su grupo sí tienen, hasta el mes indicado:": "Diese Unternehmen der Gruppe haben welche, bis zum angegebenen Monat:"
+ "En su grupo sí tienen, hasta el mes indicado:": "Diese Unternehmen der Gruppe haben welche, bis zum angegebenen Monat:",
+ "Último mes cargado": "Letzter geladener Monat",
+ "Ver las facturas del último mes cargado": "Rechnungen des letzten geladenen Monats anzeigen",
+ "Sin facturas cargadas": "Keine Rechnungen geladen"
 }
