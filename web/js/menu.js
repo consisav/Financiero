@@ -724,7 +724,9 @@ window.MODULOS = [
           pantallas: [
             { id: 'toma-fisica', nombre: 'Toma física', icono: 'ti-clipboard-check', descripcion: 'Fotografía de existencias de una bodega a una fecha de corte, conteo físico (ciego), diferencias valuadas y ajustes automáticos de sobrantes y faltantes; acta con firmas.' },
             { id: 'recalcular-costo-promedio', nombre: 'Recalcular costo promedio', icono: 'ti-calculator', descripcion: 'Promedio ponderado perpetuo de cada producto contra el costo del catálogo; aplica el costo a los productos marcados con su historial.' },
-            { id: 'cierre-de-inventario', nombre: 'Cierre de inventario', icono: 'ti-lock', descripcion: 'Cierre mensual con los saldos por producto y bodega (libro de inventarios); un mes cerrado ya no acepta movimientos; reapertura con motivo.' }
+            { id: 'cierre-de-inventario', nombre: 'Cierre de inventario', icono: 'ti-lock', descripcion: 'Cierre mensual con los saldos por producto y bodega (libro de inventarios); un mes cerrado ya no acepta movimientos; reapertura con motivo.' },
+            // Solo la empresa 1-01 (id de la localidad).
+            { id: 'lector-celular', nombre: 'Celular como lector', icono: 'ti-device-mobile', soloEmpresa: [1], descripcion: 'El celular lee los códigos de barras con su cámara, como una pistola lectora: en el mismo celular o enlazado a la computadora con un código QR. Lo leído cae en la toma física, los traslados, los ajustes, el kardex y las existencias.' }
           ]
         }
       ],

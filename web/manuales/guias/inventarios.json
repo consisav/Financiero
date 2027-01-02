@@ -11954,5 +11954,48 @@
    "Marca los productos y pulsa «Ubicar marcados» para ponerlos juntos en el mismo lugar.",
    "En «Estantes» ves qué hay en cada uno."
   ]
+ },
+ "lector-celular": {
+  "puntos": [
+   "Convierte el celular en una pistola lectora de códigos de barras con su cámara: sin comprar equipo ni instalar nada. Solo aparece en la empresa 1-01.",
+   "Se usa de dos formas: en el mismo celular, o enlazado a la computadora, donde cada producto que lees aparece en la pantalla abierta.",
+   "Lee EAN-13, EAN-8, UPC-A, Code 128 y Code 39, también las etiquetas que imprime el sistema.",
+   "La lista de esta pantalla es de consulta: compara lo leído con la existencia y no cambia el inventario. Para registrar un conteo usa Toma física."
+  ],
+  "pasos": [
+   "En la computadora entra a Inventarios › Procesos › Celular como lector.",
+   "Abre la cámara del celular, apunta al código QR de la pantalla y toca el enlace que aparece.",
+   "En el celular presiona «Empezar a leer» y permite el uso de la cámara.",
+   "Apunta a cada código de barras: el celular pita y muestra el producto, y en la computadora se agrega a la lista con su existencia por bodega.",
+   "Para contar varias unidades iguales, aleja el código y vuelve a apuntar, o presiona «Repetir el último».",
+   "Sin desenlazar, abre Toma física, Traslados, Ajustes, Entradas, Salidas, Kardex, Existencias o Ubicaciones: lo que leas cae en el campo del producto de esa pantalla.",
+   "Si trabajas directamente en el celular, presiona el botón del teléfono junto al campo de búsqueda o «Leer con la cámara».",
+   "Al terminar presiona «Desenlazar»; la lista se puede imprimir en PDF o Excel, o sacar sus etiquetas."
+  ],
+  "ejemplo": {
+   "columnas": [
+    "Código",
+    "Producto",
+    "Existencia",
+    "Leído",
+    "Diferencia"
+   ],
+   "filas": [
+    [
+     "DEMO-P1",
+     "ACEITE DE PRUEBA 1 L",
+     "15",
+     "15",
+     "0"
+    ],
+    [
+     "DEMO-P2",
+     "ARROZ DE PRUEBA 5 LB",
+     "7",
+     "6",
+     "-1"
+    ]
+   ]
+  }
  }
 }

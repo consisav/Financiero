@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <link rel="apple-touch-icon" href="img/icono-180.png">
+  <title>Celular como lector</title>
+  <script src="js/idioma.js?v=20270102m1"></script>
+  <style>
+    * { box-sizing: border-box; } [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100dvh; background: #0b1522; color: #fff; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; justify-content: center; }
+    main { width: 100%; max-width: 560px; min-height: 100dvh; display: flex; flex-direction: column; gap: 12px; padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); }
+    .idiomas { display: flex; justify-content: flex-end; gap: 6px; } .idiomas button { flex: none; width: 44px; min-height: 36px; padding: 0; border: 1px solid #3a4b61; border-radius: 10px; background: #14243a; display: grid; place-items: center; } .idiomas button.actual { border: 2px solid #6ea8ff; } .idiomas span { display: none !important; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 10px; } h1 { margin: 0; font-size: 19px; } #estado { flex: none; font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 99px; background: #3a2d10; color: #ffd98a; } #estado.si { background: #10392a; color: #8ff0c0; } #estado.no { background: #431b1b; color: #ffb9b9; }
+    .v { position: relative; flex: 1 1 300px; min-height: 260px; border-radius: 18px; overflow: hidden; background: #000; display: grid; place-items: center; } video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .mira { position: absolute; left: 8%; right: 8%; top: 32%; bottom: 32%; border: 3px solid rgba(255, 255, 255, .85); border-radius: 16px; box-shadow: 0 0 0 999px rgba(0, 0, 0, .35); } .mira::after { content: ''; position: absolute; left: 4%; right: 4%; top: 50%; height: 2px; background: #ff5a5a; }
+    button { min-height: 52px; padding: 8px 14px; border: 1px solid #3a4b61; border-radius: 14px; background: #14243a; color: #fff; font: inherit; font-weight: 600; cursor: pointer; } button:disabled { opacity: .45; } button:focus-visible, input:focus-visible { outline: 3px solid #6ea8ff; outline-offset: 2px; }
+    #empezar { position: relative; z-index: 1; min-height: 84px; padding: 12px 28px; font-size: 20px; background: #1d5fc2; border-color: #6ea8ff; } .b { display: flex; gap: 8px; } .b button { flex: 1; }
+    #r { border-radius: 16px; padding: 14px 16px; background: #14243a; min-height: 84px; display: grid; align-content: center; } #r b { display: block; font-size: 18px; overflow-wrap: anywhere; } #r span { font-size: 14px; opacity: .85; } #r.bien { background: #0f4a33; } #r.mal { background: #6a2020; }
+    form { display: flex; gap: 8px; } input { flex: 1; min-width: 0; min-height: 52px; padding: 8px 14px; border: 1px solid #3a4b61; border-radius: 14px; background: #fff; color: #0c2340; font: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <i class="idiomas-aqui" hidden></i>
+    <header><h1>Celular como lector</h1><span id="estado" role="status">Conectando…</span></header>
+    <div class="v"><video id="v" autoplay playsinline muted></video><i class="mira" id="mira" hidden></i><button type="button" id="empezar">Empezar a leer</button></div>
+    <div id="r" role="status"><b id="t">Enlaza este celular con la computadora</b><span id="s">Cada código que leas aparece en la pantalla abierta en la computadora.</span></div>
+    <div class="b"><button type="button" id="repetir" disabled>Repetir el último</button><button type="button" id="luz" hidden>Luz</button><button type="button" id="cambiar" hidden>Cambiar cámara</button></div>
+    <form id="f"><input id="c" maxlength="64" autocomplete="off" autocapitalize="characters" placeholder="O escribe el código" aria-label="Código de barras"><button>Enviar</button></form>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js?v=20261107n"></script>
+  <script src="js/lector.js?v=20270102m1"></script>
+  <script src="js/inventario_lector_codigos.js?v=20270102m1"></script>
+  <script src="js/inventario_lector_celular.js?v=20270102m1"></script>
+</body>
+</html>

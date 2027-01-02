@@ -756,7 +756,8 @@
 
   // Pantallas solo del Super Administrador Global («soloGlobal», p. ej. Acceso Sistemas): no aparecen ni se abren para los demás.
   // «soloCultivo»: solo si la empresa conectada usa el cultivo de tomate (script 736); «soloAvicola», si lleva una granja avícola (script 750).
-  const permitida = (p) => !vedadas.has(p) && (!p.pantallas || p.pantallas.some(permitida)) && (!p.soloGlobal || window.FIN.esGlobal()) && (!p.soloCultivo || window.FIN.usaCultivo()) && (!p.soloAvicola || window.FIN.usaAvicola());
+  // «soloEmpresa»: solo en las empresas de la lista (id de la localidad).
+  const permitida = (p) => !vedadas.has(p) && (!p.pantallas || p.pantallas.some(permitida)) && (!p.soloGlobal || window.FIN.esGlobal()) && (!p.soloCultivo || window.FIN.usaCultivo()) && (!p.soloAvicola || window.FIN.usaAvicola()) && (!p.soloEmpresa || p.soloEmpresa.includes(perfil?.localidad_id));
   // Pantallas de un subgrupo con su ruta, también las de sus subgrupos anidados.
   function hojas(s, ruta = s.subgrupo) {
     return s.pantallas.filter(permitida).flatMap((p) => p.pantallas ? hojas(p, `${ruta} · ${p.subgrupo}`) : [{ p, ruta }]);

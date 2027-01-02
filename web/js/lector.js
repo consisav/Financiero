@@ -5,7 +5,8 @@
   // Pitido corto al leer bien; dos tonos graves cuando el código no existe o hay que revisar algo.
   function pitar(ok = true) {
     try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume();
+      if (ok === null) return; // solo prepara el sonido: el iPhone lo exige dentro del toque
       const tono = (frec, ini, dur) => {
         const o = audio.createOscillator(), g = audio.createGain();
         o.type = 'square'; o.frequency.value = frec; g.gain.value = 0.06;
