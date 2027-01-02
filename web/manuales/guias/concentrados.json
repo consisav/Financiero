@@ -1260,5 +1260,42 @@
    "Toca una paleta para ver solo ese grupo con sus actividades; con «Nuevo tipo» agregas otro."
   ],
   "nota": "Es el mismo catálogo de Nóminas: lo que cambies aquí se ve también allá."
+ },
+ "con-productos": {
+  "puntos": [
+   "Reúne los productos de la planta: granos, harinas, aditivos, empaque y concentrado terminado, con su existencia, su costo y su último proveedor.",
+   "Son los mismos de Materias primas y productos: aquí los consultas juntos y desde allí los modificas."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Catálogos › Producto › Productos de concentrados y elige la «Empresa».",
+   "Busca por nombre, clase o proveedor.",
+   "Pulsa «Editar productos» para cambiar precios, mínimos o agregar uno nuevo.",
+   "Pulsa «Etiquetas» para imprimir las de los productos que ves."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
  }
 }

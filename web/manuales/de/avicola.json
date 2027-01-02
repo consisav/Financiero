@@ -514,5 +514,13 @@
  "Marca los galpones con su lote y sus áreas de trabajo, escribe la fecha y presiona «Asignar al personal».": "Markiere die Ställe mit ihrer Herde und die Arbeitsbereiche, gib das Datum ein und drücke „Dem Personal zuweisen“.",
  "Las horas se escriben con una sola actividad y un solo lugar; la cantidad y el valor, además, con una sola persona. En los demás casos se escriben después, en la ficha de cada asignación.": "Stunden werden bei einer einzigen Aktivität und einem einzigen Ort eingegeben; Menge und Wert zusätzlich nur bei einer einzigen Person. Sonst werden sie später in jeder Zuweisung erfasst.",
  "«Personal asignado» muestra lo que tiene la gente elegida en esa fecha, y «Kardex por persona» todas sus actividades con sus horas acumuladas.": "„Zugewiesenes Personal“ zeigt, was die gewählten Personen an diesem Datum haben, und „Kartei pro Person“ alle ihre Aktivitäten mit aufgelaufenen Stunden.",
- "Todo se guarda junto: si algo no es válido, no se guarda ninguna de las asignaciones.": "Alles wird zusammen gespeichert: Ist etwas ungültig, wird keine der Zuweisungen gespeichert."
+ "Todo se guarda junto: si algo no es válido, no se guarda ninguna de las asignaciones.": "Alles wird zusammen gespeichert: Ist etwas ungültig, wird keine der Zuweisungen gespeichert.",
+ "Son los mismos productos de Inventarios › Catálogos: lo que cambias aquí se ve también allá.": "Es sind dieselben Produkte wie unter Bestand › Kataloge: Änderungen hier sind auch dort sichtbar.",
+ "Entra a Administración Avícola › Catálogos › Productos › Productos avícolas y elige la «Empresa».": "Öffnen Sie Geflügelverwaltung › Kataloge › Produkte › Geflügelprodukte und wählen Sie die «Firma».",
+ "Reúne los productos de la granja: materias primas, alimento, medicinas, empaque y limpieza, y el huevo por tamaño.": "Bündelt die Produkte des Betriebs: Rohstoffe, Futter, Arzneien, Verpackung, Reinigung und Eier nach Größe.",
+ "Es un catálogo aparte del general y solo aparece en las empresas que llevan una granja avícola.": "Eigener Katalog, nur in Firmen mit Geflügelbetrieb sichtbar.",
+ "Busca por nombre, clase o proveedor.": "Nach Name, Klasse oder Lieferant suchen.",
+ "Pulsa «Editar productos» para cambiar precios, mínimos o agregar uno nuevo.": "«Produkte bearbeiten» drücken, um Preise, Mindestbestände oder neue Produkte zu pflegen.",
+ "Pulsa «Etiquetas» para imprimir las de los productos que ves.": "«Etiketten» drücken, um die der angezeigten Produkte zu drucken.",
+ "{empresa}": "{empresa}"
 }

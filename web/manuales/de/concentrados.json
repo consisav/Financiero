@@ -279,5 +279,11 @@
  "Materia prima, mano de obra, proceso, merma y purga de cada lote, con su costo por quintal y su margen.": "Rohmaterial, Arbeitskosten, Prozess, Schwund und Spülung je Charge, mit Kosten pro Quintal und Marge.",
  "La pestaña «Nómina» reparte el costo del personal de producción entre los lotes según las horas de sus actividades; no genera otra póliza.": "Der Reiter „Lohnabrechnung“ verteilt die Kosten des Produktionspersonals nach den Aktivitätsstunden auf die Chargen; es entsteht keine weitere Buchung.",
  "En la pestaña «Nómina» pulsa «Cargar» en una nómina aprobada o pagada; toca la fila para ver cuánto recibió cada lote.": "Im Reiter „Lohnabrechnung“ bei einer freigegebenen oder bezahlten Abrechnung auf „Laden“ drücken; die Zeile antippen, um den Anteil jeder Charge zu sehen.",
- "Para corregirla usa «Anular la carga» y vuelve a cargarla.": "Zum Korrigieren „Übernahme stornieren“ verwenden und erneut laden."
+ "Para corregirla usa «Anular la carga» y vuelve a cargarla.": "Zum Korrigieren „Übernahme stornieren“ verwenden und erneut laden.",
+ "Reúne los productos de la planta: granos, harinas, aditivos, empaque y concentrado terminado, con su existencia, su costo y su último proveedor.": "Fasst die Produkte des Werks zusammen: Getreide, Mehle, Zusatzstoffe, Verpackung und fertiges Kraftfutter, mit Bestand, Kosten und letztem Lieferanten.",
+ "Son los mismos de Materias primas y productos: aquí los consultas juntos y desde allí los modificas.": "Es sind dieselben wie unter Rohstoffe und Produkte: Hier sehen Sie sie zusammen, dort bearbeiten Sie sie.",
+ "Entra a Administración de Concentrados › Catálogos › Producto › Productos de concentrados y elige la «Empresa».": "Öffnen Sie Kraftfutterverwaltung › Kataloge › Produkt › Kraftfutterprodukte und wählen Sie die «Firma».",
+ "Busca por nombre, clase o proveedor.": "Nach Name, Klasse oder Lieferant suchen.",
+ "Pulsa «Editar productos» para cambiar precios, mínimos o agregar uno nuevo.": "«Produkte bearbeiten» drücken, um Preise, Mindestbestände oder neue Produkte zu pflegen.",
+ "Pulsa «Etiquetas» para imprimir las de los productos que ves.": "«Etiketten» drücken, um die der angezeigten Produkte zu drucken."
 }

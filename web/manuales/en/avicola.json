@@ -515,5 +515,15 @@
  "Marca los galpones con su lote y sus áreas de trabajo, escribe la fecha y presiona «Asignar al personal».": "Tick the poultry houses with their flock and the work areas, enter the date and press “Assign to staff”.",
  "Las horas se escriben con una sola actividad y un solo lugar; la cantidad y el valor, además, con una sola persona. En los demás casos se escriben después, en la ficha de cada asignación.": "Hours are entered with a single activity and a single place; quantity and value also need a single person. Otherwise they are entered later, in each assignment's record.",
  "«Personal asignado» muestra lo que tiene la gente elegida en esa fecha, y «Kardex por persona» todas sus actividades con sus horas acumuladas.": "“Assigned staff” shows what the chosen people have on that date, and “Ledger by person” shows all their activities with accumulated hours.",
- "Todo se guarda junto: si algo no es válido, no se guarda ninguna de las asignaciones.": "Everything is saved together: if something is not valid, none of the assignments is saved."
+ "Todo se guarda junto: si algo no es válido, no se guarda ninguna de las asignaciones.": "Everything is saved together: if something is not valid, none of the assignments is saved.",
+ "Son los mismos productos de Inventarios › Catálogos: lo que cambias aquí se ve también allá.": "These are the same products as Inventory › Catalogs: what you change here is also seen there.",
+ "Entra a Administración Avícola › Catálogos › Productos › Productos avícolas y elige la «Empresa».": "Go to Poultry Management › Catalogs › Products › Poultry products and choose the «Company».",
+ "Reúne los productos de la granja: materias primas, alimento, medicinas, empaque y limpieza, y el huevo por tamaño.": "Gathers the farm's products: raw materials, feed, medicines, packing and cleaning, and eggs by size.",
+ "Es un catálogo aparte del general y solo aparece en las empresas que llevan una granja avícola.": "It is separate from the general catalogue and only appears in companies that run a poultry farm.",
+ "Busca por nombre, clase o proveedor.": "Search by name, class or supplier.",
+ "Pulsa «Editar productos» para cambiar precios, mínimos o agregar uno nuevo.": "Press «Edit products» to change prices, minimums or add a new one.",
+ "Pulsa «Etiquetas» para imprimir las de los productos que ves.": "Press «Labels» to print those of the products shown.",
+ "{empresa}": "{empresa}",
+ "PDF": "PDF",
+ "Excel": "Excel"
 }

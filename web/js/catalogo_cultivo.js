@@ -1,4 +1,4 @@
-// Inventarios › Catálogos: productos propios del cultivo, con sus tipos, características, variedades, bodegas y fotografías.
+// Inventarios › Catálogos y Administración de Cultivos › Catálogos: productos propios del cultivo, con sus tipos, características, variedades, bodegas y fotografías.
 // Es un catálogo aparte del de productos del sistema y solo lo ven las empresas que usan el cultivo.
 (function () {
   const C = window.CRE, U = window.CUL, I = U.INV, { esc, num, r2, Q, icono } = C, { cap, dec } = U, { vis } = I, BUCKET = 'cultivo-fotos';
@@ -9,7 +9,7 @@
   // Cada renglón es una característica: «Nombre: texto», «Nombre: número» o «Nombre: OPCIÓN A, OPCIÓN B».
   const rasgos = (s) => String(s || '').split('\n').map((r) => r.trim()).filter(Boolean).map((r) => { const i = r.lastIndexOf(':'), t = (i < 0 ? r : r.slice(0, i)).trim(), d = i < 0 ? 'texto' : r.slice(i + 1).trim(), b = d.toLowerCase(); return { t, tipo: b === 'número' || b === 'numero' ? 'num' : b === 'texto' || !b ? 'texto' : 'sel', op: d.split(',').map((x) => x.trim()).filter(Boolean) }; });
 
-  window.PANTALLAS['catalogo-cultivo'] = (cont) => {
+  window.PANTALLAS['catalogo-cultivo'] = (cont, m0, x0, q0 = {}) => {
     cont.dataset.modulo = 'cultivo';
     let D, primera = U.deRuta();
     const tipos = (g) => D.tipos.filter((t) => t.activo && (!g || t.grupo === g)), etapas = () => D.etapas.map((e) => [e.numero, cap(e.corto)]);
@@ -108,7 +108,7 @@
     const COLP = [['Código', 'entero', (x) => num(x.codigo)], ['Clasificación', 'texto', (x) => GN.get(x.t?.grupo) || ''], ['Tipo', 'texto', (x) => vis(x.t?.nombre)], ['Producto', 'texto', (x) => x.nombre], ['Marca', 'texto', (x) => x.marca || ''], ['Presentación', 'texto', (x) => x.presentacion || ''], ['Características', 'texto', (x) => datos(x).filter(([k]) => !['Marca', 'Presentación'].includes(k)).map(([k, v]) => `${k}: ${v}`).join('; ')], ['Unidad', 'texto', (x) => cap(x.unidad)], ['Existencia', 'numero', (x) => x.exist], ['Costo Q', 'numero', (x) => num(x.costo)]];
     const COLT = [['Clasificación', 'texto', (x) => GN.get(x.grupo) || ''], ['Tipo', 'texto', (x) => vis(x.nombre)], ['Descripción', 'texto', (x) => x.descripcion || ''], ['Características', 'texto', (x) => rasgos(x.caracteristicas).map((r) => r.t).join(', ')], ['Unidad', 'texto', (x) => cap(x.unidad)], ['Productos', 'entero', (x) => D.insumos.filter((y) => y.activo && y.tipo_id === x.id).length]];
     const COLV = [['Código', 'entero', (x) => num(x.codigo)], ['Variedad', 'texto', (x) => x.nombre], ['Tipo de fruto', 'texto', (x) => cap(x.tipo)], ['Hábito', 'texto', (x) => cap(x.habito)], ['Plantas por m²', 'numero', (x) => num(x.densidad)], ['Campo abierto kg/m²', 'numero', (x) => num(x.rinde_campo)], ['Macrotúnel kg/m²', 'numero', (x) => num(x.rinde_macro)], ['Invernadero kg/m²', 'numero', (x) => num(x.rinde_inver)], ['Precio por kg Q', 'numero', (x) => num(x.precio_kg)]];
-    C.pantalla(cont, { titulo: 'Catálogo de productos de cultivo', icono: 'ti-books', grupo: 'Inventarios', f: { pal: 'pro', grupo: '', tipo: '', fase: '', fruto: '', habito: '', act: '', q: '' }, base: I.base,
+    C.pantalla(cont, { titulo: 'Catálogo de productos de cultivo', icono: 'ti-books', grupo: 'Inventarios', ...q0.op, f: { pal: 'pro', grupo: '', tipo: '', fase: '', fruto: '', habito: '', act: '', q: '' }, base: I.base,
       empresa: (ctx, f) => { Object.assign(f, { grupo: '', tipo: '', fase: '', fruto: '', habito: '', act: '', q: '' }); },
       cargar: async (ctx) => { D = await I.leer(ctx); },
       filtros: (ctx, f) => { const p = f.pal, act = C.fSel('act', 'Situación', [['no', p === 'pro' || p === 'tip' ? 'Inactivos' : 'Inactivas']], { todos: p === 'pro' || p === 'tip' ? 'Activos' : 'Activas' });

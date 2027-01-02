@@ -1165,6 +1165,9 @@ window.MODULOS = [
     ],
     subgrupos: {
       catalogos: [
+        { subgrupo: 'Productos', icono: 'ti-books', pantallas: [
+          { id: 'cul-productos', nombre: 'Productos de cultivo', icono: 'ti-plant-2', destacado: true, descripcion: 'Semillas, sustratos, riego, clima, fertilizantes, fitosanitarios y empaque: productos, tipos, variedades, bodegas y fotografías.' }
+        ] },
         { subgrupo: 'Fincas y variedades', icono: 'ti-map-pin', pantallas: [
           { id: 'cul-fincas', nombre: 'Fincas', icono: 'ti-map-pin', descripcion: 'Lugares donde se cultiva, con su ubicación y altitud.' },
           { id: 'cul-variedades', nombre: 'Variedades de tomate', icono: 'ti-seeding', descripcion: 'Tipo, hábito, densidad, rendimiento y precio de cada variedad.' },
@@ -1304,6 +1307,9 @@ window.MODULOS = [
     ],
     subgrupos: {
       catalogos: [
+        { subgrupo: 'Productos', icono: 'ti-books', pantallas: [
+          { id: 'avi-productos', nombre: 'Productos avícolas', icono: 'ti-egg', destacado: true, descripcion: 'Materias primas, alimento, medicinas, empaque y huevo por tamaño: define cada producto, con su costo y último proveedor.' }
+        ] },
         { subgrupo: 'Granja', icono: 'ti-building-warehouse', pantallas: [
           { id: 'avi-galpones', nombre: 'Datos de los galpones', icono: 'ti-building-warehouse', descripcion: 'Galpones o galeras, su área, sistema y capacidad de aves.' },
           { id: 'avi-granjas', nombre: 'Granjas', icono: 'ti-map-pin', descripcion: 'Granjas donde están los galpones, su ubicación y responsable.' },
@@ -1452,6 +1458,7 @@ window.MODULOS = [
     subgrupos: {
       catalogos: [
         { subgrupo: 'Producto', icono: 'ti-paw', pantallas: [
+          { id: 'con-productos', nombre: 'Productos de concentrados', icono: 'ti-books', destacado: true, descripcion: 'Granos, harinas, aditivos, líquidos, empaque y concentrado terminado: define cada producto, con su costo y último proveedor.' },
           { id: 'con-especies', nombre: 'Especies', icono: 'ti-paw', descripcion: 'Gallinas, caballos, perros y otras, con su presentación y su cuidado principal.' },
           { id: 'con-etapas', nombre: 'Especificaciones por etapa', icono: 'ti-ruler-measure', descripcion: 'Proteína, humedad, partícula y micotoxinas que debe cumplir cada alimento.' },
           { id: 'con-tipos', nombre: 'Tipos de concentrado', icono: 'ti-category', descripcion: 'Inicio, crecimiento, postura, mantenimiento, medicado y otros.' },

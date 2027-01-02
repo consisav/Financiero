@@ -2626,5 +2626,43 @@
    "Pago: en Nóminas, Planillas y RRHH › Empleados › Cuentas/Confidencial, «Modalidad de pago» indica si la persona es «Fijo en planilla» o «A destajo». Al que trabaja a destajo la nómina le paga el valor de sus actividades terminadas; al fijo, su salario, y el valor solo informa."
   ],
   "nota": "Todo se guarda junto: si algo no es válido, no se guarda ninguna de las asignaciones."
+ },
+ "avi-productos": {
+  "puntos": [
+   "Reúne los productos de la granja: materias primas, alimento, medicinas, empaque y limpieza, y el huevo por tamaño.",
+   "Es un catálogo aparte del general y solo aparece en las empresas que llevan una granja avícola."
+  ],
+  "pasos": [
+   "Entra a Administración Avícola › Catálogos › Productos › Productos avícolas y elige la «Empresa».",
+   "Busca por nombre, clase o proveedor.",
+   "Pulsa «Editar productos» para cambiar precios, mínimos o agregar uno nuevo.",
+   "Pulsa «Etiquetas» para imprimir las de los productos que ves."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ],
+  "nota": "Son los mismos productos de Inventarios › Catálogos: lo que cambias aquí se ve también allá."
  }
 }

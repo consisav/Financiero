@@ -15,6 +15,10 @@
   // ================= Inventarios y Kardex =================
   const G = { AVI: A.G, CUL: U.G }, abre = (id, q) => (cont, m, x) => window.PANTALLAS[id](cont, m, x, q), op = (k, titulo, icono_) => ({ grupo: G[k], titulo, ...(icono_ ? { icono: icono_ } : {}) });
   Object.assign(window.PANTALLAS, {
+    // Catálogos: la definición de los productos de cada sistema, con los mismos datos que Inventarios.
+    'avi-productos': abre('catalogo-avicola', { op: op('AVI', 'Productos avícolas', 'ti-egg'), kardex: '#/avicola/avi-con-kardex-costos' }),
+    'con-productos': abre('catalogo-avicola', { op: { titulo: 'Productos de concentrados', icono: 'ti-grain', tabs: [['pro', 'Productos e insumos']], nota: () => 'Materias primas, aditivos, empaque y producto terminado de la planta.' }, etiquetas: 'Productos de concentrados', kardex: '#/concentrados/con-inventario' }),
+    'cul-productos': abre('catalogo-cultivo', { op: op('CUL', 'Productos de cultivo', 'ti-plant-2') }),
     'avi-con-productos': abre('inventario-avicola', { op: op('AVI', 'Inventario de productos'), tabs: [['hue', 'Huevo'], ['ave', 'Aves por galpón']] }),
     'avi-con-suministros': abre('inventario-avicola', { op: op('AVI', 'Inventario de suministros', 'ti-building-warehouse'), tabs: [['bod', 'Bodega']], kardex: '#/avicola/avi-con-kardex-costos' }),
     'avi-con-kardex': abre('kardex-avicola-sin-costos', { op: op('AVI', 'Kardex de producción', 'ti-list-details'), clases: ['HUEVO', 'AVES'] }),

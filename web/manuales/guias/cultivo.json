@@ -8714,5 +8714,203 @@
    "Pago: en Nóminas, Planillas y RRHH › Empleados › Cuentas/Confidencial, «Modalidad de pago» indica si la persona es «Fijo en planilla» o «A destajo». Al que trabaja a destajo la nómina le paga el valor de sus actividades terminadas; al fijo, su salario, y el valor solo informa."
   ],
   "nota": "Todo se guarda junto: si algo no es válido, no se guarda ninguna de las asignaciones."
+ },
+ "cul-productos": {
+  "puntos": [
+   "Es el catálogo propio del cultivo, distinto del catálogo de productos del sistema.",
+   "Cada producto pertenece a un tipo, y cada tipo a una de siete clasificaciones: semillas, sustratos, suelo y riego, control de clima, fertilizantes, fitosanitarios y empaque.",
+   "El tipo define qué características se piden: una semilla pide su hábito y sus resistencias; un insecticida, su carencia y su dosis.",
+   "Mientras no haya fotografías se ve una ilustración de ejemplo."
+  ],
+  "pasos": [
+   "Entra a Administración de Cultivos › Catálogos › Productos › Productos de cultivo.",
+   "Pulsa una clasificación para ver solo sus productos, o busca por nombre, ingrediente activo o plaga.",
+   "Pulsa un producto para abrir su ficha con fotografías, características y existencia.",
+   "En la ficha pulsa «Agregar fotografías»: en el teléfono abre la cámara y en la computadora tus archivos.",
+   "Pulsa «+ Producto», elige su tipo y llena las características que se piden.",
+   "En «Tipos y clasificaciones» crea un tipo nuevo o cambia sus características: se escriben una por renglón.",
+   "En «Variedades» agrega las variedades de tomate con su tipo de fruto, su hábito, su rendimiento y sus fotografías.",
+   "En «Bodegas» cambia el nombre o el responsable de cada bodega, o crea otra de insumos."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Solo aparecen las que usan el cultivo."
+     ],
+     [
+      "Clasificación",
+      "Botones",
+      "Fertilizantes y enmiendas",
+      "Limita los productos y los tipos a una de las siete clasificaciones."
+     ],
+     [
+      "Tipo",
+      "Lista",
+      "Insecticida",
+      "Tipo de producto."
+     ],
+     [
+      "Se usa en",
+      "Lista",
+      "Floración",
+      "Fase del cultivo en que se usa."
+     ],
+     [
+      "Situación",
+      "Lista",
+      "Activos",
+      "Activos o inactivos."
+     ],
+     [
+      "+ Producto",
+      "Botón",
+      "",
+      "Crea un producto, un tipo, una variedad o una bodega, según la paleta abierta."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ],
+     [
+      "Etiquetas",
+      "Botón",
+      "",
+      "Abre la ventana de etiquetas con los productos del cultivo que se ven en la lista: salen tantas etiquetas como existencia tiene cada uno, con su código como código de barras. En la ventana también se elige un rango de productos, solo los que tienen existencia, u otra cantidad."
+     ]
+    ]
+   },
+   {
+    "grupo": "Ficha del producto",
+    "filas": [
+     [
+      "Agregar fotografías",
+      "Botón",
+      "",
+      "Sube una o varias. Se reducen solas para que carguen rápido."
+     ],
+     [
+      "Usar como principal",
+      "Botón",
+      "",
+      "Es la que se ve en la tarjeta y en el inventario."
+     ],
+     [
+      "Quitar",
+      "Botón",
+      "",
+      "Pide confirmar y borra la fotografía."
+     ],
+     [
+      "Editar",
+      "Botón",
+      "",
+      "Cambia los datos y las características."
+     ],
+     [
+      "Entrada, Consumo, Traslado y Ajuste",
+      "Botones",
+      "",
+      "Registran un movimiento de ese producto sin salir de su ficha."
+     ]
+    ]
+   },
+   {
+    "grupo": "Datos del producto",
+    "filas": [
+     [
+      "Tipo",
+      "Lista",
+      "Insecticida",
+      "Define la clasificación, la cuenta contable y las características."
+     ],
+     [
+      "Unidad de inventario",
+      "Texto",
+      "LITRO",
+      "Ya no se cambia cuando el producto tiene movimientos."
+     ],
+     [
+      "Ingrediente activo",
+      "Texto",
+      "SPINOSAD",
+      "Sirve para rotar los productos."
+     ],
+     [
+      "Registro MAGA",
+      "Texto",
+      "",
+      "Número de registro de la etiqueta."
+     ],
+     [
+      "Existencia mínima y máxima",
+      "Números",
+      "5 y 40",
+      "Con ellas avisa cuándo comprar."
+     ],
+     [
+      "Características",
+      "Varios",
+      "Carencia (días): 7",
+      "Las que define el tipo."
+     ],
+     [
+      "Fases en que se usa",
+      "Casillas",
+      "Floración",
+      "Filtra el producto por fase."
+     ]
+    ]
+   }
+  ],
+  "ejemplo": {
+   "titulo": "Características de un tipo",
+   "columnas": [
+    "Renglón",
+    "Qué se anota"
+   ],
+   "filas": [
+    [
+     "Casa semillera: texto",
+     "Cualquier texto"
+    ],
+    [
+     "Germinación %: número",
+     "Solo un número"
+    ],
+    [
+     "Color: NEGRO, GRIS, BLANCO",
+     "Se elige de la lista"
+    ]
+   ]
+  },
+  "resultado": {
+   "titulo": "Qué se enlaza solo",
+   "puntos": [
+    "Un fertilizante con sus porcentajes queda listo para registrar fertilizaciones.",
+    "Un fitosanitario con su carencia queda listo para registrar aplicaciones y bloquear el corte. Sin carencia solo se maneja en bodega."
+   ]
+  },
+  "consejo": "Los productos de partida son una guía. Confirma el registro, la dosis y la carencia en la etiqueta de tu producto antes de usarlo.",
+  "practica": {
+   "pasos": [
+    "Filtra por fertilizantes y abre uno: verás su ficha, sus fotografías y su existencia.",
+    "Pulsa «+ Producto» y crea el tuyo con su unidad y sus características.",
+    "Escribe la existencia mínima: cuando baje de ahí, el inventario lo avisa."
+   ]
+  },
+  "nota": "Son los mismos productos de Inventarios › Catálogos: lo que cambias aquí se ve también allá."
  }
 }

@@ -279,5 +279,11 @@
  "Materia prima, mano de obra, proceso, merma y purga de cada lote, con su costo por quintal y su margen.": "Raw material, labor, process, shrinkage and purge of each batch, with its cost per quintal and margin.",
  "La pestaña «Nómina» reparte el costo del personal de producción entre los lotes según las horas de sus actividades; no genera otra póliza.": "The “Payroll” tab distributes the cost of production staff among the batches by the hours of their activities; it creates no other journal entry.",
  "En la pestaña «Nómina» pulsa «Cargar» en una nómina aprobada o pagada; toca la fila para ver cuánto recibió cada lote.": "In the “Payroll” tab press “Load” on an approved or paid payroll; tap the row to see how much each batch received.",
- "Para corregirla usa «Anular la carga» y vuelve a cargarla.": "To correct it, use “Void the load” and load it again."
+ "Para corregirla usa «Anular la carga» y vuelve a cargarla.": "To correct it, use “Void the load” and load it again.",
+ "Reúne los productos de la planta: granos, harinas, aditivos, empaque y concentrado terminado, con su existencia, su costo y su último proveedor.": "Gathers the plant's products: grains, flours, additives, packing and finished feed, with their stock, cost and last supplier.",
+ "Son los mismos de Materias primas y productos: aquí los consultas juntos y desde allí los modificas.": "They are the same as in Raw materials and products: here you view them together and there you edit them.",
+ "Entra a Administración de Concentrados › Catálogos › Producto › Productos de concentrados y elige la «Empresa».": "Go to Feed Mill Management › Catalogs › Product › Concentrate products and choose the «Company».",
+ "Busca por nombre, clase o proveedor.": "Search by name, class or supplier.",
+ "Pulsa «Editar productos» para cambiar precios, mínimos o agregar uno nuevo.": "Press «Edit products» to change prices, minimums or add a new one.",
+ "Pulsa «Etiquetas» para imprimir las de los productos que ves.": "Press «Labels» to print those of the products shown."
 }
