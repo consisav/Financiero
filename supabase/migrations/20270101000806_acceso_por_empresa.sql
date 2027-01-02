@@ -95,9 +95,11 @@ begin
     if r.t = any (v_resp) then v := v || ' or (localidad_id is null and organizacion_id = any ((select public.mis_grupos())::bigint[]))';
     elsif not r.nn and r.org then v := v || ' or (localidad_id is null and (organizacion_id is null or organizacion_id = any ((select public.mis_organizaciones())::bigint[])))';
     elsif not r.nn then v := v || ' or localidad_id is null'; end if;
+    -- Un ticket también lo atiende quien lo tiene asignado, aunque sea de otra empresa.
+    if r.t = 'tickets' then v := v || ' or (select auth.uid()) in (perfil_id, recurso_id)'; end if;
     execute format('drop policy if exists "solo mis localidades" on public.%I', r.t);
     execute format('create policy "solo mis localidades" on public.%I as restrictive for all to authenticated using (%s) with check (%s)', r.t, v, v);
-    if r.t <> 'bitacora_cambios' then
+    if r.t not in ('bitacora_cambios', 'tickets') then
       execute format('create or replace trigger zz_limitar_empresa before insert or update or delete on public.%I for each row execute function public.limitar_empresa()', r.t);
     end if;
   end loop;
