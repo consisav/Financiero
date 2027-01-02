@@ -80,7 +80,7 @@
   const per = (n = 45) => ({ desde: sumaDias(hoy(), -n), hasta: hoy() }), fPer = () => `${C.fFecha('desde', 'Desde')}${C.fFecha('hasta', 'Hasta')}`, enP = (f) => (x) => (!f.desde || x.fecha >= f.desde) && (!f.hasta || x.fecha <= f.hasta), fProv = (xs) => C.fSel('prov', 'Proveedor', window.PROV.opciones(xs).map((p) => [p, corto(p)]), { todos: 'Todos los proveedores' }), fEsp = (B) => C.fSel('esp', 'Especie', B.especies.map((e) => [e.id, cap(e.nombre)]), { todos: 'Todas' }), pasaE = (f) => (o) => !f.esp || String(o.et?.especie_id) === String(f.esp);
   // Ficha de detalle: [título, valor].
   const ficha = (ds) => `<dl class="cca-dl avi-dl">${ds.filter(([, v]) => v !== '' && v != null).map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-  const CON = window.CON = { G, MOD, ir, rpc, leer, base, nI, nE, nP, nS, nQ, nL, qq, lb, vig, saldos, quedan, stock, ER, EO, FA, FORMA, CLAVE, LIM, GRU, TEQ, est, siNo, FE, PR, avisos, pantalla, fichas, REG, per, fPer, enP, fProv, fEsp, pasaE, ficha, comunes };
+  const CON = window.CON = { G, MOD, ir, rpc, leer, base, nI, nE, nP, nS, nQ, nL, qq, lb, vig, saldos, quedan, stock, ER, EO, FA, FORMA, CLAVE, LIM, GRU, TEQ, est, siNo, FE, PR, avisos, pantalla, fichas, REG, per, fPer, enP, fProv, fEsp, pasaE, ficha, comunes, inicio };
 
   // ================= Tablero =================
   const TODO = ['recepciones', 'silo_movs', 'silo_revisiones', 'ordenes', 'fases', 'analisis', 'empaques', 'despachos', 'despacho_lineas', 'limpiezas', 'formula_lineas', 'movs'];

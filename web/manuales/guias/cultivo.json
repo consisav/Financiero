@@ -8699,5 +8699,20 @@
    "Presiona «Personal asignado» para ver quién está asignado en la fecha, con su área, su horario y su estado."
   ],
   "nota": "Las horas terminadas pasan solas a las horas del personal del galpón o del lote y con ellas se reparte la nómina. Si la nómina de esa fecha ya estaba cargada, la ficha lo avisa."
+ },
+ "cul-asignacion-persona": {
+  "puntos": [
+   "Está en Administración de Cultivos › Cosecha y finanzas › Planificación › Asignación de Actividades › Personal Específico.",
+   "Se trabaja en tres partes: el personal de producción, las actividades y, al final, el lugar con sus áreas de trabajo."
+  ],
+  "pasos": [
+   "En «Empleado» elige a una persona o deja «Todos» y marca a quienes harán el trabajo. «Marcar todos» los elige de una vez.",
+   "Marca una o varias actividades. Con varias, cada una queda en su propia asignación.",
+   "Marca los invernaderos con su lote y sus áreas de trabajo, escribe la fecha y presiona «Asignar al personal».",
+   "Las horas se escriben con una sola actividad y un solo lugar; la cantidad y el valor, además, con una sola persona. En los demás casos se escriben después, en la ficha de cada asignación.",
+   "«Personal asignado» muestra lo que tiene la gente elegida en esa fecha, y «Kardex por persona» todas sus actividades con sus horas acumuladas.",
+   "Pago: en Nóminas, Planillas y RRHH › Empleados › Cuentas/Confidencial, «Modalidad de pago» indica si la persona es «Fijo en planilla» o «A destajo». Al que trabaja a destajo la nómina le paga el valor de sus actividades terminadas; al fijo, su salario, y el valor solo informa."
+  ],
+  "nota": "Todo se guarda junto: si algo no es válido, no se guarda ninguna de las asignaciones."
  }
 }

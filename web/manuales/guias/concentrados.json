@@ -1090,5 +1090,172 @@
     ]
    }
   ]
+ },
+ "con-planificacion": {
+  "puntos": [
+   "Registra cuántos quintales se espera producir en cada línea y cuánto se espera vender de cada producto en un periodo.",
+   "Aquí solo se anota lo planificado. Lo ejecutado sale solo de los registros del módulo."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Planta y producción › Planificación › Planificación de producción y venta y elige la «Empresa».",
+   "Pulsa «Nuevo plan», escribe el nombre, la fecha inicial y la fecha final, y elige de dónde salen las cantidades: lo ejecutado en el periodo anterior, otro plan o ninguna.",
+   "En «Producción planificada» y «Venta planificada» usa el lápiz para cambiar la cantidad, el precio o las fechas de una línea, o agrega otra. Las fechas deben quedar dentro del plan.",
+   "Pulsa «Comparar con lo ejecutado» para ver cómo va el plan."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Plan",
+      "Lista",
+      "",
+      "Plan que se consulta. Los anulados se ven con «Ver anulados»."
+     ],
+     [
+      "Fecha inicial",
+      "Campo",
+      "",
+      "Primer día de la línea. Se propone el del plan."
+     ],
+     [
+      "Fecha final",
+      "Campo",
+      "",
+      "Último día de la línea. Con las dos fechas se calcula la cantidad por día."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-plan-ejecutado": {
+  "puntos": [
+   "Compara lo planificado con los quintales mezclados en las órdenes de producción y con lo vendido.",
+   "La diferencia de venta se separa en lo que viene de la cantidad y lo que viene del precio."
+  ],
+  "pasos": [
+   "Entra a Administración de Concentrados › Planta y producción › Planificación › Planificado contra ejecutado y elige el «Plan».",
+   "Si quieres ver solo una parte, cambia la fecha inicial y la final: lo planificado se toma en proporción a los días de cada línea.",
+   "Recorre Resumen, Producción, Ventas, Por línea, Avance por fecha y Todos los planes, en resumido, detallado o gráficas."
+  ],
+  "elementos": [
+   {
+    "grupo": "Filtros y botones",
+    "filas": [
+     [
+      "Empresa",
+      "Lista",
+      "{empresa}",
+      "Empresa con la que se trabaja. Al cambiarla se vuelve a leer la pantalla."
+     ],
+     [
+      "Esperado a hoy",
+      "Indicador",
+      "",
+      "Lo que ya debería estar hecho según los días que han pasado de cada línea."
+     ],
+     [
+      "Estado",
+      "Indicador",
+      "",
+      "Cumplido, Al día, Por debajo, Atrasado, No cumplido, Sin ejecutar o Sin planificar."
+     ],
+     [
+      "PDF",
+      "Botón",
+      "",
+      "Abre lo que se ve en pantalla listo para imprimir, con la empresa y los totales."
+     ],
+     [
+      "Excel",
+      "Botón",
+      "",
+      "Descarga lo que se ve en pantalla en una hoja de cálculo."
+     ]
+    ]
+   }
+  ]
+ },
+ "con-kardex-actividades": {
+  "puntos": [
+   "Está en Administración de Concentrados › Planta y producción › Planificación › Asignación de Actividades › Tipo de Actividad.",
+   "Lleva cada tipo de actividad como si fuera un producto: a la derecha, por fecha, quién la hizo, de qué hora a qué hora y en qué línea."
+  ],
+  "pasos": [
+   "Elige el tipo de actividad, presiona «Cargar» y marca las líneas con sus áreas de trabajo. El lote es opcional: «Sin lote» sirve para el trabajo general.",
+   "En el Detalle presiona «Cargar personal», marca a las personas y escribe la cantidad y el valor de cada una, y sus horas si ya trabajó. Luego presiona «Asignar al personal». Cada persona queda en todas las áreas marcadas del lugar.",
+   "En «Recursos asignados» agrega productos de la planta, equipos y herramientas. Al descontar un producto sale de las existencias de la planta.",
+   "Revisa «Costos» (materiales y nómina de producción) y «Contabilización» (las pólizas de los dos).",
+   "Pago: en Nóminas, Planillas y RRHH › Empleados › Cuentas/Confidencial, «Modalidad de pago» indica si la persona es «Fijo en planilla» o «A destajo». Al que trabaja a destajo la nómina le paga el valor de sus actividades terminadas; al fijo, su salario, y el valor solo informa."
+  ]
+ },
+ "con-asignacion-linea": {
+  "puntos": [
+   "Está en Administración de Concentrados › Planta y producción › Planificación › Asignación de Actividades › Líneas de producción.",
+   "Hace lo mismo que «Asignación por actividad», pero empieza por el lugar. Lo que se asigna en una pantalla se ve también en la otra."
+  ],
+  "pasos": [
+   "En el Maestro presiona «Cargar», marca las líneas, con o sin lote, y elige debajo sus áreas de trabajo.",
+   "Elige la actividad que se va a hacer.",
+   "En el Detalle presiona «Cargar personal», marca a las personas y escribe la cantidad y el valor de cada una, y sus horas si ya trabajó. Luego presiona «Asignar al personal». Cada persona queda en todas las áreas marcadas del lugar.",
+   "Pago: en Nóminas, Planillas y RRHH › Empleados › Cuentas/Confidencial, «Modalidad de pago» indica si la persona es «Fijo en planilla» o «A destajo». Al que trabaja a destajo la nómina le paga el valor de sus actividades terminadas; al fijo, su salario, y el valor solo informa.",
+   "Presiona «Personal asignado» para ver quién está asignado en la fecha, con su área, su horario y su estado."
+  ]
+ },
+ "con-asignacion-persona": {
+  "puntos": [
+   "Está en Administración de Concentrados › Planta y producción › Planificación › Asignación de Actividades › Personal Específico.",
+   "Se trabaja en tres partes: el personal de producción, las actividades y, al final, el lugar con sus áreas de trabajo."
+  ],
+  "pasos": [
+   "En «Empleado» elige a una persona o deja «Todos» y marca a quienes harán el trabajo. «Marcar todos» los elige de una vez.",
+   "Marca una o varias actividades. Con varias, cada una queda en su propia asignación.",
+   "Marca las líneas, con o sin lote, y sus áreas de trabajo, escribe la fecha y presiona «Asignar al personal».",
+   "Las horas se escriben con una sola actividad y un solo lugar; la cantidad y el valor, además, con una sola persona. En los demás casos se escriben después, en la ficha de cada asignación.",
+   "«Personal asignado» muestra lo que tiene la gente elegida en esa fecha, y «Kardex por persona» todas sus actividades con sus horas acumuladas.",
+   "Pago: en Nóminas, Planillas y RRHH › Empleados › Cuentas/Confidencial, «Modalidad de pago» indica si la persona es «Fijo en planilla» o «A destajo». Al que trabaja a destajo la nómina le paga el valor de sus actividades terminadas; al fijo, su salario, y el valor solo informa."
+  ],
+  "nota": "Todo se guarda junto: si algo no es válido, no se guarda ninguna de las asignaciones."
+ },
+ "con-registrar-actividades": {
+  "puntos": [
+   "Muestra las actividades asignadas entre la fecha inicial y la fecha final, para registrar lo que se hizo. Al entrar muestra las de hoy.",
+   "Cada actividad pide sus propios valores: la molienda, quintales y criba; el mezclado, mezclas y minutos; el empaque, sacos."
+  ],
+  "pasos": [
+   "Elige la fecha inicial y la fecha final, y presiona una actividad de la lista.",
+   "Escribe los valores de la actividad y, de cada persona, su hora de inicio, su hora final y lo que hizo.",
+   "Si alguien no la hizo, marca «No realizada» y escribe el motivo en la observación.",
+   "Presiona «Guardar registro». En «Lo registrado» puedes consultarlo, imprimirlo en PDF o llevarlo a Excel."
+  ],
+  "nota": "Estos valores no cambian la orden de producción: sus fases se registran en «Órdenes de producción»."
+ },
+ "con-tipos-actividades": {
+  "puntos": [
+   "Muestra los tipos de actividades de este sistema en paletas por grupo: qué comprende cada uno y qué actividades lo usan."
+  ],
+  "pasos": [
+   "En Catálogos › Planta y reglas abre los tipos de actividades y elige {empresa}.",
+   "Toca una paleta para ver solo ese grupo con sus actividades; con «Nuevo tipo» agregas otro."
+  ],
+  "nota": "Es el mismo catálogo de Nóminas: lo que cambies aquí se ve también allá."
  }
 }

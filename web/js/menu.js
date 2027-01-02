@@ -1216,8 +1216,11 @@ window.MODULOS = [
       servicios: [
         { subgrupo: 'Planificación', icono: 'ti-calendar-stats', pantallas: [
           { id: 'cul-planificacion', nombre: 'Planificación de producción y venta', icono: 'ti-calendar-stats', destacado: true, descripcion: 'Cuánto se espera producir y vender en cada periodo, por lote, calidad y mercado.' },
-          { id: 'cul-kardex-actividades', nombre: 'Asignación por actividad', icono: 'ti-user-plus', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué invernadero, lote y área, con sus recursos, costos y contabilización.' },
-          { id: 'cul-asignacion-invernadero', nombre: 'Asignación por invernadero', icono: 'ti-plant-2', destacado: true, descripcion: 'Primero el invernadero con su lote y sus áreas, después la actividad y al final el personal. Muestra quién está asignado en cada invernadero.' }
+          { subgrupo: 'Asignación de Actividades', icono: 'ti-user-plus', abierto: true, pantallas: [
+            { id: 'cul-kardex-actividades', nombre: 'Asignación por actividad', etiqueta: 'Tipo de Actividad', icono: 'ti-category', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué invernadero, lote y área, con sus recursos, costos y contabilización.' },
+            { id: 'cul-asignacion-invernadero', nombre: 'Asignación por invernadero', etiqueta: 'Invernaderos', icono: 'ti-plant-2', destacado: true, descripcion: 'Primero el invernadero con su lote y sus áreas, después la actividad y al final el personal. Muestra quién está asignado en cada invernadero.' },
+            { id: 'cul-asignacion-persona', nombre: 'Asignación por persona', etiqueta: 'Personal Específico', icono: 'ti-user-check', destacado: true, descripcion: 'Elige a una persona o a todo el personal de producción, una o varias actividades y al final el invernadero con sus áreas.' }
+          ] }
         ] },
         { subgrupo: 'Cosecha y envío', icono: 'ti-truck-delivery', pantallas: [
           { id: 'cul-registrar-actividades', nombre: 'Registrar actividades', icono: 'ti-clipboard-check', destacado: true, descripcion: 'Actividades asignadas entre dos fechas, para registrar lo que se hizo con los valores que pide cada una.' },
@@ -1351,8 +1354,11 @@ window.MODULOS = [
       servicios: [
         { subgrupo: 'Planificación', icono: 'ti-calendar-stats', pantallas: [
           { id: 'avi-planificacion', nombre: 'Planificación de producción y venta', icono: 'ti-calendar-stats', destacado: true, descripcion: 'Cuánto se espera producir y vender en cada periodo, por galpón, tamaño y producto.' },
-          { id: 'avi-kardex-actividades', nombre: 'Asignación por actividad', icono: 'ti-user-plus', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué galpón, lote y área, con sus recursos, costos y contabilización.' },
-          { id: 'avi-asignacion-nave', nombre: 'Asignación por galpón', icono: 'ti-building-warehouse', destacado: true, descripcion: 'Primero el galpón con su lote y sus áreas, después la actividad y al final el personal. Muestra quién está asignado en cada galpón.' }
+          { subgrupo: 'Asignación de Actividades', icono: 'ti-user-plus', abierto: true, pantallas: [
+            { id: 'avi-kardex-actividades', nombre: 'Asignación por actividad', etiqueta: 'Tipo de Actividad', icono: 'ti-category', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué galpón, lote y área, con sus recursos, costos y contabilización.' },
+            { id: 'avi-asignacion-nave', nombre: 'Asignación por galpón', etiqueta: 'Galpones', icono: 'ti-building-warehouse', destacado: true, descripcion: 'Primero el galpón con su lote y sus áreas, después la actividad y al final el personal. Muestra quién está asignado en cada galpón.' },
+            { id: 'avi-asignacion-persona', nombre: 'Asignación por persona', etiqueta: 'Personal Específico', icono: 'ti-user-check', destacado: true, descripcion: 'Elige a una persona o a todo el personal de producción, una o varias actividades y al final el galpón con sus áreas.' }
+          ] }
         ] },
         { subgrupo: 'Alimento', icono: 'ti-grain', pantallas: [
           { id: 'avi-compras', nombre: 'Compras y gastos', icono: 'ti-shopping-cart', descripcion: 'Materias primas, aves, gastos e inversión de la granja.' },
@@ -1455,7 +1461,8 @@ window.MODULOS = [
           { id: 'con-lineas', nombre: 'Líneas de producción', icono: 'ti-route-2', descripcion: 'Qué especies produce cada línea y si es exclusiva o compartida.' },
           { id: 'con-equipos', nombre: 'Equipos de la planta', icono: 'ti-settings', descripcion: 'Tolvas, cribas, imanes, molinos, mezcladoras y más, con su servicio y calibración.' },
           { id: 'con-silos', nombre: 'Silos y bodegas', icono: 'ti-cylinder', descripcion: 'Dónde se guardan granos, harinas, aditivos, líquidos y sacos.' },
-          { id: 'con-reglas', nombre: 'Reglas entre especies', icono: 'ti-arrows-shuffle', descripcion: 'Purga o limpieza que se exige al cambiar de una especie a otra.' }
+          { id: 'con-reglas', nombre: 'Reglas entre especies', icono: 'ti-arrows-shuffle', descripcion: 'Purga o limpieza que se exige al cambiar de una especie a otra.' },
+          { id: 'con-tipos-actividades', nombre: 'Tipos de actividades de la planta', icono: 'ti-category-2', descripcion: 'Recepción, producción, calidad, empaque y limpieza: qué comprende cada tipo y qué actividades lo usan.' }
         ] },
         { subgrupo: 'Parámetros', icono: 'ti-adjustments', pantallas: [
           { id: 'con-parametros', nombre: 'Parámetros de la planta', icono: 'ti-adjustments', descripcion: 'Tolerancias, temperaturas, tiempos y merma que generan avisos.' },
@@ -1463,6 +1470,16 @@ window.MODULOS = [
         ] }
       ],
       mantenimientos: [
+        { subgrupo: 'Planificación', icono: 'ti-calendar-stats', pantallas: [
+          { id: 'con-planificacion', nombre: 'Planificación de producción y venta', icono: 'ti-calendar-stats', destacado: true, descripcion: 'Cuántos quintales se espera producir y vender en cada periodo, por línea y producto.' },
+          { subgrupo: 'Asignación de Actividades', icono: 'ti-user-plus', abierto: true, pantallas: [
+            { id: 'con-kardex-actividades', nombre: 'Asignación por actividad', etiqueta: 'Tipo de Actividad', icono: 'ti-category', destacado: true, descripcion: 'Quién hizo cada actividad, de qué hora a qué hora, en qué línea, lote y área, con sus recursos, costos y contabilización.' },
+            { id: 'con-asignacion-linea', nombre: 'Asignación por línea', etiqueta: 'Líneas de producción', icono: 'ti-route-2', destacado: true, descripcion: 'Primero la línea de producción con su lote y sus áreas, después la actividad y al final el personal. Muestra quién está asignado en cada línea.' },
+            { id: 'con-asignacion-persona', nombre: 'Asignación por persona', etiqueta: 'Personal Específico', icono: 'ti-user-check', destacado: true, descripcion: 'Elige a una persona o a todo el personal de producción, una o varias actividades y al final la línea con sus áreas.' }
+          ] },
+          { id: 'con-registrar-actividades', nombre: 'Registrar actividades', icono: 'ti-clipboard-check', destacado: true, descripcion: 'Actividades asignadas entre dos fechas, para registrar lo que se hizo con los valores que pide cada una.' },
+          { id: 'con-plan-ejecutado', nombre: 'Planificado contra ejecutado', icono: 'ti-target-arrow', destacado: true, descripcion: 'Lo planificado frente a lo producido y vendido: cumplimiento, diferencias y avance, por línea y producto.' }
+        ] },
         { subgrupo: 'Recepción y almacenamiento', icono: 'ti-truck-loading', pantallas: [
           { id: 'con-tablero', nombre: 'Tablero de la planta', icono: 'ti-layout-dashboard', destacado: true, descripcion: 'Todo el proceso de un vistazo, con sus avisos y lo que falta hacer hoy.' },
           { id: 'con-recepcion', nombre: 'Recepción, limpieza y secado', icono: 'ti-truck-loading', destacado: true, descripcion: 'Peso, muestra, criba, imán, secado y silo de cada camión.' },

@@ -1,5 +1,5 @@
 // Planificación de producción y venta, y su comparación con lo ejecutado (script 754).
-//   Un solo motor para Administración Avícola y Administración de Cultivos: cada módulo dice qué campos tiene una línea y de dónde sale lo ejecutado.
+//   Un solo motor para Administración Avícola, Administración de Cultivos y Administración de Concentrados (script 808): cada módulo dice qué campos tiene una línea y de dónde sale lo ejecutado.
 //   Cada registro ejecutado cuenta una sola vez, en la línea más específica que le corresponde; lo que no tiene línea sale como «Sin planificar».
 (function () {
   const C = window.CRE, U = window.CUL, A = window.AVI, Z = window.GRAFICAS, X = U.CALC, { esc, num, r2, Q, boton, aviso, hoy, sumaDias, diasEntre } = C, { cap, dia, ent, dec, chip, ibtn, segs, kpis, pedir } = U, COL = Z.COLORES;
@@ -28,7 +28,7 @@
       return [...hu, ...e.con, ...e.ven].filter((x) => x.q > 0);
     },
     llave: (x) => ({ tipo: x.tipo, clase: x.clase, galpon_id: x.tipo === PR ? x.galpon_id : null, tamano_id: x.tamano_id, insumo_id: x.insumo_id }),
-    filtroLugar: (B) => C.fSel('lug', 'Galpón', A.opG(B, true).sort((a, b) => txt(a[1], b[1])), { todos: 'Todas' })
+    filtroLugar: (B) => C.fSel('lug', 'Galpón', A.opG(B, true).sort((a, b) => txt(a[1], b[1])), { todos: 'Todos' })
   };
   const CAL = [['GRANDE', 'Grande'], ['MEDIANO', 'Mediano'], ['LOCAL', 'Mercado local']], MER = [['LOCAL', 'Mercado local'], ['EXPORTACIÓN', 'Exportación']], de = (op, k) => op.find(([x]) => x === k)?.[1] || '';
   const CUL = {
@@ -58,9 +58,26 @@
     })
   };
 
+  // Concentrados usa los mismos planes de la bodega de alimento (avi_*); window.CON se carga después de este archivo.
+  const nomP = (B, id) => window.CON.nI(B, id), CON = {
+    pre: 'con', bd: 'avi', mod: 'concentrados', lugar: 'Línea', lugares: 'líneas', k: 'linea_id', grande: 'quintales', esGrande: () => true, clase0: { [PR]: 'CONCENTRADO', [VE]: 'CONCENTRADO' }, bases: [], sinLugar: 'Toda la planta',
+    pantalla: (cont, op) => window.CON.pantalla(cont, op), cargar: (ctx) => window.CON.base(ctx, ['ordenes', 'ventas', 'venta_lineas']), vacio: (ctx, B) => window.CON.inicio(ctx, B), comunes: (...x) => window.CON.comunes(...x),
+    clases: { [PR]: ['CONCENTRADO'], [VE]: ['CONCENTRADO', 'MATERIA PRIMA'] }, nomC: (c) => cap(c), un: () => 'quintales', unT: () => 'Quintales',
+    campos: [
+      { k: 'linea_id', t: 'Línea', op: (B) => B.lineas.filter((l) => l.activo).map((l) => [l.id, cap(l.nombre)]), n: (B, id) => window.CON.nL(B, id), si: (l) => l.tipo === PR, vacio: 'Toda la planta' },
+      { k: 'insumo_id', t: 'Producto', op: (B, l) => A.opI(B, l.clase === 'CONCENTRADO' ? 'ALIMENTO' : 'MATERIA PRIMA'), n: nomP, vacio: 'Todos' }],
+    nom: (B, x) => (x.insumo_id ? nomP(B, x.insumo_id) : cap(x.clase)), deLugar: (B, x) => (x.linea_id ? window.CON.nL(B, x.linea_id) : ''),
+    // Lo producido sale de las libras mezcladas de cada orden; lo vendido, de las líneas de venta.
+    ejecutado: (B) => (B._ej ||= [...B.ordenes.filter((o) => window.CON.vig(o) && num(o.mezcladas_lb) > 0).map((o) => ({ id: `o${o.id}`, tipo: PR, clase: 'CONCENTRADO', fecha: o.fecha, linea_id: o.linea_id, insumo_id: o.fo?.insumo_id || null, q: num(o.mezcladas_lb) / 100, v: 0, doc: `Lote ${o.lote}` })),
+      ...B.venta_lineas.filter((l) => ['CONCENTRADO', 'MATERIA PRIMA'].includes(l.clase) && B.VE.has(l.venta_id) && window.CON.vig(B.VE.get(l.venta_id))).map((l) => { const v = B.VE.get(l.venta_id); return { id: `v${l.id}`, tipo: VE, clase: l.clase, fecha: v.fecha, insumo_id: l.insumo_id, cliente: v.cliente, q: num(l.unidades) / 100, v: num(l.valor), doc: v.documento || `Venta ${v.numero}` }; })].filter((x) => x.q > 0)),
+    llave: (x) => ({ tipo: x.tipo, clase: x.clase, linea_id: x.linea_id, insumo_id: x.insumo_id }),
+    filtroLugar: (B) => C.fSel('lug', 'Línea', B.lineas.map((l) => [l.id, cap(l.nombre)]), { todos: 'Todas' })
+  };
+  AVI.mod = 'avicola'; AVI.comunes = (...x) => A.comunes(...x); CUL.mod = 'cultivo';
+
   // ================= Motor =================
   const leer = async (ctx, M) => {
-    const t = (n, o) => C.leerTodo(() => ctx.sb.from(`${M.pre}_${n}`).select('*').eq('localidad_id', ctx.sel.loc).order(o).order('id')).catch((e) => { throw falta(e); });
+    const t = (n, o) => C.leerTodo(() => ctx.sb.from(`${M.bd || M.pre}_${n}`).select('*').eq('localidad_id', ctx.sel.loc).order(o).order('id')).catch((e) => { throw falta(e); });
     const [B, planes, lineas] = await Promise.all([M.cargar(ctx), t('planificaciones', 'desde'), t('planificacion_lineas', 'id')]), m = grupo(lineas, (l) => l.plan_id);
     planes.forEach((p) => { p.ls = (m.get(p.id) || []).map((l) => ({ ...l, desde: l.desde || p.desde, hasta: l.hasta || p.hasta })); }); return { B, planes, vig: planes.filter((p) => p.estado === 'VIGENTE') };
   };
@@ -120,7 +137,7 @@
           { k: 'vista', tipo: 'info', ancho: 4, html: (y) => { const ls = propone(M, D, y), g = ls.filter((l) => l.tipo === PR && M.esGrande(l)); return ls.length ? `<b>${ent(ls.length)}</b> líneas: <b>${ent(suma(g, (l) => l.cantidad))}</b> ${M.grande} por producir y <b>${Q(suma(ls.filter((l) => l.tipo === VE), (l) => l.cantidad * l.precio))}</b> por vender, sin IVA.` : y.base === 'VACÍO' ? 'El plan empieza sin líneas.' : 'No hay datos para proponer cantidades: el plan empieza sin líneas.'; } }]),
         { k: 'observaciones', t: 'Observaciones', ancho: 4 }],
       guardar: async (v) => {
-        if (v.hasta < v.desde) throw new Error('La fecha final debe ser igual o posterior a la inicial.'); const id = await C.rpc(ctx, `${M.pre}_planificar`, { p_loc: ctx.sel.loc, p_id: ed ? p.id : null, p: { nombre: v.nombre, desde: v.desde, hasta: v.hasta, observaciones: v.observaciones, ...(ed ? {} : { lineas: propone(M, D, v) }) } }).catch((e) => { throw falta(e); });
+        if (v.hasta < v.desde) throw new Error('La fecha final debe ser igual o posterior a la inicial.'); const id = await C.rpc(ctx, `${M.bd || M.pre}_planificar`, { p_loc: ctx.sel.loc, p_id: ed ? p.id : null, p: { nombre: v.nombre, desde: v.desde, hasta: v.hasta, observaciones: v.observaciones, ...(ed ? {} : { lineas: propone(M, D, v) }) } }).catch((e) => { throw falta(e); });
         aviso(ed ? 'Plan actualizado' : 'Plan guardado'); if (!ed) { ctx.f.plan = String(id); ctx.f.tab = 'pro'; } await ctx.recargar(); } });
   }
   function ventanaLinea(ctx, M, D, p, tipo, l) {
@@ -128,7 +145,7 @@
     C.ventana({ titulo: l ? 'Cambiar línea del plan' : tipo === PR ? 'Planificar producción' : 'Planificar venta', sub: `Plan ${p.numero} · ${limpio(p.nombre)}`, ancho: 'cre-ancho', valor: l ? { ...l, cantidad: num(l.cantidad), precio: num(l.precio) } : { desde: p.desde, hasta: p.hasta, tipo, clase: M.clase0[tipo], cantidad: null, precio: tipo === PR ? 0 : null }, cambio: (k) => k === 'clase' || M.campos.some((c) => c.k === k && c.dibuja),
       campos: (v) => [{ k: 'desde', t: 'Fecha inicial', tipo: 'fecha', req: true, ancho: 2 }, { k: 'hasta', t: 'Fecha final', tipo: 'fecha', req: true, ancho: 2 }, ...(M.clases[tipo].length > 1 ? [{ k: 'clase', t: 'Producto', tipo: 'sel', op: M.clases[tipo].map((c) => [c, M.nomC(c)]), req: true, ancho: 2 }] : []), ...M.campos.filter((c) => !c.si || c.si({ ...v, tipo })).map((c) => ({ k: c.k, t: c.t, tipo: 'sel', op: c.op(B, v), vacio: c.vacio, ancho: 2 })), ...(tipo === VE ? [{ k: 'cliente', t: 'Cliente (opcional)', ancho: 2 }] : []),
         { k: 'cantidad', t: M.unT(v.clase), tipo: 'num', dec: 2, req: 'mayor', ancho: 2 }, ...(tipo === VE ? [{ k: 'precio', t: `Precio sin IVA por ${{ cartones: 'cartón', gallinas: 'gallina', quintales: 'quintal', kg: 'kilo' }[M.un(v.clase)]} Q`, tipo: 'num', dec: 4, req: 'mayor', ancho: 2 }, { k: 'vista', tipo: 'info', ancho: 4, html: (y) => `Venta planificada: <b>${Q(num(y.cantidad) * num(y.precio))}</b> sin IVA.` }] : [])],
-      guardar: async (v) => { if (v.hasta < v.desde) throw new Error('La fecha final debe ser igual o posterior a la inicial.'); if (v.desde < p.desde || v.hasta > p.hasta) throw new Error(`Las fechas deben estar dentro del plan: del ${per(p.desde, p.hasta)}.`); const p0 = { desde: v.desde, hasta: v.hasta, tipo, clase: v.clase, cliente: tipo === VE ? v.cliente : null, cantidad: v.cantidad, precio: tipo === VE ? v.precio : 0 }; M.campos.forEach((c) => { p0[c.k] = !c.si || c.si({ ...v, tipo }) ? v[c.k] : null; }); if (!ks.length) return; await C.rpc(ctx, `${M.pre}_planificar_linea`, { p_plan: p.id, p_id: l?.id || null, p: p0 }).catch((e) => { throw falta(e); }); aviso('Línea guardada'); await ctx.recargar(); } });
+      guardar: async (v) => { if (v.hasta < v.desde) throw new Error('La fecha final debe ser igual o posterior a la inicial.'); if (v.desde < p.desde || v.hasta > p.hasta) throw new Error(`Las fechas deben estar dentro del plan: del ${per(p.desde, p.hasta)}.`); const p0 = { desde: v.desde, hasta: v.hasta, tipo, clase: v.clase, cliente: tipo === VE ? v.cliente : null, cantidad: v.cantidad, precio: tipo === VE ? v.precio : 0 }; M.campos.forEach((c) => { p0[c.k] = !c.si || c.si({ ...v, tipo }) ? v[c.k] : null; }); if (!ks.length) return; await C.rpc(ctx, `${M.bd || M.pre}_planificar_linea`, { p_plan: p.id, p_id: l?.id || null, p: p0 }).catch((e) => { throw falta(e); }); aviso('Línea guardada'); await ctx.recargar(); } });
   }
 
   // ================= Registro de planes =================
@@ -163,12 +180,12 @@
         const p = elegido(f), i = Number(el.dataset.i), q = D.planes.find((x) => x.id === i);
         if (a === 'tab' || a === 'mod') { f[a] = el.dataset.k; return ctx.pintar(); }
         if (a === 'nuevo') return ventanaPlan(ctx, M, D); if (a === 'copiar') return ventanaPlan(ctx, M, D, q, true); if (a === 'editar') return ventanaPlan(ctx, M, D, q); if (a === 'anulados') { f.anul = !f.anul; return ctx.pintar(); }
-        if (a === 'comparar') { ULT.set(M.pre + ctx.sel.loc, f.plan); location.hash = `#/${M === AVI ? 'avicola' : 'cultivo'}/${M.pre}-plan-ejecutado`; return null; }
+        if (a === 'comparar') { ULT.set(M.pre + ctx.sel.loc, f.plan); location.hash = `#/${M.mod}/${M.pre}-plan-ejecutado`; return null; }
         if (a === 'agregar') return ventanaLinea(ctx, M, D, p, f.tab === 'pro' ? PR : VE); if (a === 'linea') { const l = p.ls.find((x) => x.id === i); return ventanaLinea(ctx, M, D, p, l.tipo, l); }
-        if (a === 'quitar') return C.ventana({ titulo: 'Quitar línea del plan', sub: M.nom(D.B, p.ls.find((x) => x.id === i)), textoBoton: 'Quitar', html: () => '<p>Se quita solo del plan: los registros de producción y de venta no cambian.</p>', guardar: async () => { await C.rpc(ctx, `${M.pre}_planificar_linea`, { p_plan: p.id, p_id: i, p: null }); aviso('Línea quitada'); await ctx.recargar(); } });
-        if (a === 'anular') return pedir(`Anular el plan ${q.numero}`, limpio(q.nombre), 'Motivo', async (m) => { await C.rpc(ctx, `${M.pre}_planificar_anular`, { p_id: i, p_motivo: m }); aviso('Plan anulado'); f.plan = ''; await ctx.recargar(); });
+        if (a === 'quitar') return C.ventana({ titulo: 'Quitar línea del plan', sub: M.nom(D.B, p.ls.find((x) => x.id === i)), textoBoton: 'Quitar', html: () => '<p>Se quita solo del plan: los registros de producción y de venta no cambian.</p>', guardar: async () => { await C.rpc(ctx, `${M.bd || M.pre}_planificar_linea`, { p_plan: p.id, p_id: i, p: null }); aviso('Línea quitada'); await ctx.recargar(); } });
+        if (a === 'anular') return pedir(`Anular el plan ${q.numero}`, limpio(q.nombre), 'Motivo', async (m) => { await C.rpc(ctx, `${M.bd || M.pre}_planificar_anular`, { p_id: i, p_motivo: m }); aviso('Plan anulado'); f.plan = ''; await ctx.recargar(); });
         if (a === 'pdf' || a === 'excel') return C.exportar(ctx, a, { titulo: 'Planificación de producción y venta', parametros: [TB.find(([k]) => k === f.tab)[1], ...(f.tab === 'pla' ? [] : [`Plan ${p.numero} · ${limpio(p.nombre)}`, per(p.desde, p.hasta)])], cols: cs.filter(([t]) => t), filas: G });
-        return M === AVI ? A.comunes(a, ctx, D.B, el) : null;
+        return M.comunes ? M.comunes(a, ctx, D.B, el) : null;
       } });
   };
 
@@ -229,11 +246,11 @@
       },
       clic: (e, ctx, f) => { const tr = e.target.closest('.cul-z tr[data-id]'); if (!tr) return; if (f.tab === 'pla') { f.plan = tr.dataset.id.split('-')[0]; f.tab = 'res'; } else if (f.tab === 'lug' && f.mod === 'res') { f.lug = tr.dataset.id; f.mod = 'det'; } else return; ctx.filtrosPintar(); ctx.pintar(); },
       accion: async (a, el, ctx, f) => {
-        if (a === 'tab' || a === 'mod') { f[a] = el.dataset.k; return ctx.pintar(); } if (a === 'planes' || a === 'nuevo') { location.hash = `#/${M === AVI ? 'avicola' : 'cultivo'}/${M.pre}-planificacion`; return null; }
+        if (a === 'tab' || a === 'mod') { f[a] = el.dataset.k; return ctx.pintar(); } if (a === 'planes' || a === 'nuevo') { location.hash = `#/${M.mod}/${M.pre}-planificacion`; return null; }
         if (a === 'pdf' || a === 'excel') return C.exportar(ctx, a, { titulo: 'Planificado contra ejecutado', parametros: [TB.find(([k]) => k === f.tab)[1], ...(f.tab === 'pla' ? [] : [`Plan ${R.p.numero} · ${limpio(R.p.nombre)}`, per(f.desde, f.hasta)]), ...(f.lug ? [`${M.lugar}: ${M.deLugar(D.B, { [M.k]: Number(f.lug) })}`] : []), ...(f.clase ? [`Producto: ${M.nomC(f.clase)}`] : [])], cols: cs.filter(([t]) => t), filas: G });
-        return M === AVI ? A.comunes(a, ctx, D.B, el) : null;
+        return M.comunes ? M.comunes(a, ctx, D.B, el) : null;
       } });
   };
 
-  [AVI, CUL].forEach((M) => { window.PANTALLAS[`${M.pre}-planificacion`] = registro(M); window.PANTALLAS[`${M.pre}-plan-ejecutado`] = comparacion(M); });
+  [AVI, CUL, CON].forEach((M) => { window.PANTALLAS[`${M.pre}-planificacion`] = registro(M); window.PANTALLAS[`${M.pre}-plan-ejecutado`] = comparacion(M); });
 })();
